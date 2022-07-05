@@ -329,6 +329,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/** @var gcode */
 	public $antibot;
 
+	public $antiClicker = 0;
+
 	/**
 	 * @param FishingHook $entity
 	 *
@@ -581,7 +583,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @param Player $player
 	 */
 	public function spawnTo(Player $player){
-		if($this->spawned and $player->spawned and $this->isAlive() and $player->isAlive() and $player->getLevel() === $this->level and $player->canSee($this) and !$this->isSpectator()){
+		if($this->spawned and $player->spawned and $this->isAlive() and $player->isAlive() and $player->canSee($this) and !$this->isSpectator()){
 			parent::spawnTo($player);
 		}
 	}
@@ -1087,7 +1089,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	protected function doFirstSpawn(){
-		if($this->spawned){
+		if($this->spawned || !$this->constructed){
 			return; //avoid player spawning twice (this can only happen on 3.x with a custom malicious client)
 		}
 		$this->spawned = true;
@@ -1165,7 +1167,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if ($this->inventory !== null) {
 			$this->inventory->sendContents($this);
 		    $this->inventory->sendArmorContents($this);
-            $this->offhandInventory->sendContents($this);
+		}
+
+		if ($this->offhandInventory !== null) {
+			$this->offhandInventory->sendContents($this);
 		}
 	}
 
@@ -1539,8 +1544,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($this->server->autoClearInv){
-			$this->inventory->clearAll();
-			$this->offhandInventory->clearAll();
+			if ($this->inventory !== null) {
+				$this->inventory->clearAll();
+			}
+
+			if ($this->offhandInventory !== null) {
+				$this->offhandInventory->clearAll();
+			}
 		}
 
 		$this->gamemode = $gm;
@@ -1707,6 +1717,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$bb = clone $this->boundingBox;
 			$bb->minY = $this->y - 0.2;
 			$bb->maxY = $this->y + 0.2;
+			$bb = $bb->addCoord(-$dx, -$dy, -$dz);
 
 			$this->onGround = $this->isCollided = count($this->level->getCollisionBlocks($bb, true)) > 0;
 		}
@@ -2051,7 +2062,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->sendAttributes();
 
 		if(!$this->isAlive() and $this->spawned){
-			++$this->deadTicks;
+			$this->deadTicks += $tickDiff;
 			if($this->deadTicks >= $this->maxDeadTicks){
 				$this->despawnFromAll();
 			}
@@ -2291,6 +2302,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->close($this->getLeaveMessage(), TextFormat::RED . "Вы забанены");
 
 			return;
+		}
+
+		foreach($this->server->getOnlinePlayers() as $p){
+			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
+				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
+				return;
+			}
 		}
 
 		if ($this->loggedIn) {
@@ -2832,7 +2850,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($packet->face >= 0 and $packet->face <= 5){ //Use Block, place
 					$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, false);
 
-					if(!$this->canInteract($blockVector->add(0.5, 0.5, 0.5), 13) or $this->isSpectator()){
+					if(!$this->canInteract($blockVector->add(0.5, 0.5, 0.5), 13)){
 					}elseif($this->isCreative()){
 						$item = $this->inventory->getItemInHand();
 						if($this->level->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this) === true){
@@ -2882,6 +2900,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$ev = new PlayerInteractEvent($this, $item, $aimPos, $packet->face, PlayerInteractEvent::RIGHT_CLICK_AIR);
 
 					$this->server->getPluginManager()->callEvent($ev);
+					if ($this->isSpectator()) {
+						$ev->setCancelled();
+					}
 
 					if($ev->isCancelled()){
 						$this->inventory->sendHeldItem($this);
@@ -3287,6 +3308,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$target = $this->level->getEntity($packet->target);
 
+				if ((round(microtime(true) * 1000) - $this->antiClicker) < 100) {
+					$this->antiClicker = round(microtime(true) * 1000);
+					break;
+				}
+
+				$this->antiClicker = round(microtime(true) * 1000);
+
 				$cancelled = false;
 
 				if($target instanceof Player and $this->server->getConfigBoolean("pvp", true) === false){
@@ -3298,7 +3326,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->linkEntity($target);
 					}elseif($packet->action === InteractPacket::ACTION_LEFT_CLICK){
 						if($this->linkedEntity === $target){
-							//$target->setLinked(0, $this);
+							$target->setLinked(0, $this);
 						}
 
 					}elseif($packet->action === InteractPacket::ACTION_LEAVE_VEHICLE){
@@ -3472,6 +3500,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					        return false;
 				        }
 
+								if($packet->data !== ($expectId = $this->getInventory()->getItemInHand()->getId())){
+										$this->server->getLogger()->debug("Player {$this->getName()} send invalid data in eating event expect {$expectId} passed {$packet->data}");
+										return false;
+								}
+
 				        $this->dataPacket($packet);
 				        $this->server->broadcastPacket($this->getViewers(), $packet);
 
@@ -3621,13 +3654,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				 * The result of this is anvils immediately closing when used. This is highly unusual, especially since the
 				 * container set slot packets send the correct window ID, but... eh
 				 */
-				/*elseif(!isset($this->windowIndex[$packet->windowId])){
-					$this->inventory->sendContents($this);
-					$pk = new ContainerClosePacket();
-					$pk->windowid = $packet->windowId;
-					$this->dataPacket($pk);
-					break;
-				}*/
+				 elseif(!isset($this->windowIndex[$packet->windowId])){
+ 					$this->inventory->sendContents($this);
+ 					$pk = new ContainerClosePacket();
+ 					$pk->windowid = $packet->windowId;
+ 					$this->dataPacket($pk);
+ 					break;
+ 				}
 
 				$recipe = $this->server->getCraftingManager()->getRecipe($packet->id);
 
@@ -3951,6 +3984,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			case ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET:
 			    $radius = $packet->radius;
 			    if ($radius <= 48 and $radius >= 4) {
+						if ($this->getDeviceOS() == 1 or $this->getDeviceOS() == 2) {
+			    		if ($radius > 22) {
+			    			$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
+			    		}
+			    	}
 			    	$this->setViewDistance($radius);
 			    }else{
 			    	$this->server->getNetwork()->blockAddress($this->getAddress(), 1201);
@@ -4331,8 +4369,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$pk->message = $reason;
 				$this->directDataPacket($pk);
 			}
-
-			unset($this->getServer()->loginPlayers[$this->username]);
 
 			//$this->setLinked();
 
@@ -4817,6 +4853,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 */
 	protected function addDefaultWindows(){
 		$this->addWindow($this->getInventory(), 0, true);
+		$this->addWindow($this->getOffhandInventory(), 119, true);
 
 		//TODO: more windows
 	}
@@ -4856,7 +4893,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($forceId === null){
 			$cnt = $this->windowCnt;
 			do{
-				$cnt = max(1, ($cnt + 1) % 90); //2, 99
+				$cnt = max(2, ($cnt + 1) % 99);//TODO: check
+				//$cnt = max(1, ($cnt + 1) % 90); //2, 99
 				if($cnt === $this->windowCnt){ //wraparound, no free slots
 					throw new \InvalidStateException("No free window IDs found");
 				}
