@@ -2305,7 +2305,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		foreach($this->server->getOnlinePlayers() as $p){
-			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
+			if($p->getName() !== $this->getName() and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
 				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
 				return;
 			}
@@ -2470,7 +2470,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->server->addOnlinePlayer($this);
 
 		foreach($this->server->getOnlinePlayers() as $p){
-			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
+			if($p->getName() !== $this->getName() and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
 				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
 
 				return;
@@ -4541,7 +4541,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return string
 	 */
-	public function getName(): string{
+	public function getName(){
 		return $this->username;
 	}
 

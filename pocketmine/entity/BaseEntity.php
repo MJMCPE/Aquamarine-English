@@ -48,7 +48,6 @@ abstract class BaseEntity extends Creature{
 	private $friendly = false;
 	private $wallcheck = true;
 	protected $sprintTime = 0;
-	public $allowMove = false;
 
 	protected $speed = 1;
 

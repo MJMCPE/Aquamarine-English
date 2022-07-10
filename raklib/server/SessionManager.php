@@ -19,19 +19,10 @@ namespace raklib\server;
 
 use pocketmine\utils\Binary;
 use raklib\protocol\ACK;
-use raklib\protocol\AdvertiseSystem;
 use raklib\protocol\Datagram;
 use raklib\protocol\EncapsulatedPacket;
 use raklib\protocol\NACK;
-use raklib\protocol\OfflineMessage;
-use raklib\protocol\OpenConnectionReply1;
-use raklib\protocol\OpenConnectionReply2;
-use raklib\protocol\OpenConnectionRequest1;
-use raklib\protocol\OpenConnectionRequest2;
 use raklib\protocol\Packet;
-use raklib\protocol\UnconnectedPing;
-use raklib\protocol\UnconnectedPingOpenConnections;
-use raklib\protocol\UnconnectedPong;
 use raklib\RakLib;
 use raklib\utils\InternetAddress;
 use function asort;
@@ -39,7 +30,6 @@ use function bin2hex;
 use function chr;
 use function count;
 use function dechex;
-use function get_class;
 use function max;
 use function microtime;
 use function ord;
@@ -59,9 +49,6 @@ class SessionManager{
 	private const RAKLIB_TPS = 100;
 	private const RAKLIB_TIME_PER_TICK = 1 / self::RAKLIB_TPS;
 
-	/** @var \SplFixedArray<Packet|null> */
-	protected $packetPool;
-
 	/** @var RakLibServer */
 	protected $server;
 	/** @var UDPServerSocket */
@@ -74,6 +61,9 @@ class SessionManager{
 
 	/** @var Session[] */
 	protected $sessions = [];
+
+	/** @var array */
+	protected $traffic = [];
 
 	/** @var OfflineMessageHandler */
 	protected $offlineMessageHandler;
@@ -95,6 +85,9 @@ class SessionManager{
 	protected $block = [];
 	/** @var int[] string (address) => int (number of packets) */
 	protected $ipSec = [];
+
+	/** @var string[] regex filters used to block out unwanted raw packets */
+	protected $rawPacketFilters = [];
 
 	/** @var bool */
 	public $portChecking = false;
@@ -118,8 +111,6 @@ class SessionManager{
 		$this->offlineMessageHandler = new OfflineMessageHandler($this);
 
 		$this->reusableAddress = clone $this->socket->getBindAddress();
-
-		$this->registerPackets();
 
 		$this->run();
 	}
@@ -154,7 +145,7 @@ class SessionManager{
 	private function tickProcessor() : void{
 		$this->lastMeasure = microtime(true);
 
-		while(!$this->shutdown){
+		while(!$this->shutdown or count($this->sessions) > 0){
 			$start = microtime(true);
 
 			/*
@@ -162,16 +153,16 @@ class SessionManager{
 			 * when high traffic is coming either way. Yielding will occur after 100 messages.
 			 */
 			do{
-				$stream = true;
+				$stream = !$this->shutdown;
 				for($i = 0; $i < 100 && $stream && !$this->shutdown; ++$i){
 					$stream = $this->receiveStream();
 				}
 
 				$socket = true;
-				for($i = 0; $i < 100 && $socket && !$this->shutdown; ++$i){
+				for($i = 0; $i < 100 && $socket; ++$i){
 					$socket = $this->receivePacket();
 				}
-			}while(!$this->shutdown && ($stream || $socket));
+			}while($stream || $socket);
 
 			$this->tick();
 
@@ -180,17 +171,22 @@ class SessionManager{
 				@time_sleep_until(microtime(true) + self::RAKLIB_TIME_PER_TICK - $time);
 			}
 		}
+
+		$this->socket->close();
 	}
 
 	private function tick() : void{
 		$time = microtime(true);
 		foreach($this->sessions as $session){
 			$session->update($time);
+			if($session->isFullyDisconnected()){
+				$this->removeSessionInternal($session);
+			}
 		}
 
 		$this->ipSec = [];
 
-		if(($this->ticks % self::RAKLIB_TPS) === 0){
+		if(!$this->shutdown and ($this->ticks % self::RAKLIB_TPS) === 0){
 			if($this->sendBytes > 0 or $this->receiveBytes > 0){
 				$diff = max(0.005, $time - $this->lastMeasure);
 				$this->streamOption("bandwidth", serialize([
@@ -216,6 +212,36 @@ class SessionManager{
 		}
 
 		++$this->ticks;
+	}
+
+	public function is_flooding($source, $port){
+		if(!empty($source) and !empty($port)){
+		    if(!isset($this->traffic[$source][$port])){
+			    $this->traffic[$source][$port] = [
+			        'start' => date('s'),
+			        'packets' => 0
+			    ];
+		    }
+
+		    /*$sessionsIP = count($this->traffic[$source]);
+		    if ($sessionsIP > 6) {
+		    	$this->blockAddress($source); //TODO: возможно новый метод..
+		    }*/
+
+		    if(date('s') == $this->traffic[$source][$port]['start']){
+		    	$this->traffic[$source][$port]['packets']++;
+		    	return false;
+		    }
+
+		    if($this->traffic[$source][$port]['packets'] > 1000){
+			    $this->server->getLogger()->warning("Flood detected from IP: {$source}");
+			    $this->server->getLogger()->warning("PPS: {$this->traffic[$source][$port]['packets']}");
+			    $this->blockAddress($source);
+			    unset($this->traffic[$source]);
+		    }else{
+		    	unset($this->traffic[$source][$port]);
+		    }
+	    }
 	}
 
 	/** @phpstan-impure */
@@ -249,56 +275,49 @@ class SessionManager{
 			$this->ipSec[$address->ip] = 1;
 		}
 
+		if($this->is_flooding($address->ip, $address->port)){
+			return true;
+		}
+
 		if($len < 1){
 			return true;
 		}
 
 		try{
-			$pid = ord($buffer[0]);
-
 			$session = $this->getSession($address);
 			if($session !== null){
-				if(($pid & Datagram::BITFLAG_VALID) !== 0){
-					if(($pid & Datagram::BITFLAG_ACK) !== 0){
+				$header = ord($buffer[0]);
+				if(($header & Datagram::BITFLAG_VALID) !== 0){
+					if(($header & Datagram::BITFLAG_ACK) !== 0){
 						$session->handlePacket(new ACK($buffer));
-					}elseif(($pid & Datagram::BITFLAG_NAK) !== 0){
+					}elseif(($header & Datagram::BITFLAG_NAK) !== 0){
 						$session->handlePacket(new NACK($buffer));
 					}else{
 						$session->handlePacket(new Datagram($buffer));
 					}
-				}else{
-					$this->server->getLogger()->debug("Ignored unconnected packet from $address due to session already opened (0x" . dechex($pid) . ")");
+				    return true;
+				}elseif($session->isConnected()){
+					//allows unconnected packets if the session is stuck in DISCONNECTING state, useful if the client
+					//didn't disconnect properly for some reason (e.g. crash)
+					$this->server->getLogger()->debug("Ignored unconnected packet from $address due to session already opened (0x" . bin2hex($buffer[0]) . ")");
+				    return true;
 				}
-			}elseif(($pk = $this->getPacketFromPool($pid, $buffer)) instanceof OfflineMessage){
-				/** @var OfflineMessage $pk */
+			}
 
-				do{
-					try{
-						$pk->decode();
-						if(!$pk->isValid()){
-							throw new \InvalidArgumentException("Packet magic is invalid");
+			if(!$this->shutdown){
+				if(!($handled = $this->offlineMessageHandler->handleRaw($buffer, $address))){
+					foreach($this->rawPacketFilters as $pattern){
+						if(preg_match($pattern, $buffer) > 0){
+							$handled = true;
+							$this->streamRaw($address, $buffer);
+							break;
 						}
-					}catch(\Throwable $e){
-						$logger = $this->server->getLogger();
-						$logger->debug("Received garbage message from $address (" . $e->getMessage() . "): " . bin2hex($pk->getBuffer()));
-						foreach($this->server->getTrace(0, $e->getTrace()) as $line){
-							$logger->debug($line);
-						}
-						$this->blockAddress($address->ip, 5);
-						break;
 					}
+				}
 
-					if(!$this->offlineMessageHandler->handle($pk, $address)){
-						$this->server->getLogger()->debug("Unhandled unconnected packet " . get_class($pk) . " received from $address");
-					}
-				}while(false);
-			}elseif(($pid & Datagram::BITFLAG_VALID) !== 0 and ($pid & 0x03) === 0){
-				// Loose datagram, don't relay it as a raw packet
-				// RakNet does not currently use the 0x02 or 0x01 bitflags on any datagram header, so we can use
-				// this to identify the difference between loose datagrams and packets like Query.
-				$this->server->getLogger()->debug("Ignored connected packet from $address due to no session opened (0x" . dechex($pid) . ")");
-			}else{
-				$this->streamRaw($address, $buffer);
+				if(!$handled){
+					$this->server->getLogger()->debug("Ignored packet from $address due to no session opened (0x" . bin2hex($buffer[0]) . ")");
+				}
 			}
 		}catch(\Throwable $e){
 			$logger = $this->getLogger();
@@ -315,6 +334,12 @@ class SessionManager{
 		$this->sendBytes += $this->socket->writePacket($packet->getBuffer(), $address->ip, $address->port);
 	}
 
+	public function closeSession(int $sessionId) : void{
+		if(isset($this->sessions[$sessionId])){
+			$this->sessions[$sessionId]->initiateDisconnect("server disconnect");
+		}
+	}
+
 	public function streamEncapsulated(Session $session, EncapsulatedPacket $packet, int $flags = RakLib::PRIORITY_NORMAL) : void{
 		$id = $session->getAddress()->toString();
 		$buffer = chr(RakLib::PACKET_ENCAPSULATED) . chr(strlen($id)) . $id . chr($flags) . $packet->toInternalBinary();
@@ -326,7 +351,7 @@ class SessionManager{
 		$this->server->pushThreadToMainPacket($buffer);
 	}
 
-	protected function streamClose(string $identifier, string $reason) : void{
+	public function streamClose(string $identifier, string $reason) : void{
 		$buffer = chr(RakLib::PACKET_CLOSE_SESSION) . chr(strlen($identifier)) . $identifier . chr(strlen($reason)) . $reason;
 		$this->server->pushThreadToMainPacket($buffer);
 	}
@@ -391,7 +416,7 @@ class SessionManager{
 				$len = ord($packet[$offset++]);
 				$identifier = substr($packet, $offset, $len);
 				if(isset($this->sessions[$identifier])){
-					$this->sessions[$identifier]->flagForDisconnection();
+					$this->sessions[$identifier]->initiateDisconnect("close session");
 				}else{
 					$this->streamInvalid($identifier);
 				}
@@ -399,7 +424,7 @@ class SessionManager{
 				$len = ord($packet[$offset++]);
 				$identifier = substr($packet, $offset, $len);
 				if(isset($this->sessions[$identifier])){
-					$this->removeSession($this->sessions[$identifier]);
+					$this->removeSessionInternal($this->sessions[$identifier]);
 				}
 			}elseif($id === RakLib::PACKET_SET_OPTION){
 				$len = ord($packet[$offset++]);
@@ -427,12 +452,14 @@ class SessionManager{
 				$len = ord($packet[$offset++]);
 				$address = substr($packet, $offset, $len);
 				$this->unblockAddress($address);
+			}elseif($id === RakLib::PACKET_RAW_FILTER){
+				$pattern = substr($packet, $offset);
+				$this->rawPacketFilters[] = $pattern;
 			}elseif($id === RakLib::PACKET_SHUTDOWN){
 				foreach($this->sessions as $session){
-					$this->removeSession($session);
+					$session->initiateDisconnect("server shutdown");
 				}
 
-				$this->socket->close();
 				$this->shutdown = true;
 			}elseif($id === RakLib::PACKET_EMERGENCY_SHUTDOWN){
 				$this->shutdown = true;
@@ -474,6 +501,12 @@ class SessionManager{
 	}
 
 	public function createSession(InternetAddress $address, int $clientId, int $mtuSize) : Session{
+		$existingSession = $this->sessions[$address->toString()] ?? null;
+		if($existingSession !== null){
+			$existingSession->forciblyDisconnect("client reconnect");
+			$this->removeSessionInternal($existingSession);
+		}
+
 		$this->checkSessions();
 
 		$this->sessions[$address->toString()] = $session = new Session($this, clone $address, $clientId, $mtuSize);
@@ -482,16 +515,7 @@ class SessionManager{
 		return $session;
 	}
 
-	public function removeSession(Session $session, string $reason = "unknown") : void{
-		$id = $session->getAddress()->toString();
-		if(isset($this->sessions[$id])){
-			$this->sessions[$id]->close();
-			$this->removeSessionInternal($session);
-			$this->streamClose($id, $reason);
-		}
-	}
-
-	public function removeSessionInternal(Session $session) : void{
+	private function removeSessionInternal(Session $session) : void{
 		unset($this->sessions[$session->getAddress()->toString()]);
 	}
 
@@ -522,33 +546,5 @@ class SessionManager{
 
 	public function getID() : int{
 		return $this->server->getServerId();
-	}
-
-	private function registerPacket(int $id, string $class) : void{
-		$this->packetPool[$id] = new $class;
-	}
-
-	public function getPacketFromPool(int $id, string $buffer = "") : ?Packet{
-		$pk = $this->packetPool[$id];
-		if($pk !== null){
-			$pk = clone $pk;
-			$pk->buffer = $buffer;
-			return $pk;
-		}
-
-		return null;
-	}
-
-	private function registerPackets() : void{
-		$this->packetPool = new \SplFixedArray(256);
-
-		$this->registerPacket(UnconnectedPing::$ID, UnconnectedPing::class);
-		$this->registerPacket(UnconnectedPingOpenConnections::$ID, UnconnectedPingOpenConnections::class);
-		$this->registerPacket(OpenConnectionRequest1::$ID, OpenConnectionRequest1::class);
-		$this->registerPacket(OpenConnectionReply1::$ID, OpenConnectionReply1::class);
-		$this->registerPacket(OpenConnectionRequest2::$ID, OpenConnectionRequest2::class);
-		$this->registerPacket(OpenConnectionReply2::$ID, OpenConnectionReply2::class);
-		$this->registerPacket(UnconnectedPong::$ID, UnconnectedPong::class);
-		$this->registerPacket(AdvertiseSystem::$ID, AdvertiseSystem::class);
 	}
 }

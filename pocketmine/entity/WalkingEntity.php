@@ -101,9 +101,6 @@ abstract class WalkingEntity extends BaseEntity {
 		if (!$this->isMovement()) {
 			return null;
 		}
-		if(!$this->allowMove){
-			return false;
-		}
 
 		if(!$this->willMove()) return null;
 
