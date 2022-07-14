@@ -43,7 +43,7 @@ abstract class Living extends Entity implements Damageable {
 
 	protected $invisible = false;
 
-	protected $jumpVelocity = 0.42;
+	protected $jumpVelocity = 0.32;
 
 	protected function initEntity(){
 		parent::initEntity();
@@ -335,7 +335,11 @@ abstract class Living extends Entity implements Damageable {
 	 */
 	public function lookAt(Living $entity, Vector3 $target) : void{
 		$horizontal = sqrt(($target->x - $entity->x) ** 2 + ($target->z - $entity->z) ** 2);
-		$vertical = $target->y - $entity->y;
+		if($target instanceof Living){
+			$vertical = $target->getEyeHeight() - $entity->getEyeHeight();
+		}else{
+			$vertical = $target->y - $entity->y;
+		}
 		$entity->pitch = -atan2($vertical, $horizontal) / M_PI * 180; //negative is up, positive is down
 
 		$xDist = $target->x - $entity->x;

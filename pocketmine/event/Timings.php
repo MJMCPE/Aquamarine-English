@@ -96,6 +96,8 @@ abstract class Timings{
 	/** @var TimingsHandler */
 	public static $timerEntityBaseTick;
 	/** @var TimingsHandler */
+	public static $entityProccessMove;
+	/** @var TimingsHandler */
 	public static $timerLivingEntityBaseTick;
 	/** @var TimingsHandler */
 	public static $timerEntityAI;
@@ -166,6 +168,7 @@ abstract class Timings{
 		self::$tickTileEntityTimer = new TimingsHandler("** tickTileEntity");
 
 		self::$timerEntityBaseTick = new TimingsHandler("** entityBaseTick");
+		self::$entityProccessMove = new TimingsHandler("** entityProccessMove");
 		self::$timerLivingEntityBaseTick = new TimingsHandler("** livingEntityBaseTick");
 		self::$timerEntityAI = new TimingsHandler("** livingEntityAI");
 		self::$timerEntityAICollision = new TimingsHandler("** livingEntityAICollision");

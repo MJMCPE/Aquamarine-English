@@ -70,6 +70,9 @@ use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
+use pocketmine\entity\monster\walking\{
+	Zombie
+};
 
 abstract class Entity extends Location implements Metadatable {
 
@@ -300,7 +303,7 @@ abstract class Entity extends Location implements Metadatable {
 	/** @var int */
 	public $deadTicks = 0;
 	/** @var int */
-	protected $maxDeadTicks = 0;
+	protected $maxDeadTicks = 20;
 	/** @var int */
 	protected $age = 0;
 
@@ -1462,8 +1465,17 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->age += $tickDiff;
 		$this->ticksLived += $tickDiff;
+
 		if ($this->noDamageTicks > 0) {
 			$this->noDamageTicks -= $tickDiff;
+		}
+
+		if($this->cooldown >= 0){
+			$this->cooldown -= $tickDiff;
+		}
+
+		if($this->attackingTick >= 0){
+			$this->attackingTick -= $tickDiff;
 		}
 
 		if(count($this->effects) > 0){
@@ -1472,7 +1484,7 @@ abstract class Entity extends Location implements Metadatable {
 					$effect->applyEffect($this);
 				}
 				$effect->setDuration(max(0, $effect->getDuration() - $tickDiff));
-			    if($effect->getDuration() <= 0){
+			  if($effect->getDuration() <= 0){
 					$this->removeEffect($effect->getId());
 				}
 			}
@@ -1509,16 +1521,6 @@ abstract class Entity extends Location implements Metadatable {
 				$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ONFIRE, true);
 				$hasUpdate = true;
 			}
-		}
-
-		$this->age += $tickDiff;
-		$this->ticksLived += $tickDiff;
-
-		if($this->cooldown >= 0){
-			$this->cooldown -= $tickDiff;
-		}
-		if($this->attackingTick >= 0){
-			$this->attackingTick -= $tickDiff;
 		}
 
 		Timings::$timerEntityBaseTick->stopTiming();
@@ -1642,21 +1644,8 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->lastUpdate = $currentTick;
 
-		if(!$this->isAlive()){
-			++$this->deadTicks;
-			if($this->deadTicks >= $this->maxDeadTicks){
-				$this->despawnFromAll();
-				if(!$this->isPlayer){
-					$this->close();
-				}
-			}
-
-			return $this->deadTicks < $this->maxDeadTicks;
-		}
-
-		$this->updateMovement();
-
 		$this->timings->startTiming();
+		$this->updateMovement();
 		$hasUpdate = $this->entityBaseTick($tickDiff);
 		$this->timings->stopTiming();
 
@@ -2718,6 +2707,156 @@ abstract class Entity extends Location implements Metadatable {
 
 	public function removeMetadata(string $metadataKey, Plugin $plugin){
 		$this->server->getEntityMetadata()->removeMetadata($this, $metadataKey, $plugin);
+	}
+
+	public static function init(){
+		Entity::registerEntity(Arrow::class);
+		Entity::registerEntity(Bat::class);
+		Entity::registerEntity(Blaze::class);
+		Entity::registerEntity(Boat::class);
+		Entity::registerEntity(CaveSpider::class);
+		Entity::registerEntity(Chicken::class);
+		Entity::registerEntity(Cow::class);
+		Entity::registerEntity(Creeper::class);
+		Entity::registerEntity(Donkey::class);
+		Entity::registerEntity(DroppedItem::class);
+		Entity::registerEntity(Egg::class);
+		Entity::registerEntity(ElderGuardian::class);
+		Entity::registerEntity(Enderman::class);
+		Entity::registerEntity(Endermite::class);
+		Entity::registerEntity(EnderDragon::class);
+		Entity::registerEntity(EnderPearl::class);
+		Entity::registerEntity(Evoker::class);
+		Entity::registerEntity(FallingSand::class);
+		Entity::registerEntity(FishingHook::class);
+		Entity::registerEntity(Ghast::class);
+		Entity::registerEntity(Guardian::class);
+		Entity::registerEntity(Horse::class);
+		//Entity::registerEntity(Husk::class);
+		Entity::registerEntity(IronGolem::class);
+		Entity::registerEntity(LavaSlime::class); //Magma Cube
+		Entity::registerEntity(Lightning::class);
+		Entity::registerEntity(Llama::class);
+		Entity::registerEntity(Minecart::class);
+		Entity::registerEntity(MinecartChest::class);
+		Entity::registerEntity(MinecartHopper::class);
+		Entity::registerEntity(MinecartTNT::class);
+		Entity::registerEntity(Mooshroom::class);
+		Entity::registerEntity(Mule::class);
+		Entity::registerEntity(Ocelot::class);
+		Entity::registerEntity(Painting::class);
+		Entity::registerEntity(Pig::class);
+		Entity::registerEntity(PigZombie::class);
+		Entity::registerEntity(PolarBear::class);
+		Entity::registerEntity(PrimedTNT::class);
+		Entity::registerEntity(Rabbit::class);
+		Entity::registerEntity(Sheep::class);
+		Entity::registerEntity(Shulker::class);
+		Entity::registerEntity(Silverfish::class);
+		Entity::registerEntity(Skeleton::class);
+		Entity::registerEntity(SkeletonHorse::class);
+		Entity::registerEntity(Slime::class);
+		Entity::registerEntity(Snowball::class);
+		Entity::registerEntity(SnowGolem::class);
+		Entity::registerEntity(Spider::class);
+		Entity::registerEntity(Squid::class);
+		Entity::registerEntity(Stray::class);
+		Entity::registerEntity(ThrownExpBottle::class);
+		Entity::registerEntity(ThrownPotion::class);
+		Entity::registerEntity(Vex::class);
+		Entity::registerEntity(Villager::class);
+		Entity::registerEntity(Vindicator::class);
+		Entity::registerEntity(Witch::class);
+		Entity::registerEntity(Wither::class);
+		Entity::registerEntity(WitherSkeleton::class);
+		Entity::registerEntity(Wolf::class);
+		Entity::registerEntity(XPOrb::class);
+		Entity::registerEntity(Zombie::class);
+		Entity::registerEntity(ZombieHorse::class);
+		//Entity::registerEntity(ZombieVillager::class);
+		Entity::registerEntity(WitherTNT::class);
+
+		Entity::registerEntity(Human::class, true);
+
+		Attribute::init();
+		Effect::init();
+	}
+
+	public static function registerEntities(){
+		Entity::registerEntity(Arrow::class);
+		Entity::registerEntity(BlazeFireball::class);
+		Entity::registerEntity(Car::class);
+		Entity::registerEntity(DroppedItem::class);
+		Entity::registerEntity(Egg::class);
+		Entity::registerEntity(EnderCrystal::class);
+		Entity::registerEntity(EnderPearl::class);
+		Entity::registerEntity(FallingSand::class);
+		Entity::registerEntity(FireBall::class);
+		Entity::registerEntity(FishingHook::class);
+		Entity::registerEntity(Lightning::class);
+		Entity::registerEntity(Minecart::class);
+		Entity::registerEntity(MinecartChest::class);
+		Entity::registerEntity(MinecartCommandBlock::class);
+		Entity::registerEntity(MinecartHopper::class);
+		Entity::registerEntity(MinecartTNT::class);
+		Entity::registerEntity(Painting::class);
+		Entity::registerEntity(PrimedTNT::class);
+		Entity::registerEntity(XPOrb::class);
+		Entity::registerEntity(Human::class, true);
+		Entity::registerEntity(Bat::class);
+		Entity::registerEntity(Blaze::class);
+		Entity::registerEntity(BlueWitherSkull::class);
+		Entity::registerEntity(BlackWitherSkull::class);
+		Entity::registerEntity(Boat::class);
+		Entity::registerEntity(CaveSpider::class);
+		Entity::registerEntity(Chicken::class);
+		Entity::registerEntity(ThrownPotion::class);
+		Entity::registerEntity(ThrownExpBottle::class);
+		Entity::registerEntity(Cow::class);
+		Entity::registerEntity(Creeper::class);
+		Entity::registerEntity(Donkey::class);
+		Entity::registerEntity(ElderGuardian::class);
+		Entity::registerEntity(EnderDragon::class);
+		Entity::registerEntity(Enderman::class);
+		Entity::registerEntity(Endermite::class);
+		Entity::registerEntity(Ghast::class);
+		Entity::registerEntity(Guardian::class);
+		Entity::registerEntity(Horse::class);
+		Entity::registerEntity(Husk::class);
+		Entity::registerEntity(IronGolem::class);
+		Entity::registerEntity(LavaSlime::class);
+		Entity::registerEntity(Llama::class);
+		Entity::registerEntity(MagmaCube::class);
+		Entity::registerEntity(Evoker::class);
+		Entity::registerEntity(Mooshroom::class);
+		Entity::registerEntity(Mule::class);
+		Entity::registerEntity(Ocelot::class);
+		Entity::registerEntity(Pig::class);
+		Entity::registerEntity(PigZombie::class);
+		Entity::registerEntity(PolarBear::class);
+		Entity::registerEntity(Rabbit::class);
+		Entity::registerEntity(Sheep::class);
+		Entity::registerEntity(Shulker::class);
+		Entity::registerEntity(Snowball::class);
+		Entity::registerEntity(Silverfish::class);
+		Entity::registerEntity(Slime::class);
+		Entity::registerEntity(Skeleton::class);
+		Entity::registerEntity(SkeletonHorse::class);
+		Entity::registerEntity(SplashPotion::class);
+		Entity::registerEntity(SnowGolem::class);
+		Entity::registerEntity(Spider::class);
+		Entity::registerEntity(Stray::class);
+		Entity::registerEntity(Squid::class);
+		Entity::registerEntity(Vex::class);
+		Entity::registerEntity(Villager::class);
+		Entity::registerEntity(Vindicator::class);
+		Entity::registerEntity(Witch::class);
+		Entity::registerEntity(Wither::class);
+		Entity::registerEntity(WitherSkeleton::class);
+		Entity::registerEntity(Wolf::class);
+		Entity::registerEntity(Zombie::class);
+		Entity::registerEntity(ZombieHorse::class);
+		Entity::registerEntity(ZombieVillager::class);
 	}
 
 	/**

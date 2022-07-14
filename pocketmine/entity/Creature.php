@@ -24,18 +24,6 @@ abstract class Creature extends Living {
 	public $attackingTick = 0;
 
 	/**
-	 * @param int $distance
-	 *
-	 * @return bool
-	 */
-	public function willMove($distance = 40){
-		foreach($this->getViewers() as $viewer){
-			if($this->distance($viewer) <= $distance) return true;
-		}
-		return false;
-	}
-
-	/**
 	 * @param float             $damage
 	 * @param EntityDamageEvent $source
 	 *

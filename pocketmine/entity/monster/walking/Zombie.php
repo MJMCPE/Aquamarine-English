@@ -16,17 +16,15 @@
 
 namespace pocketmine\entity\monster\walking;
 
+use pocketmine\Player;
 use pocketmine\entity\monster\WalkingMonster;
 use pocketmine\entity\Ageable;
 use pocketmine\entity\Entity;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
-use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\Timings;
-use pocketmine\Player;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\Item as ItemItem;
-use pocketmine\math\Vector3;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent, EntityShootBowEvent};
+use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag};
+use pocketmine\math\{Vector3, AxisAlignedBB};
 use pocketmine\level\Level;
+use pocketmine\item\Item as ItemItem;
 
 class Zombie extends WalkingMonster implements Ageable{
 
@@ -34,73 +32,53 @@ class Zombie extends WalkingMonster implements Ageable{
 
 	public $width = 0.72;
 	public $height = 1.8;
+	public $canBeBaby = true;
 
 	private $attackTicks = 0;
 
 	public function getSpeed(){
-		return 1;
+		return $this->isBaby() ? 1.5 : 1;
+	}
+
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+
+		if(mt_rand(1, 20) == 1){
+			$this->setBaby();
+		}
 	}
 
 	public function initEntity(){
 		parent::initEntity();
 
-		if($this->getDataProperty(self::DATA_AGEABLE_FLAGS) == null){
-			$this->setDataProperty(self::DATA_AGEABLE_FLAGS, self::DATA_TYPE_BYTE, 0);
-		}
-		$this->setDamage([0, 3, 4, 6]);
+		$this->setMaxHealth(20);
+		$this->setHealth(20);
 	}
 
 	public function getName(){
 		return "Zombie";
 	}
 
-	public function isBaby(){
-		return $this->getDataFlag(self::DATA_AGEABLE_FLAGS, self::DATA_FLAG_BABY);
-	}
-
-	public function setHealth($amount){
-		parent::setHealth($amount);
-
-		if($this->isAlive()){
-			if(15 < $this->getHealth()){
-				$this->setDamage([0, 2, 3, 4]);
-			}else if(10 < $this->getHealth()){
-				$this->setDamage([0, 3, 4, 6]);
-			}else if(5 < $this->getHealth()){
-				$this->setDamage([0, 3, 5, 7]);
-			}else{
-				$this->setDamage([0, 4, 6, 9]);
-			}
-		}
-	}
-
-	public function hasHeadBlock($height = 50): bool{
-		$x = floor($this->getX());
-		$y = floor($this->getY()) + 2;
-		$z = floor($this->getZ());
-		$m = false;
-		for($i=$y; $i < $y + $height; $i++){
-			$block = $this->getLevel()->getBlock(new Vector3($x, $i, $z));
-			if($block->getId() != 0){
-				$m = true;
-			}
-		}
-		return $m;
-	}
-
 	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) <= 1.5){
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
+		if($this->attackDelay >= 20){
+			if($this->distanceSquared($player) <= 1.5){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 0;
+			}
 		}
 	}
 
 	public function attack($damage, EntityDamageEvent $source){
-		parent::attack($damage, $source);
+		return parent::attack($damage, $source);
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
 		//Timings::$timerEntityBaseTick->startTiming();
+
+		if($this->attackDelay < 20){
+			$this->attackDelay++;
+		}
 
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
@@ -112,6 +90,41 @@ class Zombie extends WalkingMonster implements Ageable{
 		//Timings::$timerEntityBaseTick->startTiming();
 		return $hasUpdate;
 	}
+
+	public function processMove(){
+		parent::processMove();
+
+    /*$isTarget = false;
+    $entities2 = $this->getLevel()->getNearbyEntities(new AxisAlignedBB($this->x - 1, $this->y - 1, $this->z - 1, $this->x + 1, $this->y + 1, $this->z + 1));
+    $entities = $this->getLevel()->getNearbyEntities(new AxisAlignedBB($this->x - 8, $this->y - 8, $this->z - 8, $this->x + 8, $this->y + 8, $this->z + 8));
+    foreach($entities as $entity){
+      if($entity instanceof Player){
+       if($entity->isSurvival()){
+       $this->setRandomPosition(null);
+       $this->setNearPlayer(null);
+       $this->setTarget($entity);
+       $isTarget = true;
+
+        }
+      }
+    }
+    foreach($entities2 as $entity2){
+			if($entity2 instanceof Player){
+      	if($entity2->isSurvival()){
+       		$this->setRandomPosition(null);
+       		$this->setTarget(null);
+       		$this->setNearPlayer($entity2);
+       		$isTarget = true;
+      	}
+      }
+    }
+    if($isTarget === false){
+      if($this->target instanceof Player || $this->nearby instanceof Player){
+        $this->setTarget(null);
+        $this->setNearPlayer(null);
+      }
+    }*/
+  }
 
 	public function getDrops(){
 		$cause = $this->lastDamageCause;
