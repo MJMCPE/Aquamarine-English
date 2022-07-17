@@ -18,12 +18,14 @@ namespace pocketmine\entity;
 
 
 use pocketmine\block\Block;
+use pocketmine\Player;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityDeathEvent;
 use pocketmine\event\entity\EntityRegainHealthEvent;
 use pocketmine\event\Timings;
+use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
 use pocketmine\math\VoxelRayTrace;
@@ -43,7 +45,7 @@ abstract class Living extends Entity implements Damageable {
 
 	protected $invisible = false;
 
-	protected $jumpVelocity = 0.32;
+	protected $jumpVelocity = 0.4;
 
 	protected function initEntity(){
 		parent::initEntity();
@@ -111,9 +113,7 @@ abstract class Living extends Entity implements Damageable {
 	 * Called when the entity jumps from the ground. This method adds upwards velocity to the entity.
 	 */
 	public function jump() : void{
-		if($this->onGround){
-			$this->motionY = $this->getJumpVelocity(); //Y motion should already be 0 if we're jumping from the ground.
-		}
+		$this->motionY = $this->getJumpVelocity(); //Y motion should already be 0 if we're jumping from the ground.
 	}
 
 	/**
@@ -126,26 +126,19 @@ abstract class Living extends Entity implements Damageable {
 		if($this->noDamageTicks > 0){
 			$source->setCancelled();
 		}
-
 		parent::attack($damage, $source);
 
 		if($source->isCancelled()){
 			return;
 		}
-
-		if($source instanceof EntityDamageByChildEntityEvent){
-			$e = $source->getChild();
-			if($e !== null){
-				$motion = $e->getMotion();
-				$this->knockBack($e, $damage, $motion->x, $motion->z, $source->getKnockBack());
+		if($source instanceof EntityDamageByEntityEvent){
+			$damager = $source->getDamager();
+			if($damager instanceof Player){
+				if($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT)){
+					$entity->setOnFire($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT) * 2);
+				}
 			}
-		}elseif($source instanceof EntityDamageByEntityEvent){
-			$e = $source->getDamager();
-			if($e !== null){
-			    $deltaX = $this->x - $e->x;
-				$deltaZ = $this->z - $e->z;
-				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
-			}
+			$this->knockback($damager, $source->getKnockBack());
 		}
 
 		$pk = new EntityEventPacket();
@@ -162,30 +155,21 @@ abstract class Living extends Entity implements Damageable {
 	 * @param        $z
 	 * @param float  $base
 	 */
-	 public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.4){
-		 $f = sqrt($x * $x + $z * $z);
-		 if($f <= 0){
-			 return;
-		 }
-		 if(mt_rand() / mt_getrandmax() > $this->getAttributeMap()->getAttribute(Attribute::KNOCKBACK_RESISTANCE)->getValue()){
-			 $f = 1 / $f;
 
-			 $motion = new Vector3($this->motionX, $this->motionY, $this->motionZ);
-
-			 $motion->x /= 2;
-			 $motion->y /= 2;
-			 $motion->z /= 2;
-			 $motion->x += $x * $f * $base;
-			 $motion->y += $base;
-			 $motion->z += $z * $f * $base;
-
-			 if($motion->y > $base){
-				 $motion->y = $base;
-			 }
-
-			 $this->setMotion($motion);
-		 }
+	public function knockBack($damager, $base = 0.4){
+		$this->knockback = 5;
+		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
+		$this->motionX = $motion->x * $base;
+		$this->motionZ = $motion->z * $base;
+		$this->motionY = $base;
 	}
+
+	public function collisionKnockback($damager, $base = 0.4){
+		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
+		$this->motionX = $motion->x * $base;
+		$this->motionZ = $motion->z * $base;
+		return true;
+ }
 
 	protected function addAttributes() : void{
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));
@@ -315,6 +299,10 @@ abstract class Living extends Entity implements Damageable {
 		return $blocks;
 	}
 
+	public function willMove(){
+		return false;
+	}
+
 	/**
 	 * @param int   $maxDistance
 	 * @param array $transparent
@@ -330,12 +318,9 @@ abstract class Living extends Entity implements Damageable {
 		return null;
 	}
 
-	/**
-	 * The NPC will look at the player.
-	 */
 	public function lookAt(Living $entity, Vector3 $target) : void{
 		$horizontal = sqrt(($target->x - $entity->x) ** 2 + ($target->z - $entity->z) ** 2);
-		if($target instanceof Living){
+		if($target instanceof Living and $entity->canBeBaby() and $entity->isBaby()){
 			$vertical = $target->getEyeHeight() - $entity->getEyeHeight();
 		}else{
 			$vertical = $target->y - $entity->y;

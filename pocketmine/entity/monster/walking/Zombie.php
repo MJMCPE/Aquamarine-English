@@ -25,6 +25,7 @@ use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag};
 use pocketmine\math\{Vector3, AxisAlignedBB};
 use pocketmine\level\Level;
 use pocketmine\item\Item as ItemItem;
+use pocketmine\item\enchantment\Enchantment;
 
 class Zombie extends WalkingMonster implements Ageable{
 
@@ -33,7 +34,7 @@ class Zombie extends WalkingMonster implements Ageable{
 	public $width = 0.72;
 	public $height = 1.8;
 	public $canBeBaby = true;
-
+	protected $agrDistance = 40;
 	private $attackTicks = 0;
 
 	public function getSpeed(){
@@ -67,10 +68,6 @@ class Zombie extends WalkingMonster implements Ageable{
 				$this->attackDelay = 0;
 			}
 		}
-	}
-
-	public function attack($damage, EntityDamageEvent $source){
-		return parent::attack($damage, $source);
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){

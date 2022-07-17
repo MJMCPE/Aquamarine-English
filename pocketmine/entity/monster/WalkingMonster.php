@@ -33,21 +33,41 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 
 	protected $attackDelay = 0;
 	protected $waterTick = 0;
-
-	private $minDamage = [0, 0, 0, 0];
-	private $maxDamage = [0, 0, 0, 0];
+	protected $agrDistance = 20;
 
 	public abstract function attackEntity(Entity $player);
+
+	public abstract function canAttackEntity(Entity $entity);
 
 	public function hasHeadBlock(): bool{
 		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->getY();
 	}
 
+	public function getAgrDistance(): int{
+		return $this->agrDistance;
+	}
+
+	public function pickTarget(): mixed{
+		$entities = [];
+		foreach($this->getLevel()->getEntities() as $entity){
+			if($this->distance($entity) <= $this->getAgrDistance()){
+				if($this->canAttackEntity($entity)){
+					$entities[$this->distance($entity)] = $entity;
+				}
+			}
+		}
+		if(count($entities > 0)){
+			ksort($entities);
+			return array_shift($entities);
+		}
+		return null;
+	}
+
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
-		if($this->nearby instanceof Entity){
-			$this->attackEntity($this->nearby);
+		if($this->getTarget() instanceof Entity){
+			$this->attackEntity($this->getTarget());
 		}
 
 		if($this instanceof Enderman or $this instanceof MagmaCube){
@@ -56,7 +76,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 				$this->attack($ev->getFinalDamage(), $ev);
 			}
 		}else{
-			if(!$this->hasEffect(Effect::WATER_BREATHING) && $this->isInsideOfWater()){
+			if(!$this->hasEffect(Effect::WATER_BREATHING) and $this->isInsideOfWater()){
 				$hasUpdate = true;
 				$airTicks = $this->getDataProperty(self::DATA_AIR) - $tickDiff;
 				if($airTicks <= -20){

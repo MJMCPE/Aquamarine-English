@@ -329,8 +329,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/** @var gcode */
 	public $antibot;
 
-	public $antiClicker = 0;
-
 	/**
 	 * @param FishingHook $entity
 	 *
@@ -3307,13 +3305,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->craftingType = self::CRAFTING_SMALL;
 
 				$target = $this->level->getEntity($packet->target);
-
-				if ((round(microtime(true) * 1000) - $this->antiClicker) < 100) {
-					$this->antiClicker = round(microtime(true) * 1000);
-					break;
-				}
-
-				$this->antiClicker = round(microtime(true) * 1000);
 
 				$cancelled = false;
 

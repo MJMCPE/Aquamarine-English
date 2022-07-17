@@ -1591,7 +1591,9 @@ abstract class Entity extends Location implements Metadatable {
 		//$pk->onGround = $this->onGround;
 		$pk->teleported = $teleport;
 
-		$this->level->broadcastPacketToViewers($this, $pk);
+		foreach($this->getViewers() as $viewer){
+			$viewer->dataPacket($pk);
+		}
 	}
 
 	protected function broadcastMotion() : void{
@@ -1631,6 +1633,16 @@ abstract class Entity extends Location implements Metadatable {
 	public function onUpdate($currentTick){
 		if($this->closed){
 			return false;
+		}
+
+		if(!$this->isAlive()){
+			++$this->deadTicks;
+			if($this->deadTicks >= $this->maxDeadTicks){
+				$this->despawnFromAll();
+				if(!$this->isPlayer) $this->close();
+			}
+
+			return $this->deadTicks < $this->maxDeadTicks;
 		}
 
 		$tickDiff = $currentTick - $this->lastUpdate;

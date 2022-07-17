@@ -27,14 +27,13 @@ use pocketmine\level\Location;
 use pocketmine\level\Position;
 
 abstract class BaseEntity extends Creature{
-  /*default knockback not stable*/
 
 	public $canBeBaby = false;
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
 
-		if($this->canBeBaby){
+		if($this->canBeBaby()){
 			if(!isset($nbt->isBaby)){
 				$nbt->isBaby = new ByteTag("isBaby", 0);
 			}
@@ -47,6 +46,10 @@ abstract class BaseEntity extends Creature{
 
 	public function isBaby(){
 		return (int) $this->namedtag["isBaby"] > 0;
+	}
+
+	public function canBeBaby(){
+		return $this->canBeBaby;
 	}
 
 	public function setBaby(bool $value = true){
@@ -76,48 +79,20 @@ abstract class BaseEntity extends Creature{
 	}
 
 	public function spawnTo(Player $player){
-		if(
-			!isset($this->hasSpawned[$player->getId()])
-			&& isset($player->usedChunks[Level::chunkHash($this->chunk->getX(), $this->chunk->getZ())])
-		){
-			$pk = new AddEntityPacket();
-			$pk->eid = $this->getID();
-			$pk->type = static::NETWORK_ID;
-			$pk->x = $this->x;
-			$pk->y = $this->y;
-			$pk->z = $this->z;
-			$pk->speedX = 0;
-			$pk->speedY = 0;
-			$pk->speedZ = 0;
-			$pk->yaw = $this->yaw;
-			$pk->pitch = $this->pitch;
-			$pk->metadata = $this->dataProperties;
-			$player->dataPacket($pk);
-
-			$this->hasSpawned[$player->getId()] = $player;
-		}
-	}
-
-	public function mobKnockBack(Entity $attacker, $damage, $x, $z, $base = 0.4){
-		$f = sqrt($x * $x + $z * $z);
-		if($f <= 0){
-			return;
-		}
-		if(mt_rand() / mt_getrandmax() > $this->getAttributeMap()->getAttribute(Attribute::KNOCKBACK_RESISTANCE)->getValue()){
-			$f = 1 / $f;
-
-			$motion = new Vector3($this->motionX, $this->motionY, $this->motionZ);
-
-			$motion->x += $x * $f * $base * 2;
-			$motion->y = $base / 2.5;
-			$motion->z += $z * $f * $base * 2;
-
-			if($motion->y > $base){
-				$motion->y = $base / 2.5;
-			}
-
-			$this->setMotion($motion);
-		}
+		parent::spawnTo($player);
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getID();
+		$pk->type = static::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = 0;
+		$pk->speedY = 0;
+		$pk->speedZ = 0;
+		$pk->yaw = $this->yaw;
+		$pk->pitch = $this->pitch;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
 	}
 
  /* default insideofwater is not compatible */
