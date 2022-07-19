@@ -85,19 +85,19 @@ abstract class WalkingEntity extends BaseEntity{
 		$this->agitation = $ticks;
 	}
 
-	public function setMovePosition(Vector3 $value){
+	public function setMovePosition($value){
 		$this->movePos = $value;
 	}
 
-	public function getMovePosition(): Vector3{
+	public function getMovePosition(){
 		return $this->movePos;
 	}
 
-	public function setTarget(Entity $value){
+	public function setTarget($value){
 		$this->target = $value;
 	}
 
-	public function getTarget(): Entity{
+	public function getTarget(){
 		return $this->target;
 	}
 
@@ -148,6 +148,8 @@ abstract class WalkingEntity extends BaseEntity{
 
 		$this->doGravity();
 
+		$this->tryFollowTarget();
+
 		switch($this->getMoveState()){
 			case WalkingEntity::MOVE_STATE_LOOK_AT_PLAYER:
 				if($this->lookingTarget instanceof Player){
@@ -182,7 +184,7 @@ abstract class WalkingEntity extends BaseEntity{
 				if($this->getTarget() instanceof Entity){
 					$this->moveTo($this->getTarget(), true);
 				}else{
-					$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
+					$this->setMoveState(WalkingEntity::MOVE_STATE_WALKING);
 				}
 			break;
 		}
@@ -236,8 +238,10 @@ abstract class WalkingEntity extends BaseEntity{
 	  $finalX = $to->x - $this->x;
 	  $finalZ = $to->z - $this->z;
 	  if($finalX ** 2 + $finalZ ** 2 <= 1){
-	    $this->setMovePosition(null);
-			return;
+			if($this->getMoveState() != WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
+				$this->setMovePosition(null);
+				return;
+			}
 	  }
 	  $diff = abs($finalX) + abs($finalZ);
 	  $this->motionX = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalX / $diff);
@@ -261,8 +265,10 @@ abstract class WalkingEntity extends BaseEntity{
 					$this->jump(); //jump
 				}
 			}else{
-				$this->setMovePosition(null);
-				return;
+				if($this->getMoveState() != WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
+					$this->setMovePosition(null);
+					return;
+				}
 			}
 		}
 

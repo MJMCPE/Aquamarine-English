@@ -37,7 +37,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 
 	public abstract function attackEntity(Entity $player);
 
-	public abstract function canAttackEntity(Entity $entity);
+	public abstract function canAttackEntity(Entity $entity): bool;
 
 	public function hasHeadBlock(): bool{
 		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->getY();
@@ -47,7 +47,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 		return $this->agrDistance;
 	}
 
-	public function pickTarget(): mixed{
+	public function pickTarget(){
 		$entities = [];
 		foreach($this->getLevel()->getEntities() as $entity){
 			if($this->distance($entity) <= $this->getAgrDistance()){
@@ -63,12 +63,28 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 		return null;
 	}
 
+	public function tryFollowTarget(){
+		$target = $this->getTarget();
+		if($target instanceof Entity){
+			$this->setMoveState(WalkingEntity::MOVE_STATE_FOLLOW_TARGET);
+			if($target instanceof Player and !$this->canAttackEntity($target)){
+				$this->setMoveState(WalkingEntity::MOVE_STATE_WALKING);
+				return;
+			}
+			$this->attackEntity($target);
+			if($target->getHealth() <= 0){
+				$this->setTarget(null);
+			}
+		}else{
+			$newTarget = $this->pickTarget();
+			if($newTarget instanceof Entity){
+				$this->setTarget($newTarget);
+			}
+		}
+	}
+
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
 		$hasUpdate = parent::entityBaseTick($tickDiff);
-
-		if($this->getTarget() instanceof Entity){
-			$this->attackEntity($this->getTarget());
-		}
 
 		if($this instanceof Enderman or $this instanceof MagmaCube){
 			if($this->level->getBlock(new Vector3(Math::floorFloat($this->x), (int) $this->y, Math::floorFloat($this->z))) instanceof Water){

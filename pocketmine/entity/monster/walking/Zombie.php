@@ -49,6 +49,13 @@ class Zombie extends WalkingMonster implements Ageable{
 		}
 	}
 
+	public function canAttackEntity(Entity $entity): bool{
+		if(($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) or $entity instanceof Villager){
+			return true;
+		}
+		return false;
+	}
+
 	public function initEntity(){
 		parent::initEntity();
 
@@ -63,7 +70,7 @@ class Zombie extends WalkingMonster implements Ageable{
 	public function attackEntity(Entity $player){
 		if($this->attackDelay >= 20){
 			if($this->distanceSquared($player) <= 1.5){
-				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
 				$player->attack($ev->getFinalDamage(), $ev);
 				$this->attackDelay = 0;
 			}
