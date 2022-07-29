@@ -37,9 +37,8 @@ class CaveSpider extends WalkingMonster{
 
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(12);
-		$this->setDamage([0, 2, 3, 3]);
+		$this->setHealth(12);
 	}
 
 	public function getName(){
@@ -47,11 +46,21 @@ class CaveSpider extends WalkingMonster{
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) < 1.5){
-
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
+		if($this->attackDelay >= 20){
+			if($this->distanceSquared($player) <= 1.5){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 0;
+			}
 		}
+	}
+
+	public function canDoAgr(Entity $entity): bool{
+		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
+		if($entity instanceof Player and ($time > Level::TIME_NIGHT or $time < Level::TIME_SUNRISE) and ($entity->isSurvival() or $entity->isAdventure())){
+			return true;
+		}
+		return false;
 	}
 
 	public function getDrops(){

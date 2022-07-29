@@ -38,18 +38,18 @@ class Zombie extends WalkingMonster implements Ageable{
 	private $attackTicks = 0;
 
 	public function getSpeed(){
-		return $this->isBaby() ? 1.5 : 1;
+		return $this->isBaby() ? 1.7 : 1;
 	}
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
 
-		if(mt_rand(1, 20) == 1){
+		if(mt_rand(1, 32) == 1){
 			$this->setBaby();
 		}
 	}
 
-	public function canAttackEntity(Entity $entity): bool{
+	public function canDoAgr(Entity $entity): bool{
 		if(($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) or $entity instanceof Villager){
 			return true;
 		}
@@ -58,7 +58,6 @@ class Zombie extends WalkingMonster implements Ageable{
 
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(20);
 		$this->setHealth(20);
 	}
@@ -78,57 +77,15 @@ class Zombie extends WalkingMonster implements Ageable{
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
-
 		if($this->attackDelay < 20){
 			$this->attackDelay++;
 		}
-
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-
 		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
-		if((!$this->isInsideOfWater()) && ($time < Level::TIME_NIGHT || $time > Level::TIME_SUNRISE) && (!$this->hasHeadBlock())){
+		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
 			$this->setOnFire(1);
 		}
-
-		//Timings::$timerEntityBaseTick->startTiming();
-		return $hasUpdate;
+		return parent::entityBaseTick($tickDiff, $EnchantL);
 	}
-
-	public function processMove(){
-		parent::processMove();
-
-    /*$isTarget = false;
-    $entities2 = $this->getLevel()->getNearbyEntities(new AxisAlignedBB($this->x - 1, $this->y - 1, $this->z - 1, $this->x + 1, $this->y + 1, $this->z + 1));
-    $entities = $this->getLevel()->getNearbyEntities(new AxisAlignedBB($this->x - 8, $this->y - 8, $this->z - 8, $this->x + 8, $this->y + 8, $this->z + 8));
-    foreach($entities as $entity){
-      if($entity instanceof Player){
-       if($entity->isSurvival()){
-       $this->setRandomPosition(null);
-       $this->setNearPlayer(null);
-       $this->setTarget($entity);
-       $isTarget = true;
-
-        }
-      }
-    }
-    foreach($entities2 as $entity2){
-			if($entity2 instanceof Player){
-      	if($entity2->isSurvival()){
-       		$this->setRandomPosition(null);
-       		$this->setTarget(null);
-       		$this->setNearPlayer($entity2);
-       		$isTarget = true;
-      	}
-      }
-    }
-    if($isTarget === false){
-      if($this->target instanceof Player || $this->nearby instanceof Player){
-        $this->setTarget(null);
-        $this->setNearPlayer(null);
-      }
-    }*/
-  }
 
 	public function getDrops(){
 		$cause = $this->lastDamageCause;

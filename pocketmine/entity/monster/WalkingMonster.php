@@ -37,7 +37,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 
 	public abstract function attackEntity(Entity $player);
 
-	public abstract function canAttackEntity(Entity $entity): bool;
+	public abstract function canDoAgr(Entity $entity): bool;
 
 	public function hasHeadBlock(): bool{
 		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->getY();
@@ -51,7 +51,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 		$entities = [];
 		foreach($this->getLevel()->getEntities() as $entity){
 			if($this->distance($entity) <= $this->getAgrDistance()){
-				if($this->canAttackEntity($entity)){
+				if($this->canDoAgr($entity)){
 					$entities[$this->distance($entity)] = $entity;
 				}
 			}
@@ -63,11 +63,18 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 		return null;
 	}
 
+	public function attack($damage, EntityDamageEvent $source){
+		if($source instanceof EntityDamageByEntityEvent){
+			$this->setTarget($source->getDamager());
+		}
+		parent::attack($damage, $source);
+	}
+
 	public function tryFollowTarget(){
 		$target = $this->getTarget();
 		if($target instanceof Entity){
 			$this->setMoveState(WalkingEntity::MOVE_STATE_FOLLOW_TARGET);
-			if($target instanceof Player and !$this->canAttackEntity($target)){
+			if($target instanceof Player and !$this->canDoAgr($target)){
 				$this->setMoveState(WalkingEntity::MOVE_STATE_WALKING);
 				return;
 			}

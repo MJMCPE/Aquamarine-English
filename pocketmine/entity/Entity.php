@@ -71,7 +71,8 @@ use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
 use pocketmine\entity\monster\walking\{
-	Zombie
+	Zombie,
+	Creeper
 };
 
 abstract class Entity extends Location implements Metadatable {
@@ -2792,83 +2793,6 @@ abstract class Entity extends Location implements Metadatable {
 
 		Attribute::init();
 		Effect::init();
-	}
-
-	public static function registerEntities(){
-		Entity::registerEntity(Arrow::class);
-		Entity::registerEntity(BlazeFireball::class);
-		Entity::registerEntity(Car::class);
-		Entity::registerEntity(DroppedItem::class);
-		Entity::registerEntity(Egg::class);
-		Entity::registerEntity(EnderCrystal::class);
-		Entity::registerEntity(EnderPearl::class);
-		Entity::registerEntity(FallingSand::class);
-		Entity::registerEntity(FireBall::class);
-		Entity::registerEntity(FishingHook::class);
-		Entity::registerEntity(Lightning::class);
-		Entity::registerEntity(Minecart::class);
-		Entity::registerEntity(MinecartChest::class);
-		Entity::registerEntity(MinecartCommandBlock::class);
-		Entity::registerEntity(MinecartHopper::class);
-		Entity::registerEntity(MinecartTNT::class);
-		Entity::registerEntity(Painting::class);
-		Entity::registerEntity(PrimedTNT::class);
-		Entity::registerEntity(XPOrb::class);
-		Entity::registerEntity(Human::class, true);
-		Entity::registerEntity(Bat::class);
-		Entity::registerEntity(Blaze::class);
-		Entity::registerEntity(BlueWitherSkull::class);
-		Entity::registerEntity(BlackWitherSkull::class);
-		Entity::registerEntity(Boat::class);
-		Entity::registerEntity(CaveSpider::class);
-		Entity::registerEntity(Chicken::class);
-		Entity::registerEntity(ThrownPotion::class);
-		Entity::registerEntity(ThrownExpBottle::class);
-		Entity::registerEntity(Cow::class);
-		Entity::registerEntity(Creeper::class);
-		Entity::registerEntity(Donkey::class);
-		Entity::registerEntity(ElderGuardian::class);
-		Entity::registerEntity(EnderDragon::class);
-		Entity::registerEntity(Enderman::class);
-		Entity::registerEntity(Endermite::class);
-		Entity::registerEntity(Ghast::class);
-		Entity::registerEntity(Guardian::class);
-		Entity::registerEntity(Horse::class);
-		Entity::registerEntity(Husk::class);
-		Entity::registerEntity(IronGolem::class);
-		Entity::registerEntity(LavaSlime::class);
-		Entity::registerEntity(Llama::class);
-		Entity::registerEntity(MagmaCube::class);
-		Entity::registerEntity(Evoker::class);
-		Entity::registerEntity(Mooshroom::class);
-		Entity::registerEntity(Mule::class);
-		Entity::registerEntity(Ocelot::class);
-		Entity::registerEntity(Pig::class);
-		Entity::registerEntity(PigZombie::class);
-		Entity::registerEntity(PolarBear::class);
-		Entity::registerEntity(Rabbit::class);
-		Entity::registerEntity(Sheep::class);
-		Entity::registerEntity(Shulker::class);
-		Entity::registerEntity(Snowball::class);
-		Entity::registerEntity(Silverfish::class);
-		Entity::registerEntity(Slime::class);
-		Entity::registerEntity(Skeleton::class);
-		Entity::registerEntity(SkeletonHorse::class);
-		Entity::registerEntity(SplashPotion::class);
-		Entity::registerEntity(SnowGolem::class);
-		Entity::registerEntity(Spider::class);
-		Entity::registerEntity(Stray::class);
-		Entity::registerEntity(Squid::class);
-		Entity::registerEntity(Vex::class);
-		Entity::registerEntity(Villager::class);
-		Entity::registerEntity(Vindicator::class);
-		Entity::registerEntity(Witch::class);
-		Entity::registerEntity(Wither::class);
-		Entity::registerEntity(WitherSkeleton::class);
-		Entity::registerEntity(Wolf::class);
-		Entity::registerEntity(Zombie::class);
-		Entity::registerEntity(ZombieHorse::class);
-		Entity::registerEntity(ZombieVillager::class);
 	}
 
 	/**

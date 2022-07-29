@@ -1655,7 +1655,7 @@ class Server{
 §fMCPE версия: " . $this->getVersion() . "
 §fИспользуется php: §e" . PHP_VERSION . "
 §fOS: §6" . PHP_OS ."
-§fАвтор: §bvk.com/anonymousplugins §f(§bvk.com/maruselplay§f)
+§fАвтор: §bvk.com/aquamarine.team §f(§bvk.com/maruselplay§f)
 
 §aЯдро НЕ распространяется под открытой лицензией
 
@@ -1908,14 +1908,23 @@ class Server{
 			$this->logger->info("Загрузка commands-list.yml...");
 			$this->registerCommandList();
 
+			print_r("1\n");
 			Entity::init();
+			print_r("2\n");
 			Tile::init();
+			print_r("3\n");
 			InventoryType::init();
+			print_r("4\n");
 			Block::init();
+			print_r("5\n");
 			Enchantment::init();
+			print_r("6\n");
 			Item::init();
+			print_r("7\n");
 			Biome::init();
+			print_r("8\n");
 			EnchantmentLevelTable::init();
+			print_r("9\n");
 			Color::init();
 
 			LevelProviderManager::addProvider(Anvil::class);
