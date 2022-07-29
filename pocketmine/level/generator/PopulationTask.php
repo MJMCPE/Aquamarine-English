@@ -68,6 +68,8 @@ class PopulationTask extends AsyncTask{
 	}
 
 	public function onRun(){
+		$time = microtime(true);
+		$time1 = time();
 		$manager = $this->getFromThreadStore("generation.level{$this->levelId}.manager");
 		$generator = $this->getFromThreadStore("generation.level{$this->levelId}.generator");
 		if(!($manager instanceof SimpleChunkManager) or !($generator instanceof Generator)){
@@ -125,6 +127,9 @@ class PopulationTask extends AsyncTask{
 		}
 
 		$manager->cleanChunks();
+
+		print_r(microtime(true) - $time . "\n");
+		print_r(time() - $time1 . "\n");
 	}
 
 	public function onCompletion(Server $server){

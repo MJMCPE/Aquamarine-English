@@ -37,8 +37,6 @@ class BiomeSelector{
 	private $lookup;
 
 	public function __construct(Random $random){
-		//$this->fallback = $fallback;
-		//$this->lookup = $lookup;
 		$this->temperature = new Simplex($random, 2, 1 / 16, 1 / 8192);
 		$this->rainfall = new Simplex($random, 2, 1 / 16, 1 / 8192);
 		$this->ocean = new Simplex($random, 6, 1 / 2, 1 / 4096);
@@ -95,8 +93,8 @@ class BiomeSelector{
 				} else {
 						if ($rainfall < 0.0) {
 								$biome = Biome::OCEAN;
-//                } elseif ($temperature < 0) {
-//                    $biome = Biome::FROZEN_OCEAN;
+                } elseif ($temperature < 0) {
+                    $biome = Biome::FROZEN_OCEAN;
 						} else {
 								$biome = Biome::DEEP_OCEAN;
 						}

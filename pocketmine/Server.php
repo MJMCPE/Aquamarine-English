@@ -1984,7 +1984,8 @@ class Server{
 					}
 
 					$options = explode(":", $this->getProperty("worlds.$name.generator", Generator::getGenerator("default")));
-					$generator = Generator::getGenerator(array_shift($options));
+					$gen = array_shift($options);
+					$generator = Generator::getGenerator($gen);
 					if(count($options) > 0){
 						$options = [
 							"preset" => implode(":", $options),
