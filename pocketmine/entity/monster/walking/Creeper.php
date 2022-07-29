@@ -63,41 +63,42 @@ class Creeper extends WalkingMonster implements Explosive{
 		if($this->closed) {
 			return false;
 		}
-			if($this->getTarget() instanceof Entity) {
-				if($this->getTarget()->distance($this) <= 3) {
-					$this->startExplosion = true;
-				}elseif($this->getTarget()->distance($this) >= 7) {
-					$this->startExplosion = false;
-				}
-				if(!$this->startExplosion and !$this->ignited) {
-					$this->bombTime = 30;
-					$this->setGenericFlag(self::DATA_FLAG_IGNITED, false);
-				}
-			}
-		$tickDiff = $currentTick - $this->lastUpdate;
-		if($this->ignited or $this->startExplosion) {
-			$this->setGenericFlag(self::DATA_FLAG_IGNITED, true);
-			$this->startExplosion = true;
-			$this->bombTime -= $tickDiff;
-			if($this->bombTime <= 0 and $this->isAlive()) {
-				$this->explode();
-				return false;
-			}
-		}else {
-			$this->bombTime += $tickDiff;
-			$this->setGenericFlag(self::DATA_FLAG_IGNITED, false);
-			if($this->bombTime >= 30) {
-				$this->bombTime = 30;
+		if($this->getTarget() instanceof Entity) {
+			$this->speed = 1.5;
+			if($this->getTarget()->distance($this) <= 3) {
+				$this->startExplosion = true;
+			}elseif($this->getTarget()->distance($this) >= 7) {
 				$this->startExplosion = false;
 			}
+			if(!$this->startExplosion and !$this->ignited) {
+				$this->bombTime = 30;
+				$this->setGenericFlag(self::DATA_FLAG_IGNITED, false);
+			}
+
+			if($this->ignited or $this->startExplosion) {
+				$this->setGenericFlag(self::DATA_FLAG_IGNITED, true);
+				//$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_MOB_WARNING, 2849);
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
+				$this->bombTime -= $tickDiff;
+				if($this->bombTime <= 0 and $this->isAlive()) {
+					$this->explode();
+					$this->kill();
+					$this->close();
+				}
+			}else{
+				$this->bombTime = 30;
+				$this->setGenericFlag(self::DATA_FLAG_IGNITED, false);
+			}
+		}else{
+			$this->speed = 0.9;
 		}
 		return parent::onUpdate($currentTick);
 	}
 
 	public function explode() {
-		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 3, true));
+		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, $this->isPowered() ? 5 : 3, true));
 		if(!$ev->isCancelled()){
-			$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
+			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
 			if($ev->isBlockBreaking()){
 				$explosion->explodeA();
 			}
@@ -105,33 +106,13 @@ class Creeper extends WalkingMonster implements Explosive{
 		}
 	}
 
-	/**
-	 * @param int $tickDiff
-	 *
-	 * @return bool
-	 */
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		if(isset($this->target)) {
-			$this->speed = 1.2;
-		}else {
-			$this->speed = 0.9;
-		}
-		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
-		if($this->moveTime > 0) {
-			$this->moveTime -= $tickDiff;
-		}
-		return $hasUpdate;
-	}
-
-	public function attackEntity(Entity $player){
-
-	}
+	public function attackEntity(Entity $player){}
 
 	public function getSpeed(){
 		return $this->speed;
 	}
 
-	public function canDoAgr(Entity $entity): bool{
+	public function canDoAgr(Entity $entity, $strict = false): bool{
 		if(($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure()))){
 			return true;
 		}
@@ -152,14 +133,10 @@ class Creeper extends WalkingMonster implements Explosive{
 	 */
 	public function attack($damage, EntityDamageEvent $source){
 		parent::attack($damage, $source);
-		if(!$this->target instanceof Player) {
-			if($source instanceof EntityDamageByEntityEvent) {
-				$damager = $source->getDamager();
-				if($damager instanceof Player and $damager->isSurvival() and $this->distance($damager) <= 16 and abs($this->y - $damager->y) <= 4) {
-					$this->target = $damager;
-				}elseif(!$damager instanceof Player and $this->distance($damager) <= 16 and abs($this->y - $damager->y) <= 4) {
-					$this->target = $damager;
-				}
+		if($source instanceof EntityDamageByEntityEvent) {
+			$damager = $source->getDamager();
+			if($this->canDoAgr($damager)){
+				$this->setTarget($damager);
 			}
 		}
 	}
@@ -167,9 +144,22 @@ class Creeper extends WalkingMonster implements Explosive{
 	/**
 	 * @return array
 	 */
-	public function getDrops() : array {
-		return [Item::get(Item::GUNPOWDER, 0, mt_rand(0, 2))];
-	}
+	public function getDrops(){
+	 $cause = $this->lastDamageCause;
+	 $drops = [];
+	 if($cause instanceof EntityDamageByEntityEvent){
+		 $damager = $cause->getDamager();
+		 if($damager instanceof Player){
+			 $lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+			 $count = mt_rand(1, 3 + $lootingL);
+			 if($count > 0){
+				 $drops[] = ItemItem::get(ItemItem::GUNPOWDER, 0, $count);
+			 }
+		 }
+	 }
+
+	 return $drops;
+ }
 
 	/**
 	 * @return string
@@ -179,77 +169,25 @@ class Creeper extends WalkingMonster implements Explosive{
 	}
 
 	/**
-	 * @param Position $spawnPos
-	 * @param CompoundTag|null $spawnData
-	 *
-	 * @return null|CreatureBase
-	 */
-	public static function spawnMob(Position $spawnPos, ?CompoundTag $spawnData = null) : ?CreatureBase {
-		$width = 0.7;
-		$height = 1.7;
-		$boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
-		$halfWidth = $width / 2;
-		$boundingBox->setBounds($spawnPos->x - $halfWidth, $spawnPos->y, $spawnPos->z - $halfWidth, $spawnPos->x + $halfWidth, $spawnPos->y + $height, $spawnPos->z + $halfWidth);
-		// TODO: work on logic here more
-		if(!$spawnPos->isValid() or !$spawnPos->level->getBlock($spawnPos->subtract(0, 1), true, false)->isSolid() or $spawnPos->level->getFullLight($spawnPos) > 7) {
-			return null;
-		}
-		$nbt = self::createBaseNBT($spawnPos);
-		if(isset($spawnData)) {
-			$nbt = $spawnData->merge($nbt);
-			$nbt->setInt("id", self::NETWORK_ID);
-		}
-		/** @var self $entity */
-		$entity = self::createEntity("Creeper", $spawnPos->level, $nbt);
-		return $entity;
-	}
-
-	/**
-	 * @param Position $spawnPos
-	 * @param null|CompoundTag $spawnData
-	 *
-	 * @return null|CreatureBase
-	 */
-	public static function spawnFromSpawner(Position $spawnPos, ?CompoundTag $spawnData = null) : ?CreatureBase {
-		return parent::spawnFromSpawner($spawnPos, $$spawnData); // TODO: Implement spawnFromSpawner() method.
-	}
-
-	public function onCollideWithEntity(Entity $entity) : void {
-		if($entity instanceof Lightning) {
-			$this->setCharged();
-		}
-	}
-
-	public function ignite() : void {
-		$this->ignited = true;
-		$this->scheduleUpdate();
-	}
-
-	/**
 	 * @return bool
 	 */
-	public function isCharged() : bool {
-		return $this->charged;
-	}
+	public function isPowered() : bool{
+ 		return (int) $this->namedtag["powered"] > 0;
+ 	}
 
-	/**
-	 * @param bool $charged
-	 *
-	 * @return Creeper
-	 */
-	public function setCharged(bool $charged = true) : self {
-		$this->charged = $charged;
-		$this->setGenericFlag(self::DATA_FLAG_POWERED, $charged);
-		return $this;
-	}
+	public function setPowered(bool $powered, Lightning $lightning = null){
+		if($lightning != null){
+			$powered = true;
+			$cause = CreeperPowerEvent::CAUSE_LIGHTNING;
+		}else{
+			$cause = $powered ? CreeperPowerEvent::CAUSE_SET_ON : CreeperPowerEvent::CAUSE_SET_OFF;
+		}
 
-	/**
-	 * @param Player $player
-	 */
-	public function onPlayerInteract(Player $player) : void {
-		if($player->getInventory()->getItemInHand() instanceof FlintSteel) {
-			$this->ignited = true;
-			$this->scheduleUpdate();
+		$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new CreeperPowerEvent($this, $lightning, $cause));
+
+		if(!$ev->isCancelled()){
+			$this->namedtag->powered = new ByteTag("powered", $powered ? 1 : 0);
+			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_POWERED, $powered);
 		}
 	}
 }
