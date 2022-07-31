@@ -390,18 +390,6 @@
     "nbt_hex": ""
   },
   {
-    "id": 215,
-    "damage": 0,
-    "count": 1,
-    "nbt_hex": ""
-  },
-  {
-    "id": 214,
-    "damage": 0,
-    "count": 1,
-    "nbt_hex": ""
-  },
-  {
     "id": 87,
     "damage": 0,
     "count": 1,
@@ -596,12 +584,6 @@
   {
     "id": 182,
     "damage": 1,
-    "count": 1,
-    "nbt_hex": ""
-  },
-  {
-    "id": 216,
-    "damage": 0,
     "count": 1,
     "nbt_hex": ""
   },
@@ -3301,12 +3283,6 @@
   },
   {
     "id": 165,
-    "damage": 0,
-    "count": 1,
-    "nbt_hex": ""
-  },
-  {
-    "id": 213,
     "damage": 0,
     "count": 1,
     "nbt_hex": ""

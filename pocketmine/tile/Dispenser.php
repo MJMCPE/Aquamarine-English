@@ -65,9 +65,7 @@ class Dispenser extends Spawnable implements InventoryHolder, Container, Nameabl
 
 	public function close(){
 		if($this->closed === false){
-			foreach($this->getInventory()->getViewers() as $player){
-				$player->removeWindow($this->getInventory());
-			}
+			$this->inventory->removeAllViewers();
 
 			$this->inventory = null;
 			

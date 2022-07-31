@@ -31,14 +31,14 @@ namespace pocketmine\item;
 use InvalidArgumentException;
 use JsonSerializable;
 use pocketmine\block\Block;
-use pocketmine\entity\monster\walking\CaveSpider;
+use pocketmine\entity\CaveSpider;
 use pocketmine\entity\Entity;
-use pocketmine\entity\monster\walking\PigZombie;
-use pocketmine\entity\monster\walking\Silverfish;
-use pocketmine\entity\monster\walking\Skeleton;
-use pocketmine\entity\monster\walking\Spider;
-use pocketmine\entity\monster\walking\Witch;
-use pocketmine\entity\monster\walking\Zombie;
+use pocketmine\entity\PigZombie;
+use pocketmine\entity\Silverfish;
+use pocketmine\entity\Skeleton;
+use pocketmine\entity\Spider;
+use pocketmine\entity\Witch;
+use pocketmine\entity\Zombie;
 use pocketmine\inventory\Fuel;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\level\Level;
@@ -55,7 +55,6 @@ use pocketmine\utils\Binary;
 use pocketmine\utils\Config;
 use RuntimeException;
 use SplFixedArray;
-use const pocketmine\PATH;
 
 class Item implements ItemIds, JsonSerializable {
 
@@ -68,12 +67,21 @@ class Item implements ItemIds, JsonSerializable {
 	 * @return CompoundTag
 	 */
 	protected static function parseCompoundTag(string $tag) : CompoundTag{
+		if($tag === ""){
+			throw new \InvalidArgumentException("No NBT data found in supplied string");
+		}
+
 		if(self::$cachedParser === null){
 			self::$cachedParser = new NBT(NBT::LITTLE_ENDIAN);
 		}
 
 		self::$cachedParser->read($tag);
-		return self::$cachedParser->getData();
+		$data = self::$cachedParser->getData();
+		if(!($data instanceof CompoundTag)){
+			throw new \InvalidArgumentException("Invalid item NBT string given, it could not be deserialized");
+		}
+
+		return $data;
 	}
 
 	/**
@@ -99,10 +107,8 @@ class Item implements ItemIds, JsonSerializable {
 	protected $id;
 	/** @var int */
 	protected $meta;
-	/** @var string */
-	private $tags = "";
 	/** @var CompoundTag|null */
-	private $cachedNBT = null;
+	private $nbt = null;
 	/** @var int */
 	public $count;
 	/** @var string */
@@ -114,7 +120,6 @@ class Item implements ItemIds, JsonSerializable {
      */
 	public static function init($readFromJson = false, bool $registerCreativeItems = true){
 		if(self::$list === null){
-			self::$list = new SplFixedArray(65536);
 			self::$list[self::ACACIA_DOOR] = AcaciaDoor::class;
 			self::$list[self::APPLE] = Apple::class;
 			self::$list[self::ARROW] = Arrow::class;
@@ -173,18 +178,15 @@ class Item implements ItemIds, JsonSerializable {
 			self::$list[self::EGG] = Egg::class;
 			self::$list[self::ELYTRA] = Elytra::class;
 			self::$list[self::EMERALD] = Emerald::class;
-			self::$list[self::EMPTY_MAP] = EmptyMap::class;
 			self::$list[self::ENCHANTED_BOOK] = EnchantedBook::class;
 			self::$list[self::ENCHANTED_GOLDEN_APPLE] = EnchantedGoldenApple::class;
 			self::$list[self::ENCHANTING_BOTTLE] = EnchantingBottle::class;
 			self::$list[self::ENDER_PEARL] = EnderPearl::class;
-			self::$list[self::EYE_OF_ENDER] = EyeOfEnder::class;
 			self::$list[self::END_CRYSTAL] = EnderCrystal::class;
-			self::$list[self::NAMETAG] = Nametag::class;
+			self::$list[self::EYE_OF_ENDER] = EyeOfEnder::class;
 
 			self::$list[self::FEATHER] = Feather::class;
 			self::$list[self::FERMENTED_SPIDER_EYE] = FermentedSpiderEye::class;
-			self::$list[self::FILLED_MAP] = FilledMap::class;
 			self::$list[self::FIRE_CHARGE] = FireCharge::class;
 			self::$list[self::FISHING_ROD] = FishingRod::class;
 			self::$list[self::FLINT] = Flint::class;
@@ -290,6 +292,7 @@ class Item implements ItemIds, JsonSerializable {
 			self::$list[self::SUGARCANE] = Sugarcane::class;
 
 			self::$list[self::TOTEM] = Totem::class;
+			self::$list[self::RABBIT_HIDE] = RabbitHide::class;
 
 			self::$list[self::WHEAT] = Wheat::class;
 			self::$list[self::WHEAT_SEEDS] = WheatSeeds::class;
@@ -314,10 +317,10 @@ class Item implements ItemIds, JsonSerializable {
 	private static function initCreativeItems(){
 		self::clearCreativeItems();
 
-		$creativeItems = new Config(PATH. "src/pocketmine/resources/creativeitems.json", Config::JSON, []);
+		$creativeItems = new Config(\pocketmine\PATH . "src/pocketmine/resources/creativeitems.json", Config::JSON, []);
 
 		foreach($creativeItems->getAll() as $data){
-			$item = Item::get($data["id"], $data["damage"], $data["count"], hex2bin($data["nbt_hex"]));
+			$item = Item::jsonDeserialize($data);
 			if($item->getName() === "Unknown"){
 				continue;
 			}
@@ -411,7 +414,7 @@ class Item implements ItemIds, JsonSerializable {
 			}else{
 				return (new $class($meta, $count))->setCompoundTag($tags);
 			}
-		}catch(RuntimeException $e){
+		}catch(\ErrorException $e){
 			return (new Item($id, $meta, $count))->setCompoundTag($tags);
 		}
 	}
@@ -485,8 +488,7 @@ class Item implements ItemIds, JsonSerializable {
 		}elseif(is_string($tags) and strlen($tags) > 0){
 			$this->setNamedTag(self::parseCompoundTag($tags));
 		}else{
-			$this->tags = (string) $tags;
-			$this->cachedNBT = null;
+			$this->clearNamedTag();
 		}
 
 		return $this;
@@ -496,14 +498,14 @@ class Item implements ItemIds, JsonSerializable {
 	 * @return string
 	 */
 	public function getCompoundTag() : string{
-		return $this->tags;
+		return $this->nbt !== null ? self::writeCompoundTag($this->nbt) : "";
 	}
 
 	/**
 	 * @return bool
 	 */
 	public function hasCompoundTag() : bool{
-		return $this->tags !== "";
+		return $this->nbt !== null and $this->nbt->getCount() > 0;
 	}
 
 	/**
@@ -989,12 +991,7 @@ class Item implements ItemIds, JsonSerializable {
 	}
 
 	public function getNamedTag() : ?CompoundTag{
-		if(!$this->hasCompoundTag()){
-			return null;
-		}elseif($this->cachedNBT !== null){
-			return $this->cachedNBT;
-		}
-		return $this->cachedNBT = self::parseCompoundTag($this->tags);
+		return $this->nbt ?? ($this->nbt = new CompoundTag("", []));
 	}
 
 	/**
@@ -1007,8 +1004,7 @@ class Item implements ItemIds, JsonSerializable {
 			return $this->clearNamedTag();
 		}
 
-		$this->cachedNBT = $tag;
-		$this->tags = self::writeCompoundTag($tag);
+		$this->nbt = clone $tag;
 
 		return $this;
 	}
@@ -1017,7 +1013,8 @@ class Item implements ItemIds, JsonSerializable {
 	 * @return Item
 	 */
 	public function clearNamedTag(){
-		return $this->setCompoundTag("");
+		$this->nbt = null;
+		return $this;
 	}
 
 	/**
@@ -1361,21 +1358,11 @@ class Item implements ItemIds, JsonSerializable {
 	 *
 	 * @return bool
 	 */
-	public final function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true, $checkCount = false) : bool{
-		if($this->id === $item->getId() and ($checkDamage === false or $this->getDamage() === $item->getDamage()) and ($checkCount === false or $this->getCount() === $item->getCount())){
-			if($checkCompound){
-				if($item->getCompoundTag() === $this->getCompoundTag()){
-					return true;
-				}elseif($this->hasCompoundTag() and $item->hasCompoundTag()){
-					//Serialized NBT didn't match, check the cached object tree.
-					return NBT::matchTree($this->getNamedTag(), $item->getNamedTag());
-				}
-			}else{
-				return true;
-			}
-		}
-
-		return false;
+	public final function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true, bool $checkCount = false) : bool{
+		return $this->id === $item->getId() and
+			(!$checkDamage or $this->getDamage() === $item->getDamage()) and
+			(!$checkCount or $this->getCount() === $item->getCount()) and
+			(!$checkCompound or NBT::matchTree($this->getNamedTag(), $item->getNamedTag()));
 	}
 
 	/**
@@ -1389,12 +1376,38 @@ class Item implements ItemIds, JsonSerializable {
 	 * @return array
 	 */
 	final public function jsonSerialize(){
-		return [
-			"id" => $this->id,
-			"damage" => $this->meta,
-			"count" => $this->count, //TODO: separate items and stacks
-			"nbt" => $this->tags
+		$data = [
+			"id" => $this->getId()
 		];
+
+		if($this->getDamage() !== 0){
+			$data["damage"] = $this->getDamage();
+		}
+
+		if($this->getCount() !== 1){
+			$data["count"] = $this->getCount();
+		}
+
+		if($this->hasCompoundTag()){
+			$data["nbt_hex"] = bin2hex($this->getCompoundTag());
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Returns an Item from properties created in an array by {@link Item#jsonSerialize}
+	 *
+	 * @param array $data
+	 * @return Item
+	 */
+	final public static function jsonDeserialize(array $data) : Item{
+		return Item::get(
+			(int) $data["id"],
+			(int) ($data["damage"] ?? 0),
+			(int) ($data["count"] ?? 1),
+			(string) ($data["nbt"] ?? (isset($data["nbt_hex"]) ? hex2bin($data["nbt_hex"]) : "")) //`nbt` key might contain old raw data
+		);
 	}
 
 	/**
@@ -1468,7 +1481,8 @@ class Item implements ItemIds, JsonSerializable {
 			$this->block = clone $this->block;
 		}
 
-		$this->cachedNBT = null;
+		if($this->nbt !== null){
+			$this->nbt = clone $this->nbt;
+		}
 	}
-
 }

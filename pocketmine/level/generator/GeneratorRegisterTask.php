@@ -66,7 +66,7 @@ class GeneratorRegisterTask extends AsyncTask{
 		Block::init();
 		Biome::init();
 		$manager = new SimpleChunkManager($this->seed, $this->waterHeight, $this->worldHeight);
-		$this->saveToThreadStore("generation.level{$this->levelId}.manager", $manager);
+		$this->worker->saveToThreadStore("generation.level{$this->levelId}.manager", $manager);
 
 		/**
 		 * @var Generator $generator
@@ -74,6 +74,6 @@ class GeneratorRegisterTask extends AsyncTask{
 		 */
 		$generator = new $this->generatorClass(unserialize($this->settings));
 		$generator->init($manager, new Random($manager->getSeed()));
-		$this->saveToThreadStore("generation.level{$this->levelId}.generator", $generator);
+		$this->worker->saveToThreadStore("generation.level{$this->levelId}.generator", $generator);
 	}
 }

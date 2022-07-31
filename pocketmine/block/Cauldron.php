@@ -30,7 +30,6 @@ use pocketmine\item\Potion;
 use pocketmine\item\Tool;
 use pocketmine\level\sound\ExplodeSound;
 use pocketmine\level\sound\GraySplashSound;
-use pocketmine\level\sound\SpellSound;
 use pocketmine\level\sound\SplashSound;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -328,6 +327,25 @@ class Cauldron extends Solid {
 						$this->addItem($item, $player, $result);
 					}
 					$this->getLevel()->addSound(new GraySplashSound($this->add(0.5, 1, 0.5)));
+				}
+				break;
+			case Item::ARROW:
+				if($item->getDamage() !== 0 or $this->meta < 2){
+				    break;
+				}
+				if($tile->hasPotion()){
+					$this->meta -= 2;
+					$result = Item::get(Item::ARROW, $tile->getPotionId(), 1);
+					if($this->isEmpty()){
+						$tile->setPotionId(0xffff);//reset
+						$tile->setSplashPotion(false);
+						$tile->clearCustomColor();
+					}
+					$this->getLevel()->setBlock($this, $this, true);
+					/*$item->setCount($item->getCount() - 1);
+					$player->getInventory()->setItemInHand($item);
+					$player->getInventory()->addItem($result);*/
+					$this->addItem($item, $player, $result);
 				}
 				break;
 		}

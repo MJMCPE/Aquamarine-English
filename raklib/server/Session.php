@@ -44,9 +44,8 @@ use function time;
 class Session{
 	public const STATE_CONNECTING = 0;
 	public const STATE_CONNECTED = 1;
-	public const STATE_DISCONNECT_PENDING = 2;
-	public const STATE_DISCONNECT_NOTIFIED = 3;
-	public const STATE_DISCONNECTED = 4;
+	public const STATE_DISCONNECTING = 2;
+	public const STATE_DISCONNECTED = 3;
 
 	public const MIN_MTU_SIZE = 400;
 
@@ -183,36 +182,22 @@ class Session{
 	}
 
 	public function isConnected() : bool{
-		return
-			$this->state !== self::STATE_DISCONNECT_PENDING and
-			$this->state !== self::STATE_DISCONNECT_NOTIFIED and
-			$this->state !== self::STATE_DISCONNECTED;
+		return $this->state !== self::STATE_DISCONNECTING and $this->state !== self::STATE_DISCONNECTED;
 	}
 
 	public function update(float $time) : void{
 		if(!$this->isActive and ($this->lastUpdate + 10) < $time){
-			$this->forciblyDisconnect("timeout");
+			$this->disconnect("timeout");
 
 			return;
 		}
 
-		if($this->state === self::STATE_DISCONNECT_PENDING || $this->state === self::STATE_DISCONNECT_NOTIFIED){
-			//by this point we already told the event listener that the session is closing, so we don't need to do it again
-			if((count($this->sendQueue->packets) === 0 and count($this->ACKQueue) === 0 and count($this->NACKQueue) === 0 and count($this->packetToSend) === 0 and count($this->recoveryQueue) === 0)){
-				if($this->state === self::STATE_DISCONNECT_PENDING){
-					$this->queueConnectedPacket(new DisconnectionNotification(), PacketReliability::RELIABLE_ORDERED, 0, RakLib::PRIORITY_IMMEDIATE);
-					$this->state = self::STATE_DISCONNECT_NOTIFIED;
-					$this->sessionManager->getLogger()->debug("All pending traffic flushed, sent disconnect notification");
-				}else{
-					$this->state = self::STATE_DISCONNECTED;
-					$this->sessionManager->getLogger()->debug("Client cleanly disconnected, marking session for destruction");
-					return;
-				}
-			}elseif($this->disconnectionTime + 10 < $time){
-				$this->state = self::STATE_DISCONNECTED;
-				$this->sessionManager->getLogger()->debug("Timeout during graceful disconnect, forcibly closing session");
-				return;
-			}
+		if($this->state === self::STATE_DISCONNECTING and (
+			(count($this->sendQueue->packets) === 0 and count($this->ACKQueue) === 0 and count($this->NACKQueue) === 0 and count($this->packetToSend) === 0 and count($this->recoveryQueue) === 0) or
+			$this->disconnectionTime + 10 < $time)
+		){
+			$this->close();
+			return;
 		}
 
 		$this->isActive = false;
@@ -284,6 +269,10 @@ class Session{
 		$this->sendQueue();
 	}
 
+	public function disconnect(string $reason = "unknown") : void{
+		$this->sessionManager->removeSession($this, $reason);
+	}
+
 	private function sendDatagram(Datagram $datagram) : void{
 		if($datagram->seqNumber !== null){
 			unset($this->recoveryQueue[$datagram->seqNumber]);
@@ -347,6 +336,7 @@ class Session{
 	}
 
 	public function addEncapsulatedToQueue(EncapsulatedPacket $packet, int $flags = RakLib::PRIORITY_NORMAL) : void{
+
 		if(($packet->needACK = ($flags & RakLib::FLAG_NEED_ACK) > 0) === true){
 			$this->needACK[$packet->identifierACK] = [];
 		}
@@ -543,7 +533,8 @@ class Session{
 					}
 				}
 			}elseif($id === DisconnectionNotification::$ID){
-				$this->onClientDisconnect();
+				//TODO: we're supposed to send an ACK for this, but currently we're just deleting the session straight away
+				$this->disconnect("client disconnect");
 			}elseif($id === ConnectedPing::$ID){
 				$dataPacket = new ConnectedPing($packet->buffer);
 				$dataPacket->decode();
@@ -569,13 +560,8 @@ class Session{
 	 * @param int $sendPongTime TODO: clock differential stuff
 	 */
 	private function handlePong(int $sendPingTime, int $sendPongTime) : void{
-		$currentTime = $this->sessionManager->getRakNetTimeMS();
-		if($currentTime < $sendPingTime){
-			$this->sessionManager->getLogger()->debug("Received invalid pong: timestamp is in the future by " . ($sendPingTime - $currentTime) . " ms");
-		}else{
-			$this->lastPingMeasure = $currentTime - $sendPingTime;
-			$this->sessionManager->streamPingMeasure($this, $this->lastPingMeasure);
-		}
+		$this->lastPingMeasure = $this->sessionManager->getRakNetTimeMS() - $sendPingTime;
+		$this->sessionManager->streamPingMeasure($this, $this->lastPingMeasure);
 	}
 
 	public function handlePacket(Packet $packet) : void{
@@ -645,68 +631,20 @@ class Session{
 		}
 	}
 
-	/**
-	 * Initiates a graceful asynchronous disconnect which ensures both parties got all packets.
-	 */
-	public function initiateDisconnect(string $reason) : void{
-		if($this->isConnected()){
-		    $this->state = self::STATE_DISCONNECT_PENDING;
-		    $this->disconnectionTime = microtime(true);
-		    $this->sessionManager->streamClose($this->address->toString(), $reason);
-		    $this->sessionManager->getLogger()->debug("Requesting graceful disconnect because \"$reason\"");
-		}
+	public function flagForDisconnection() : void{
+		$this->state = self::STATE_DISCONNECTING;
+		$this->disconnectionTime = microtime(true);
 	}
 
-	/**
-	 * Disconnects the session with immediate effect, regardless of current session state. Usually used in timeout cases.
-	 */
-	public function forciblyDisconnect(string $reason) : void{
-		$this->state = self::STATE_DISCONNECTED;
-		$this->sessionManager->streamClose($this->address->toString(), $reason);
-		$this->sessionManager->getLogger()->debug("Forcibly disconnecting session due to \"$reason\"");
-	}
+	public function close() : void{
+		if($this->state !== self::STATE_DISCONNECTED){
+			$this->state = self::STATE_DISCONNECTED;
 
-	private function onClientDisconnect() : void{
-		//the client will expect an ACK for this; make sure it gets sent, because after forcible termination
-		//there won't be any session ticks to update it
-		$diff = $this->highestSeqNumberThisTick - $this->windowStart + 1;
-		assert($diff >= 0);
-		if($diff > 0){
-			//Move the receive window to account for packets we either received or are about to NACK
-			//we ignore any sequence numbers that we sent NACKs for, because we expect the client to resend them
-			//when it gets a NACK for it
+			//TODO: the client will send an ACK for this, but we aren't handling it (debug spam)
+			$this->queueConnectedPacket(new DisconnectionNotification(), PacketReliability::RELIABLE_ORDERED, 0, RakLib::PRIORITY_IMMEDIATE);
 
-			$this->windowStart += $diff;
-			$this->windowEnd += $diff;
+			$this->sessionManager->getLogger()->debug("Closed session for $this->address");
+			$this->sessionManager->removeSessionInternal($this);
 		}
-
-		if(count($this->ACKQueue) > 0){
-			$pk = new ACK();
-			$pk->packets = $this->ACKQueue;
-			$this->sendPacket($pk);
-			$this->ACKQueue = [];
-		}
-
-		if(count($this->NACKQueue) > 0){
-			$pk = new NACK();
-			$pk->packets = $this->NACKQueue;
-			$this->sendPacket($pk);
-			$this->NACKQueue = [];
-		}
-
-		if($this->isConnected()){
-			//the client might have disconnected after the server sent a disconnect notification, but before the client
-			//received it - in this case, we don't want to notify the event handler twice
-			$this->sessionManager->streamClose($this->address->toString(), "client disconnect");
-		}
-		$this->state = self::STATE_DISCONNECTED;
-		$this->sessionManager->getLogger()->debug("Terminating session due to client disconnect");
-	}
-
-	/**
-	 * Returns whether the session is ready to be destroyed (either properly cleaned up or forcibly terminated)
-	 */
-	public function isFullyDisconnected() : bool{
-		return $this->state === self::STATE_DISCONNECTED;
 	}
 }

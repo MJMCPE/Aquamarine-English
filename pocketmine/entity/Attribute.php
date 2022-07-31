@@ -39,6 +39,8 @@ class Attribute{
 	public const EXPERIENCE_LEVEL = 9;
 	public const EXPERIENCE = 10;
 
+	public const HORSE_JUMP_STRENGTH = 20;
+
 	/** @var int */
 	private $id;
 	/** @var float */
@@ -72,6 +74,7 @@ class Attribute{
 		self::addAttribute(self::ATTACK_DAMAGE, "minecraft:attack_damage", 0.00, 340282346638528859811704183484516925440.00, 1.00, false);
 		self::addAttribute(self::EXPERIENCE_LEVEL, "minecraft:player.level", 0.00, 24791.00, 0.00);
 		self::addAttribute(self::EXPERIENCE, "minecraft:player.experience", 0.00, 1.00, 0.00);
+		self::addAttribute(self::HORSE_JUMP_STRENGTH, "minecraft:horse.jump_strength", 0.4, 1, 0.70);
 		//TODO: minecraft:luck (for fishing?)
 		//TODO: minecraft:fall_damage
 	}
@@ -252,7 +255,7 @@ class Attribute{
 	/**
 	 * @return string
 	 */
-	public function getName() : string{
+	public function getName(){
 		return $this->name;
 	}
 

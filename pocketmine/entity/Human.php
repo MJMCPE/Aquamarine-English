@@ -30,6 +30,7 @@ use pocketmine\event\player\PlayerExhaustEvent;
 use pocketmine\event\player\PlayerExperienceChangeEvent;
 use pocketmine\inventory\EnderChestInventory;
 use pocketmine\inventory\FloatingInventory;
+use pocketmine\inventory\Inventory;
 use pocketmine\inventory\InventoryHolder;
 use pocketmine\inventory\OffhandInventory;
 use pocketmine\inventory\PlayerInventory;
@@ -40,7 +41,6 @@ use pocketmine\item\ItemIds;
 use pocketmine\item\Totem;
 use pocketmine\math\Math;
 use pocketmine\nbt\NBT;
-use pocketmine\Server;
 use pocketmine\nbt\tag\ByteArrayTag;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -53,7 +53,13 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\Player;
 use pocketmine\utils\UUID;
+use pocketmine\Server;
 use ReflectionClass;
+use function array_merge;
+use function max;
+use function min;
+use function mt_rand;
+use function strlen;
 
 class Human extends Creature implements ProjectileSource, InventoryHolder {
 
@@ -313,7 +319,9 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	 * @return bool
 	 */
 	public function addXpLevel(int $level) : bool{
-		return $this->setXpLevel($this->getXpLevel() + $level);
+		$oldxp = (int) $this->getXpLevel();
+		$xp = $oldxp + $level;
+		return $this->setXpLevel($xp);
 	}
 
 	/**
@@ -322,7 +330,9 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	 * @return bool
 	 */
 	public function takeXpLevel(int $level) : bool{
-		return $this->setXpLevel($this->getXpLevel() - $level);
+		$oldxp = (int) $this->getXpLevel();
+		$xp = $oldxp - $level;
+		return $this->setXpLevel($xp);
 	}
 
 	/**
@@ -458,7 +468,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	 * @return bool
 	 */
 	public function canPickupXp() : bool{
-		return microtime(true) - $this->xpCooldown > 0.3;
+		return microtime(true) - $this->xpCooldown > 0.5;
 	}
 
 	/**
@@ -561,6 +571,18 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
     }
 
     /**
+	 * @return SimpleTransactionQueue
+	 */
+	public function getTransactionQueue() : SimpleTransactionQueue{
+		//Is creating the transaction queue ondemand a good idea? I think only if it's destroyed afterwards. hmm...
+		if($this->transactionQueue === null){
+			//Potential for crashes here if a plugin attempts to use this, say for an NPC plugin or something...
+			$this->transactionQueue = new SimpleTransactionQueue($this);
+		}
+		return $this->transactionQueue;
+	}
+
+    /**
 	 * For Human entities which are not players, sets their properties such as nametag, skin and UUID from NBT.
 	 */
 	protected function initHumanData() : void{
@@ -646,14 +668,14 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	/**
 	 * @return int
 	 */
-	public function getAbsorption() : int{
+	public function getAbsorption() : float{
 		return $this->attributeMap->getAttribute(Attribute::ABSORPTION)->getValue();
 	}
 
 	/**
 	 * @param int $absorption
 	 */
-	public function setAbsorption(int $absorption){
+	public function setAbsorption(float $absorption){
 		$this->attributeMap->getAttribute(Attribute::ABSORPTION)->setValue($absorption);
 	}
 
@@ -941,7 +963,43 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	}
 }
 
-class HumanEntity{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class A{
 
   public static function init(){
 

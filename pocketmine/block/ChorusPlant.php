@@ -26,8 +26,11 @@ namespace pocketmine\block;
 
 use pocketmine\item\Item;
 use pocketmine\item\Tool;
+use pocketmine\level\Level;
+use pocketmine\math\Vector3;
+use pocketmine\Player;
 
-class ChorusPlant extends Crops {
+class ChorusPlant extends Transparent{
 
 	protected $id = self::CHORUS_PLANT;
 
@@ -59,6 +62,23 @@ class ChorusPlant extends Crops {
 	 */
 	public function getName() : string{
 		return "Chorus Plant";
+	}
+
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+		$this->getLevel()->setBlock($this, $this, true, true);
+	}
+
+	public function onUpdate($type){
+		if($type === Level::BLOCK_UPDATE_NORMAL){
+			$down = $this->getSide(Vector3::SIDE_DOWN)->getId();
+			if($down !== 240 and $down !== 121){
+				$this->getLevel()->useBreakOn($this);
+			}
+
+			return Level::BLOCK_UPDATE_NORMAL;
+		}
+
+		return false;
 	}
 
 	/**

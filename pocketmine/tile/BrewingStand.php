@@ -111,9 +111,7 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 
 	public function close(){
 		if(!$this->closed){
-			foreach($this->getInventory()->getViewers() as $player){
-				$player->removeWindow($this->getInventory());
-			}
+			$this->inventory->removeAllViewers();
 
 			$this->inventory = null;
 			

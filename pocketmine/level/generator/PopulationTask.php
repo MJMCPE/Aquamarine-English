@@ -68,10 +68,8 @@ class PopulationTask extends AsyncTask{
 	}
 
 	public function onRun(){
-		$time = microtime(true);
-		$time1 = time();
-		$manager = $this->getFromThreadStore("generation.level{$this->levelId}.manager");
-		$generator = $this->getFromThreadStore("generation.level{$this->levelId}.generator");
+		$manager = $this->worker->getFromThreadStore("generation.level{$this->levelId}.manager");
+		$generator = $this->worker->getFromThreadStore("generation.level{$this->levelId}.generator");
 		if(!($manager instanceof SimpleChunkManager) or !($generator instanceof Generator)){
 			$this->state = false;
 			return;
@@ -127,16 +125,13 @@ class PopulationTask extends AsyncTask{
 		}
 
 		$manager->cleanChunks();
-
-		print_r(microtime(true) - $time . "\n");
-		print_r(time() - $time1 . "\n");
 	}
 
 	public function onCompletion(Server $server){
 		$level = $server->getLevel($this->levelId);
 		if($level !== null){
 			if(!$this->state){
-				$level->registerGenerator();
+				$level->registerGeneratorToWorker($this->worker->getAsyncWorkerId());
 			}
 
 			$chunk = Chunk::fastDeserialize($this->chunk);

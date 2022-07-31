@@ -28,12 +28,18 @@ namespace pocketmine\network\mcpe\protocol;
 class CameraPacket extends DataPacket {
 
 	const NETWORK_ID = ProtocolInfo::CAMERA_PACKET;
-	public $eid;
+
+	/** @var int */
+	public $cameraUniqueId;
+	/** @var int */
+	public $playerUniqueId;
 
 	/**
 	 *
 	 */
 	public function decode(){
+		$this->cameraUniqueId = $this->getEntityId();
+		$this->playerUniqueId = $this->getEntityId();
 	}
 
 	/**
@@ -41,8 +47,8 @@ class CameraPacket extends DataPacket {
 	 */
 	public function encode(){
 		$this->reset();
-		$this->putVarInt($this->eid);
-		$this->putVarInt($this->eid);
+		$this->putEntityId($this->cameraUniqueId);
+		$this->putEntityId($this->playerUniqueId);
 	}
 
 	/**
