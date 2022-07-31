@@ -77,7 +77,7 @@ namespace pocketmine {
 	const API_VERSION = "3.0.1";
 	const CODENAME = "vk.com/aquamarine.team";
 	const GENISYS_API_VERSION = '2.0.0';
-	const CORE_VERSION = '1.0.6-private release';
+	const CORE_VERSION = '1.0.6-private pre-release';
 
 	const MIN_PHP_VERSION = "7.3.0";
 
