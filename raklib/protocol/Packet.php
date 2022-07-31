@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace raklib\protocol;
 
 use pocketmine\utils\BinaryDataException;
-use pocketmine\utils\BinaryStream;
+use pocketmine\utils\BinaryStreamFIX;
 use raklib\utils\InternetAddress;
 use function assert;
 use function count;
@@ -33,14 +33,14 @@ use pocketmine\utils\Binary;
 
 #include <rules/RakLibPacket.h>
 
-abstract class Packet extends BinaryStream{
+abstract class Packet extends BinaryStreamFIX{
 	/** @var int */
 	public static $ID = -1;
 
 	/** @var float|null */
 	public $sendTime;
 
-	public function getString(){
+	protected function getString() : string{
 		return $this->get($this->getShort());
 	}
 
@@ -66,7 +66,7 @@ abstract class Packet extends BinaryStream{
 		}
 	}
 
-	public function putString($v){
+	protected function putString(string $v) : void{
 		$this->putShort(strlen($v));
 		$this->put($v);
 	}

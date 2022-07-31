@@ -106,7 +106,6 @@ class Furnace extends Spawnable implements InventoryHolder, Container, Nameable 
 	public function close(){
 		if(!$this->closed){
 			$this->inventory->removeAllViewers(true);
-			
 			$this->inventory = null;
 			
 			parent::close();

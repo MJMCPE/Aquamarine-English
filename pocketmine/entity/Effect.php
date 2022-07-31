@@ -345,7 +345,8 @@ class Effect {
 			case Effect::SATURATION:
 				if($entity instanceof Player){
 					if($entity->getServer()->foodEnabled){
-						$entity->setFood($entity->getFood() + 1);
+						$entity->addFood($this->getEffectLevel());
+					    $entity->addSaturation($this->getEffectLevel() * 2);
 					}
 				}
 				break;

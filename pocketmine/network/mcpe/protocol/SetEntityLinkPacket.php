@@ -63,4 +63,16 @@ class SetEntityLinkPacket extends DataPacket {
 		return "SetEntityLinkPacket";
 	}
 
+	public static function create(
+		int $from,
+		int $to,
+		int $type
+	) : SetEntityLinkPacket {
+		$pk = new SetEntityLinkPacket();
+		$pk->from = $from;
+		$pk->to = $to;
+		$pk->type = $type;
+
+		return $pk;
+	}
 }

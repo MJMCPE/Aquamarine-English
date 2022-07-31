@@ -22,11 +22,11 @@
 namespace pocketmine\network\mcpe;
 
 use pocketmine\event\player\PlayerCreationEvent;
-use pocketmine\network\Network;
 use pocketmine\network\AdvancedSourceInterface;
+use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\BatchPacket;
+use pocketmine\network\Network;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\snooze\SleeperNotifier;
@@ -37,6 +37,14 @@ use raklib\server\RakLibServer;
 use raklib\server\ServerHandler;
 use raklib\server\ServerInstance;
 use raklib\utils\InternetAddress;
+use function addcslashes;
+use function base64_encode;
+use function get_class;
+use function implode;
+use function rtrim;
+use function spl_object_hash;
+use function unserialize;
+use const PTHREADS_INHERIT_CONSTANTS;
 
 class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	/**
@@ -76,13 +84,12 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 		$this->server = $server;
 
 		$this->sleeper = new SleeperNotifier();
-
 		$isEnable = (bool) $this->server->getProperty("debug.logs", false);
 		if ($isEnable !== false) {
 			$this->packetLogger = new RaklibPacketLogger(
 			    $this->server->getDataPath()."logs".DIRECTORY_SEPARATOR
 		    );
-		    $this->packetLogger->start(PTHREADS_INHERIT_NONE);
+		    $this->packetLogger->start(PTHREADS_INHERIT_CONSTANTS);
 		}else{
 			$logger = $this->server->getLogger();
 			$logger->notice("Логи пакетов выключены.");
@@ -96,6 +103,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			self::MCPE_RAKNET_PROTOCOL_VERSION,
 			$this->sleeper
 		);
+
 		$this->interface = new ServerHandler($this->rakLib, $this);
 	}
 
@@ -103,7 +111,9 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 		$this->server->getTickSleeper()->addNotifier($this->sleeper, function() : void{
 			$this->process();
 		});
+		$this->server->getLogger()->debug("Waiting for RakLib to start...");
 		$this->rakLib->start(PTHREADS_INHERIT_CONSTANTS); //HACK: MainLogger needs constants for exception logging
+		$this->server->getLogger()->debug("RakLib booted successfully");
 	}
 
 	public function setNetwork(Network $network){
@@ -113,8 +123,8 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	public function process() : void{
 		while($this->interface->handlePacket()){}
 
-		if(!$this->rakLib->isRunning() and !$this->rakLib->isShutdown()){
-			throw new \Exception("RakLib Thread crashed");
+		if(!$this->rakLib->isRunning()){
+			throw new \Exception("RakLib Thread crashed without crash information");
 		}
 	}
 

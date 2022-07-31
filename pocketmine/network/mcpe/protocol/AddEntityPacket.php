@@ -26,10 +26,12 @@ namespace pocketmine\network\mcpe\protocol;
 #ifndef COMPILE
 
 use pocketmine\entity\Attribute;
+use pocketmine\math\Vector3;
 
 #endif
 
-class AddEntityPacket extends DataPacket {
+class AddEntityPacket extends DataPacket
+{
 
 	const NETWORK_ID = ProtocolInfo::ADD_ENTITY_PACKET;
 
@@ -51,52 +53,54 @@ class AddEntityPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
-        $this->eid = $this->getEntityId();
-        $this->eid = $this->getEntityId();
-        $this->type = $this->getUnsignedVarInt();
-        $this->getVector3f($this->x, $this->y, $this->z);
-        $this->getVector3f($this->speedX, $this->speedY, $this->speedZ);
-        $this->pitch = $this->getLFloat();
-        $this->yaw = $this->getLFloat();
+	public function decode()
+	{
+		$this->eid = $this->getEntityId();
+		$this->eid = $this->getEntityId();
+		$this->type = $this->getUnsignedVarInt();
+		$this->getVector3f($this->x, $this->y, $this->z);
+		$this->getVector3f($this->speedX, $this->speedY, $this->speedZ);
+		$this->pitch = $this->getLFloat();
+		$this->yaw = $this->getLFloat();
 
-        $count = $this->getUnsignedVarInt();
-        for($i = 0; $i < $count && !$this->feof(); ++$i){
-            $name = $this->getString();
-            if(($attr = Attribute::getAttributeByName($name)) !== null){
-                $this->attributes[] = new Attribute(
-                    $attr->getId(), //todo fuck this
-                    $name,
-                    $this->getLFloat(),
-                    $this->getLFloat(),
-                    $this->getLFloat()
-                );
-            }else{
-                $this->attributes[] = [
-                    $name,
-                    $this->getLFloat(),
-                    $this->getLFloat(),
-                    $this->getLFloat()
-                ];
-            }
-        }
+		$count = $this->getUnsignedVarInt();
+		for ($i = 0; $i < $count && !$this->feof(); ++$i) {
+			$name = $this->getString();
+			if (($attr = Attribute::getAttributeByName($name)) !== null) {
+				$this->attributes[] = new Attribute(
+					$attr->getId(), //todo fuck this
+					$name,
+					$this->getLFloat(),
+					$this->getLFloat(),
+					$this->getLFloat()
+				);
+			} else {
+				$this->attributes[] = [
+					$name,
+					$this->getLFloat(),
+					$this->getLFloat(),
+					$this->getLFloat()
+				];
+			}
+		}
 
-        $this->metadata = $this->getEntityMetadata(true);
+		$this->metadata = $this->getEntityMetadata(true);
 
-        $count = $this->getUnsignedVarInt();
-        for($i = 0; $i < $count && !$this->feof(); ++$i){
-            $this->links[] = [
-                $this->getEntityId(),
-                $this->getEntityId(),
-                $this->getByte()
-            ];
-        }
+		$count = $this->getUnsignedVarInt();
+		for ($i = 0; $i < $count && !$this->feof(); ++$i) {
+			$this->links[] = [
+				$this->getEntityId(),
+				$this->getEntityId(),
+				$this->getByte()
+			];
+		}
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode()
+	{
 		$this->reset();
 		$this->putEntityId($this->eid); //EntityUniqueID - TODO: verify this
 		$this->putEntityId($this->eid);
@@ -106,7 +110,7 @@ class AddEntityPacket extends DataPacket {
 		$this->putLFloat($this->pitch);
 		$this->putLFloat($this->yaw);
 		$this->putUnsignedVarInt(count($this->attributes));
-		foreach($this->attributes as $entry){
+		foreach ($this->attributes as $entry) {
 			$this->putString($entry->getName());
 			$this->putLFloat($entry->getMinValue());
 			$this->putLFloat($entry->getValue());
@@ -114,7 +118,7 @@ class AddEntityPacket extends DataPacket {
 		}
 		$this->putEntityMetadata($this->metadata);
 		$this->putUnsignedVarInt(count($this->links));
-		foreach($this->links as $link){
+		foreach ($this->links as $link) {
 			$this->putEntityId($link[0]);
 			$this->putEntityId($link[1]);
 			$this->putByte($link[2]);
@@ -124,8 +128,34 @@ class AddEntityPacket extends DataPacket {
 	/**
 	 * @return AddEntityPacket|string
 	 */
-	public function getName(){
+	public function getName()
+	{
 		return "AddEntityPacket";
 	}
 
+	public static function create(
+		int     $eid,
+		int     $networkId,
+		Vector3 $position,
+		Vector3 $speed,
+		float   $yaw,
+		float   $pitch,
+		array   $metadata
+	) : AddEntityPacket
+	{
+		$pk = new AddEntityPacket();
+		$pk->eid = $eid;
+		$pk->type = $networkId;
+		$pk->x = $position->x;
+		$pk->y = $position->y;
+		$pk->z = $position->z;
+		$pk->speedX = $speed->x;
+		$pk->speedY = $speed->y;
+		$pk->speedZ = $speed->z;
+		$pk->yaw = $yaw;
+		$pk->pitch = $pitch;
+		$pk->metadata = $metadata;
+
+		return $pk;
+	}
 }

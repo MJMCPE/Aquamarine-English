@@ -51,8 +51,8 @@ class PlaySoundPacket extends DataPacket {
 		$this->x /= 8;
 		$this->y /= 8;
 		$this->z /= 8;
-		$this->volume = $this->getFloat();
-		$this->float = $this->getFloat();
+		$this->volume = $this->getLFloat();
+		$this->float = $this->getLFloat();
 	}
 
 	/**
@@ -62,8 +62,8 @@ class PlaySoundPacket extends DataPacket {
 		$this->reset();
 		$this->putString($this->sound);
 		$this->putBlockCoords((int) ($this->x * 8), (int) ($this->y * 8), (int) ($this->z * 8));
-		$this->putFloat($this->volume);
-		$this->putFloat($this->float);
+		$this->putLFloat($this->volume);
+		$this->putLFloat($this->float);
 	}
 
 	/**

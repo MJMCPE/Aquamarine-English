@@ -42,6 +42,9 @@ class ChunkRequestTask extends AsyncTask{
 	/** @var int */
 	protected $chunkZ;
 
+	/** @var string */
+	private $tiles;
+
 	/** @var int */
 	protected $compressionLevel;
 
@@ -49,7 +52,9 @@ class ChunkRequestTask extends AsyncTask{
 		$this->levelId = $level->getId();
 		$this->compressionLevel = $level->getServer()->networkCompressionLevel;
 
-		$this->chunk = $chunk->networkSerialize();
+		$this->tiles = $chunk->networkSerializeTiles();
+
+		$this->chunk = $chunk->networkSerialize($this->tiles);
 		$this->chunkX = $chunkX;
 		$this->chunkZ = $chunkZ;
 	}

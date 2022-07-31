@@ -23,12 +23,9 @@ namespace pocketmine\scheduler;
 
 use pocketmine\utils\Utils;
 
-/**
- * WARNING! Tasks created by plugins MUST extend PluginTask
- */
 abstract class Task{
 
-	/** @var TaskHandler */
+	/** @var TaskHandler|null */
 	private $taskHandler = null;
 
 	/**

@@ -209,4 +209,28 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 			}
 		}
 	}
+
+	public function getBoolean(string $name) : bool {
+		return isset($this->{$name}) && $this->{$name} instanceof ByteTag && $this->{$name}->value;
+	}
+
+	public function getInt(string $name) : ?int {
+		return isset($this->{$name}) && $this->{$name} instanceof IntTag ? $this->{$name}->value : null;
+	}
+
+	public function getFloat(string $name) :?float {
+		return isset($this->{$name}) && $this->{$name} instanceof FloatTag ? $this->{$name}->value : null;
+	}
+
+	public function putBoolean(string $name, bool $value) : void{
+		$this->{$name} = new ByteTag($name, $value ? 1 : 0);
+	}
+
+	public function putInt(string $name, int $value) : void {
+		$this->{$name} = new IntTag($name, $value);
+	}
+
+	public function putFloat(string $name, float $value) : void {
+		$this->{$name} = new FloatTag($name, $value);
+	}
 }

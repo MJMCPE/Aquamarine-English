@@ -25,8 +25,9 @@
 
 namespace pocketmine\network;
 
-use InvalidArgumentException;
 use InvalidStateException;
+use pocketmine\event\server\NetworkInterfaceRegisterEvent;
+use pocketmine\event\server\NetworkInterfaceUnregisterEvent;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\network\mcpe\protocol\AddHangingEntityPacket;
 use pocketmine\network\mcpe\protocol\AddItemEntityPacket;
@@ -39,8 +40,9 @@ use pocketmine\network\mcpe\protocol\AvailableCommandsPacket;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\BlockEntityDataPacket;
 use pocketmine\network\mcpe\protocol\BlockEventPacket;
-use pocketmine\network\mcpe\protocol\BossEventPacket;
 use pocketmine\network\mcpe\protocol\BlockPickRequestPacket;
+use pocketmine\network\mcpe\protocol\BossEventPacket;
+use pocketmine\network\mcpe\protocol\CameraPacket;
 use pocketmine\network\mcpe\protocol\ChangeDimensionPacket;
 use pocketmine\network\mcpe\protocol\ChunkRadiusUpdatedPacket;
 use pocketmine\network\mcpe\protocol\ClientboundMapItemDataPacket;
@@ -54,15 +56,14 @@ use pocketmine\network\mcpe\protocol\ContainerSetDataPacket;
 use pocketmine\network\mcpe\protocol\ContainerSetSlotPacket;
 use pocketmine\network\mcpe\protocol\CraftingDataPacket;
 use pocketmine\network\mcpe\protocol\CraftingEventPacket;
-use pocketmine\network\mcpe\protocol\CameraPacket;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\DisconnectPacket;
 use pocketmine\network\mcpe\protocol\DropItemPacket;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
+use pocketmine\network\mcpe\protocol\EntityFallPacket;
 use pocketmine\network\mcpe\protocol\ExplodePacket;
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\network\mcpe\protocol\HurtArmorPacket;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\InteractPacket;
 use pocketmine\network\mcpe\protocol\InventoryActionPacket;
 use pocketmine\network\mcpe\protocol\ItemFrameDropItemPacket;
@@ -71,16 +72,16 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\LoginPacket;
 use pocketmine\network\mcpe\protocol\MapInfoRequestPacket;
 use pocketmine\network\mcpe\protocol\MobArmorEquipmentPacket;
-use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\network\mcpe\protocol\MobEffectPacket;
+use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\network\mcpe\protocol\MoveEntityPacket;
 use pocketmine\network\mcpe\protocol\MovePlayerPacket;
-use pocketmine\network\mcpe\protocol\PlaySoundPacket;
-use pocketmine\network\mcpe\protocol\PlayStatusPacket;
 use pocketmine\network\mcpe\protocol\PlayerActionPacket;
-use pocketmine\network\mcpe\protocol\EntityFallPacket;
 use pocketmine\network\mcpe\protocol\PlayerInputPacket;
 use pocketmine\network\mcpe\protocol\PlayerListPacket;
+use pocketmine\network\mcpe\protocol\PlaySoundPacket;
+use pocketmine\network\mcpe\protocol\PlayStatusPacket;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\RemoveBlockPacket;
 use pocketmine\network\mcpe\protocol\RemoveEntityPacket;
 use pocketmine\network\mcpe\protocol\ReplaceItemInSlotPacket;
@@ -89,10 +90,11 @@ use pocketmine\network\mcpe\protocol\ResourcePackChunkDataPacket;
 use pocketmine\network\mcpe\protocol\ResourcePackChunkRequestPacket;
 use pocketmine\network\mcpe\protocol\ResourcePackClientResponsePacket;
 use pocketmine\network\mcpe\protocol\ResourcePackDataInfoPacket;
-use pocketmine\network\mcpe\protocol\ResourcePackStackPacket;
 use pocketmine\network\mcpe\protocol\ResourcePacksInfoPacket;
+use pocketmine\network\mcpe\protocol\ResourcePackStackPacket;
 use pocketmine\network\mcpe\protocol\RespawnPacket;
 use pocketmine\network\mcpe\protocol\RiderJumpPacket;
+use pocketmine\network\mcpe\protocol\ServerToClientHandshakePacket;
 use pocketmine\network\mcpe\protocol\SetCommandsEnabledPacket;
 use pocketmine\network\mcpe\protocol\SetDifficultyPacket;
 use pocketmine\network\mcpe\protocol\SetEntityDataPacket;
@@ -103,7 +105,6 @@ use pocketmine\network\mcpe\protocol\SetPlayerGameTypePacket;
 use pocketmine\network\mcpe\protocol\SetSpawnPositionPacket;
 use pocketmine\network\mcpe\protocol\SetTimePacket;
 use pocketmine\network\mcpe\protocol\SetTitlePacket;
-use pocketmine\network\mcpe\protocol\ServerToClientHandshakePacket;
 use pocketmine\network\mcpe\protocol\ShowCreditsPacket;
 use pocketmine\network\mcpe\protocol\SpawnExperienceOrbPacket;
 use pocketmine\network\mcpe\protocol\StartGamePacket;
@@ -113,16 +114,18 @@ use pocketmine\network\mcpe\protocol\TextPacket;
 use pocketmine\network\mcpe\protocol\TransferPacket;
 use pocketmine\network\mcpe\protocol\UpdateAttributesPacket;
 use pocketmine\network\mcpe\protocol\UpdateBlockPacket;
+use pocketmine\network\mcpe\protocol\UpdateEquipPacket;
 use pocketmine\network\mcpe\protocol\UpdateTradePacket;
 use pocketmine\network\mcpe\protocol\UseItemPacket;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\utils\BinaryStream;
-use pocketmine\utils\MainLogger;
 use SplFixedArray;
-use Throwable;
 use UnexpectedValueException;
 use function spl_object_hash;
+use function strlen;
+use function substr;
+use function zlib_decode;
 
 class Network {
 
@@ -144,6 +147,14 @@ class Network {
 	private $download = 0;
 
 	private $name;
+
+	/** @var int */
+	public $packetLimit = 750;
+
+	/** @var int[] string (address) => int (unblock time) */
+	public $block = [];
+	/** @var int[] string (address) => int (number of packets) */
+	public $ipSec = [];
 
 	/**
 	 * Network constructor.
@@ -209,21 +220,24 @@ class Network {
 	 * @param SourceInterface $interface
 	 */
 	public function registerInterface(SourceInterface $interface){
-		$interface->start();
-		$this->interfaces[$hash = spl_object_hash($interface)] = $interface;
-		if($interface instanceof AdvancedSourceInterface){
-			$this->advancedInterfaces[$hash] = $interface;
-			$interface->setNetwork($this);
+		$this->server->getPluginManager()->callEvent($ev = new NetworkInterfaceRegisterEvent($interface));
+		if(!$ev->isCancelled()){
+			$interface->start();
+			$this->interfaces[$hash = spl_object_hash($interface)] = $interface;
+			if($interface instanceof AdvancedSourceInterface){
+				$this->advancedInterfaces[$hash] = $interface;
+				$interface->setNetwork($this);
+			}
+			$interface->setName($this->name);
 		}
-		$interface->setName($this->name);
 	}
 
 	/**
 	 * @param SourceInterface $interface
 	 */
 	public function unregisterInterface(SourceInterface $interface){
-		unset($this->interfaces[$hash = spl_object_hash($interface)],
-			$this->advancedInterfaces[$hash]);
+		$this->server->getPluginManager()->callEvent(new NetworkInterfaceUnregisterEvent($interface));
+		unset($this->interfaces[$hash = spl_object_hash($interface)], $this->advancedInterfaces[$hash]);
 	}
 
 	/**
@@ -263,9 +277,6 @@ class Network {
 		return $this->server;
 	}
 
-	/** @var int[] */
-	private $packetsFloodFilter;
-
 	/**
 	 * @param BatchPacket $packet
 	 * @param Player      $player
@@ -289,8 +300,6 @@ class Network {
 
 		$count = 0;
 
-		$packetsCounter = [];
-		$isFiltered = false;
 		while(!$stream->feof()){
 			if($count++ >= 500){
 				throw new UnexpectedValueException("Too many packets in a single batch");
@@ -302,11 +311,6 @@ class Network {
 				    throw new UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
 			    }
 
-			    @$packetsCounter[$pk::NETWORK_ID]++;
-			    if(@$packetsCounter[$pk::NETWORK_ID] > 300){ //TODO: говнокод
-				    $isFiltered = true;
-				}
-
 				$pk->setBuffer($buf, 1);
 
 				$pk->decode();
@@ -316,17 +320,6 @@ class Network {
 		        }
 			    $player->handleDataPacket($pk);
 			}
-		}
-
-		if($isFiltered){
-			if (@$this->packetsFloodFilter[$player->getAddress()] < 15){
-				@$this->packetsFloodFilter[$player->getAddress()]++;
-			}else{
-				unset($this->packetsFloodFilter[$player->getAddress()]);
-				$this->blockAddress($player->getAddress(), 150);
-			}
-		}else{
-			unset($this->packetsFloodFilter[$player->getAddress()]);
 		}
 	}
 
@@ -363,6 +356,16 @@ class Network {
 	 * @param int    $timeout
 	 */
 	public function blockAddress($address, $timeout = 300){
+		$final = time() + $timeout;
+		if(!isset($this->block[$address]) or $timeout === -1){
+			if($timeout === -1){
+				$final = PHP_INT_MAX;
+			}
+			$this->block[$address] = $final;
+		}elseif($this->block[$address] < $final){
+			$this->block[$address] = $final;
+		}
+
 		foreach($this->advancedInterfaces as $interface){
 			$interface->blockAddress($address, $timeout);
 		}
@@ -377,11 +380,36 @@ class Network {
 		foreach($this->advancedInterfaces as $interface){
 			$interface->unblockAddress($address);
 		}
+
+		unset($this->block[$address]);
+	}
+
+	/**
+	 * Is the IP address blocked from the main interface
+	 *
+	 * @param string $address
+	 */
+	public function isBlockedAddress($address){
+		if (isset($this->block[$address])) {
+			return true;
+		}else{
+			return false;
+		}
+	}
+
+	/**
+	 * Sets the total package limit for each player
+	 *
+	 * @param int $limit
+	 */
+	public function setPacketLimit(int $limit){
+		$this->packetLimit = $limit;
 	}
 
 	private function registerPackets(){
 		$this->packetPool = new SplFixedArray(256);
 
+		$this->registerPacket(ProtocolInfo::UPDATE_EQUIP_PACKET, UpdateEquipPacket::class);
 		$this->registerPacket(ProtocolInfo::ADD_ENTITY_PACKET, AddEntityPacket::class);
 		$this->registerPacket(ProtocolInfo::ADD_HANGING_ENTITY_PACKET, AddHangingEntityPacket::class);
 		$this->registerPacket(ProtocolInfo::ADD_ITEM_ENTITY_PACKET, AddItemEntityPacket::class);

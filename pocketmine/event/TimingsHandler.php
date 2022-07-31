@@ -21,43 +21,22 @@
 
 namespace pocketmine\event;
 
-use pocketmine\command\defaults\TimingsCommand;
 use pocketmine\entity\Living;
-use pocketmine\plugin\PluginManager;
 use pocketmine\Server;
 
 class TimingsHandler {
 
 	/** @var TimingsHandler[] */
 	private static $HANDLERS = [];
-
-	private $name;
-	/** @var TimingsHandler */
-	private $parent = null;
-
-	private $count = 0;
-	private $curCount = 0;
-	private $start = 0;
-	private $timingDepth = 0;
-	private $totalTime = 0;
-	private $curTickTotal = 0;
-	private $violations = 0;
+	/** @var bool */
+	private static $enabled = false;
+	/** @var float */
+	private static $timingStart = 0;
 
 	/**
-	 * @param string         $name
-	 * @param TimingsHandler $parent
-	 */
-	public function __construct($name, TimingsHandler $parent = null){
-		$this->name = $name;
-		if($parent !== null){
-			$this->parent = $parent;
-		}
-
-		self::$HANDLERS[spl_object_hash($this)] = $this;
-	}
-
-	/**
-	 * @param $fp
+	 * @param resource $fp
+	 *
+	 * @return void
 	 */
 	public static function printTimings($fp){
 		fwrite($fp, "Minecraft" . PHP_EOL);
@@ -90,26 +69,42 @@ class TimingsHandler {
 
 		fwrite($fp, "# Entities " . $entities . PHP_EOL);
 		fwrite($fp, "# LivingEntities " . $livingEntities . PHP_EOL);
+
+		$sampleTime = microtime(true) - self::$timingStart;
+		fwrite($fp, "Sample time " . round($sampleTime * 1000000000) . " (" . $sampleTime . "s)" . PHP_EOL);
+	}
+
+	public static function isEnabled() : bool{
+		return self::$enabled;
+	}
+
+	public static function setEnabled(bool $enable = true) : void{
+		self::$enabled = $enable;
+		self::reload();
+	}
+
+	public static function getStartTime() : float{
+		return self::$timingStart;
 	}
 
 	public static function reload(){
-		if(Server::getInstance()->getPluginManager()->useTimings()){
+		if(self::$enabled){
 			foreach(self::$HANDLERS as $timings){
 				$timings->reset();
 			}
-			TimingsCommand::$timingStart = microtime(true);
+			self::$timingStart = microtime(true);
 		}
 	}
 
 	/**
-	 * @param bool $measure
+	 * @return void
 	 */
-	public static function tick($measure = true){
-		if(PluginManager::$useTimings){
+	public static function tick(bool $measure = true){
+		if(self::$enabled){
 			if($measure){
 				foreach(self::$HANDLERS as $timings){
 					if($timings->curTickTotal > 0.05){
-						$timings->violations += round($timings->curTickTotal / 0.05);
+						$timings->violations += (int) round($timings->curTickTotal / 0.05);
 					}
 					$timings->curTickTotal = 0;
 					$timings->curCount = 0;
@@ -128,30 +123,77 @@ class TimingsHandler {
 		}
 	}
 
+	/** @var string */
+	private $name;
+	/** @var TimingsHandler|null */
+	private $parent = null;
+
+	/** @var int */
+	private $count = 0;
+	/** @var int */
+	private $curCount = 0;
+	/** @var float */
+	private $start = 0;
+	/** @var int */
+	private $timingDepth = 0;
+	/** @var float */
+	private $totalTime = 0;
+	/** @var float */
+	private $curTickTotal = 0;
+	/** @var int */
+	private $violations = 0;
+
+	/**
+	 * @param string         $name
+	 * @param TimingsHandler $parent
+	 */
+	public function __construct($name, TimingsHandler $parent = null){
+		$this->name = $name;
+		$this->parent = $parent;
+
+		self::$HANDLERS[spl_object_hash($this)] = $this;
+	}
+
 	public function startTiming(){
-		if(PluginManager::$useTimings and ++$this->timingDepth === 1){
-			$this->start = microtime(true);
-			if($this->parent !== null and ++$this->parent->timingDepth === 1){
-				$this->parent->start = $this->start;
+		if(self::$enabled){
+			$this->internalStartTiming(microtime(true));
+		}
+	}
+
+	private function internalStartTiming(float $now) : void{
+		if(++$this->timingDepth === 1){
+			$this->start = $now;
+			if($this->parent !== null){
+				$this->parent->internalStartTiming($now);
 			}
 		}
 	}
 
 	public function stopTiming(){
-		if(PluginManager::$useTimings){
-			if(--$this->timingDepth !== 0 or $this->start === 0){
-				return;
-			}
+		if(self::$enabled){
+			$this->internalStopTiming(microtime(true));
+		}
+	}
 
-			$diff = microtime(true) - $this->start;
-			$this->totalTime += $diff;
-			$this->curTickTotal += $diff;
-			++$this->curCount;
-			++$this->count;
-			$this->start = 0;
-			if($this->parent !== null){
-				$this->parent->stopTiming();
-			}
+	private function internalStopTiming(float $now) : void{
+		if($this->timingDepth === 0){
+			//TODO: it would be nice to bail here, but since we'd have to track timing depth across resets
+			//and enable/disable, it would have a performance impact. Therefore, considering the limited
+			//usefulness of bailing here anyway, we don't currently bother.
+			return;
+		}
+		if(--$this->timingDepth !== 0 or $this->start == 0){
+			return;
+		}
+
+		$diff = $now - $this->start;
+		$this->totalTime += $diff;
+		$this->curTickTotal += $diff;
+		++$this->curCount;
+		++$this->count;
+		$this->start = 0;
+		if($this->parent !== null){
+			$this->parent->internalStopTiming($now);
 		}
 	}
 
@@ -168,5 +210,4 @@ class TimingsHandler {
 	public function remove(){
 		unset(self::$HANDLERS[spl_object_hash($this)]);
 	}
-
 }

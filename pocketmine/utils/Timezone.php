@@ -23,65 +23,95 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
+use function abs;
+use function date_default_timezone_set;
+use function date_parse;
+use function exec;
+use function file_get_contents;
+use function implode;
+use function ini_get;
+use function ini_set;
+use function is_array;
+use function is_string;
+use function json_decode;
+use function parse_ini_file;
+use function preg_match;
+use function readlink;
+use function str_replace;
+use function strpos;
+use function substr;
+use function timezone_abbreviations_list;
+use function timezone_name_from_abbr;
+use function trim;
+
 abstract class Timezone{
 
 	public static function get() : string{
-		return ini_get('date.timezone');
+		$tz = ini_get('date.timezone');
+		if($tz === false){
+			throw new AssumptionFailedError('date.timezone INI entry should always exist');
+		}
+		return $tz;
 	}
 
+	/**
+	 * @return string[]
+	 */
 	public static function init() : array{
 		$messages = [];
-		do{
-			$timezone = ini_get("date.timezone");
-			if($timezone !== ""){
-				/*
-				 * This is here so that people don't come to us complaining and fill up the issue tracker when they put
-				 * an incorrect timezone abbreviation in php.ini apparently.
-				 */
-				if(strpos($timezone, "/") === false){
-					$default_timezone = timezone_name_from_abbr($timezone);
-					if($default_timezone !== false){
-						ini_set("date.timezone", $default_timezone);
-						date_default_timezone_set($default_timezone);
-						break;
-					}else{
-						//Bad php.ini value, try another method to detect timezone
-						$messages[] = "Timezone \"$timezone\" could not be parsed as a valid timezone from php.ini, falling back to auto-detection";
-					}
-				}else{
-					date_default_timezone_set($timezone);
-					break;
+		$timezone = self::get();
+		if($timezone !== ""){
+			/*
+			 * This is here so that people don't come to us complaining and fill up the issue tracker when they put
+			 * an incorrect timezone abbreviation in php.ini apparently.
+			 */
+			if(strpos($timezone, "/") === false){
+				$default_timezone = timezone_name_from_abbr($timezone);
+				if($default_timezone !== false){
+					ini_set("date.timezone", $default_timezone);
+					date_default_timezone_set($default_timezone);
+					return $messages;
 				}
+				//Bad php.ini value, try another method to detect timezone
+				$messages[] = "Timezone \"$timezone\" could not be parsed as a valid timezone from php.ini, falling back to auto-detection";
+			}else{
+				date_default_timezone_set($timezone);
+				return $messages;
 			}
+		}
 
-			if(($timezone = self::detectSystemTimezone()) and date_default_timezone_set($timezone)){
-				//Success! Timezone has already been set and validated in the if statement.
-				//This here is just for redundancy just in case some program wants to read timezone data from the ini.
-				ini_set("date.timezone", $timezone);
-				break;
-			}
+		if(($timezone = self::detectSystemTimezone()) !== false and date_default_timezone_set($timezone)){
+			//Success! Timezone has already been set and validated in the if statement.
+			//This here is just for redundancy just in case some program wants to read timezone data from the ini.
+			ini_set("date.timezone", $timezone);
+			return $messages;
+		}
 
-			if(($response = Internet::getURL("http://ip-api.com/json")) !== false //If system timezone detection fails or timezone is an invalid value.
-				and $ip_geolocation_data = json_decode($response, true)
-				and $ip_geolocation_data['status'] !== 'fail'
-				and date_default_timezone_set($ip_geolocation_data['timezone'])
-			){
-				//Again, for redundancy.
-				ini_set("date.timezone", $ip_geolocation_data['timezone']);
-				break;
-			}
+		if(($response = Internet::getURL("http://ip-api.com/json")) !== false //If system timezone detection fails or timezone is an invalid value.
+			and is_array($ip_geolocation_data = json_decode($response, true))
+			and isset($ip_geolocation_data['status'])
+			and $ip_geolocation_data['status'] !== 'fail'
+			and is_string($ip_geolocation_data['timezone'])
+			and date_default_timezone_set($ip_geolocation_data['timezone'])
+		){
+			//Again, for redundancy.
+			ini_set("date.timezone", $ip_geolocation_data['timezone']);
+			return $messages;
+		}
 
-			ini_set("date.timezone", "UTC");
-			date_default_timezone_set("UTC");
-			$messages[] = "Timezone could not be automatically determined or was set to an invalid value. An incorrect timezone will result in incorrect timestamps on console logs. It has been set to \"UTC\" by default. You can change it on the php.ini file.";
-		}while(false);
+		ini_set("date.timezone", "UTC");
+		date_default_timezone_set("UTC");
+		$messages[] = "Timezone could not be automatically determined or was set to an invalid value. An incorrect timezone will result in incorrect timestamps on console logs. It has been set to \"UTC\" by default. You can change it on the php.ini file.";
 
 		return $messages;
 	}
 
+	/**
+	 * @return string|false
+	 */
 	public static function detectSystemTimezone(){
 		switch(Utils::getOS()){
-			case 'win':
+			case Utils::OS_WINDOWS:
 				$regex = '/(UTC)(\+*\-*\d*\d*\:*\d*\d*)/';
 
 				/*
@@ -116,21 +146,17 @@ abstract class Timezone{
 				}
 
 				return self::parseOffset($offset);
-			case 'linux':
+			case Utils::OS_LINUX:
 				// Ubuntu / Debian.
-				if(file_exists('/etc/timezone')){
-					$data = file_get_contents('/etc/timezone');
-					if($data){
-						return trim($data);
-					}
+				$data = @file_get_contents('/etc/timezone');
+				if($data !== false){
+					return trim($data);
 				}
 
 				// RHEL / CentOS
-				if(file_exists('/etc/sysconfig/clock')){
-					$data = parse_ini_file('/etc/sysconfig/clock');
-					if(!empty($data['ZONE'])){
-						return trim($data['ZONE']);
-					}
+				$data = @parse_ini_file('/etc/sysconfig/clock');
+				if($data !== false and isset($data['ZONE']) and is_string($data['ZONE'])){
+					return trim($data['ZONE']);
 				}
 
 				//Portable method for incompatible linux distributions.
@@ -142,13 +168,11 @@ abstract class Timezone{
 				}
 
 				return self::parseOffset($offset);
-			case 'mac':
-				if(is_link('/etc/localtime')){
-					$filename = readlink('/etc/localtime');
-					if(strpos($filename, '/usr/share/zoneinfo/') === 0){
-						$timezone = substr($filename, 20);
-						return trim($timezone);
-					}
+			case Utils::OS_MACOS:
+				$filename = @readlink('/etc/localtime');
+				if($filename !== false and strpos($filename, '/usr/share/zoneinfo/') === 0){
+					$timezone = substr($filename, 20);
+					return trim($timezone);
 				}
 
 				return false;
@@ -161,7 +185,7 @@ abstract class Timezone{
 	/**
 	 * @param string $offset In the format of +09:00, +02:00, -04:00 etc.
 	 *
-	 * @return string|bool
+	 * @return string|false
 	 */
 	private static function parseOffset($offset){
 		//Make signed offsets unsigned for date_parse

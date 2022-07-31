@@ -25,6 +25,7 @@ use pocketmine\block\Hopper as HopperBlock;
 use pocketmine\entity\Item as DroppedItem;
 use pocketmine\inventory\HopperInventory;
 use pocketmine\inventory\InventoryHolder;
+use pocketmine\inventory\ShulkerBoxInventory;
 use pocketmine\item\Item;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
@@ -73,10 +74,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 
 	public function close(){
 		if($this->closed === false){
-			foreach($this->getInventory()->getViewers() as $player){
-				$player->removeWindow($this->getInventory());
-			}
-
+			$this->inventory->removeAllViewers(true);
 			$this->inventory = null;
 			
 			parent::close();
@@ -126,13 +124,13 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 				continue;
 			}
 			if($item->getCount() < 1){
-				$entity->kill();
+				$entity->close();
 				continue;
 			}
 
 			if($this->inventory->canAddItem($item)){
 				$this->inventory->addItem($item);
-				$entity->kill();
+				$entity->close();
 			}
 		}
 
@@ -150,6 +148,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 			if($this->inventory->canAddItem($item)){
 				$this->inventory->addItem($item);
 				$inventory->removeItem($item);
+				$source->getInventory()->getHolder()->saveNBT();
 				$this->resetCooldownTicks();
 				if($source instanceof Hopper){
 					$source->resetCooldownTicks();
@@ -171,9 +170,14 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
                     $targetItem = clone $item;
 					$targetItem->setCount(1);
 
+					if($item->getId() === 218 and $inv instanceof ShulkerBoxInventory) {
+						return;
+					}
+
 					if($inv->canAddItem($targetItem)){
                         $this->inventory->removeItem($targetItem);
 						$inv->addItem($targetItem);
+						$target->getInventory()->getHolder()->saveNBT();
 						$this->resetCooldownTicks();
 						if($target instanceof Hopper){
 							$target->resetCooldownTicks();

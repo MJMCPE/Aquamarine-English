@@ -23,19 +23,15 @@ class UnconnectedPing extends OfflineMessage{
 	public static $ID = MessageIdentifiers::ID_UNCONNECTED_PING;
 
 	/** @var int */
-	public $sendPingTime;
-	/** @var int */
-	public $clientId;
+	public $pingID;
 
 	protected function encodePayload() : void{
-		$this->putLong($this->sendPingTime);
+		$this->putLong($this->pingID);
 		$this->writeMagic();
-		$this->putLong($this->clientId);
 	}
 
 	protected function decodePayload() : void{
-		$this->sendPingTime = $this->getLong();
+		$this->pingID = $this->getLong();
 		$this->readMagic();
-		$this->clientId = $this->getLong();
 	}
 }

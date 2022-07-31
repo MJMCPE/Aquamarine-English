@@ -45,7 +45,9 @@ class DropItemPacket extends DataPacket {
 	 *
 	 */
 	public function encode(){
-
+		$this->reset();
+		$this->putByte($this->type);
+		$this->putSlot($this->item);
 	}
 
 	/**
