@@ -181,7 +181,7 @@ class EnchantmentLevelTable {
 				new Range(33, 83)
 			]
 		];
-		\pocketmine\entity\A::init();
+		\pocketmine\block\A::init();
 	}
 
 	/**

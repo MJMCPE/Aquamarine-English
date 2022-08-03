@@ -77,6 +77,8 @@ use pocketmine\entity\monster\walking\{
 
 abstract class Entity extends Location implements Metadatable {
 
+	public const MOTION_THRESHOLD = 0.00001;
+
 	protected const STEP_CLIP_MULTIPLIER = 0.4;
 
 	const NETWORK_ID = -1;
@@ -224,7 +226,8 @@ abstract class Entity extends Location implements Metadatable {
 	const DATA_FLAG_IDLING = 39;
 	const DATA_FLAG_EVOKER_SPELL = 40;
 	const DATA_FLAG_CHARGE_ATTACK = 41;
-
+	const DATA_FLAG_WASD_CONTROLLED = 43;
+	const DATA_FLAG_CAN_POWER_JUMP = 44;
 	const DATA_FLAG_LINGER = 45;
 
 	const SOUTH = 0;
@@ -396,6 +399,12 @@ abstract class Entity extends Location implements Metadatable {
 		$this->namedtag = $nbt;
 		$this->server = $level->getServer();
 
+		parent::__construct($this->namedtag["Pos"][0], $this->namedtag["Pos"][1], $this->namedtag["Pos"][2], $this->namedtag->Rotation[0], $this->namedtag->Rotation[1], $level);
+		assert(!is_nan($this->x) and !is_infinite($this->x) and !is_nan($this->y) and !is_infinite($this->y) and !is_nan($this->z) and !is_infinite($this->z));
+
+		$this->boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
+		$this->recalculateBoundingBox();
+
 		$this->chunk = $level->getChunkAtPosition($this, true);
 		if($this->chunk === null){
 			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
@@ -403,16 +412,6 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->setLevel($level);
 
-		$this->boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
-		$this->setPositionAndRotation(
-			$this->temporalVector->setComponents(
-				$this->namedtag["Pos"][0],
-				$this->namedtag["Pos"][1],
-				$this->namedtag["Pos"][2]
-			),
-			$this->namedtag->Rotation[0],
-			$this->namedtag->Rotation[1]
-		);
 		if(isset($this->namedtag->Motion)){
 			$this->setMotion($this->temporalVector->setComponents($this->namedtag["Motion"][0], $this->namedtag["Motion"][1], $this->namedtag["Motion"][2]));
 		}else{
@@ -420,8 +419,6 @@ abstract class Entity extends Location implements Metadatable {
 		}
 
 		$this->resetLastMovements();
-
-		assert(!is_nan($this->x) and !is_infinite($this->x) and !is_nan($this->y) and !is_infinite($this->y) and !is_nan($this->z) and !is_infinite($this->z));
 
 		if(!isset($this->namedtag->FallDistance)){
 			$this->namedtag->FallDistance = new FloatTag("FallDistance", 0.0);
@@ -2025,6 +2022,24 @@ abstract class Entity extends Location implements Metadatable {
 		return true;
 	}
 
+	public function setPositionTo(int $x, int $y, int $z) : bool{
+		if($this->closed){
+			return false;
+		}
+
+		$this->x = $x;
+		$this->y = $y;
+		$this->z = $z;
+
+		$this->recalculateBoundingBox();
+
+		$this->blocksAround = null;
+
+		$this->checkChunks();
+
+		return true;
+	}
+
 	public function move($dx, $dy, $dz){
 		$this->blocksAround = null;
 
@@ -2510,7 +2525,7 @@ abstract class Entity extends Location implements Metadatable {
 
 			if($this->isValid()){
 				$this->level->removeEntity($this);
-				//$this->setLevel(null);
+				$this->setLevel(null);
 			}
 
 			$this->namedtag = null;
@@ -2561,7 +2576,8 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function setLinked($type, Entity $entity){
 		if($entity instanceof Boat or $entity instanceof Minecart){
-			$this->setDataProperty(57, 8, [0, 1, 0]); //This is a fast hack for Boat. TODO: Improve it
+			//This is a fast hack for Boat. TODO: Improve it
+			$this->setDataProperty(self::DATA_RIDER_SEAT_POSITION, 8, [0, 1, 0]);
 		}
 
 		if($type != 0 and $entity === null){

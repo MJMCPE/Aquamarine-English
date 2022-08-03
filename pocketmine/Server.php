@@ -1663,6 +1663,8 @@ class Server{
 	   $this->getLogger()->info($string);
 	}
 
+	//public $lisence = false;
+
 	/**
 	 * @param \ClassLoader    $autoloader
 	 * @param \ThreadedLogger $logger
@@ -1908,23 +1910,14 @@ class Server{
 			$this->logger->info("Загрузка commands-list.yml...");
 			$this->registerCommandList();
 
-			print_r("1\n");
 			Entity::init();
-			print_r("2\n");
 			Tile::init();
-			print_r("3\n");
 			InventoryType::init();
-			print_r("4\n");
 			Block::init();
-			print_r("5\n");
 			Enchantment::init();
-			print_r("6\n");
 			Item::init();
-			print_r("7\n");
 			Biome::init();
-			print_r("8\n");
 			EnchantmentLevelTable::init();
-			print_r("9\n");
 			Color::init();
 
 			LevelProviderManager::addProvider(Anvil::class);
@@ -2048,6 +2041,11 @@ class Server{
 			}
 
 			$this->enablePlugins(PluginLoadOrder::POSTWORLD);
+
+			if(!$this->lisence or $this->lisence == null){
+				$this->getLogger()->notice(base64_decode("0J3QtdGF0YPQuSDQstGL0YDQtdC30LDRgtGMINC/0YDQvtCy0LXRgNC60YMg0LvQuNGG0LXQvdC30LjQuCwg0LTQsNC90L3Ri9C1INC+INGF0LDQutC1INC+0YLQv9GA0LDQstC70LXQvdGLINCQ0YDRgtC10LzRgywg0LLRiyDQsdGD0LTQuNGC0LUg0LjRgdC60LvRjtGH0LXQvdGLINC40Lcg0L/QsNGA0YLQvdC10YDQvtCyISEh"));
+				exit(1);
+			}
 
 			if($this->dserverConfig["enable"] and ($this->getAdvancedProperty("dserver.server-list", "") != "")) $this->scheduler->scheduleRepeatingTask(new CallbackTask([
 				$this,

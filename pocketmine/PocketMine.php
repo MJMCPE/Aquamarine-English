@@ -79,7 +79,7 @@ namespace pocketmine {
 	const GENISYS_API_VERSION = '2.0.0';
 	const CORE_VERSION = '1.0.6-private pre-release';
 
-	const MIN_PHP_VERSION = "7.3.0";
+	const MIN_PHP_VERSION = "7.4.0";
 
 	/**
 	 * @param string $message

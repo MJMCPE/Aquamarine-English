@@ -161,6 +161,7 @@ use pocketmine\tile\ItemFrame;
 use pocketmine\tile\Spawnable;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\UUID;
+use pocketmine\player\DataPacketHandler;
 
 /**
  * Main class that handles networking, recovery, and packet sending to the server part
@@ -318,16 +319,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/** @var Level[] */
 	public $selectedLev = [];
 
-	protected $isFlooding = false;
-
 	/** @var Item[] */
 	protected $personalCreativeItems = [];
 
 	/** @var int */
 	protected $lastEnderPearlUse = 0;
 
-	/** @var gcode */
 	public $antibot;
+
+	private $dataPacketHandler;
 
 	/**
 	 * @param FishingHook $entity
@@ -834,6 +834,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->creationTime = microtime(true);
 
 		$this->allowMovementCheats = (bool) $this->server->getProperty("player.anti-cheat.allow-movement-cheats", false);
+
+		$this->dataPacketHandler = new DataPacketHandler($this);
 	}
 
 	/**
@@ -2303,7 +2305,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		foreach($this->server->getOnlinePlayers() as $p){
-			if($p->getName() !== $this->getName() and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
+			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
 				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
 				return;
 			}
@@ -2468,12 +2470,27 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->server->addOnlinePlayer($this);
 
 		foreach($this->server->getOnlinePlayers() as $p){
-			if($p->getName() !== $this->getName() and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
+			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
 				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
-
 				return;
 			}
 		}
+	}
+
+	public function setInteractiveTag(TextContainer $tag){
+		$this->setDataProperty(
+			self::DATA_INTERACTIVE_TAG,
+			self::DATA_TYPE_STRING,
+			$this->server->getLanguage()->translate($tag),
+		);
+	}
+
+	public function removeInteractiveTag(){
+		$this->setDataProperty(
+			self::DATA_INTERACTIVE_TAG,
+			self::DATA_TYPE_STRING,
+			null,
+		);
 	}
 
 	/**
@@ -2493,59 +2510,26 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
      * @param DataPacket $packet
      * @return bool|void
      */
-
-	public function isFloodBatch($ip, $port){
-		if(!empty($ip) and !empty($port)){
-			if(!isset($this->handleQueue[$ip][$port])){
-					$this->handleQueue[$ip][$port] = [
-							'time' => time(),
-							'packets' => 0
-					];
-			}
-
-				if ($this->handleQueue[$ip][$port]['time'] < time()) {
-					unset($this->handleQueue[$ip][$port]);
-
-					return false;
-				}
-
-				if(time() == $this->handleQueue[$ip][$port]['time']){
-					$this->handleQueue[$ip][$port]['packets']++;
-				}
-
-				if($this->handleQueue[$ip][$port]['packets'] > 499){
-					$this->isFlooding = true;
-
-					$this->server->getLogger()->warning("Too many BatchPackets detected from IP: {$ip}");
-					$this->server->getLogger()->warning("BatchPS: {$this->handleQueue[$ip][$port]['packets']}");
-
-					$this->close("", "Suspicious traffic detected", true);
-					$this->server->getNetwork()->blockAddress($ip);
-					unset($this->handleQueue[$ip]);
-
-					return true;
-				}
-
-				return false;
-		}
-	}
-
 	public function handleDataPacket(DataPacket $packet){
 		if($this->connected === false){
 			return;
 		}
 
-		if ($this->isFlooding) {
+		if ($this->server->getNetwork()->isBlockedAddress($this->getAddress())) {
 			return;
 		}
 
-		if($packet::NETWORK_ID === 0xfe){
-			$flood = $this->isFloodBatch($this->getAddress(), $this->getPort());
-			if ($flood !== true) {
-			    /** @var BatchPacket $packet */
-			    $this->server->getNetwork()->processBatch($packet, $this);
+		if(isset($this->server->getNetwork()->ipSec[$this->getAddress()])){
+			if(++$this->server->getNetwork()->ipSec[$this->getAddress()] >= $this->server->getNetwork()->packetLimit){
+				$this->server->getNetwork()->blockAddress($this->getAddress(), 300);
+				return;
 			}
+			$this->server->getNetwork()->ipSec[$this->getAddress()] = 1;
+		}
 
+		if($packet::NETWORK_ID === 0xfe){
+			/** @var BatchPacket $packet */
+			$this->server->getNetwork()->processBatch($packet, $this);
 			return;
 		}
 
@@ -2554,6 +2538,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$this->server->getPluginManager()->callEvent($ev = new DataPacketReceiveEvent($this, $packet));
 		if($ev->isCancelled()){
+			$timings->stopTiming();
+			return;
+		}
+
+		if($this->dataPacketHandler->handle($packet)){
 			$timings->stopTiming();
 			return;
 		}
@@ -2769,7 +2758,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		        	$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
 			        $this->server->getLogger()->debug("Got outdated pre-teleport movement from " . $this->getName() . ", received " . $newPos . ", expected " . $this->asVector3());
 			        //Still getting movements from before teleport, ignore them
-		        }elseif((!$this->isAlive() or !$this->spawned) and $newPos->distanceSquared($this) > 0.01){
+		        }elseif((!$this->isAlive() or !$this->spawned) and $newPos->distanceSquared($this) > 1){//0.01
 					$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
 					$this->server->getLogger()->debug("Reverted movement of " . $this->getName() . " due to not alive or not spawned, received " . $newPos . ", locked at " . $this->asVector3());
 				}else{
@@ -3491,10 +3480,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					        return false;
 				        }
 
-								if($packet->data !== ($expectId = $this->getInventory()->getItemInHand()->getId())){
-										$this->server->getLogger()->debug("Player {$this->getName()} send invalid data in eating event expect {$expectId} passed {$packet->data}");
-										return false;
-								}
+								if($packet->data < 256 or $packet->data > 512){
+                  throw new \InvalidArgumentException("Garbage eating id passed {$packet->data}");
+                }
+
+                if($packet->data !== ($expectId = $this->getInventory()->getItemInHand()->getId())){
+                  $this->server->getLogger()->debug("Player {$this->getName()} send invalid data in eating event expect {$expectId} passed {$packet->data}");
+                  return false;
+                }
 
 				        $this->dataPacket($packet);
 				        $this->server->broadcastPacket($this->getViewers(), $packet);
@@ -3582,7 +3575,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 					$packet->message = TextFormat::clean($packet->message, $this->removeFormat);
 					foreach(explode("\n", $packet->message) as $message){
-						if(trim($message) != "" and strlen($message) <= 255 and $this->messageCounter-- > 0){
+						if(trim($message) !== "" and strlen($message) <= 512 * 4 and mb_strlen($message, 'UTF-8') <= 512 and $this->messageCounter-- > 0){
+						//if(trim($message) != "" and strlen($message) <= 255 and $this->messageCounter-- > 0){
 							if(substr($message, 0, 2) === "./"){ //Command (./ = fast hack for old plugins post 0.16)
 								$message = substr($message, 1);
 							}
@@ -4470,14 +4464,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/**
 	 * @return SimpleTransactionQueue
 	 */
-	public function getTransactionQueue() : SimpleTransactionQueue{
+	/*public function getTransactionQueue() : SimpleTransactionQueue{
 		//Is creating the transaction queue ondemand a good idea? I think only if it's destroyed afterwards. hmm...
 		if($this->transactionQueue === null){
 			//Potential for crashes here if a plugin attempts to use this, say for an NPC plugin or something...
 			$this->transactionQueue = new SimpleTransactionQueue($this);
 		}
 		return $this->transactionQueue;
-	}
+	}*/
 
 	public function setCanSaveWithChunk(bool $value) : void{
 		throw new \BadMethodCallException("Players can't be saved with chunks");
