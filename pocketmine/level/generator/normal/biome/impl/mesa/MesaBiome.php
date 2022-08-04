@@ -76,10 +76,10 @@ class MesaBiome extends CoveredBiome
                 $this->colorLayer[$j] = 0; // white
             }
         }
-        $this->setMoundHeight(17);
 
-        $this->getBaseHeight(2.0);
-        $this->getHeightVariation(1.5);
+        $this->setMoundHeight(17);
+        $this->setBaseHeight(2.0);
+        $this->setHeightVariation(0.025);
     }
 
     protected function getMoundFrequency(): float

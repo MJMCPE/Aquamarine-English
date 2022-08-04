@@ -17,6 +17,7 @@
 namespace pocketmine\level\generator\normal\populator;
 
 use pocketmine\level\generator\normal\biome\type\CoveredBiome;
+use pocketmine\level\generator\normal\biome\impl\mesa\MesaBiome;
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\biome\Biome;
@@ -80,7 +81,9 @@ class GroundCoverPopulator extends Populator {
                             } else {
                             if ($hasCovered) {
                                 //reset it if this isn't a valid stone block (allows us to place ground cover on top and below overhangs)
-                                $hasCovered = false;
+                                if(!$biome instanceof MesaBiome){
+                                  $hasCovered = false;
+                                }
                             }
                         }
                     }

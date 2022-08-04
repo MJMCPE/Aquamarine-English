@@ -2413,6 +2413,9 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	public function kill(){
+		if($this->closed or $this->getLevel() == null){
+			return;
+		}
 		$this->health = 0;
 		$this->removeAllEffects();
 		$this->scheduleUpdate();

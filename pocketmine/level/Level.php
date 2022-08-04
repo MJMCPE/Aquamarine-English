@@ -77,6 +77,7 @@ use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\GeneratorRegisterTask;
 use pocketmine\level\generator\GeneratorUnregisterTask;
 use pocketmine\level\generator\PopulationTask;
+use pocketmine\level\generator\GenerationTask;
 use pocketmine\level\light\BlockLightUpdate;
 use pocketmine\level\light\LightPopulationTask;
 use pocketmine\level\light\SkyLightUpdate;
@@ -870,7 +871,9 @@ class Level implements ChunkManager, Metadatable{
               ]);
               $mob = Entity::createEntity($mobs[$id], $this, $nbt);
               $mob->allowMove = true;
-              $mob->spawnToAll();
+              if($mob instanceof Entity){
+                $mob->spawnToAll();
+              }
   					}
           }
         }
@@ -3370,6 +3373,8 @@ class Level implements ChunkManager, Metadatable{
                 }
             }
 
+            //$task = new PopulationTask($this, $chunk);
+            //$this->server->getScheduler()->scheduleAsyncTask($task);
             $task = new PopulationTask($this, $chunk);
             $this->server->getScheduler()->scheduleAsyncTask($task);
 

