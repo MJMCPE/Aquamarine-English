@@ -456,30 +456,9 @@ class Chunk{
      *
      * @return void
      */
-    public function populateSkyLight(){
-        $maxY = $this->getMaxY();
-
-        $this->setAllBlockSkyLight(0);
-
-        for($x = 0; $x < 16; ++$x){
-            for($z = 0; $z < 16; ++$z){
-                $y = $maxY;
-                $heightMap = $this->getHeightMap($x, $z);
-                for(; $y >= $heightMap; --$y){
-                    $this->setBlockSkyLight($x, $y, $z, 15);
-                }
-
-                $light = 15;
-                for(; $y >= 0; --$y){
-                    $light -= Block::$lightFilter[$this->getBlockId($x, $y, $z)];
-					if($light <= 0){
-						break;
-                    }
-                    $this->setBlockSkyLight($x, $y, $z, $light);
-                }
-            }
-        }
-    }
+     public function populateSkyLight(){
+   		$this->setAllBlockSkyLight(15);
+   	}
 
     /**
      * Returns the biome ID at the specified X/Z chunk block coordinates
@@ -968,7 +947,7 @@ class Chunk{
      */
     public static function fastDeserialize(string $data) : Chunk{
         $stream = new BinaryStream($data);
-        
+
         $x = $stream->getInt();
         $z = $stream->getInt();
         $flags = $stream->getByte();
@@ -1003,7 +982,7 @@ class Chunk{
         $chunk->setPopulated($terrainPopulated);
         $chunk->setLightPopulated($lightPopulated);
         $chunk->setChanged(false);
-        
+
         return $chunk;
     }
 

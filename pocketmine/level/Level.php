@@ -76,7 +76,6 @@ use pocketmine\level\format\io\LevelProvider;
 use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\GeneratorRegisterTask;
 use pocketmine\level\generator\GeneratorUnregisterTask;
-use pocketmine\level\generator\PopulationTask;
 use pocketmine\level\generator\GenerationTask;
 use pocketmine\level\light\BlockLightUpdate;
 use pocketmine\level\light\LightPopulationTask;
@@ -1248,7 +1247,7 @@ class Level implements ChunkManager, Metadatable{
 
             $chunk = $this->chunks[$index];
             foreach ($chunk->getEntities() as $entity) {
-                $entity->scheduleUpdate();
+              $entity->scheduleUpdate();
             }
 
             foreach ($chunk->getSubChunks() as $Y => $subChunk) {
@@ -3123,9 +3122,9 @@ class Level implements ChunkManager, Metadatable{
 
         $this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
 
-        //if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
-            $this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
-        //}
+        if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
+          $this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
+        }
 
         if ($this->isChunkInUse($x, $z)) {
             foreach ($this->getChunkLoaders($x, $z) as $loader) {
@@ -3375,7 +3374,7 @@ class Level implements ChunkManager, Metadatable{
 
             //$task = new PopulationTask($this, $chunk);
             //$this->server->getScheduler()->scheduleAsyncTask($task);
-            $task = new PopulationTask($this, $chunk);
+            $task = new GenerationTask($this, $chunk);
             $this->server->getScheduler()->scheduleAsyncTask($task);
 
             Timings::$populationTimer->stopTiming();
