@@ -2754,10 +2754,6 @@ abstract class Entity extends Location implements Metadatable {
 		$this->setDataFlag($flagId >= 64 ? self::DATA_FLAGS2 : self::DATA_FLAGS, $flagId % 64, $value, self::DATA_TYPE_LONG);
 	}
 
-	public function setSFlag(int $flagId, bool $value = true) : void{
-		$this->setDataFlag(92, $flagId % 64, $value, self::DATA_TYPE_SHORT);
-	}
-
 	public function __destruct(){
 		$this->close();
 	}
