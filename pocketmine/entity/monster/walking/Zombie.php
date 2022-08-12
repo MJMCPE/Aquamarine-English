@@ -18,11 +18,12 @@ namespace pocketmine\entity\monster\walking;
 
 use pocketmine\Player;
 use pocketmine\entity\monster\WalkingMonster;
+use pocketmine\entity\animal\walking\Villager;
 use pocketmine\entity\Ageable;
 use pocketmine\entity\Entity;
-use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent, EntityShootBowEvent};
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag};
-use pocketmine\math\{Vector3, AxisAlignedBB};
+use pocketmine\math\Vector3;
 use pocketmine\level\Level;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\item\enchantment\Enchantment;
@@ -34,8 +35,7 @@ class Zombie extends WalkingMonster implements Ageable{
 	public $width = 0.72;
 	public $height = 1.8;
 	public $canBeBaby = true;
-	protected $agrDistance = 40;
-	private $attackTicks = 0;
+	public $agrDistance = 40;
 
 	public function getSpeed(){
 		return $this->isBaby() ? 1.7 : 1;
@@ -49,11 +49,8 @@ class Zombie extends WalkingMonster implements Ageable{
 		}
 	}
 
-	public function canDoAgr(Entity $entity): bool{
-		if(($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) or $entity instanceof Villager){
-			return true;
-		}
-		return false;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return ($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) or $entity instanceof Villager;
 	}
 
 	public function initEntity(){
@@ -67,24 +64,22 @@ class Zombie extends WalkingMonster implements Ageable{
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->attackDelay >= 20){
-			if($this->distanceSquared($player) <= 1.5){
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 1){
 				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
 				$player->attack($ev->getFinalDamage(), $ev);
-				$this->attackDelay = 0;
+				$this->attackDelay = 20;
 			}
 		}
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		if($this->attackDelay < 20){
-			$this->attackDelay++;
-		}
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
 		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
 			$this->setOnFire(1);
 		}
-		return parent::entityBaseTick($tickDiff, $EnchantL);
+		return $hasUpdate;
 	}
 
 	public function getDrops(){

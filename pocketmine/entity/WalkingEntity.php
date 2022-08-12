@@ -57,12 +57,13 @@ abstract class WalkingEntity extends BaseEntity{
 	const MOVE_STATE_LOOK_AT_PLAYER = 3;
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0) {
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		if(!$this->isClosed() and $this->isAlive()){
 			Timings::$entityProccessMove->startTiming();
 			$this->processMove();
 			Timings::$entityProccessMove->stopTiming();
 		}
-		return parent::entityBaseTick($tickDiff, $EnchantL);
+		return $hasUpdate;
 	}
 
 	public function isKnockBack() : bool{
@@ -128,6 +129,13 @@ abstract class WalkingEntity extends BaseEntity{
 	  	$this->knockback--;
 	  }
 
+		$this->tryFollowTarget();
+
+		if($this->isImmobile()){
+			//print_r($this->getName() . " is Immobile\n");
+			return;
+		}
+
 		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human){
 			 $deltaX = $this->x - $entity->x;
@@ -147,8 +155,6 @@ abstract class WalkingEntity extends BaseEntity{
 		}
 
 		$this->doGravity();
-
-		$this->tryFollowTarget();
 
 		switch($this->getMoveState()){
 			case WalkingEntity::MOVE_STATE_LOOK_AT_PLAYER:

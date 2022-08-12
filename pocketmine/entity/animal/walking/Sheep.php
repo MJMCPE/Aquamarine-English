@@ -17,6 +17,7 @@
 namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
+use pocketmine\entity\Entity;
 use pocketmine\entity\Colorable;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
@@ -25,6 +26,7 @@ use pocketmine\block\Wool;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\entity\Creature;
+use pocketmine\level\sound\ShearSound;
 
 class Sheep extends WalkingAnimal implements Colorable{
 
@@ -38,6 +40,20 @@ class Sheep extends WalkingAnimal implements Colorable{
 
 	public function getName() : string{
 		return "Sheep";
+	}
+
+	public function getSpeed(){
+    return 1.0;
+  }
+
+	public function shear(): bool{
+		if($this->isSheared()){
+			return false;
+		}
+		$this->setDataFlag(Entity::DATA_FLAGS, Entity::DATA_FLAG_SHEARED, true);
+		$this->getLevel()->dropItem(new Vector3($this->x, $this->y + 1, $this->z), Item::get(35, $this->getColor(), mt_rand(1, 3)));
+		$this->getLevel()->addSound(new ShearSound($this));
+		return true;
 	}
 
 	public function initEntity(){
@@ -72,17 +88,14 @@ class Sheep extends WalkingAnimal implements Colorable{
 
 		if($this->shearedTicks <= 0){
 			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SHEARED, false);
-			$this->shearedTicks = 20 * 60;
+			$this->shearedTicks = 20 * 60 * 3;
 		}
 
 		return $hasUpdate;
 	}
 
-	public function targetOption(Creature $creature, float $distance){
-		if($creature instanceof Player){
-			return $creature->spawned && $creature->isAlive() && !$creature->closed && $creature->getInventory()->getItemInHand()->getId() == Item::WHEAT && $distance <= 39;
-		}
-		return false;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
 	}
 
 	public function getDrops(){

@@ -27,25 +27,56 @@ use pocketmine\Player;
 abstract class WalkingAnimal extends WalkingEntity implements Animal{
 
 	protected $waterTick = 0;
+	public $agrDistance = 40;
+
+	public abstract function canDoAgr(Entity $entity): bool;
 
 	public function getSpeed(){
 		return 0.7;
 	}
 
-	public function initEntity(){
-		parent::initEntity();
-		if($this->getDataProperty(self::DATA_AGEABLE_FLAGS) === null){
-			$this->setDataProperty(self::DATA_AGEABLE_FLAGS, self::DATA_TYPE_BYTE, 0);
+	public function getAgrDistance(): int{
+		return $this->agrDistance;
+	}
+
+	public function pickTarget(){
+		$entities = [];
+		foreach($this->getLevel()->getPlayers() as $entity){
+			if($this->distance($entity) <= $this->getAgrDistance()){
+				if($this->canDoAgr($entity)){
+					$entities[$this->distance($entity)] = $entity;
+				}
+			}
+		}
+		if(count($entities) > 0){
+			ksort($entities);
+			return array_shift($entities);
+		}
+		return null;
+	}
+
+	public function attack($damage, EntityDamageEvent $source){
+		//TODO: Сделать страх
+		parent::attack($damage, $source);
+	}
+
+	public function tryFollowTarget(){
+		$target = $this->getTarget();
+		if($target instanceof Player and $this->canDoAgr($target)){
+			$this->setMoveState(WalkingEntity::MOVE_STATE_FOLLOW_TARGET);
+			if($target->getHealth() <= 0){
+				$this->setTarget(null);
+			}
+		}else{
+			$newTarget = $this->pickTarget();
+			if($newTarget instanceof Entity){
+				$this->setTarget($newTarget);
+			}
 		}
 	}
 
-	public function isBaby(){
-		return $this->getDataFlag(self::DATA_AGEABLE_FLAGS, self::DATA_FLAG_BABY);
-	}
-
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-
-		$hasUpdate = parent::entityBaseTick($tickDiff);
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 
 		if(!$this->hasEffect(Effect::WATER_BREATHING) && $this->isInsideOfWater()){
 			$hasUpdate = true;
@@ -62,39 +93,4 @@ abstract class WalkingAnimal extends WalkingEntity implements Animal{
 
 		return $hasUpdate;
 	}
-
-	public function isFriendly(){
-		return true;
-	}
-
-	public function onUpdate($currentTick){
-		if(!$this->isAlive()){
-			if(++$this->deadTicks >= 23){
-				$this->close();
-				return false;
-			}
-			return true;
-		}
-
-		$tickDiff = $currentTick - $this->lastUpdate;
-		$this->lastUpdate = $currentTick;
-		$this->entityBaseTick($tickDiff);
-
-		$target = $this->updateMove();
-		if($target instanceof Player){
-			if($this->distance($target) <= 2){
-				$this->pitch = 22;
-				$this->x = $this->lastX;
-				$this->y = $this->lastY;
-				$this->z = $this->lastZ;
-			}
-		}elseif(
-			$target instanceof Vector3
-			&& $this->distance($target) <= 1
-		){
-			$this->moveTime = 0;
-		}
-		return true;
-	}
-
 }

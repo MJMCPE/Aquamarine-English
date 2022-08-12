@@ -157,6 +157,7 @@ abstract class Living extends Entity implements Damageable {
 	 */
 
 	public function knockBack($damager, $base = 0.4){
+		if($base == 0) return;
 		$this->knockback = 5;
 		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
 		$this->motionX = $motion->x * $base;
@@ -297,10 +298,6 @@ abstract class Living extends Entity implements Damageable {
 		}
 
 		return $blocks;
-	}
-
-	public function willMove(){
-		return false;
 	}
 
 	/**

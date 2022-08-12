@@ -45,8 +45,10 @@ class Snowball extends Projectile {
 	}
 
 	public function onHit() : void{
-		for($i = 0; $i < 6; $i++){
-			$this->level->addParticle(new SnowballPoofParticle($this));
+		if($this->level != null){
+			for($i = 0; $i < 6; $i++){
+				$this->level->addParticle(new SnowballPoofParticle($this));
+			}
 		}
 	}
 

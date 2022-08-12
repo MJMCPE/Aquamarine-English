@@ -70,9 +70,42 @@ use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
+use pocketmine\entity\monster\flying\Wither;
 use pocketmine\entity\monster\walking\{
+	CaveSpider,
+	Creeper,
+	Enderman,
+	Endermite,
+	Evoker,
+	Husk,
+	IronGolem,
+	PigZombie,
+	Silverfish,
+	Skeleton,
+	SnowGolem,
+	Spider,
+	Stray,
+	Vindicator,
+	Witch,
+	WitherSkeleton,
+	Wolf,
 	Zombie,
-	Creeper
+	ZombieVillager
+};
+use pocketmine\entity\animal\walking\{
+	Chicken,
+	Cow,
+	Donkey,
+	Horse,
+	Llama,
+	Mooshroom,
+	Mule,
+	Ocelot,
+	Pig,
+	PolarBear,
+	Rabbit,
+	Sheep,
+	Villager
 };
 
 abstract class Entity extends Location implements Metadatable {
@@ -2721,6 +2754,10 @@ abstract class Entity extends Location implements Metadatable {
 		$this->setDataFlag($flagId >= 64 ? self::DATA_FLAGS2 : self::DATA_FLAGS, $flagId % 64, $value, self::DATA_TYPE_LONG);
 	}
 
+	public function setSFlag(int $flagId, bool $value = true) : void{
+		$this->setDataFlag(92, $flagId % 64, $value, self::DATA_TYPE_SHORT);
+	}
+
 	public function __destruct(){
 		$this->close();
 	}
@@ -2764,7 +2801,7 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(Ghast::class);
 		Entity::registerEntity(Guardian::class);
 		Entity::registerEntity(Horse::class);
-		//Entity::registerEntity(Husk::class);
+		Entity::registerEntity(Husk::class);
 		Entity::registerEntity(IronGolem::class);
 		Entity::registerEntity(LavaSlime::class); //Magma Cube
 		Entity::registerEntity(Lightning::class);
@@ -2805,8 +2842,7 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(XPOrb::class);
 		Entity::registerEntity(Zombie::class);
 		Entity::registerEntity(ZombieHorse::class);
-		//Entity::registerEntity(ZombieVillager::class);
-		Entity::registerEntity(WitherTNT::class);
+		Entity::registerEntity(ZombieVillager::class);
 
 		Entity::registerEntity(Human::class, true);
 

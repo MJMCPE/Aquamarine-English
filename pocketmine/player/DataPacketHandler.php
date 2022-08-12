@@ -15,7 +15,7 @@ class DataPacketHandler
 	/**
 	 * @var DataPacketHandler[]
 	 */
-	private array $handlers;
+	private $handlers;
 
 	public function __construct(Player $player)
 	{

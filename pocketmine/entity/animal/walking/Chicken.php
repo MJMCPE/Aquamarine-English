@@ -17,11 +17,14 @@
 namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
+use pocketmine\entity\Entity;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\entity\Creature;
 use pocketmine\item\enchantment\Enchantment;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\level\Level;
 
 class Chicken extends WalkingAnimal{
 
@@ -29,26 +32,31 @@ class Chicken extends WalkingAnimal{
 
 	public $width = 0.4;
 	public $height = 0.75;
+	public $canBeBaby = true;
 
 	public function getName() : string{
 		return "Chicken";
 	}
 
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+
+		if(mt_rand(1, 32) == 1){
+			$this->setBaby();
+		}
+	}
+
+	public function getSpeed(){
+      return 1.0;
+  }
+
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(4);
 	}
 
-	public function isBaby(){
-		return $this->getDataFlag(self::DATA_AGEABLE_FLAGS, self::DATA_FLAG_BABY);
-	}
-
-	public function targetOption(Creature $creature, float $distance){
-		if($creature instanceof Player){
-			return $creature->isAlive() && !$creature->closed && $creature->getInventory()->getItemInHand()->getId() == ItemItem::SEEDS && $distance <= 39;
-		}
-		return false;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::SEEDS;
 	}
 
 	public function getDrops(){

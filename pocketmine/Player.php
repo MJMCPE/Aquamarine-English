@@ -209,7 +209,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	/** @var SourceInterface */
-	protected $interface;
+	public $interface;
 
 	public $breakcooldown = 0;
 
@@ -2477,20 +2477,29 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
+	public function getInteractiveTag(){
+		return $this->getDataProperty(self::DATA_INTERACTIVE_TAG, self::DATA_TYPE_STRING);
+	}
+
 	public function setInteractiveTag(TextContainer $tag){
-		$this->setDataProperty(
-			self::DATA_INTERACTIVE_TAG,
-			self::DATA_TYPE_STRING,
-			$this->server->getLanguage()->translate($tag),
-		);
+		$translation = $this->server->getLanguage()->translate($tag);
+		if($this->getInteractiveTag() != $translation){
+			$this->setDataProperty(
+				self::DATA_INTERACTIVE_TAG,
+				self::DATA_TYPE_STRING,
+				$translation,
+			);
+		}
 	}
 
 	public function removeInteractiveTag(){
-		$this->setDataProperty(
-			self::DATA_INTERACTIVE_TAG,
-			self::DATA_TYPE_STRING,
-			null,
-		);
+		if($this->getInteractiveTag() != null){
+			$this->setDataProperty(
+				self::DATA_INTERACTIVE_TAG,
+				self::DATA_TYPE_STRING,
+				null,
+			);
+		}
 	}
 
 	/**
@@ -3317,41 +3326,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				if($packet->action === InteractPacket::ACTION_RIGHT_CLICK){
-					if($target != null){
-						if($target->getName() === "Cow" and $this->getInventory()->getItemInHand()->getId() === 325 and $this->getInventory()->getItemInHand()->getDamage() === 0){
-							$item = $this->getInventory()->getItemInHand();
-							$item->setCount($item->getCount() - 1);
-							$this->getInventory()->setItemInHand($item);
-							$this->getInventory()->addItem(Item::get(325, 1, 1));
-							$this->getLevel()->addSound(new MilkSound($this->asVector3()));
-						}elseif($target->getName() === "Sheep" and $this->getInventory()->getItemInHand()->getId() === 359){
-							if($target->isSheared()) return;
-							$target->setDataFlag(Entity::DATA_FLAGS, Entity::DATA_FLAG_SHEARED, true);
-							$target->getLevel()->dropItem(new Vector3($target->getX(), $target->getY() + 1, $target->getZ()), Item::get(35, $target->getColor(), mt_rand(1, 3)));
-							$item = $this->getInventory()->getItemInHand();
-							$this->getLevel()->addSound(new ShearSound($this->asVector3()));
-							if($item->getDamage() >= 238) return $this->getInventory()->setItemInHand(Item::get(0, 0, 0));
-							$item->setDamage($item->getDamage() + 1);
-							$this->getInventory()->setItemInHand($item);
-						}elseif($target->getName() === "Creeper" and $this->getInventory()->getItemInHand()->getId() === 259){
-							$item = $this->getInventory()->getItemInHand();
-							if($item->getDamage() >= 65) $this->getInventory()->setItemInHand(Item::get(0, 0, 0));
-							else{
-								$item->setDamage($item->getDamage() + 1);
-								$this->getInventory()->setItemInHand($item);
-							}
-							$target->kill();
-							$expl = new Explosion(new Position($target->getX(), $target->getY(), $target->getZ(), $target->getLevel()), 4);
-							$expl->explodeA();
-							$expl->explodeB();
-						}elseif(($item = $this->getInventory()->getItemInHand())->getId() === 421 and !$target instanceof Player and $item->hasCustomName()){
-							$item->setCount($item->getCount() - 1);
-							$this->getInventory()->setItemInHand($item);
-							$target->setNameTag($item->getCustomName());
-							$target->setNameTagVisible();
-						}
-						break;
-					}
+					break;
 				}elseif($packet->action === InteractPacket::ACTION_MOUSEOVER){
 					break;
 				}

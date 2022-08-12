@@ -17,7 +17,8 @@
 namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
-use pocketmine\item\Item;
+use pocketmine\entity\Entity;
+use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -36,21 +37,21 @@ class Mooshroom extends WalkingAnimal{
 
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(10);
 	}
 
-	public function targetOption(Creature $creature, float $distance){
-		if($creature instanceof Player){
-			return $creature->spawned && $creature->isAlive() && !$creature->closed && $creature->getInventory()->getItemInHand()->getId() == Item::WHEAT && $distance <= 39;
-		}
-		return false;
+	public function getSpeed(){
+    return 1.0;
+  }
+
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
 	}
 
 	public function getDrops(){
 		$drops = [];
 		if($this->lastDamageCause instanceof EntityDamageByEntityEvent){
-			  $drops[] = Item::get(Item::MUSHROOM_STEW, 0, 1);
+			$drops[] = ItemItem::get(ItemItem::MUSHROOM_STEW, 0, 1);
 		}
 		return $drops;
 	}

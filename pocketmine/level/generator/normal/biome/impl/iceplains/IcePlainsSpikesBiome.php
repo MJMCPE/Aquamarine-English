@@ -64,53 +64,35 @@ class IceSpikesPopulator extends Populator
             $height = 10 + $random->nextBoundedInt(16) + ($isTall ? $random->nextBoundedInt(31) : 0);
             $startY = $this->getHighestWorkableBlock($x, $z, $chunk);
             $maxY = $startY + $height;
-            if ($isTall) {
-                for ($y = $startY; $y < $maxY; $y++) {
-                    //center column
-                    $level->setBlockIdAt($x, $y, $z, Block::PACKED_ICE);
-                    //t shape
-                    $level->setBlockIdAt($x + 1, $y, $z, Block::PACKED_ICE);
-                    $level->setBlockIdAt($x - 1, $y, $z, Block::PACKED_ICE);
-                    $level->setBlockIdAt($x, $y, $z + 1, Block::PACKED_ICE);
-                    $level->setBlockIdAt($x, $y, $z - 1, Block::PACKED_ICE);
-                    //additional blocks on the side
-                    if ($random->nextBoolean()) {
-                        $level->setBlockIdAt($x + 1, $y, $z + 1, Block::PACKED_ICE);
-                    }
-                    if ($random->nextBoolean()) {
-                        $level->setBlockIdAt($x + 1, $y, $z - 1, Block::PACKED_ICE);
-                    }
-                    if ($random->nextBoolean()) {
-                        $level->setBlockIdAt($x - 1, $y, $z + 1, Block::PACKED_ICE);
-                    }
-                    if ($random->nextBoolean()) {
-                        $level->setBlockIdAt($x - 1, $y, $z - 1, Block::PACKED_ICE);
-                    }
+            for ($y = $startY; $y < $maxY; $y++) {
+                //center column
+                $level->setBlockIdAt($x, $y, $z, Block::PACKED_ICE);
+                //t shape
+                $level->setBlockIdAt($x + 1, $y, $z, Block::PACKED_ICE);
+                $level->setBlockIdAt($x - 1, $y, $z, Block::PACKED_ICE);
+                $level->setBlockIdAt($x, $y, $z + 1, Block::PACKED_ICE);
+                $level->setBlockIdAt($x, $y, $z - 1, Block::PACKED_ICE);
+                //additional blocks on the side
+                if ($random->nextBoolean()) {
+                    $level->setBlockIdAt($x + 1, $y, $z + 1, Block::PACKED_ICE);
                 }
-                //finish with a point
-                $level->setBlockIdAt($x + 1, $maxY, $z, Block::PACKED_ICE);
-                $level->setBlockIdAt($x - 1, $maxY, $z, Block::PACKED_ICE);
-                $level->setBlockIdAt($x, $maxY, $z + 1, Block::PACKED_ICE);
-                $level->setBlockIdAt($x, $maxY, $z - 1, Block::PACKED_ICE);
-                for ($y = $maxY; $y < $maxY + 3; $maxY++) {
-                    $level->setBlockIdAt($x, $y, $z, Block::PACKED_ICE);
+                if ($random->nextBoolean()) {
+                    $level->setBlockIdAt($x + 1, $y, $z - 1, Block::PACKED_ICE);
                 }
-            } else {
-                //the maximum possible radius in blocks
-                $baseWidth = $random->nextBoundedInt(1) + 4;
-                $shrinkFactor = $baseWidth / $height;
-                $currWidth = $baseWidth;
-                for ($y = $startY; $y < $maxY; $y++) {
-                    for ($xx = (int)-$currWidth; $xx < $currWidth; $xx++) {
-                        for ($zz = (int)-$currWidth; $zz < $currWidth; $zz++) {
-                            $currDist = (int)sqrt($xx * $xx + $zz * $zz);
-                            if ((int)$currWidth != (int)$currDist && $random->nextBoolean()) {
-                                $level->setBlockIdAt($x + $xx, $y, $z + $zz, Block::PACKED_ICE);
-                            }
-                        }
-                    }
-                    $currWidth -= $shrinkFactor;
+                if ($random->nextBoolean()) {
+                    $level->setBlockIdAt($x - 1, $y, $z + 1, Block::PACKED_ICE);
                 }
+                if ($random->nextBoolean()) {
+                    $level->setBlockIdAt($x - 1, $y, $z - 1, Block::PACKED_ICE);
+                }
+            }
+            //finish with a point
+            $level->setBlockIdAt($x + 1, $maxY, $z, Block::PACKED_ICE);
+            $level->setBlockIdAt($x - 1, $maxY, $z, Block::PACKED_ICE);
+            $level->setBlockIdAt($x, $maxY, $z + 1, Block::PACKED_ICE);
+            $level->setBlockIdAt($x, $maxY, $z - 1, Block::PACKED_ICE);
+            for ($y = $maxY; $y < $maxY + 3; $y++) {
+                $level->setBlockIdAt($x, $y, $z, Block::PACKED_ICE);
             }
         }
     }

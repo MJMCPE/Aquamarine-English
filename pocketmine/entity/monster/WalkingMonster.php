@@ -23,6 +23,7 @@ use pocketmine\block\Water;
 use pocketmine\entity\Effect;
 use pocketmine\entity\Entity;
 use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\Timings;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
@@ -56,7 +57,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 				}
 			}
 		}
-		if(count($entities > 0)){
+		if(count($entities) > 0){
 			ksort($entities);
 			return array_shift($entities);
 		}
@@ -65,19 +66,22 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 
 	public function attack($damage, EntityDamageEvent $source){
 		if($source instanceof EntityDamageByEntityEvent){
-			$this->setTarget($source->getDamager());
+			$damager = $source->getDamager();
+			if($damager instanceof Player){
+				if($this->canDoAgr($damager, true)){
+					$this->setTarget($damager);
+				}
+			}else{
+				$this->setTarget($damager);
+			}
 		}
 		parent::attack($damage, $source);
 	}
 
 	public function tryFollowTarget(){
 		$target = $this->getTarget();
-		if($target instanceof Entity){
+		if($target instanceof Entity and (($target instanceof Player and $this->canDoAgr($target, true)) or !$target instanceof Player)){
 			$this->setMoveState(WalkingEntity::MOVE_STATE_FOLLOW_TARGET);
-			if($target instanceof Player and !$this->canDoAgr($target)){
-				$this->setMoveState(WalkingEntity::MOVE_STATE_WALKING);
-				return;
-			}
 			$this->attackEntity($target);
 			if($target->getHealth() <= 0){
 				$this->setTarget(null);
@@ -91,7 +95,21 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		$hasUpdate = parent::entityBaseTick($tickDiff);
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
+
+		if($this->attackDelay > 0){
+			$this->attackDelay--;
+		}
+
+		if($this->isImmobile() and $this->getTarget() != null){
+			$this->setImmobile(false);
+		}
+
+		if($this->getTarget() instanceof Entity){
+			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ANGRY, true);
+		}else{
+			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ANGRY, false);
+		}
 
 		if($this instanceof Enderman or $this instanceof MagmaCube){
 			if($this->level->getBlock(new Vector3(Math::floorFloat($this->x), (int) $this->y, Math::floorFloat($this->z))) instanceof Water){
@@ -115,5 +133,4 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 
 		return $hasUpdate;
 	}
-
 }

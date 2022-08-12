@@ -17,9 +17,9 @@
 namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
+use pocketmine\entity\Entity;
 use pocketmine\Player;
-use pocketmine\item\Item;
-use pocketmine\entity\Creature;
+use pocketmine\item\Item as ItemItem;
 
 class Ocelot extends WalkingAnimal{
 
@@ -34,7 +34,6 @@ class Ocelot extends WalkingAnimal{
 
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(10);
 	}
 
@@ -42,11 +41,8 @@ class Ocelot extends WalkingAnimal{
 		return "Ocelot";
 	}
 
-	public function targetOption(Creature $creature, float $distance){
-		if($creature instanceof Player){
-			return $creature->spawned && $creature->isAlive() && !$creature->closed && $creature->getInventory()->getItemInHand()->getId() == Item::RAW_FISH && $distance <= 39;
-		}
-		return false;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+	  return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::RAW_FISH;
 	}
 
 	public function getDrops(){

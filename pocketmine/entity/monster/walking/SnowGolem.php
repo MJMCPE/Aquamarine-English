@@ -23,10 +23,12 @@ use pocketmine\entity\ProjectileSource;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\ProjectileLaunchEvent;
 use pocketmine\item\Item;
-use pocketmine\level\sound\LaunchSound;
+use pocketmine\level\Level;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\DoubleTag;
 use pocketmine\nbt\tag\FloatTag;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\Player;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
@@ -39,62 +41,36 @@ class SnowGolem extends WalkingMonster{
 
 	const NETWORK_ID = 21;
 
-	const NBT_KEY_PUMPKIN = "Pumpkin";
-
 	public $width = 0.6;
 	public $height = 1.8;
-	protected $shoot = 0;
-	private $angry = 0;
-	protected $speed = 1;
-	protected $lastdamager = null;
+	public $agrDistance = 20;
 
 	public function getSpeed(){
-		return $this->speed;
+		return 1;
 	}
 
-	public function setSpeed($val){
-		$this->speed = $val;
+	public function __construct(Level $level, CompoundTag $nbt){
+		$nbt->Pumpkin = new ByteTag("Pumpkin", 1);
+		parent::__construct($level, $nbt);
 	}
 
 	public function initEntity(){
 		parent::initEntity();
-
-		$this->setFriendly(true);
+		$this->setMaxHealth(4);
+		$this->setHealth(4);
 	}
 
 	public function getName(){
 		return "SnowGolem";
 	}
 
-	public function isAngry(){
-		return $this->angry > 0;
-	}
-
-	public function setAngry($val){
-		$this->angry = $val;
-		$this->lastdamager = $damager;
-	}
-
-	public function targetOption(Creature $creature, float $distance){
-		if($this->lastdamager != null){
-			if($creature->getId() == $this->lastdamager->getId() and $this->isAngry()){
-				return $creature->isAlive() && $distance <= 30;
-			}
-		}
-		return false;
-	}
-
-	public function checkDistance($target){
-		if(sqrt($this->distanceSquared($target)) <= 20){
-			return true;
-		}else{
-			return false;
-		}
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $entity instanceof WalkingMonster and !$entity instanceof SnowGolem;
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->shoot < 1 and sqrt($this->distanceSquared($player)) <= 20){
-			$this->shoot = 5;
+		if($this->attackDelay <= 0 and $this->distance($player) <= 20){
+			$this->attackDelay = 5;
 			$nbt = Entity::createBaseNBT(
 	        $this->add(0, $this->getEyeHeight() + 0.5, 0),
             new Vector3(
@@ -103,7 +79,7 @@ class SnowGolem extends WalkingMonster{
                 cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI)
             ),
             $this->yaw,
-            $this->pitch
+            $this->pitch + (abs($this->y - $player->y))
         );
 
 			/** @var Projectile $arrow */
@@ -114,28 +90,9 @@ class SnowGolem extends WalkingMonster{
 				$snowball->kill();
 			}else{
 				$snowball->spawnToAll();
-				$this->level->addSound(new LaunchSound($this), $this->getViewers());
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_SHOOT, 2849);
 			}
 		}
-	}
-
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-		if($this->shoot > 0){
-			$this->shoot--;
-		}
-		if($this->isAngry()){
-			$this->angry--;
-		}else{
-			$this->setSpeed(1);
-		}
-		//Timings::$timerEntityBaseTick->startTiming();
-		return $hasUpdate;
-	}
-
-	public function getMaxHealth(){
-		return 4;
 	}
 
 	public function getDrops(){

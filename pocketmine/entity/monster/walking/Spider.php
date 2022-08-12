@@ -24,6 +24,7 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\math\Math;
+use pocketmine\level\Level;
 use pocketmine\math\Vector2;
 use pocketmine\math\Vector3;
 use pocketmine\Player;
@@ -34,6 +35,7 @@ class Spider extends WalkingMonster{
 
 	public $width = 1.3;
 	public $height = 1.12;
+	public $agrDistance = 15;
 
 	public function getSpeed(){
 		return 1.13;
@@ -41,29 +43,29 @@ class Spider extends WalkingMonster{
 
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(16);
-		$this->setDamage([0, 2, 2, 3]);
+		$this->setHealth(16);
 	}
 
 	public function getName(){
 		return "Spider";
 	}
 
-
-	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) <= 1.5){
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
-		}
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
+		$night = $time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE;
+		return ($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) and $night;
 	}
 
-	public function attack($damage, EntityDamageEvent $source){
-		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
-			$this->setFriendly(false);
+
+	public function attackEntity(Entity $player){
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 1){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 20;
+			}
 		}
-		parent::attack($damage, $source);
-		if($source->isCancelled()) return false;
 	}
 
 	public function getDrops(){

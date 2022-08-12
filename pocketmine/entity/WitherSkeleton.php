@@ -2,14 +2,14 @@
 
 /*
  *
- *  _____            _               _____           
- * / ____|          (_)             |  __ \          
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___  
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \ 
+ *  _____            _               _____
+ * / ____|          (_)             |  __ \
+ *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
+ *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
  *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/ 
- *                         __/ |                    
- *                        |___/                     
+ * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
+ *                         __/ |
+ *                        |___/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -38,16 +38,8 @@ use pocketmine\level\Level;
 class WitherSkeleton extends Monster {
 	const NETWORK_ID = 48;
 
-	public $width = 0.3;
-	public $length = 0.9;
-	public $height = 0;
-
-	public $dropExp = [15, 30];
-	
-	private $step = 0.3;
-	private $motionVector = null;
-	private $farest = null;
-	private $attackTicks = 0;
+	public $width = 0.7;
+	public $height = 2.4;
 
 	/**
 	 * @return string
@@ -57,30 +49,17 @@ class WitherSkeleton extends Monster {
 	}
 
 	public function initEntity(){
-		$this->setMaxHealth(20);
 		parent::initEntity();
+		$this->setMaxHealth(20);
+		$this->setHealth(20);
 	}
 
 	/**
 	 * @param Player $player
 	 */
 	public function spawnTo(Player $player){
-		$pk = new AddEntityPacket();
-		$pk->eid = $this->getId();
-		$pk->type = WitherSkeleton::NETWORK_ID;
-		$pk->x = $this->x;
-		$pk->y = $this->y;
-		$pk->z = $this->z;
-		$pk->speedX = $this->motionX;
-		$pk->speedY = $this->motionY;
-		$pk->speedZ = $this->motionZ;
-		$pk->yaw = $this->yaw;
-		$pk->pitch = $this->pitch;
-		$pk->metadata = $this->dataProperties;
-		$player->dataPacket($pk);
-
 		parent::spawnTo($player);
-		
+
 		$pk = new MobEquipmentPacket();
 		$pk->eid = $this->getId();
 		$pk->item = new ItemItem(272);
@@ -117,12 +96,12 @@ class WitherSkeleton extends Monster {
 
 		return $drops;
 	}
-	
+
 	public function onUpdate($currentTick){
 		if($this->isClosed() or !$this->isAlive()){
 			return parent::onUpdate($currentTick);
 		}
-		
+
 		if($this->isMorph){
 			return true;
 		}
@@ -135,15 +114,15 @@ class WitherSkeleton extends Monster {
         }else{
             return false;
         }
-		
+
 		if($this->attackTicks > 0){
 			$this->attackTicks--;
 		}
-		
+
 		$x = 0;
 		$y = 0;
 		$z = 0;
-		
+
 		if($this->isOnGround()){
 			if($this->fallDistance > 0){
 				$this->updateFallState($this->fallDistance, true);
@@ -154,7 +133,7 @@ class WitherSkeleton extends Monster {
 							if($this->farest == null){
 								$this->farest = $viewer;
 							}
-							
+
 							if($this->farest != $viewer){
 								if($this->distance($viewer) < $this->distance($this->farest)){
 									$this->farest = $viewer;
@@ -162,7 +141,7 @@ class WitherSkeleton extends Monster {
 							}
 						}
 					}
-					
+
 					if($this->farest != null){
 						if(($this->farest instanceof Player)and($this->farest->isSurvival())and($this->distance($this->farest) < 16)){
 							$this->motionVector = $this->farest->asVector3();
@@ -171,7 +150,7 @@ class WitherSkeleton extends Monster {
 							$this->motionVector = null;
 						}
 					}
-					
+
 					if($this->farest != null){
 						if($this->distance($this->farest) < 1){
 							if($this->attackTicks == 0){
@@ -182,14 +161,14 @@ class WitherSkeleton extends Monster {
 									$effect->setDuration(20 * 5);
 									$effect->setAmplifier(0);
 									$this->farest->addEffect($effect);
-									
+
 									$ev->useArmors();
 								}
 								$this->attackTicks = 20;
 							}
 						}
 					}
-					
+
 					if(($this->motionVector == null)or($this->distance($this->motionVector) < $this->step)){
 						$rx = mt_rand(-5, 5);
 						$rz = mt_rand(-5, 5);
@@ -206,7 +185,7 @@ class WitherSkeleton extends Monster {
 						}elseif(($this->motionVector->z - $this->z) < -$this->step){
 							$z = -$this->step;
 						}
-						
+
 						$bx = floor($this->x);
 						$by = floor($this->y);
 						$bz = floor($this->z);
@@ -242,7 +221,7 @@ class WitherSkeleton extends Monster {
 						}elseif($this->level->isFullBlock($block1) && $this->level->isFullBlock($block2)){
 							$this->motionVector = null;
 						}
-						
+
 						$this->yaw = $this->getMyYaw($x, $z);
 						$nextPos = new Vector3($this->x + $x, $this->y, $this->z + $z);
 						$latestPos = new Vector3($this->x, $this->y, $this->z);
@@ -251,11 +230,11 @@ class WitherSkeleton extends Monster {
 				}
 			}
 		}
-		
+
 		if((($x != 0)or($y != 0)or($z != 0))and($this->motionVector != null)){
 			$this->setMotion(new Vector3($x, $y, $z));
 		}
-		
+
 		$this->timings->stopTiming();
 
 		return $hasUpdate;

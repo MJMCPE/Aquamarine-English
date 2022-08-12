@@ -18,13 +18,13 @@ namespace pocketmine\entity\monster\walking;
 
 use pocketmine\entity\monster\WalkingMonster;
 use pocketmine\entity\Entity;
-use pocketmine\item\GoldSword;
-use pocketmine\nbt\tag\IntTag;
+use pocketmine\item\GoldSword;;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\item\enchantment\Enchantment;
-use pocketmine\entity\Creature;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\level\Level;
 use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\Player;
 
@@ -32,73 +32,41 @@ class PigZombie extends WalkingMonster{
 
 	const NETWORK_ID = 36;
 
-	private $angry = 0;
-
 	public $width = 0.72;
 	public $height = 1.8;
-	public $eyeHeight = 1.62;
-	protected $speed = 1;
-	protected $lastdamager = null;
-	private $attackTicks = 0;
-
-	public function getSpeed(){
-		return $this->speed;
-	}
-
-	public function setSpeed($val){
-		$this->speed = $val;
-	}
 
 	public function initEntity(){
 		parent::initEntity();
-		$this->setFriendly(true);
-		$this->fireProof = true;
-		$this->setDamage([0, 5, 9, 13]);
+		$this->setMaxHealth(20);
+		$this->setHealth(20);
 	}
 
-	public function saveNBT(){
-		parent::saveNBT();
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+
+		if(mt_rand(1, 32) == 1){
+			$this->setBaby();
+		}
+	}
+
+	public function isFireProof() : bool{
+		return true;
 	}
 
 	public function getName(){
 		return "PigZombie";
 	}
 
-	public function isAngry(){
-		return $this->angry > 0;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $force and $entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure());
 	}
 
-	public function setAngry($val, $damager = null){
-		$this->angry = $val;
-		$this->lastdamager = $damager;
-		$this->setSpeed(2);
-	}
-
-	public function targetOption(Creature $creature, float $distance){
-		if($this->lastdamager != null){
-			if($creature->getId() == $this->lastdamager->getId() and $this->isAngry()){
-				return $creature->isAlive() && $distance <= 30;
-			}
-		}
-		return false;
-	}
-
-	public function attack($damage, EntityDamageEvent $source){
-		if(!$source->isCancelled()){
-			if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
-				if(($player = $source->getDamager()) instanceof Player){
-					if(!$player->isCreative() and !$player->isSpectator()){
-						$this->setAngry(1000, $player);
-					}
-				}
-			}
-		}
-		parent::attack($damage, $source);
+	public function getSpeed(){
+		return $this->getTarget() instanceof Entity ? 2 : 1;
 	}
 
 	public function spawnTo(Player $player){
 		parent::spawnTo($player);
-
 		$pk = new MobEquipmentPacket();
 		$pk->eid = $this->getId();
 		$pk->item = new GoldSword();
@@ -108,26 +76,25 @@ class PigZombie extends WalkingMonster{
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) < 1.5){
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
-			if($player->getHealth() <= 0){
-				$this->setAngry(0);
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 1.5){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 4);
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 20;
 			}
 		}
 	}
 
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
+	public function attack($damage, EntityDamageEvent $source){
+		parent::attack($damage, $source);
 
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-		if($this->isAngry()){
-			$this->angry--;
-		}else{
-			$this->setSpeed(1);
+		if(!$source->isCancelled() and $source instanceof EntityDamageByEntityEvent and $source->getDamager() instanceof Player){
+			foreach($this->getLevel()->getEntities() as $entity){
+				if($this->distance($entity) <= 45 and $entity instanceof PigZombie){
+					$entity->setTarget($source->getDamager());
+				}
+			}
 		}
-		//Timings::$timerEntityBaseTick->startTiming();
-		return $hasUpdate;
 	}
 
 	public function getDrops(){

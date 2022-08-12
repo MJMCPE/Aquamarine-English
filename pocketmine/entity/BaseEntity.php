@@ -81,7 +81,7 @@ abstract class BaseEntity extends Creature{
 	public function spawnTo(Player $player){
 		parent::spawnTo($player);
 		$pk = new AddEntityPacket();
-		$pk->eid = $this->getID();
+		$pk->eid = $this->getId();
 		$pk->type = static::NETWORK_ID;
 		$pk->x = $this->x;
 		$pk->y = $this->y;

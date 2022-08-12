@@ -302,6 +302,13 @@ class Item implements ItemIds, JsonSerializable {
 			self::$list[self::WOODEN_PICKAXE] = WoodenPickaxe::class;
 			self::$list[self::WOODEN_SHOVEL] = WoodenShovel::class;
 			self::$list[self::WOODEN_SWORD] = WoodenSword::class;
+			self::$list[self::SADDLE] = Saddle::class;
+			self::$list[self::LEASH] = Leash::class;
+			self::$list[self::DIAMOND_HORSE_ARMOR] = DiamondHorseArmor::class;
+			self::$list[self::GOLD_HORSE_ARMOR] = GoldHorseArmor::class;
+			self::$list[self::IRON_HORSE_ARMOR] = IronHorseArmor::class;
+			self::$list[self::LEATHER_HORSE_ARMOR] = LeatherHorseArmor::class;
+			self::$list[self::NAMETAG] = Nametag::class;
 
 			for($i = 0; $i < 256; ++$i){
 				if(Block::$list[$i] !== null){

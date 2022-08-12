@@ -17,11 +17,14 @@
 namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
+use pocketmine\entity\Entity;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\entity\Creature;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\level\Level;
 
 class Cow extends WalkingAnimal{
 
@@ -29,22 +32,31 @@ class Cow extends WalkingAnimal{
 
 	public $width = 1.45;
 	public $height = 1.12;
+	public $canBeBaby = true;
 
 	public function getName() : string{
 		return "Cow";
 	}
 
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+
+		if(mt_rand(1, 32) == 1){
+			$this->setBaby();
+		}
+	}
+
+	public function getSpeed(){
+      return 0.9;
+  }
+
 	public function initEntity(){
 		parent::initEntity();
-
 		$this->setMaxHealth(10);
 	}
 
-	public function targetOption(Creature $creature, float $distance){
-		if($creature instanceof Player){
-			return $creature->isAlive() && !$creature->closed && $creature->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT && $distance <= 39;
-		}
-		return false;
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
 	}
 
 	public function getDrops(){

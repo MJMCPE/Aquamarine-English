@@ -23,18 +23,12 @@ use pocketmine\entity\ProjectileSource;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityShootBowEvent;
 use pocketmine\event\entity\ProjectileLaunchEvent;
-use pocketmine\event\Timings;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\item\Bow;
-use pocketmine\item\Item;
 use pocketmine\level\Level;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
-use pocketmine\level\sound\LaunchSound;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\FloatTag;
 use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\Player;
 
@@ -44,52 +38,63 @@ class Skeleton extends WalkingMonster implements ProjectileSource{
 
 	public $width = 0.65;
 	public $height = 1.8;
-	protected $shoot = 0;
+	public $agrDistance = 30;
 
 	public function getName(){
 		return "Skeleton";
 	}
 
-	public function checkDistance($target){
-		if(sqrt($this->distanceSquared($target)) <= 10){
-			return true;
-		}else{
-			return false;
-		}
+	public function initEntity(){
+		parent::initEntity();
+		$this->setMaxHealth(20);
+		$this->setHealth(20);
+	}
+
+	public function getSpeed(){
+		return 1;
+	}
+
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return ($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure()));
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->shoot < 1 and sqrt($this->distanceSquared($player)) <= 10){
-			$this->shoot = 30;
-			$f = 1.2;
-			$nbt = Entity::createBaseNBT(
-	        $this->add(0, $this->getEyeHeight() + 0.5, 0),
-            new Vector3(
-                -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI),
-                sqrt($this->distanceSquared($player) / 10000),
-                cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI)
-            ),
-            $this->yaw,
-            $this->pitch
-        );
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 10){
+				$this->attackDelay = 30;
+				$this->setImmobile();
+				$f = 1.2;
+				$nbt = Entity::createBaseNBT(
+		        $this->add(0, $this->getEyeHeight() + 0.5, 0),
+	            new Vector3(
+	                -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI),
+	                sqrt($this->distanceSquared($player) / 10000),
+	                cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI)
+	            ),
+	            $this->yaw,
+	            $this->pitch + (abs($this->y - $player->y))
+	        );
 
-			/** @var Projectile $arrow */
-			$arrow = Entity::createEntity("Arrow", $this->level, $nbt, $this);
+				/** @var Projectile $arrow */
+				$arrow = Entity::createEntity("Arrow", $this->level, $nbt, $this);
 
-			$ev = new EntityShootBowEvent($this, Item::get(Item::ARROW, 0, 1), $arrow, $f);
-			$this->server->getPluginManager()->callEvent($ev);
+				$ev = new EntityShootBowEvent($this, ItemItem::get(ItemItem::ARROW, 0, 1), $arrow, $f);
+				$this->server->getPluginManager()->callEvent($ev);
 
-			$projectile = $ev->getProjectile();
-			if($ev->isCancelled()){
-				$projectile->kill();
-			}elseif($projectile instanceof Projectile){
-				$this->server->getPluginManager()->callEvent($launch = new ProjectileLaunchEvent($projectile));
-				if($launch->isCancelled()){
+				$projectile = $ev->getProjectile();
+				if($ev->isCancelled()){
 					$projectile->kill();
-				}else{
-					$projectile->spawnToAll();
-					$this->level->addSound(new LaunchSound($this), $this->getViewers());
+				}elseif($projectile instanceof Projectile){
+					$this->server->getPluginManager()->callEvent($launch = new ProjectileLaunchEvent($projectile));
+					if($launch->isCancelled()){
+						$projectile->kill();
+					}else{
+						$projectile->spawnToAll();
+						$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_SHOOT, 2849);
+					}
 				}
+			}else{
+				$this->setImmobile(false);
 			}
 		}
 	}
@@ -105,35 +110,12 @@ class Skeleton extends WalkingMonster implements ProjectileSource{
 		$player->dataPacket($pk);
 	}
 
-	public function hasHeadBlock($height = 50): bool{
-		$x = floor($this->getX());
-		$y = floor($this->getY()) + 2;
-		$z = floor($this->getZ());
-		$m = false;
-		for($i=$y; $i < $y + $height; $i++){
-			$block = $this->getLevel()->getBlock(new Vector3($x, $i, $z));
-			if($block->getId() != 0){
-				$m = true;
-			}
-		}
-		return $m;
-	}
-
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
-
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-
-		if($this->shoot > 0){
-			$this->shoot--;
-		}
-
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
-		if((!$this->isInsideOfWater()) && ($time < Level::TIME_NIGHT || $time > Level::TIME_SUNRISE) && (!$this->hasHeadBlock())){
+		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
 			$this->setOnFire(1);
 		}
-
-		//Timings::$timerEntityBaseTick->startTiming();
 		return $hasUpdate;
 	}
 

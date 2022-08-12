@@ -32,58 +32,51 @@ class ZombieVillager extends WalkingMonster{
 
 	public $width = 0.72;
 	public $height = 1.8;
+	public $canBeBaby = true;
+	public $agrDistance = 40;
 
 	public function getSpeed(){
-		return 1.1;
+		return $this->isBaby() ? 1.7 : 1;
+	}
+
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+
+		if(mt_rand(1, 32) == 1){
+			$this->setBaby();
+		}
+	}
+
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return ($entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure())) or $entity instanceof Villager;
 	}
 
 	public function initEntity(){
 		parent::initEntity();
-
-		$this->setDamage([0, 3, 4, 6]);
+		$this->setMaxHealth(20);
+		$this->setHealth(20);
 	}
 
 	public function getName(){
-		return "ZombieVillager";
-	}
-
-
-	public function hasHeadBlock($height = 50): bool{
-		$x = floor($this->getX());
-		$y = floor($this->getY()) + 2;
-		$z = floor($this->getZ());
-		$m = false;
-		for($i=$y; $i < $y + $height; $i++){
-			$block = $this->getLevel()->getBlock(new Vector3($x, $i, $z));
-			if($block->getId() != 0){
-				$m = true;
-			}
-		}
-		return $m;
+		return "Zombie";
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) <= 1.5){
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 1){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 20;
+			}
 		}
-	}
-
-	public function attack($damage, EntityDamageEvent $source){
-		parent::attack($damage, $source);
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
-
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
-		if((!$this->isInsideOfWater()) && ($time < Level::TIME_NIGHT || $time > Level::TIME_SUNRISE) && (!$this->hasHeadBlock())){
+		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
 			$this->setOnFire(1);
 		}
-
-		//Timings::$timerEntityBaseTick->startTiming();
 		return $hasUpdate;
 	}
 
@@ -115,5 +108,4 @@ class ZombieVillager extends WalkingMonster{
 		}
 		return $drops;
 	}
-
 }

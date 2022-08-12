@@ -34,65 +34,31 @@ class Enderman extends WalkingMonster{
 	public $width = 0.72;
 	public $height = 3;
 	private $angry = 0;
-	protected $speed = 1;
-	protected $lastdamager = null;
 
 	public function getSpeed(){
-		return $this->speed;
-	}
-
-	public function setSpeed($val){
-		$this->speed = $val;
+		return $this->getTarget() instanceof Entity ? 1.6 : 1;
 	}
 
 	public function initEntity(){
 		parent::initEntity();
-		$this->setFriendly(true);
-		$this->setDamage([0, 4, 7, 10]);
+		$this->setMaxHealth(40);
+		$this->setHealth(40);
 	}
 
 	public function getName(){
 		return "Enderman";
 	}
 
-	public function isAngry(){
-		return $this->angry > 0;
-	}
-
-	public function setAngry($val, $damager = null){
-		$this->angry = $val;
-		$this->lastdamager = $damager;
-		$this->setSpeed(1.6);
-	}
-
-	public function targetOption(Creature $creature, float $distance){
-		if($this->lastdamager != null){
-			if($creature->getId() == $this->lastdamager->getId() and $this->isAngry()){
-				return $creature->isAlive() && $distance <= 30;
-			}
-		}
-		return false;
-	}
-
-	public function attack($damage, EntityDamageEvent $source){
-		if(!$source->isCancelled()){
-			if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
-				if(($player = $source->getDamager()) instanceof Player){
-					if(!$player->isCreative() and !$player->isSpectator()){
-						$this->setAngry(1000, $player);
-					}
-				}
-			}
-		}
-		parent::attack($damage, $source);
+	public function canDoAgr(Entity $entity, bool $force = false): bool{
+		return $force and $entity instanceof Player and ($entity->isSurvival() or $entity->isAdventure());
 	}
 
 	public function attackEntity(Entity $player){
-		if($this->distanceSquared($player) < 1.5){
-			$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->getDamage());
-			$player->attack($ev->getFinalDamage(), $ev);
-			if($player->getHealth() <= 0){
-				$this->setAngry(0);
+		if($this->attackDelay <= 0){
+			if($this->distance($player) <= 1.3){
+				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 6);
+				$player->attack($ev->getFinalDamage(), $ev);
+				$this->attackDelay = 20;
 			}
 		}
 	}
@@ -102,17 +68,9 @@ class Enderman extends WalkingMonster{
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		//Timings::$timerEntityBaseTick->startTiming();
+		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 
-		$hasUpdate = parent::entityBaseTick($tickDiff);
-
-		if($this->isAngry()){
-			$this->angry--;
-		}else{
-			$this->setSpeed(1.2);
-		}
-
-		if(mt_rand(0, 100) < 1){
+		if(mt_rand(0, 100) == 1){
 			$x = $this->x + mt_rand(1, 10);
 			$z = $this->z + mt_rand(1, 10);
 			$y = $this->getLevel()->getHighestBlockAt($x, $z) + 1;
@@ -125,7 +83,6 @@ class Enderman extends WalkingMonster{
 			}
 		}
 
-		//Timings::$timerEntityBaseTick->startTiming();
 		return $hasUpdate;
 	}
 

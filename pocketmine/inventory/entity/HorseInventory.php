@@ -3,7 +3,7 @@
 namespace pocketmine\inventory\entity;
 
 use pocketmine\block\BlockIds;
-use pocketmine\entity\Horse;
+use pocketmine\entity\animal\walking\Horse;
 use pocketmine\inventory\BaseInventory;
 use pocketmine\inventory\InventoryType;
 use pocketmine\item\Item;
