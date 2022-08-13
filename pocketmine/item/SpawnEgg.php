@@ -78,7 +78,7 @@ class SpawnEgg extends Item {
 
 			if($entity instanceof Entity){
 				$this->pop();
-				$entity->allowMove = true;
+				$entity->mooving = true;
 				$entity->spawnToAll();
 				return true;
 			}

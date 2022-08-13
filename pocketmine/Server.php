@@ -320,6 +320,7 @@ class Server{
 	public $enderName = "ender";
 	public $enderLevel = null;
 	public $absorbWater = false;
+	public $mobConfig = null;
     /** @var SleeperHandler */
     private $tickSleeper;
 
@@ -1416,12 +1417,28 @@ class Server{
 		return $this->banByCID;
 	}
 
-	public function isMobsSpawnEnabled(){
-		return $this->getConfigString("spawn-mobs", true);
+	public function isMobsEnabled(){
+		return (bool) $this->mobConfig->get("enable-mobs");
 	}
 
 	public function getMobsNotSpawnRadius(){
-		return $this->getConfigString("mobs-not-spawn-radius-from-spawn", 16);
+		return (int) $this->mobConfig->get("mobs-not-spawn-radius-from-spawn");
+	}
+
+	public function spawnMobsWorld(){
+		return (bool) $this->mobConfig->get("spawn-mobs-in-world");
+	}
+
+	public function getWorldsForMobsSpawn(){
+		return (array) $this->mobConfig->get("default-worlds-for-mob-spawn");
+	}
+
+	public function spawnMobsNether(){
+		return (bool) $this->mobConfig->get("spawn-mobs-in-nether");
+	}
+
+	public function spawnMobsEnder(){
+		return (bool) $this->mobConfig->get("spawn-mobs-in-ender");
 	}
 
 	/**
@@ -1762,8 +1779,6 @@ class Server{
 				"announce-player-achievements" => true,
 				"spawn-protection" => 16,
 				"max-players" => 20,
-				"spawn-mobs" => true,
-				"mobs-not-spawn-radius-from-spawn" => 16,
 				"gamemode" => 0,
 				"force-gamemode" => false,
 				"hardcore" => false,
@@ -1780,6 +1795,17 @@ class Server{
 				"online-mode" => false,
 				"view-distance" => 8
 			]);
+
+			$this->mobConfig = new Config($this->dataPath . "mobs_config.yml", Config::YAML, [
+				"enable-mobs" => true,
+				"mobs-not-spawn-radius-from-spawn" => 16,
+				"spawn-mobs-in-world" => true,
+				"default-worlds-for-mob-spawn" => ["world"],
+				"spawn-mobs-in-nether" => true,
+				"spawn-mobs-in-ender" => true,
+
+			]);
+			$this->mobConfig->save();
 
 			$onlineMode = $this->getConfigBoolean("online-mode", false);
 			if(!extension_loaded("openssl")){

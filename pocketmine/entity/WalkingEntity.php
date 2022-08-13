@@ -51,6 +51,8 @@ abstract class WalkingEntity extends BaseEntity{
   protected $inWaterTicks;
   protected $moveState = 0;
 
+  public $mooving = false;
+
 	const MOVE_STATE_STILL = 0;
 	const MOVE_STATE_WALKING = 1;
 	const MOVE_STATE_FOLLOW_TARGET = 2;
@@ -60,7 +62,9 @@ abstract class WalkingEntity extends BaseEntity{
 		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		if(!$this->isClosed() and $this->isAlive()){
 			Timings::$entityProccessMove->startTiming();
-			$this->processMove();
+			if($this->getLevel()->getServer()->isMobsEnabled() and $this->mooving){
+				$this->processMove();
+			}
 			Timings::$entityProccessMove->stopTiming();
 		}
 		return $hasUpdate;

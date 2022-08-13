@@ -25,11 +25,20 @@ use pocketmine\math\Vector3;
 use pocketmine\Player;
 use pocketmine\entity\Creature;
 
-abstract class FlyingEntity extends BaseEntity{
+abstract class FlyingEntity extends Living{
 
 	private $shootingMobs = ["Ghast", "Wither", "Blaze"];
 	private $agrDistance = 40;
 	protected $mooving = 0;
+	public $speed = 2;
+
+	public function isKnockBack() : bool{
+		return $this->knockback > 0;
+	}
+
+	public function getSpeed(){
+		return $this->speed;
+	}
 
 	protected function checkTarget($update = false){
 
@@ -74,10 +83,21 @@ abstract class FlyingEntity extends BaseEntity{
 		}
 	}
 
-	public function updateMove(){
-		if(!$this->isMovement()){
-			return null;
+	public function checkKnockBack(): bool{
+		if($this->isKnockBack()){
+			$this->move($this->motionX, 0, $this->motionZ);
+			$this->updateMovement();
+			return true;
 		}
+		return false;
+	}
+
+	public function updateMove(){
+		if($this->isKnockBack()){
+	  	$this->knockback--;
+	  }
+
+		if($this->checkKnockBack()) return;
 
 		$before = $this->baseTarget;
 		$this->checkTarget();
@@ -89,12 +109,9 @@ abstract class FlyingEntity extends BaseEntity{
 			$diff = abs($x) + abs($z);
 			if($x ** 2 + $z ** 2 < 0.7 or (in_array($this->getName(), $this->shootingMobs) and ($this->distance($this->baseTarget) <= 20))){
 				$this->yaw = -atan2($this->getSpeed() * 0.15 * ($x / $diff), $this->getSpeed() * 0.15 * ($z / $diff)) * 180 / M_PI;
-				if(!$this->isKnockback()){
 					$this->motionX = 0;
 					$this->motionZ = 0;
-				}
 			}else{
-				if(!$this->isKnockback()){
 					if($this->mooving > 0){
 						$this->motionX = $this->getSpeed() * 0.15 * ($x / $diff);
 						$this->motionY = $this->getSpeed() * 0.27 * ($y / $diff);
@@ -110,7 +127,6 @@ abstract class FlyingEntity extends BaseEntity{
 							}
 						}
 					}
-				}
 			}
 		}
 

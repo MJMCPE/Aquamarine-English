@@ -113,6 +113,7 @@ class InteractPacketHandler extends PacketHandler{
 
 	private function handleMouseOver(InteractPacket $packet): bool{
 		$target = $this->player->getLevel()->getEntity($packet->target);
+		$item = $this->player->getInventory()->getItemInHand();
 
 		//Лошадь
 		if($target instanceof Horse && $target->distance($this->player) <= 4){
@@ -129,22 +130,22 @@ class InteractPacketHandler extends PacketHandler{
 		}
 		//Поджиг крипера
 		elseif($target instanceof Creeper && $target->distance($this->player) <= 4){
-			if(!$this->player->isSneaking() and $this->player->getInventory()->getItemInHand()->getId() == 259){
+			if(!$this->player->isSneaking() and $item->getId() == 259){
 				$this->player->setInteractiveTag(new TextContainer("action.interact.creeper"));
 			}else{
 				$this->player->removeInteractiveTag();
 			}
 		}
 		//назвать биркой
-		elseif(($item = $this->player->getInventory()->getItemInHand()->getId()) == 421 and !$target instanceof Player and $target instanceof Entity and $target->distance($this->player) <= 4 and $item->hasCustomName()){
+		elseif($item->getId() == 421 and !$target instanceof Player and $target instanceof Entity and $target->distance($this->player) <= 4 and $item->hasCustomName()){
 			$this->player->setInteractiveTag(new TextContainer("Назвать"));
 		}
 		//подоить корову)
-		elseif($target instanceof Cow and $this->player->getInventory()->getItemInHand()->getId() == 325 and $this->player->getInventory()->getItemInHand()->getDamage() == 0 and $target->distance($this->player) <= 4){
+		elseif($target instanceof Cow and $item->getId() == 325 and $item->getDamage() == 0 and $target->distance($this->player) <= 4){
 			$this->player->setInteractiveTag(new TextContainer("action.interact.milk"));
 		}
 		//подстричь овчу
-		elseif($target instanceof Sheep and $this->player->getInventory()->getItemInHand()->getId() == 359 and $target->distance($this->player) <= 4){
+		elseif($target instanceof Sheep and $item->getId() == 359 and $target->distance($this->player) <= 4){
 			$this->player->setInteractiveTag(new TextContainer("action.interact.shear"));
 			//Удаляет таг
 		}else{

@@ -8,7 +8,7 @@ use pocketmine\Player;
 abstract class PacketHandler
 {
 
-	protected Player $player;
+	protected $player;
 
 	public function __construct(Player $player)
 	{

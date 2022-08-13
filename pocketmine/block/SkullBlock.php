@@ -2,14 +2,14 @@
 
 /*
  *
- *  _____            _               _____           
- * / ____|          (_)             |  __ \          
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___  
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \ 
+ *  _____            _               _____
+ * / ____|          (_)             |  __ \
+ *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
+ *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
  *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/ 
- *                         __/ |                    
- *                        |___/                     
+ * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
+ *                         __/ |
+ *                        |___/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -120,7 +120,7 @@ class SkullBlock extends Flowable {
 				if($level->getBlock($target->asVector3())->getId() === 88){
 					if($level->getBlock($target->asVector3()->add(1, 0, 0)) and $level->getBlock($target->asVector3()->subtract(1, 0, 0))->getId() === 88 and $level->getBlock($target->asVector3()->subtract(0, 1, 0))->getId() === 88 and $level->getTile($target->asVector3()->add(1, 1, 0)) instanceof SkullTile and $level->getTile($target->asVector3()->add(0, 1, 0)->subtract(1, 0, 0)) instanceof SkullTile){
 						//    spawn wither
-						$level->spawnWither($target->asVector3(), $level);
+						$level->spawnWither($target->asVector3());
 						//    delete soulsand
 						$level->setBlock($target->asVector3(), Block::get(0, 0));
 						$level->setBlock($target->asVector3()->subtract(0, 1, 0), Block::get(0, 0));
@@ -134,7 +134,7 @@ class SkullBlock extends Flowable {
 					}
 					if($level->getBlock($target->asVector3()->add(0, 0, 1)) and $level->getBlock($target->asVector3()->subtract(0, 0, 1))->getId() === 88 and $level->getBlock($target->asVector3()->subtract(0, 1, 0))->getId() === 88 and $level->getTile($target->asVector3()->add(0, 1, 1)) instanceof SkullTile and $level->getTile($target->asVector3()->add(0, 1, 0)->subtract(0, 0, 1)) instanceof SkullTile){
 						//    spawn wither
-						$level->spawnWither($target->asVector3(), $level);
+						$level->spawnWither($target->asVector3());
 						//    delete soulsand
 						$level->setBlock($target->asVector3(), Block::get(0, 0));
 						$level->setBlock($target->asVector3()->subtract(0, 1, 0), Block::get(0, 0));
@@ -151,7 +151,7 @@ class SkullBlock extends Flowable {
 
 			return true;
 		}
-		
+
 		return false;
 	}
 

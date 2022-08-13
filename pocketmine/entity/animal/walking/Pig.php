@@ -30,7 +30,7 @@ class Pig extends WalkingAnimal implements Rideable{
 	const NETWORK_ID = 12;
 
 	public $width = 1.45;
-	public $height = 1.12;
+	public $height = 1;
 
 
 	public function getName() : string{

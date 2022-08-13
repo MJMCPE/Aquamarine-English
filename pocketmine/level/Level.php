@@ -51,6 +51,7 @@ use pocketmine\entity\Entity;
 use pocketmine\entity\Item as DroppedItem;
 use pocketmine\entity\Lightning;
 use pocketmine\entity\XPOrb;
+use pocketmine\entity\monster\flying\Wither;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\block\BlockPlaceEvent;
 use pocketmine\event\block\BlockUpdateEvent;
@@ -792,88 +793,131 @@ class Level implements ChunkManager, Metadatable{
         }
     }
 
-    public function spawnMobs(){
-      if(!$this->getServer()->isMobsSpawnEnabled()){
-        return false;
+    public function spawnWither(Vector3 $pos){
+      $wither = new Wither($this, new CompoundTag("", [
+        "Pos" => new ListTag("Pos", [
+          new DoubleTag("", $pos->x),
+          new DoubleTag("", $pos->y),
+          new DoubleTag("", $pos->z)
+        ]),
+        "Motion" => new ListTag("Motion", [
+          new DoubleTag("", 0),
+          new DoubleTag("", 0),
+          new DoubleTag("", 0)
+        ]),
+        "Rotation" => new ListTag("Rotation", [
+          new FloatTag("", 0),
+          new FloatTag("", 0)
+        ]),
+      ]));
+
+      $wither->spawnToAll();
+
+      $pk = new LevelSoundEventPacket();
+      $pk->sound = LevelSoundEventPacket::SOUND_SPAWN;
+      $pk->pitch = PHP_INT_MAX;
+      $pk->x = $pos->x;
+      $pk->y = $pos->y;
+      $pk->z = $pos->z;
+      foreach($this->getPlayers() as $player){
+        $player->dataPacket($pk);
       }
-      $entities = [];
+
+      return $wither;
+    }
+
+    public function spawnMobs(){
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
         $this->spawnTicks = 20 * 60 * 2;
         foreach($this->getPlayers() as $player){
+          $entities = 0;
+          $mobs = [];
           foreach($this->getEntities() as $entity){
             if($player->distance($entity) < 30){
-              $entities[] = $entity;
+              $entities++;
             }
           }
-          if(count($entities) < 10){
+          if($entities < 10){
             $x = mt_rand($player->getX() - 20, $player->getX() + 20);
   					$z = mt_rand($player->getZ() - 20, $player->getZ() + 20);
   					$pos = new Vector3($x, $player->getY(), $z);
   					$pos = $this->getSafeSpawn($pos);
-
             $t = new Vector2($pos->x, $pos->z);
             $spawnLocation = $this->getSpawnLocation();
             $s = new Vector2($spawnLocation->x, $spawnLocation->z);
-            if($t->distance($s) <= $this->server->getMobsNotSpawnRadius()){
+            if($t->distance($s) <= $this->getServer()->getMobsNotSpawnRadius()){
               return false;
             }
-
   					$pos = new Position($pos->x, $pos->y, $pos->z, $this);
-  					$mobs = [];
-  					$time = $this ? $this->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
-  					if(($this->getServer()->getConfigString("level-name", "world") == $this->getName()) and ($time > Level::TIME_NIGHT) and ($time < Level::TIME_SUNRISE)){
-  						$mobs[] = "Zombie";
-  						$mobs[] = "ZombieVillager";
-  						$mobs[] = "Creeper";
-  						$mobs[] = "Spider";
-  						$mobs[] = "Skeleton";
-  						$mobs[] = "Witch";
-  					}elseif($this->getName() == $this->getServer()->netherName){
-              if(mt_rand(0, 100) < 10){
-                $mobs[] = "Ghast";
-              }
-  						$mobs[] = "PigZombie";
-  					}elseif(($this->getName() == $this->getServer()->getConfigString("level-name", "world")) and (($time < Level::TIME_NIGHT) or ($time > Level::TIME_SUNRISE))){
-  						$mobs[] = "Pig";
-  						$mobs[] = "Sheep";
-  						$mobs[] = "Cow";
-  						$mobs[] = "Chicken";
-              if(mt_rand(0, 100) < 30){
-                $mobs[] = "Horse";
-              }
-              if(mt_rand(0, 100) < 5){
-                $mobs[] = "Horse";
-              }
-  					}elseif($this->getName() == $this->getServer()->enderName){
-              $mobs[] = "Enderman";
-            }
 
-  					if(count($mobs) > 0){
-              if($this->getChunk($pos->x >> 4, $pos->z >> 4) == null) return;
-              $id = array_rand($mobs);
-              $nbt = new CompoundTag("", [
-                "Pos" => new ListTag("Pos", [
-                  new DoubleTag("", $pos->x),
-                  new DoubleTag("", $pos->y),
-                  new DoubleTag("", $pos->z)
-                ]),
-                "Motion" => new ListTag("Motion", [
-                  new DoubleTag("", 0),
-                  new DoubleTag("", 0),
-                  new DoubleTag("", 0)
-                ]),
-                "Rotation" => new ListTag("Rotation", [
-                  new FloatTag("", 0),
-                  new FloatTag("", 0)
-                ]),
-              ]);
-              $mob = Entity::createEntity($mobs[$id], $this, $nbt);
-              $mob->allowMove = true;
-              if($mob instanceof Entity){
-                $mob->spawnToAll();
+            if($this->getName() == $this->getServer()->enderName){
+              if($this->getServer()->spawnMobsEnder()){
+                $mobs[] = "Enderman";
               }
-  					}
+            }elseif($this->getName() == $this->getServer()->netherName){
+              if($this->getServer()->spawnMobsEnder()){
+                if(mt_rand(0, 20) == 1){
+                  $mobs[] = "Ghast";
+                }
+                if(mt_rand(0, 20) == 1){
+                  $mobs[] = "Enderman";
+                }
+                $mobs[] = "PigZombie";
+              }
+            }elseif(in_array($this->getName(), $this->getServer()->getWorldsForMobsSpawn())){
+              if($this->getServer()->spawnMobsWorld()){
+                $time = $this->getTime() % Level::TIME_FULL;
+                if($time > Level::TIME_NIGHT and $time < Level::TIME_SUNRISE){
+                  $mobs[] = "Zombie";
+                  $mobs[] = "ZombieVillager";
+                  $mobs[] = "Creeper";
+                  $mobs[] = "Spider";
+                  $mobs[] = "Skeleton";
+                  $mobs[] = "Witch";
+                  $mobs[] = "Enderman";
+                }elseif($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE){
+                  $mobs[] = "Pig";
+                  $mobs[] = "Sheep";
+                  $mobs[] = "Cow";
+                  $mobs[] = "Chicken";
+                  if(mt_rand(0, 100) < 30){
+                    $mobs[] = "Horse";
+                  }
+                  if(mt_rand(0, 100) < 5){
+                    $mobs[] = "Mule";
+                  }
+                  if(mt_rand(0, 100) < 5){
+                    $mobs[] = "Donkey";
+                  }
+                }
+              }
+            }
+          }
+          if(count($mobs) > 0){
+            if($this->getChunk($pos->x >> 4, $pos->z >> 4) == null) return;
+            $id = array_rand($mobs);
+            $nbt = new CompoundTag("", [
+              "Pos" => new ListTag("Pos", [
+                new DoubleTag("", $pos->x),
+                new DoubleTag("", $pos->y),
+                new DoubleTag("", $pos->z)
+              ]),
+              "Motion" => new ListTag("Motion", [
+                new DoubleTag("", 0),
+                new DoubleTag("", 0),
+                new DoubleTag("", 0)
+              ]),
+              "Rotation" => new ListTag("Rotation", [
+                new FloatTag("", 0),
+                new FloatTag("", 0)
+              ]),
+            ]);
+            $mob = Entity::createEntity($mobs[$id], $this, $nbt);
+            $mob->mooving = true;
+            if($mob instanceof Entity){
+              $mob->spawnToAll();
+            }
           }
         }
       }
