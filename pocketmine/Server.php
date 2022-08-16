@@ -61,6 +61,7 @@ use pocketmine\level\generator\biome\Biome;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\level\generator\Flat;
 use pocketmine\level\generator\Generator;
+use pocketmine\level\generator\GeneratorManager;
 use pocketmine\level\generator\hell\Nether;
 use pocketmine\level\generator\normal\Normal;
 use pocketmine\level\generator\normal\Normal2;
@@ -328,7 +329,7 @@ class Server{
 	 * @return string
 	 */
 	public function getName() : string{
-        return "Aquamarine";
+    return \pocketmine\NAME;
 	}
 
 	/**
@@ -1658,9 +1659,7 @@ class Server{
 	}
 
 	public function about(){
-		$ver = \pocketmine\CORE_VERSION;
-		$name = $this->getName();
-	    $string = "
+	  $title = "
     ___                                          _
    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -1668,7 +1667,7 @@ class Server{
 /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
          /_/
 
-§fИспользуется ядро §d{$name} {$ver}
+§fИспользуется ядро §d{$this->getName()} {$this->getPocketMineVersion()}
 §fMCPE версия: " . $this->getVersion() . "
 §fИспользуется php: §e" . PHP_VERSION . "
 §fOS: §6" . PHP_OS ."
@@ -1677,7 +1676,7 @@ class Server{
 §aЯдро НЕ распространяется под открытой лицензией
 
 ";
-	   $this->getLogger()->info($string);
+		$this->getLogger()->info($title);
 	}
 
 	//public $lisence = false;
@@ -1913,7 +1912,7 @@ class Server{
 			}
 
 			if(\pocketmine\DEBUG >= 0){
-				@cli_set_process_title($this->getName() . " " . $this->getPocketMineVersion());
+				@cli_set_process_title("{$this->getName()} {$this->getPocketMineVersion()}");
 			}
 
 			$this->logger->info($this->getLanguage()->translateString("pocketmine.server.networkStart", [$this->getIp() === "" ? "*" : $this->getIp(), $this->getPort()]));
@@ -1946,6 +1945,7 @@ class Server{
 			EnchantmentLevelTable::init();
 			Color::init();
 
+			GeneratorManager::registerDefaultGenerators();
 			LevelProviderManager::addProvider(Anvil::class);
 			LevelProviderManager::addProvider(McRegion::class);
 			LevelProviderManager::addProvider(PMAnvil::class);
@@ -2050,7 +2050,8 @@ class Server{
 
 			if($this->netherEnabled){
 				if(!$this->loadLevel($this->netherName)){
-					$this->generateLevel($this->netherName, time(), Generator::getGenerator("nether"));
+					$gen = Generator::getGenerator("nether");
+					$this->generateLevel($this->netherName, time(), $gen);
 				}
 				$this->netherLevel = $this->getLevelByName($this->netherName);
 			}
@@ -2520,9 +2521,6 @@ class Server{
 		//TODO: Сообщение для донатика :D
 		$this->logger->info($this->getLanguage()->translateString("pocketmine.server.startFinished", [round(microtime(true) - \pocketmine\START_TIME, 3)]));
 
-		if(!file_exists($this->getPluginPath() . DIRECTORY_SEPARATOR . "LiteCore"))
-			@mkdir($this->getPluginPath() . DIRECTORY_SEPARATOR . "LiteCore");
-
 		$this->tickProcessor();
 		$this->forceShutdown();
 	}
@@ -2833,7 +2831,7 @@ class Server{
 		$u = Utils::getMemoryUsage(true);
 		$usage = round(($u[0] / 1024) / 1024, 2) . "/" . round(($d[0] / 1024) / 1024, 2) . "/" . round(($u[1] / 1024) / 1024, 2) . "/" . round(($u[2] / 1024) / 1024, 2) . " MB @ " . Utils::getThreadCount() . " threads";
 
-		echo "\x1b]0;" . $this->getName() . $this->getFormattedVersion("-") .
+		echo "\x1b]0;" . "{$this->getName()} {$this->getPocketMineVersion()}" .
 			" | Online " . count($this->players) . "/" . $this->getMaxPlayers() .
 			" | Memory " . $usage .
 			" | U " . round($this->network->getUpload() / 1024, 2) .
@@ -2939,9 +2937,11 @@ class Server{
 			$this->currentTPS = 20;
 			$this->currentUse = 0;
 
+			Timings::$queryUpdate->startTiming();
 			if(($this->dserverConfig["enable"] and $this->dserverConfig["queryTickUpdate"]) or !$this->dserverConfig["enable"]){
 				$this->updateQuery();
 			}
+			Timings::$queryUpdate->stopTiming();
 
 			$this->network->updateName();
 			$this->network->resetStatistics();

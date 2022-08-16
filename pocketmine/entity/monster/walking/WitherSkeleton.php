@@ -18,7 +18,7 @@ namespace pocketmine\entity\monster\walking;
 
 use pocketmine\entity\monster\WalkingMonster;
 use pocketmine\entity\Entity;
-use pocketmine\effect\Effect;
+use pocketmine\entity\Effect;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\Item as ItemItem;
@@ -87,22 +87,21 @@ class WitherSkeleton extends WalkingMonster{
 			$damager = $cause->getDamager();
 			if($damager instanceof Player){
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-				if(mt_rand(0, 100) < (5 + 2 * $lootingL)){
-					switch(mt_rand(0, 1)){
-						case 0:
-							$drops[] = ItemItem::get(ItemItem::GOLD_INGOT, 0, 1);
-							break;
-						case 1:
-							$drops[] = ItemItem::get(ItemItem::GOLD_SWORD, 0, 1);
-							break;
-					}
+				if(mt_rand(1, 200) <= (5 + 2 * $lootingL)){
+					$drops[] = ItemItem::get(ItemItem::SKULL, 1, 1);
 				}
-				$count = mt_rand(1, 2 + $lootingL);
-				if($count > 0){
-					$drops[] = ItemItem::get(ItemItem::ROTTEN_FLESH, 0, $count);
+				$drops[] = ItemItem::get(ItemItem::BONE, 0, mt_rand(0, 2));
+				$drops[] = ItemItem::get(ItemItem::COAL, 0, mt_rand(0, 1));
+			}elseif($damager instanceof Creeper){
+				if(($damager->isPowered()) and ($cause->getCause() == 10)){
+					$drops[] = ItemItem::get(ItemItem::SKULL, 1, 1);
+				}else{
+					$drops[] = ItemItem::get(ItemItem::BONE, 0, mt_rand(0, 2));
+					$drops[] = ItemItem::get(ItemItem::COAL, 0, mt_rand(0, 1));
 				}
 			}
 		}
+
 		return $drops;
 	}
 }

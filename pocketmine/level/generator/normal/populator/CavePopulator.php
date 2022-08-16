@@ -215,6 +215,7 @@ class CavePopulator extends Populator{
                 }
                 if ($yy - 1 < 10) {
                   $chunk->setBlock($xx, $yy, $zz, Block::LAVA);
+                  $chunk->setBlockLight($xx, $yy + 1, $zz, 15);
                 } else {
                   $chunk->setBlock($xx, $yy, $zz, Block::AIR);
                   if ($grassFound && ($chunk->getBlockId($xx, $yy - 1, $zz) == Block::DIRT)) {

@@ -9,7 +9,7 @@ class EntityRideEvent extends EntityEvent implements Cancellable
 {
 	public static $handlerList = null;
 
-	private Entity $rider;
+	private $rider;
 
 	public function __construct(Entity $rideable, Entity $rider)
 	{

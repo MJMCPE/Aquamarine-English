@@ -1051,6 +1051,7 @@ abstract class Entity extends Location implements Metadatable {
 		$this->namedtag->OnGround = new ByteTag("OnGround", $this->onGround ? 1 : 0);
 		$this->namedtag->Invulnerable = new ByteTag("Invulnerable", $this->invulnerable ? 1 : 0);
 		$this->namedtag->Scale = new FloatTag("Scale", $this->getScale());
+		$this->namedtag->Mooving = new ByteTag("Mooving", $this->mooving ? 1 : 0);
 
 		if(count($this->effects) > 0){
 			$effects = [];
@@ -1086,6 +1087,10 @@ abstract class Entity extends Location implements Metadatable {
 		}
 		if(isset($this->namedtag->Scale)){
 			$this->setScale($this->namedtag["Scale"]);
+		}
+
+		if(isset($this->namedtag->Mooving)){
+			$this->mooving = ((int) $this->namedtag["Mooving"]) > 0 ? true : false;
 		}
 
 		$this->addAttributes();
@@ -2778,6 +2783,9 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(Arrow::class);
 		Entity::registerEntity(Bat::class);
 		Entity::registerEntity(Blaze::class);
+		Entity::registerEntity(Boat::class);
+		Entity::registerEntity(BlueWitherSkull::class);
+		Entity::registerEntity(BlackWitherSkull::class);
 		Entity::registerEntity(Boat::class);
 		Entity::registerEntity(CaveSpider::class);
 		Entity::registerEntity(Chicken::class);

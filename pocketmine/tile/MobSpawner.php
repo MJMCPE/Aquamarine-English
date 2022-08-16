@@ -219,6 +219,7 @@ class MobSpawner extends Spawnable {
 								]),
 							]);
 							$entity = Entity::createEntity($this->getEntityId(), $this->getLevel(), $nbt);
+							$entity->mooving = true;
 							$entity->spawnToAll();
 						}
 					}

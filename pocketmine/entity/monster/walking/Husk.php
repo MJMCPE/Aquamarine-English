@@ -21,7 +21,7 @@ use pocketmine\entity\monster\WalkingMonster;
 use pocketmine\entity\animal\walking\Villager;
 use pocketmine\entity\Ageable;
 use pocketmine\entity\Entity;
-use pocketmine\effect\Effect;
+use pocketmine\entity\Effect;
 use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag};
 use pocketmine\math\Vector3;

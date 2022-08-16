@@ -20,6 +20,7 @@ use pocketmine\entity\animal\WalkingAnimal;
 use pocketmine\entity\Entity;
 use pocketmine\entity\HorseVariant;
 use pocketmine\entity\Rideable;
+use pocketmine\entity\Attribute;
 use pocketmine\block\BlockIds;
 use pocketmine\event\entity\EntityRegainHealthEvent;
 use pocketmine\inventory\entity\HorseInventory;

@@ -37,11 +37,11 @@ class BiomeSelector{
 	private $lookup;
 
 	public function __construct(Random $random){
-		$this->temperature = new Simplex($random, 2, 1 / 16, 1 / 8192);
-		$this->rainfall = new Simplex($random, 2, 1 / 16, 1 / 8192);
-		$this->ocean = new Simplex($random, 6, 1 / 2, 1 / 4096);
-		$this->hills = new Simplex($random, 6, 1 / 2, 1 / 4096);
-		$this->river = new Simplex($random, 6, 1 / 2, 1 / 4096);
+		$this->temperature = new Simplex($random, 2, 1 / 16, 1 / 4096);
+		$this->rainfall = new Simplex($random, 2, 1 / 16, 1 / 4096);
+		$this->ocean = new Simplex($random, 6, 1 / 2, 1 / 2048);
+		$this->hills = new Simplex($random, 6, 1 / 2, 1 / 2048);
+		$this->river = new Simplex($random, 6, 1 / 2, 1 / 2048);
 	}
 
 	public function getOcean($x, $z) {

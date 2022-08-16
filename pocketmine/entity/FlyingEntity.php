@@ -97,6 +97,8 @@ abstract class FlyingEntity extends Living{
 	  	$this->knockback--;
 	  }
 
+		if($this->isImmobile()) return;
+
 		if($this->checkKnockBack()) return;
 
 		$before = $this->baseTarget;

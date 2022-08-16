@@ -208,6 +208,7 @@ class RavinesPopulator extends Populator {
                                 if (self::canBeReplaced($material)) {
                                     if ($localY - 1 < 10) {
                                         $generatingChunkBuffer->setBlock($localX, $localY, $localZ, Block::LAVA);
+                                        $generatingChunkBuffer->setBlockLight($localX, $localY + 1, $localZ, 15);
                                     } else {
                                         $generatingChunkBuffer->setBlock($localX, $localY, $localZ, Block::AIR);
                                     }

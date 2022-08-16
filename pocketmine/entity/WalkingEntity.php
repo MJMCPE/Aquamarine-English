@@ -51,8 +51,6 @@ abstract class WalkingEntity extends BaseEntity{
   protected $inWaterTicks;
   protected $moveState = 0;
 
-  public $mooving = false;
-
 	const MOVE_STATE_STILL = 0;
 	const MOVE_STATE_WALKING = 1;
 	const MOVE_STATE_FOLLOW_TARGET = 2;

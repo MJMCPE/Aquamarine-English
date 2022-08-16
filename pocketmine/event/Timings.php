@@ -129,6 +129,8 @@ abstract class Timings{
 	public static $packetSendTimingMap = [];
 	/** @var TimingsHandler[] */
 	public static $pluginTaskTimingMap = [];
+	/** @var TimingsHandler */
+	public static $queryUpdate;
 
 	public static function init(){
 		if(self::$initialized){
@@ -169,6 +171,7 @@ abstract class Timings{
 
 		self::$timerEntityBaseTick = new TimingsHandler("** entityBaseTick");
 		self::$entityProccessMove = new TimingsHandler("** entityProccessMove");
+		self::$queryUpdate = new TimingsHandler("** queryUpdate");
 		self::$timerLivingEntityBaseTick = new TimingsHandler("** livingEntityBaseTick");
 		self::$timerEntityAI = new TimingsHandler("** livingEntityAI");
 		self::$timerEntityAICollision = new TimingsHandler("** livingEntityAICollision");

@@ -124,7 +124,6 @@ abstract class Projectile extends Entity{
 			return false;
 		}
 
-
 		$tickDiff = $currentTick - $this->lastUpdate;
 		if($tickDiff <= 0 and !$this->justCreated){
 			return true;

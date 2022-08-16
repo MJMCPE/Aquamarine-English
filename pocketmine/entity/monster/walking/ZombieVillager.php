@@ -22,6 +22,7 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\Item as ItemItem;
+use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag};
 use pocketmine\level\Level;
 use pocketmine\Player;
 use pocketmine\math\Vector3;

@@ -18,7 +18,12 @@ namespace pocketmine\entity\animal\walking;
 
 use pocketmine\entity\animal\WalkingAnimal;
 use pocketmine\entity\Entity;
-use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag, IntTag};
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\item\Item as ItemItem;
+use pocketmine\item\enchantment\Enchantment;
+use pocketmine\level\Level;
+use pocketmine\nbt\tag\{CompoundTag, ListTag, DoubleTag, FloatTag, IntTag, ByteTag};
 use pocketmine\Player;
 
 class Rabbit extends WalkingAnimal{

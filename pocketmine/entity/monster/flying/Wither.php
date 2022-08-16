@@ -21,6 +21,7 @@ use pocketmine\math\Vector3;
 use pocketmine\level\Level;
 use pocketmine\level\Explosion;
 use pocketmine\entity\BlueWitherSkull;
+use pocketmine\entity\BlackWitherSkull;
 use pocketmine\entity\Effect;
 use pocketmine\entity\Entity;
 use pocketmine\entity\Creature;
@@ -56,6 +57,7 @@ class Wither extends FlyingMonster {
 	protected $dead = false;
 	protected $shake = 0;
 	protected $shakeType = 0;
+	public $firstSpawn = false;
 	/**
 	 * @return string
 	 */
@@ -72,6 +74,7 @@ class Wither extends FlyingMonster {
 	 * @param Player $player
 	 */
 	public function spawnTo(Player $player){
+		parent::spawnTo($player);
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getID();
 		$pk->type = static::NETWORK_ID;
@@ -85,8 +88,6 @@ class Wither extends FlyingMonster {
 		$pk->pitch = $this->pitch;
 		$pk->metadata = $this->dataProperties;
 		$player->dataPacket($pk);
-
-		$this->hasSpawned[$player->getId()] = $player;
 		$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 0);
 	}
 
@@ -153,23 +154,21 @@ class Wither extends FlyingMonster {
 				$this->yaw,
 				$this->pitch
 			);
-			if(mt_rand(0, 100) > 50){
-				$type = "BlueWitherSkull";
+			if(mt_rand(0, 100) < 5){
+				$skull = new BlueWitherSkull($this->getLevel(), $nbt, $this);
 			}else{
-				$type = "BlackWitherSkull";
+				$skull = new BlackWitherSkull($this->getLevel(), $nbt, $this);
 			}
-			$skull = new BlueWitherSkull($this->getLevel(), $nbt, $this);
 			$skull->spawnToAll();
 			$this->attackTicks = 20;
 		}
 	}
 	public function onUpdate($currentTick){
-		if($this->isClosed() or !$this->isAlive()){
-			return parent::onUpdate($currentTick);
-		}
-		$this->timings->startTiming();
-
 		$hasUpdate = parent::onUpdate($currentTick);
+		if($this->isClosed() or !$this->isAlive()){
+			return false;
+		}
+
 		if($this->attackTicks > 0){
 			$this->attackTicks--;
 		}
@@ -197,23 +196,26 @@ class Wither extends FlyingMonster {
 				$this->shake = 0;
 			}
 		}
-		if($this->age < 200){
-			$this->motionX = 0;
-			$this->motionY = 0;
-			$this->motionZ = 0;
-			$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 200 - $this->age);
-			$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_SPAWN, 68404);
-			return;
-		}elseif(!$this->hadExplode){
+
+		if($this->firstSpawn){
+			if($this->age < 200){
+				$this->motionX = 0;
+				$this->motionY = 0;
+				$this->motionZ = 0;
+				$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 200 - $this->age);
+				return;
+			}elseif(!$this->hadExplode){
+				$this->setImmobile(false);
+				$this->hadExplode = true;
+				$explosion = new Explosion($this, 2.5);
+				$explosion->explodeC();
+				$explosion->explodeB();
+				$explosion->explodeA();
+				$this->getLevel()->addParticle(new HugeExplodeSeedParticle($this));
+			}
+		}else{
 			$this->setImmobile(false);
-			$this->hadExplode = true;
-			$explosion = new Explosion($this, 2.5);
-			$explosion->explodeC();
-			$explosion->explodeB();
-			$explosion->explodeA();
-			$this->getLevel()->addParticle(new HugeExplodeSeedParticle($this));
 		}
-		$this->timings->stopTiming();
 		return $hasUpdate;
 	}
 }

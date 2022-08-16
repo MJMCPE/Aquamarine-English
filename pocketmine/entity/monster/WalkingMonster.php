@@ -35,6 +35,7 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 	protected $attackDelay = 0;
 	protected $waterTick = 0;
 	protected $agrDistance = 20;
+	public $mooving = false;
 
 	public abstract function attackEntity(Entity $player);
 

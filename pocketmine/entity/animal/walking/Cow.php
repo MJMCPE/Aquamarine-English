@@ -30,7 +30,7 @@ class Cow extends WalkingAnimal{
 
 	const NETWORK_ID = 11;
 
-	public $width = 1.45;
+	public $width = 1.1;
 	public $height = 1.12;
 	public $canBeBaby = true;
 

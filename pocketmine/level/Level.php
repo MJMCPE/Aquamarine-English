@@ -812,16 +812,9 @@ class Level implements ChunkManager, Metadatable{
       ]));
 
       $wither->spawnToAll();
-
-      $pk = new LevelSoundEventPacket();
-      $pk->sound = LevelSoundEventPacket::SOUND_SPAWN;
-      $pk->pitch = PHP_INT_MAX;
-      $pk->x = $pos->x;
-      $pk->y = $pos->y;
-      $pk->z = $pos->z;
-      foreach($this->getPlayers() as $player){
-        $player->dataPacket($pk);
-      }
+      $wither->setImmobile();
+      $this->broadcastLevelSoundEvent($wither, LevelSoundEventPacket::SOUND_SPAWN, 68404);
+      $wither->firstSpawn = true;
 
       return $wither;
     }
@@ -857,9 +850,6 @@ class Level implements ChunkManager, Metadatable{
               }
             }elseif($this->getName() == $this->getServer()->netherName){
               if($this->getServer()->spawnMobsEnder()){
-                if(mt_rand(0, 20) == 1){
-                  $mobs[] = "Ghast";
-                }
                 if(mt_rand(0, 20) == 1){
                   $mobs[] = "Enderman";
                 }
