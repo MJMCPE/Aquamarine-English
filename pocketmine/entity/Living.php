@@ -135,7 +135,7 @@ abstract class Living extends Entity implements Damageable {
 			$damager = $source->getDamager();
 			if($damager instanceof Player){
 				if($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT)){
-					$entity->setOnFire($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT) * 2);
+					$this->setOnFire($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT) * $this->getLevel()->getServer()->getDifficulty());
 				}
 			}
 			$this->knockback($damager, $source->getKnockBack());

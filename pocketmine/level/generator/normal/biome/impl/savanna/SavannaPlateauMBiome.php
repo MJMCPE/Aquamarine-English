@@ -21,6 +21,7 @@ class SavannaPlateauMBiome extends SavannaPlateauBiome
 
     public function __construct()
     {
+      parent::__construct();
         $this->setBaseHeight(1.05);
         $this->setHeightVariation(1.2125001);
     }

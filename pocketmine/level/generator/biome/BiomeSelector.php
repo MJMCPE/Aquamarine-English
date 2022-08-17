@@ -17,6 +17,7 @@
 namespace pocketmine\level\generator\biome;
 
 use pocketmine\level\generator\noise\Simplex;
+use pocketmine\level\generator\normal\noise\SimplexF;
 use pocketmine\utils\Random;
 
 class BiomeSelector{
@@ -37,11 +38,11 @@ class BiomeSelector{
 	private $lookup;
 
 	public function __construct(Random $random){
-		$this->temperature = new Simplex($random, 2, 1 / 16, 1 / 4096);
-		$this->rainfall = new Simplex($random, 2, 1 / 16, 1 / 4096);
-		$this->ocean = new Simplex($random, 6, 1 / 2, 1 / 2048);
-		$this->hills = new Simplex($random, 6, 1 / 2, 1 / 2048);
-		$this->river = new Simplex($random, 6, 1 / 2, 1 / 2048);
+		$this->temperature = new SimplexF($random, 2, 1 / 8, 1 / 128);
+		$this->rainfall = new SimplexF($random, 2, 1 / 8, 1 / 128);
+		$this->river = new SimplexF($random, 6, 2 / 4, 1 / 1024);
+		$this->ocean = new SimplexF($random, 6, 2 / 4, 1 / 2048);
+		$this->hills = new SimplexF($random, 2, 2 / 4, 1 / 2048);
 	}
 
 	public function getOcean($x, $z) {
@@ -75,11 +76,11 @@ class BiomeSelector{
 	 * @return Biome
 	 */
 	public function pickBiome($x, $z){
-		$noiseOcean = $this->ocean->noise2D($x, $z, true);
-		$noiseRiver = $this->river->noise2D($x, $z, true);
-		$temperature = $this->temperature->noise2D($x, $z, true);
-		$rainfall = $this->rainfall->noise2D($x, $z, true);
-		$hills = $this->hills->noise2D($x, $z, true);
+		$noiseOcean = $this->getOcean($x, $z);
+		$noiseRiver = $this->getRiver($x, $z);
+		$temperature = $this->getTemperature($x, $z);
+		$rainfall = $this->getRainfall($x, $z);
+		$hills = $this->getHills($x, $z);
 
 		$biome = Biome::PLAINS;
 

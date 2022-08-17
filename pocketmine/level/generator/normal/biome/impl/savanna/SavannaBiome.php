@@ -25,7 +25,6 @@ class SavannaBiome extends GrassyBiome
 
     public function __construct()
     {
-        parent::__construct();
 
         $tree = new TreePopulator(\pocketmine\block\Wood2::ACACIA);
         $tree->setBaseAmount(1);
