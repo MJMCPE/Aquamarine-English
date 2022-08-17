@@ -28,7 +28,10 @@ namespace pocketmine\level\format;
 
 use pocketmine\block\Block;
 use pocketmine\entity\Entity;
+use pocketmine\entity\XPOrb;
+use pocketmine\level\format\io\ChunkException;
 use pocketmine\level\Level;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\Player;
 use pocketmine\tile\Spawnable;
@@ -57,6 +60,9 @@ class Chunk{
 
     /** @var bool */
     protected $hasChanged = false;
+
+    /** @var bool */
+    protected $isInit = false;
 
     /** @var bool */
     protected $lightPopulated = false;
@@ -457,8 +463,8 @@ class Chunk{
      * @return void
      */
      public function populateSkyLight(){
-   		$this->setAllBlockSkyLight(15);
-   	}
+       $this->setAllBlockSkyLight(15);
+     }
 
     /**
      * Returns the biome ID at the specified X/Z chunk block coordinates
@@ -587,8 +593,11 @@ class Chunk{
      * @param Entity $entity
      */
     public function addEntity(Entity $entity){
+    	if($entity->isClosed() and !($entity instanceof XPOrb)){ //TODO: очень тупой костыль
+            throw new \InvalidArgumentException("Attempted to add a garbage closed Entity to a chunk");
+        }
         $this->entities[$entity->getId()] = $entity;
-        if(!($entity instanceof Player)){
+        if(!($entity instanceof Player) and $this->isInit){
             $this->hasChanged = true;
         }
     }
@@ -598,7 +607,7 @@ class Chunk{
      */
     public function removeEntity(Entity $entity){
         unset($this->entities[$entity->getId()]);
-        if(!($entity instanceof Player)){
+        if(!($entity instanceof Player) and $this->isInit){
             $this->hasChanged = true;
         }
     }
@@ -615,7 +624,9 @@ class Chunk{
             $this->tileList[$index]->close();
         }
         $this->tileList[$index] = $tile;
-        $this->hasChanged = true;
+        if($this->isInit){
+            $this->hasChanged = true;
+        }
     }
 
     /**
@@ -624,7 +635,9 @@ class Chunk{
     public function removeTile(Tile $tile){
         unset($this->tiles[$tile->getId()]);
         unset($this->tileList[(($tile->x & 0x0f) << 12) | (($tile->z & 0x0f) << 8) | ($tile->y & 0xff)]);
-        $this->hasChanged = true;
+        if($this->isInit){
+            $this->hasChanged = true;
+        }
     }
 
     /**
@@ -702,8 +715,9 @@ class Chunk{
      * @return void
      */
     public function initChunk(Level $level){
-        if($this->NBTentities !== null){
-            $this->hasChanged = true;
+        if(!$this->isInit){
+            $changed = false;
+
             $level->timings->syncChunkLoadEntitiesTimer->startTiming();
             foreach($this->NBTentities as $nbt){
                 if($nbt instanceof CompoundTag){
@@ -723,13 +737,9 @@ class Chunk{
                     }
                 }
             }
-
             $this->NBTentities = [];
             $level->timings->syncChunkLoadEntitiesTimer->stopTiming();
-        }
 
-        if($this->NBTtiles !== null){
-            $this->hasChanged = true;
             $level->timings->syncChunkLoadTileEntitiesTimer->startTiming();
             foreach($this->NBTtiles as $nbt){
                 if($nbt instanceof CompoundTag){
@@ -752,6 +762,10 @@ class Chunk{
 
             $this->NBTtiles = [];
             $level->timings->syncChunkLoadTileEntitiesTimer->stopTiming();
+
+            $this->hasChanged = $changed;
+
+            $this->isInit = true;
         }
     }
 
@@ -865,7 +879,7 @@ class Chunk{
     /**
      * Serializes the chunk for sending to players
      */
-    public function networkSerialize(?string $networkSerializedTiles) : string{
+    public function networkSerialize() : string{
         $result = "";
         $subChunkCount = $this->getSubChunkSendCount();
         $result .= chr($subChunkCount);
@@ -884,18 +898,6 @@ class Chunk{
             $extraData->putLShort($value);
         }
         $result .= $extraData->getBuffer();
-
-        $result .= $networkSerializedTiles ?? $this->networkSerializeTiles();
-
-        return $result;
-    }
-
-    /**
-     * Serializes all tiles in network format for chunk sending. This is necessary because fastSerialize() doesn't
-     * include tiles; they have to be encoded on the main thread.
-     */
-    public function networkSerializeTiles() : string{
-        $result = "";
 
         foreach($this->tiles as $tile){
 			if($tile instanceof Spawnable){

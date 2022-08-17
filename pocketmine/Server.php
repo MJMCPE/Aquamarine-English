@@ -61,7 +61,6 @@ use pocketmine\level\generator\biome\Biome;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\level\generator\Flat;
 use pocketmine\level\generator\Generator;
-use pocketmine\level\generator\GeneratorManager;
 use pocketmine\level\generator\hell\Nether;
 use pocketmine\level\generator\normal\Normal;
 use pocketmine\level\generator\normal\Normal2;
@@ -1945,7 +1944,6 @@ class Server{
 			EnchantmentLevelTable::init();
 			Color::init();
 
-			GeneratorManager::registerDefaultGenerators();
 			LevelProviderManager::addProvider(Anvil::class);
 			LevelProviderManager::addProvider(McRegion::class);
 			LevelProviderManager::addProvider(PMAnvil::class);

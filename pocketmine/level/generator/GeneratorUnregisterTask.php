@@ -34,7 +34,7 @@ class GeneratorUnregisterTask extends AsyncTask{
 	}
 
 	public function onRun(){
-		$this->worker->removeFromThreadStore("generation.level{$this->levelId}.manager");
-		$this->worker->removeFromThreadStore("generation.level{$this->levelId}.generator");
+		$this->removeFromThreadStore("generation.level{$this->levelId}.manager");
+		$this->removeFromThreadStore("generation.level{$this->levelId}.generator");
 	}
 }

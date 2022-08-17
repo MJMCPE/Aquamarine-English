@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
+ *  ____            _        _   __  __ _                  __  __ ____  
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,38 +15,41 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- *
+ * 
  *
 */
 
 namespace pocketmine\level\generator;
 
-use pocketmine\block\Block;
+use pocketmine\block\CoalOre;
+use pocketmine\block\DiamondOre;
+use pocketmine\block\Dirt;
+use pocketmine\block\GoldOre;
+use pocketmine\block\Gravel;
+use pocketmine\block\IronOre;
+use pocketmine\block\LapisOre;
+use pocketmine\block\RedstoneOre;
 use pocketmine\item\Item;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\format\Chunk;
-use pocketmine\level\generator\object\OreType;
 use pocketmine\level\generator\populator\Ore;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Random;
-use function array_map;
-use function count;
-use function explode;
-use function preg_match;
-use function preg_match_all;
 
-class Flat extends Generator{
+class Flat extends Generator {
+	/** @var ChunkManager */
+	private $level;
 	/** @var Chunk */
 	private $chunk;
+	/** @var Random */
+	private $random;
 	/** @var Populator[] */
 	private $populators = [];
 	/** @var int[][] */
 	private $structure;
 	/** @var int */
 	private $floorLevel;
-	/** @var int */
-	private $biome;
 	/** @var mixed[] */
 	private $options;
 	/** @var string */
@@ -67,32 +70,26 @@ class Flat extends Generator{
 	}
 
 	/**
-	 * @param array $options
+	 * Flat constructor.
 	 *
-	 * @throws InvalidGeneratorOptionsException
+	 * @param array $options
 	 */
 	public function __construct(array $options = []){
+		$this->preset = "2;7,2x3,2;1;";
 		$this->options = $options;
-		if(isset($this->options["preset"]) and $this->options["preset"] != ""){
-			$this->preset = $this->options["preset"];
-		}else{
-			$this->preset = "2;7,2x3,2;1;";
-			//$this->preset = "2;7,59x1,3x3,2;1;spawn(radius=10 block=89),decoration(treecount=80 grasscount=45)";
-		}
-
-		$this->parsePreset();
+		$this->chunk = null;
 
 		if(isset($this->options["decoration"])){
 			$ores = new Ore();
 			$ores->setOreTypes([
-				new OreType(Block::get(Block::COAL_ORE), 20, 16, 0, 128),
-				new OreType(Block::get(Block::IRON_ORE), 20, 8, 0, 64),
-				new OreType(Block::get(Block::REDSTONE_ORE), 8, 7, 0, 16),
-				new OreType(Block::get(Block::LAPIS_ORE), 1, 6, 0, 32),
-				new OreType(Block::get(Block::GOLD_ORE), 2, 8, 0, 32),
-				new OreType(Block::get(Block::DIAMOND_ORE), 1, 7, 0, 16),
-				new OreType(Block::get(Block::DIRT), 20, 32, 0, 128),
-				new OreType(Block::get(Block::GRAVEL), 10, 16, 0, 128)
+				new object\OreType(new CoalOre(), 20, 16, 0, 128),
+				new object\OreType(New IronOre(), 20, 8, 0, 64),
+				new object\OreType(new RedstoneOre(), 8, 7, 0, 16),
+				new object\OreType(new LapisOre(), 1, 6, 0, 32),
+				new object\OreType(new GoldOre(), 2, 8, 0, 32),
+				new object\OreType(new DiamondOre(), 1, 7, 0, 16),
+				new object\OreType(new Dirt(), 20, 32, 0, 128),
+				new object\OreType(new Gravel(), 10, 16, 0, 128),
 			]);
 			$this->populators[] = $ores;
 		}
@@ -102,25 +99,15 @@ class Flat extends Generator{
 	/**
 	 * @param string $layers
 	 *
-	 * @return int[][]
-	 * @throws InvalidGeneratorOptionsException
+	 * @return array
 	 */
 	public static function parseLayers(string $layers) : array{
 		$result = [];
-		$split = array_map('\trim', explode(',', $layers));
+		preg_match_all('#^(([0-9]*x|)([0-9]{1,3})(|:[0-9]{0,2}))$#m', str_replace(",", "\n", $layers), $matches);
 		$y = 0;
-		foreach($split as $line){
-			preg_match('#^(?:(\d+)[x|*])?(.+)$#', $line, $matches);
-			if(count($matches) !== 3){
-				throw new InvalidGeneratorOptionsException("Invalid preset layer \"$line\"");
-			}
-
-			$cnt = $matches[1] !== "" ? (int) $matches[1] : 1;
-			try{
-				$b = Item::fromString($matches[2])->getBlock();
-			}catch(\InvalidArgumentException $e){
-				throw new InvalidGeneratorOptionsException("Invalid preset layer \"$line\": " . $e->getMessage(), 0, $e);
-			}
+		foreach($matches[3] as $i => $b){
+			$b = Item::fromString($b . $matches[4][$i]);
+			$cnt = $matches[2][$i] === "" ? 1 : intval($matches[2][$i]);
 			for($cY = $y, $y += $cnt; $cY < $y; ++$cY){
 				$result[$cY] = [$b->getId(), $b->getDamage()];
 			}
@@ -129,16 +116,40 @@ class Flat extends Generator{
 		return $result;
 	}
 
-	protected function parsePreset() : void{
-		$preset = explode(";", $this->preset);
+	protected function parsePreset($preset, $chunkX, $chunkZ){
+		$this->preset = $preset;
+		$preset = explode(";", $preset);
 		$blocks = (string) ($preset[1] ?? "");
-		$this->biome = (int) ($preset[2] ?? 1);
+		$biome = (int) ($preset[2] ?? 1);
 		$options = (string) ($preset[3] ?? "");
 		$this->structure = self::parseLayers($blocks);
 
-		$this->floorLevel = count($this->structure);
+		$this->floorLevel = $y = count($this->structure);
 
-		//TODO: more error checking
+		$this->chunk = clone $this->level->getChunk($chunkX, $chunkZ);
+		$this->chunk->setGenerated();
+
+		for($Z = 0; $Z < 16; ++$Z){
+			for($X = 0; $X < 16; ++$X){
+				$this->chunk->setBiomeId($X, $Z, $biome);
+				}
+		}
+
+		$count = count($this->structure);
+		for($sy = 0; $sy < $count; $sy += 16){
+			$subchunk = $this->chunk->getSubChunk($sy >> 4, true);
+			for($y = 0; $y < 16 and isset($this->structure[$y | $sy]); ++$y){
+				list($id, $meta) = $this->structure[$y | $sy];
+
+				for($Z = 0; $Z < 16; ++$Z){
+					for($X = 0; $X < 16; ++$X){
+						$subchunk->setBlock($X, $y, $Z, $id, $meta);
+					}
+				}
+			}
+		}
+
+        //TODO: more error checking
 		preg_match_all('#(([0-9a-z_]{1,})\(?([0-9a-z_ =:]{0,})\)?),?#', $options, $matches);
 		foreach($matches[2] as $i => $option){
 			$params = true;
@@ -156,36 +167,28 @@ class Flat extends Generator{
 		}
 	}
 
-	protected function generateBaseChunk() : void{
-		$this->chunk = new Chunk(0, 0);
-		$this->chunk->setGenerated();
+	public function init(ChunkManager $level, Random $random){
+		$this->level = $level;
+		$this->random = $random;
 
-		for($Z = 0; $Z < 16; ++$Z){
-			for($X = 0; $X < 16; ++$X){
-				$this->chunk->setBiomeId($X, $Z, $this->biome);
-			}
+		/*
+		  // Commented out : We want to delay this
+		if(isset($this->options["preset"]) and $this->options["preset"] != ""){
+			$this->parsePreset($this->options["preset"]);
+		}else{
+			$this->parsePreset($this->preset);
 		}
-
-		$count = count($this->structure);
-		for($sy = 0; $sy < $count; $sy += 16){
-			$subchunk = $this->chunk->getSubChunk($sy >> 4, true);
-			for($y = 0; $y < 16 and isset($this->structure[$y | $sy]); ++$y){
-				list($id, $meta) = $this->structure[$y | $sy];
-
-				for($Z = 0; $Z < 16; ++$Z){
-					for($X = 0; $X < 16; ++$X){
-						$subchunk->setBlock($X, $y, $Z, $id, $meta);
-					}
-				}
-			}
-		}
-	}
-
-  public function init(ChunkManager $level, Random $random) : void{
-		$this->generateBaseChunk();
+		*/
 	}
 
 	public function generateChunk($chunkX, $chunkZ){
+		if($this->chunk === null){
+			if(isset($this->options["preset"]) and $this->options["preset"] != ""){
+				$this->parsePreset($this->options["preset"], $chunkX, $chunkZ);
+			}else{
+				$this->parsePreset($this->preset, $chunkX, $chunkZ);
+			}
+		}
 		$chunk = clone $this->chunk;
 		$chunk->setX($chunkX);
 		$chunk->setZ($chunkZ);

@@ -99,6 +99,26 @@ class Normal extends Generator{
 	private static $SMOOTH_SIZE = 2;
 
 	public function __construct(array $options = []){
+		if(self::$GAUSSIAN_KERNEL === null){
+			self::generateKernel();
+		}
+	}
+
+	private static function generateKernel(){
+		self::$GAUSSIAN_KERNEL = [];
+
+		$bellSize = 1 / self::$SMOOTH_SIZE;
+		$bellHeight = 2 * self::$SMOOTH_SIZE;
+
+		for($sx = -self::$SMOOTH_SIZE; $sx <= self::$SMOOTH_SIZE; ++$sx){
+			self::$GAUSSIAN_KERNEL[$sx + self::$SMOOTH_SIZE] = [];
+
+			for($sz = -self::$SMOOTH_SIZE; $sz <= self::$SMOOTH_SIZE; ++$sz){
+				$bx = $bellSize * $sx;
+				$bz = $bellSize * $sz;
+				self::$GAUSSIAN_KERNEL[$sx + self::$SMOOTH_SIZE][$sz + self::$SMOOTH_SIZE] = $bellHeight * exp(-($bx * $bx + $bz * $bz) / 2);
+			}
+		}
 	}
 
 	public function getName(){
@@ -109,11 +129,27 @@ class Normal extends Generator{
 		return [];
 	}
 
+	public function pickBiome($x, $z){
+		$hash = $x * 2345803 ^ $z * 9236449 ^ $this->level->getSeed();
+		$hash *= $hash + 223;
+		$xNoise = $hash >> 20 & 3;
+		$zNoise = $hash >> 22 & 3;
+		if ($xNoise == 3) {
+			$xNoise = 1;
+		}
+		if($zNoise == 3) {
+			$zNoise = 1;
+		}
+
+		return $this->selector->pickBiome($x + $xNoise - 1, $z + $zNoise - 1);
+	}
+
 	public $max = 0;
 	public $min = 0;
 
 	public function init(ChunkManager $level, Random $random){
-		$this->level = $level;
+
+			$this->level = $level;
 		$this->random = $random;
 		$this->random->setSeed($this->level->getSeed());
 		$this->noiseSeaFloor = new Simplex($this->random, 1, 1 / 8, 1 / 64);
@@ -181,199 +217,200 @@ class Normal extends Generator{
 		$this->populators[] = $ores;
 	}
 
-	public function generateChunk($chunkX, $chunkZ){
-		$baseX = $chunkX << 4;
-		$baseZ = $chunkZ << 4;
-		$this->random->setSeed(0xdeadbeef ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
+	public function generateChunk($chunkX, $chunkZ)
+	{
+			$baseX = $chunkX << 4;
+			$baseZ = $chunkZ << 4;
+			$this->random->setSeed(0xdeadbeef ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
 
-		$chunk = $this->level->getChunk($chunkX, $chunkZ);
+			$chunk = $this->level->getChunk($chunkX, $chunkZ);
 
-		//generate base noise values
-		$depthRegion = $this->depthNoise->generateNoiseOctaves8($this->depthRegion, $chunkX * 4, $chunkZ * 4, 5, 5, 200.0, 200.0, 0.5);
+			//generate base noise values
+			$depthRegion = $this->depthNoise->generateNoiseOctaves8($this->depthRegion, $chunkX * 4, $chunkZ * 4, 5, 5, 200.0, 200.0, 0.5);
 
-		$this->depthRegion = $depthRegion;
+			$this->depthRegion = $depthRegion;
 
-		$mainNoiseRegion = $this->mainPerlinNoise->generateNoiseOctaves($this->mainNoiseRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412 / 60, 684.412 / 160, 684.412 / 60);
+			$mainNoiseRegion = $this->mainPerlinNoise->generateNoiseOctaves($this->mainNoiseRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412 / 60, 684.412 / 160, 684.412 / 60);
 
-		$this->mainNoiseRegion = $mainNoiseRegion;
+			$this->mainNoiseRegion = $mainNoiseRegion;
 
-		$minLimitRegion = $this->minLimitPerlinNoise->generateNoiseOctaves($this->minLimitRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412, 684.412, 684.412);
+			$minLimitRegion = $this->minLimitPerlinNoise->generateNoiseOctaves($this->minLimitRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412, 684.412, 684.412);
 
-		$this->minLimitRegion = $minLimitRegion;
+			$this->minLimitRegion = $minLimitRegion;
 
-		$maxLimitRegion = $this->maxLimitPerlinNoise->generateNoiseOctaves($this->maxLimitRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412, 684.412, 684.412);
+			$maxLimitRegion = $this->maxLimitPerlinNoise->generateNoiseOctaves($this->maxLimitRegion, $chunkX * 4, 0, $chunkZ * 4, 5, 33, 5, 684.412, 684.412, 684.412);
 
-		$this->maxLimitRegion = $maxLimitRegion;
+			$this->maxLimitRegion = $maxLimitRegion;
 
-		$heightMap = $this->heightMap;
+			$heightMap = $this->heightMap;
 
-		//generate heightmap and smooth biome heights
-		$horizCounter = 0;
-		$vertCounter = 0;
-		for ($xSeg = 0; $xSeg < 5; ++$xSeg) {
-				for ($zSeg = 0; $zSeg < 5; ++$zSeg) {
+			//generate heightmap and smooth biome heights
+			$horizCounter = 0;
+			$vertCounter = 0;
+			for ($xSeg = 0; $xSeg < 5; ++$xSeg) {
+					for ($zSeg = 0; $zSeg < 5; ++$zSeg) {
 
-						$heightVariationSum = 0.0;
-						$baseHeightSum = 0.0;
-						$biomeWeightSum = 0.0;
+							$heightVariationSum = 0.0;
+							$baseHeightSum = 0.0;
+							$biomeWeightSum = 0.0;
 
-						$biome = $this->selector->pickBiome($baseX + ($xSeg * 4), $baseZ + ($zSeg * 4));
+							$biome = $this->selector->pickBiome($baseX + ($xSeg * 4), $baseZ + ($zSeg * 4));
 
-						for ($xSmooth = -2; $xSmooth <= 2; ++$xSmooth) {
-								for ($zSmooth = -2; $zSmooth <= 2; ++$zSmooth) {
+							for ($xSmooth = -2; $xSmooth <= 2; ++$xSmooth) {
+									for ($zSmooth = -2; $zSmooth <= 2; ++$zSmooth) {
 
-										$biome1 = $this->selector->pickBiome($baseX + ($xSeg * 4) + $xSmooth, $baseZ + ($zSeg * 4) + $zSmooth);
+											$biome1 = $this->selector->pickBiome($baseX + ($xSeg * 4) + $xSmooth, $baseZ + ($zSeg * 4) + $zSmooth);
 
-										$baseHeight = $biome1->getBaseHeight();
-										$heightVariation = $biome1->getHeightVariation();
+											$baseHeight = $biome1->getBaseHeight();
+											$heightVariation = $biome1->getHeightVariation();
 
-										$scaledWeight = self::$BIOME_WEIGHTS[$xSmooth + 2 + ($zSmooth + 2) * 5] / ($baseHeight + 2.0);
+											$scaledWeight = self::$BIOME_WEIGHTS[$xSmooth + 2 + ($zSmooth + 2) * 5] / ($baseHeight + 2.0);
 
-										if ($biome1->getBaseHeight() > $biome->getBaseHeight()) {
-												$scaledWeight /= 2.0;
-										}
+											if ($biome1->getBaseHeight() > $biome->getBaseHeight()) {
+													$scaledWeight /= 2.0;
+											}
 
-										$heightVariationSum += $heightVariation * $scaledWeight;
-										$baseHeightSum += $baseHeight * $scaledWeight;
-										$biomeWeightSum += $scaledWeight;
+											$heightVariationSum += $heightVariation * $scaledWeight;
+											$baseHeightSum += $baseHeight * $scaledWeight;
+											$biomeWeightSum += $scaledWeight;
 
-								}
-						}
+									}
+							}
 
-						$heightVariationSum = $heightVariationSum / $biomeWeightSum;
-						$baseHeightSum = $baseHeightSum / $biomeWeightSum;
-						$heightVariationSum = $heightVariationSum * 0.9 + 0.1;
-						$baseHeightSum = ($baseHeightSum * 4.0 - 1.0) / 8.0;
-						$depthNoise = $depthRegion[$vertCounter] / 8000.0;
+							$heightVariationSum = $heightVariationSum / $biomeWeightSum;
+							$baseHeightSum = $baseHeightSum / $biomeWeightSum;
+							$heightVariationSum = $heightVariationSum * 0.9 + 0.1;
+							$baseHeightSum = ($baseHeightSum * 4.0 - 1.0) / 8.0;
+							$depthNoise = $depthRegion[$vertCounter] / 8000.0;
 
-						if ($depthNoise < 0.0) {
-								$depthNoise = -$depthNoise * 0.3;
-						}
+							if ($depthNoise < 0.0) {
+									$depthNoise = -$depthNoise * 0.3;
+							}
 
-						$depthNoise = $depthNoise * 3.0 - 2.0;
+							$depthNoise = $depthNoise * 3.0 - 2.0;
 
-						if ($depthNoise < 0.0) {
-								$depthNoise = $depthNoise / 2.0;
+							if ($depthNoise < 0.0) {
+									$depthNoise = $depthNoise / 2.0;
 
-								if ($depthNoise < -1.0) {
-										$depthNoise = -1.0;
-								}
+									if ($depthNoise < -1.0) {
+											$depthNoise = -1.0;
+									}
 
-								$depthNoise = $depthNoise / 1.4;
-								$depthNoise = $depthNoise / 2.0;
-						} else {
-								if ($depthNoise > 1.0) {
-										$depthNoise = 1.0;
-								}
+									$depthNoise = $depthNoise / 1.4;
+									$depthNoise = $depthNoise / 2.0;
+							} else {
+									if ($depthNoise > 1.0) {
+											$depthNoise = 1.0;
+									}
 
-								$depthNoise = $depthNoise / 8.0;
-						}
-
-
-						++$vertCounter;
-
-						$baseHeightClone = $baseHeightSum;
-						$heightVariationClone = $heightVariationSum;
-						$baseHeightClone = $baseHeightClone + $depthNoise * 0.2;
-						$baseHeightClone = $baseHeightClone * 8.5 / 8.0;
-						$baseHeightFactor = 8.5 + $baseHeightClone * 4.0;
-
-						for ($ySeg = 0; $ySeg < 33; ++$ySeg) {
-								$baseScale = ((float)$ySeg - $baseHeightFactor) * 12.0 * 128.0 / 256.0 / $heightVariationClone;
-
-								if ($baseScale < 0.0) {
-										$baseScale *= 4.0;
-								}
-
-								$minScaled = $minLimitRegion[$horizCounter] / 512.0;
-								$maxScaled = $maxLimitRegion[$horizCounter] / 512.0;
-								$noiseScaled = ($mainNoiseRegion[$horizCounter] / 10.0 + 1.0) / 2.0;
-								$clamp = MathHelper::denormalizeClamp($minScaled, $maxScaled, $noiseScaled) - $baseScale;
-
-								if ($ySeg > 29) {
-										$yScaled = ((float)($ySeg - 29) / 3.0);
-										$clamp = $clamp * (1.0 - $yScaled) + -10.0 * $yScaled;
-								}
-
-								$heightMap[$horizCounter] = $clamp;
-
-								++$horizCounter;
-						}
-				}
-		}
-
-		//place blocks
-		for ($xSeg = 0; $xSeg < 4; ++$xSeg) {
-
-				$xScale = $xSeg * 5;
-				$xScaleEnd = ($xSeg + 1) * 5;
-
-				for ($zSeg = 0; $zSeg < 4; ++$zSeg) {
-						$zScale1 = ($xScale + $zSeg) * 33;
-						$zScaleEnd1 = ($xScale + $zSeg + 1) * 33;
-						$zScale2 = ($xScaleEnd + $zSeg) * 33;
-						$zScaleEnd2 = ($xScaleEnd + $zSeg + 1) * 33;
-
-						for ($ySeg = 0; $ySeg < 32; ++$ySeg) {
-								$height1 = $heightMap[$zScale1 + $ySeg];
-								$height2 = $heightMap[$zScaleEnd1 + $ySeg];
-								$height3 = $heightMap[$zScale2 + $ySeg];
-								$height4 = $heightMap[$zScaleEnd2 + $ySeg];
-								$height5 = ($heightMap[$zScale1 + $ySeg + 1] - $height1) * 0.125;
-								$height6 = ($heightMap[$zScaleEnd1 + $ySeg + 1] - $height2) * 0.125;
-								$height7 = ($heightMap[$zScale2 + $ySeg + 1] - $height3) * 0.125;
-								$height8 = ($heightMap[$zScaleEnd2 + $ySeg + 1] - $height4) * 0.125;
-
-								for ($yIn = 0; $yIn < 8; ++$yIn) {
-
-										$baseIncr = $height1;
-										$baseIncr2 = $height2;
-										$scaleY = ($height3 - $height1) * 0.25;
-										$scaleY2 = ($height4 - $height2) * 0.25;
-
-										for ($zIn = 0; $zIn < 4; ++$zIn) {
-
-												$scaleZ = ($baseIncr2 - $baseIncr) * 0.25;
-												$scaleZ2 = $baseIncr - $scaleZ;
-
-												for ($xIn = 0; $xIn < 4; ++$xIn) {
-														if (($scaleZ2 += $scaleZ) > 0.0) {
-																$chunk->setBlockId($xSeg * 4 + $zIn, $ySeg * 8 + $yIn, $zSeg * 4 + $xIn, Block::STONE);
-														} elseif ($ySeg * 8 + $yIn <= $this->seaHeight) {
-																$chunk->setBlockId($xSeg * 4 + $zIn, $ySeg * 8 + $yIn, $zSeg * 4 + $xIn, Block::STILL_WATER);
-														}
-												}
-
-												$baseIncr += $scaleY;
-												$baseIncr2 += $scaleY2;
-										}
-
-										$height1 += $height5;
-										$height2 += $height6;
-										$height3 += $height7;
-										$height4 += $height8;
-								}
-						}
-				}
-		}
+									$depthNoise = $depthNoise / 8.0;
+							}
 
 
-		for ($x = 0; $x < 16; $x++) {
-				for ($z = 0; $z < 16; $z++) {
-						//$biome = $this->selector->pickBiome($baseX | $x, $baseZ | $z);
-						$biome = $this->selector->pickBiome($x, $z);
-						$chunk->setBiomeId($x, $z, $biome->getId());
-				}
-		}
+							++$vertCounter;
+
+							$baseHeightClone = $baseHeightSum;
+							$heightVariationClone = $heightVariationSum;
+							$baseHeightClone = $baseHeightClone + $depthNoise * 0.2;
+							$baseHeightClone = $baseHeightClone * 8.5 / 8.0;
+							$baseHeightFactor = 8.5 + $baseHeightClone * 4.0;
+
+							for ($ySeg = 0; $ySeg < 33; ++$ySeg) {
+									$baseScale = ((float)$ySeg - $baseHeightFactor) * 12.0 * 128.0 / 256.0 / $heightVariationClone;
+
+									if ($baseScale < 0.0) {
+											$baseScale *= 4.0;
+									}
+
+									$minScaled = $minLimitRegion[$horizCounter] / 512.0;
+									$maxScaled = $maxLimitRegion[$horizCounter] / 512.0;
+									$noiseScaled = ($mainNoiseRegion[$horizCounter] / 10.0 + 1.0) / 2.0;
+									$clamp = MathHelper::denormalizeClamp($minScaled, $maxScaled, $noiseScaled) - $baseScale;
+
+									if ($ySeg > 29) {
+											$yScaled = ((float)($ySeg - 29) / 3.0);
+											$clamp = $clamp * (1.0 - $yScaled) + -10.0 * $yScaled;
+									}
+
+									$heightMap[$horizCounter] = $clamp;
+
+									++$horizCounter;
+							}
+					}
+			}
+
+			//place blocks
+			for ($xSeg = 0; $xSeg < 4; ++$xSeg) {
+
+					$xScale = $xSeg * 5;
+					$xScaleEnd = ($xSeg + 1) * 5;
+
+					for ($zSeg = 0; $zSeg < 4; ++$zSeg) {
+							$zScale1 = ($xScale + $zSeg) * 33;
+							$zScaleEnd1 = ($xScale + $zSeg + 1) * 33;
+							$zScale2 = ($xScaleEnd + $zSeg) * 33;
+							$zScaleEnd2 = ($xScaleEnd + $zSeg + 1) * 33;
+
+							for ($ySeg = 0; $ySeg < 32; ++$ySeg) {
+									$height1 = $heightMap[$zScale1 + $ySeg];
+									$height2 = $heightMap[$zScaleEnd1 + $ySeg];
+									$height3 = $heightMap[$zScale2 + $ySeg];
+									$height4 = $heightMap[$zScaleEnd2 + $ySeg];
+									$height5 = ($heightMap[$zScale1 + $ySeg + 1] - $height1) * 0.125;
+									$height6 = ($heightMap[$zScaleEnd1 + $ySeg + 1] - $height2) * 0.125;
+									$height7 = ($heightMap[$zScale2 + $ySeg + 1] - $height3) * 0.125;
+									$height8 = ($heightMap[$zScaleEnd2 + $ySeg + 1] - $height4) * 0.125;
+
+									for ($yIn = 0; $yIn < 8; ++$yIn) {
+
+											$baseIncr = $height1;
+											$baseIncr2 = $height2;
+											$scaleY = ($height3 - $height1) * 0.25;
+											$scaleY2 = ($height4 - $height2) * 0.25;
+
+											for ($zIn = 0; $zIn < 4; ++$zIn) {
+
+													$scaleZ = ($baseIncr2 - $baseIncr) * 0.25;
+													$scaleZ2 = $baseIncr - $scaleZ;
+
+													for ($xIn = 0; $xIn < 4; ++$xIn) {
+															if (($scaleZ2 += $scaleZ) > 0.0) {
+																	$chunk->setBlockId($xSeg * 4 + $zIn, $ySeg * 8 + $yIn, $zSeg * 4 + $xIn, Block::STONE);
+															} elseif ($ySeg * 8 + $yIn <= $this->seaHeight) {
+																	$chunk->setBlockId($xSeg * 4 + $zIn, $ySeg * 8 + $yIn, $zSeg * 4 + $xIn, Block::STILL_WATER);
+															}
+													}
+
+													$baseIncr += $scaleY;
+													$baseIncr2 += $scaleY2;
+											}
+
+											$height1 += $height5;
+											$height2 += $height6;
+											$height3 += $height7;
+											$height4 += $height8;
+									}
+							}
+					}
+			}
+
+
+			for ($x = 0; $x < 16; $x++) {
+					for ($z = 0; $z < 16; $z++) {
+							$biome = $this->selector->pickBiome($baseX | $x, $baseZ | $z);
+							$chunk->setBiomeId($x, $z, $biome->getId());
+					}
+			}
 
 //        // DEBUG
 //        $this->cavePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
 //        $this->ravinePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
 //
-		//populate chunk
-		foreach($this->generationPopulators as $populator){
-			$populator->populate($this->level, $chunkX, $chunkZ, $this->random);
-		}
+			//populate chunk
+			foreach ($this->generationPopulators as $populator) {
+					// add posibility to exclude populator using $settings variable # TODO
+					$populator->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
+			}
 	}
 
 	public function populateChunk($chunkX, $chunkZ){

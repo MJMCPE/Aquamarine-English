@@ -44,8 +44,8 @@ class GenerationTask extends AsyncTask {
 	}
 
 	public function onRun(){
-		$manager = $this->worker->getFromThreadStore("generation.level{$this->levelId}.manager");
-		$generator = $this->worker->getFromThreadStore("generation.level{$this->levelId}.generator");
+		$manager = $this->getFromThreadStore("generation.level{$this->levelId}.manager");
+		$generator = $this->getFromThreadStore("generation.level{$this->levelId}.generator");
 		if(!($manager instanceof SimpleChunkManager) or !($generator instanceof Generator)){
 			$this->state = false;
 			return;

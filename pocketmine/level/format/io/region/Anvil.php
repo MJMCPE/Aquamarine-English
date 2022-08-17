@@ -30,7 +30,10 @@ use pocketmine\level\format\io\ChunkUtils;
 use pocketmine\level\format\io\exception\CorruptedChunkException;
 use pocketmine\level\format\SubChunk;
 use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\{ByteArrayTag, ByteTag, CompoundTag, IntArrayTag, IntTag, ListTag, LongTag};
+use pocketmine\nbt\tag\{
+	ByteArrayTag, ByteTag, CompoundTag, IntArrayTag, IntTag, ListTag, LongTag
+};
+use pocketmine\Player;
 use pocketmine\utils\MainLogger;
 use function zlib_decode;
 
@@ -158,7 +161,6 @@ class Anvil extends McRegion {
 			$result->setLightPopulated(isset($chunk->LightPopulated) ? ((bool) $chunk->LightPopulated->getValue()) : false);
 			$result->setPopulated(isset($chunk->TerrainPopulated) ? ((bool) $chunk->TerrainPopulated->getValue()) : false);
 			$result->setGenerated(true);
-			$result->setChanged(false);
 			return $result;
 		}catch(\Throwable $e){
 			MainLogger::getLogger()->logException($e);
