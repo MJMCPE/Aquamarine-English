@@ -3405,9 +3405,6 @@ class Level implements ChunkManager, Metadatable{
                     $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
                 }
             }
-
-            //$task = new PopulationTask($this, $chunk);
-            //$this->server->getScheduler()->scheduleAsyncTask($task);
             $task = new GenerationTask($this, $chunk);
             $this->server->getScheduler()->scheduleAsyncTask($task);
 
