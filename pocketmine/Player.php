@@ -1786,7 +1786,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($add){
 					$this->getFloatingInventory()->addItem(clone $item);
 				}
-				$entity->kill();
+				$entity->close();
 			}elseif($entity instanceof DroppedItem){
 				if($entity->getPickupDelay() <= 0){
 					$item = $entity->getItem();

@@ -63,7 +63,7 @@ class EnderPearl extends Projectile {
 				$this->getOwningEntity()->attack(4, $ev);
 			}
 
-			$this->kill();
+			$this->close();
 		}
 	}
 

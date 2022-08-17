@@ -50,10 +50,11 @@ class Egg extends Projectile {
 		parent::__construct($level, $nbt, $shootingEntity);
 	}
 
-	public function onHit() : void{
+	public function onHit(ProjectileHitEvent $event) : void{
 		for($i = 0; $i < 6; ++$i){
 			$this->level->addParticle(new ItemBreakParticle($this, Item::get(Item::EGG)));
 		}
+		$this->close();
 	}
 
 	/**
@@ -70,8 +71,7 @@ class Egg extends Projectile {
 
 		$hasUpdate = parent::onUpdate($currentTick);
 
-		if($this->age > 1200 or $this->isCollided){
-			$this->onHit();
+		if($this->age > 1200 or $this->onGround or $this->hadCollision){
 			$this->kill();
 			$hasUpdate = true; //Chance to spawn chicken
 		}

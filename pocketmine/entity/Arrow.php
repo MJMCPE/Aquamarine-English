@@ -116,8 +116,6 @@ class Arrow extends Projectile {
 			return false;
 		}
 
-		$this->timings->startTiming();
-
 		$hasUpdate = parent::onUpdate($currentTick);
 
 		if($this->onGround or $this->hadCollision){
@@ -143,8 +141,6 @@ class Arrow extends Projectile {
 			$this->close();
 			$hasUpdate = true;
 		}
-
-		$this->timings->stopTiming();
 
 		return $hasUpdate;
 	}

@@ -23,23 +23,29 @@ use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\ProjectileHitEvent;
+use pocketmine\item\Potion;
 use pocketmine\level\Level;
-use pocketmine\level\MovingObjectPosition;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\DoubleTag;
 use pocketmine\nbt\tag\ShortTag;
-use pocketmine\Player;
 
 abstract class Projectile extends Entity{
 
 	const DATA_SHOOTER_ID = 17;
 
-	protected $damage = 0;
-
-	protected $shootingEntity;
+	/** @var float */
+	protected $damage = 0.0;
 
 	public $hadCollision = false;
 
+	/**
+	 * Projectile constructor.
+	 *
+	 * @param Level       $level
+	 * @param CompoundTag $nbt
+	 * @param Entity|null $shootingEntity
+	 */
 	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
 		parent::__construct($level, $nbt);
 		if($shootingEntity !== null){
@@ -47,15 +53,12 @@ abstract class Projectile extends Entity{
 		}
 	}
 
-	public function getShootingEntity(){
-		return $this->shootingEntity;
-	}
-
-	public function setShootingEntity(Entity $entity){
-		$this->setOwningEntity($entity);
-		$this->shootingEntity = $entity;
-	}
-
+	/**
+	 * @param float             $damage
+	 * @param EntityDamageEvent $source
+	 *
+	 * @return bool|void
+	 */
 	public function attack($damage, EntityDamageEvent $source){
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			parent::attack($damage, $source);
@@ -70,10 +73,19 @@ abstract class Projectile extends Entity{
 		if(isset($this->namedtag->Age)){
 			$this->age = $this->namedtag["Age"];
 		}
+
+		if(isset($this->namedtag->damage)){
+			$this->damage = $this->namedtag["damage"];
+		}
 	}
 
+	/**
+	 * @param Entity $entity
+	 *
+	 * @return bool
+	 */
 	public function canCollideWith(Entity $entity){
-		return $entity instanceof Living and !$this->onGround and !($entity instanceof Player and $entity->isSpectator());
+		return $entity instanceof Living and !$this->onGround;
 	}
 
 	/**
@@ -85,10 +97,6 @@ abstract class Projectile extends Entity{
 	}
 
 	public function onCollideWithEntity(Entity $entity){
-		if($entity instanceof Player and $entity->isSpectator()){
-			return;
-		}
-
 		$this->server->getPluginManager()->callEvent(new ProjectileHitEvent($this));
 
 		$damage = $this->getResultDamage();
@@ -99,7 +107,14 @@ abstract class Projectile extends Entity{
 			$ev = new EntityDamageByChildEntityEvent($this->getOwningEntity(), $this, $entity, EntityDamageEvent::CAUSE_PROJECTILE, $damage);
 		}
 
-		$entity->attack($ev->getFinalDamage(), $ev);
+		if($entity->attack($ev->getFinalDamage(), $ev) === true){
+			if($this instanceof Arrow and $this->getPotionId() != 0){
+				foreach(Potion::getEffectsById($this->getPotionId() - 1) as $effect){
+					$entity->addEffect($effect->setDuration($effect->getDuration() / 8));
+				}
+			}
+			$ev->useArmors();
+		}
 
 		$this->hadCollision = true;
 
@@ -114,31 +129,67 @@ abstract class Projectile extends Entity{
 		$this->close();
 	}
 
-	public function saveNBT(){
-		parent::saveNBT();
-		$this->namedtag->Age = new ShortTag("Age", $this->age);
+	public function canBeCollidedWith() : bool{
+		return false;
 	}
 
+	/**
+	 * Returns the base damage applied on collision. This is multiplied by the projectile's speed to give a result
+	 * damage.
+	 *
+	 * @return float
+	 */
+	public function getBaseDamage() : float{
+		return $this->damage;
+	}
+
+	/**
+	 * Sets the base amount of damage applied by the projectile.
+	 *
+	 * @param float $damage
+	 */
+	public function setBaseDamage(float $damage) : void{
+		$this->damage = $damage;
+	}
+
+	/**
+	 * Called when the projectile hits something. Override this to perform non-target-specific effects when the
+	 * projectile hits something.
+	 */
+	protected function onHit(ProjectileHitEvent $event) : void{
+
+	}
+
+	public function saveNBT(){
+		parent::saveNBT();
+
+		$this->namedtag->Age = new ShortTag("Age", $this->age);
+		$this->namedtag->damage = new DoubleTag("damage", $this->damage);
+	}
+
+	protected function applyDragBeforeGravity() : bool{
+		return true;
+	}
+
+	/**
+	 * @param $tickDiff
+	 *
+	 * @return bool
+	 */
 	public function onUpdate($currentTick){
 		if($this->closed){
 			return false;
 		}
 
-		$tickDiff = $currentTick - $this->lastUpdate;
-		if($tickDiff <= 0 and !$this->justCreated){
-			return true;
-		}
-		$this->lastUpdate = $currentTick;
+		$hasUpdate = parent::onUpdate($currentTick);
 
-		$hasUpdate = $this->entityBaseTick($tickDiff);
-
-		if($this->isAlive()){
-
+		if(!$this->isClosed()){
 			$movingObjectPosition = null;
 
 			if(!$this->isCollided){
 				$this->motionY -= $this->gravity;
 			}
+			$this->checkBlockCollision();
 
 			$moveVector = new Vector3($this->x + $this->motionX, $this->y + $this->motionY, $this->z + $this->motionZ);
 
@@ -154,14 +205,14 @@ abstract class Projectile extends Entity{
 					continue;
 				}
 
-				$axisalignedbb = $entity->boundingBox->grow(0.3, 0.3, 0.3);
-				$ob = $axisalignedbb->calculateIntercept($this, $moveVector);
+				$axisalignedbb = $entity->boundingBox->expandedCopy(0.3, 0.3, 0.3);
+				$rayTraceResult = $axisalignedbb->calculateIntercept($this, $moveVector);
 
-				if($ob === null){
+				if($rayTraceResult === null){
 					continue;
 				}
 
-				$distance = $this->distanceSquared($ob->hitVector);
+				$distance = $this->distanceSquared($rayTraceResult->hitVector);
 
 				if($distance < $nearDistance){
 					$nearDistance = $distance;
@@ -170,17 +221,9 @@ abstract class Projectile extends Entity{
 			}
 
 			if($nearEntity !== null){
-				$movingObjectPosition = MovingObjectPosition::fromEntity($nearEntity);
+				$this->onCollideWithEntity($nearEntity);
+				return false;
 			}
-
-			if($movingObjectPosition !== null){
-				if($movingObjectPosition->entityHit !== null){
-					$this->onCollideWithEntity($movingObjectPosition->entityHit);
-					return false;
-				}
-			}
-
-
 
 			if($this->isCollided and !$this->hadCollision){ //Collided with a block
 				$this->hadCollision = true;
@@ -189,16 +232,12 @@ abstract class Projectile extends Entity{
 				$this->motionY = 0;
 				$this->motionZ = 0;
 
-				$ev = new ProjectileHitEvent($this);
-				$this->server->getPluginManager()->callEvent($ev);
-				return false;
-			}elseif(!$this->isCollided and $this->hadCollision){ //Collided with block, but block later removed
-				//This currently doesn't work because the arrow's motion is all zeros when it's hit a block, so move() doesn't do any collision checks.
-				//TODO: fix this
+				$this->onHit(new ProjectileHitEvent($this));
+			}elseif(!$this->isCollided and $this->hadCollision){ //Previously collided with block, but block later removed
 				$this->hadCollision = false;
 			}
 
-			if(!$this->hadCollision or abs($this->motionX) > 0.00001 or abs($this->motionY) > 0.00001 or abs($this->motionZ) > 0.00001){
+			if(!$this->hadCollision or abs($this->motionX) > self::MOTION_THRESHOLD or abs($this->motionY) > self::MOTION_THRESHOLD or abs($this->motionZ) > self::MOTION_THRESHOLD){
 				$f = sqrt(($this->motionX ** 2) + ($this->motionZ ** 2));
 				$this->yaw = (atan2($this->motionX, $this->motionZ) * 180 / M_PI);
 				$this->pitch = (atan2($this->motionY, $f) * 180 / M_PI);
@@ -206,11 +245,10 @@ abstract class Projectile extends Entity{
 			}
 			if(!$this->isCollided){
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
-				$this->updateMovement();
 			}
 		}
 
-		return $hasUpdate;
+		return true;
 	}
 
 }

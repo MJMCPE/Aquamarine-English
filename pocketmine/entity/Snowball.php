@@ -44,12 +44,13 @@ class Snowball extends Projectile {
 		parent::__construct($level, $nbt, $shootingEntity);
 	}
 
-	public function onHit() : void{
+	public function onHit(ProjectileHitEvent $event) : void{
 		if($this->level != null){
 			for($i = 0; $i < 6; $i++){
 				$this->level->addParticle(new SnowballPoofParticle($this));
 			}
 		}
+		$this->close();
 	}
 
 	/**
@@ -66,8 +67,7 @@ class Snowball extends Projectile {
 
 		$hasUpdate = parent::onUpdate($currentTick);
 
-		if($this->age > 1200 or $this->isCollided){
-			$this->onHit();
+		if($this->age > 1200 or $this->onGround or $this->hadCollision){
 			$this->kill();
 			$hasUpdate = true;
 		}
