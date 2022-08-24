@@ -86,15 +86,15 @@ class BaseTransaction implements Transaction {
 	public function getTargetItem(){
 		return clone $this->targetItem;
 	}
-	
+
 	/**
 	 * @return Item
 	 */
 	public function getSourceItem(){
 		if(!$this->inventory) {
-            return Item::get(Item::AIR);
-        }
-        
+			return Item::get(Item::AIR);
+    }
+
 		return clone $this->inventory->getItem($this->slot);
 	}
 

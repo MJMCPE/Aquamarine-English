@@ -2664,7 +2664,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						if(strtoupper($deviceModel[0]) !== $deviceModel[0]){
 							if(!$this->getServer()->toolboxAllowed){
 								$this->close("", "На нашем сервере нельзя использовать ToolBox");
-								return;
+								break;
 							}
 						}
 					}
@@ -2814,14 +2814,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
-                /** @var MobEquipmentPacket $packet */
-			    if($packet->windowId === 119){ // Offhand
-			        if($this->offhandInventory !== null){
-			            $transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item);
-			            $this->getTransactionQueue()->addTransaction($transaction);
-                    }
-			        break;
-                }
+				/** @var MobEquipmentPacket $packet */
+				if($packet->windowId === 119){ // Offhand
+					if($this->offhandInventory !== null){
+						$transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item);
+						$this->getTransactionQueue()->addTransaction($transaction);
+					}
+					break;
+				}
 
 
 				/**
@@ -3456,7 +3456,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				        }
 
 								if($packet->data < 256 or $packet->data > 512){
-                  throw new \InvalidArgumentException("Garbage eating id passed {$packet->data}");
+                  $this->server->getNetwork()->blockAddress($this->getAddress(), 1204);
+									$this->getServer()->getLogger()->notice("Bad eating id {$packet->data} passed from {$this->getName()}");
+									return false;
                 }
 
                 if($packet->data !== ($expectId = $this->getInventory()->getItemInHand()->getId())){
