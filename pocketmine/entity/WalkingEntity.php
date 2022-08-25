@@ -167,6 +167,7 @@ abstract class WalkingEntity extends BaseEntity{
 						$this->lookAt($this, $this->lookingTarget);
 					}
 				}else{
+					$players = [];
 					foreach($this->getLevel()->getPlayers() as $player){
 						if($this->distance($player) < 5){
 							$players[] = $player;
