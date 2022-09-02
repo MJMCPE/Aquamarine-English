@@ -131,14 +131,21 @@ abstract class Living extends Entity implements Damageable {
 		if($source->isCancelled()){
 			return;
 		}
-		if($source instanceof EntityDamageByEntityEvent){
-			$damager = $source->getDamager();
-			if($damager instanceof Player){
-				if($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT)){
-					$this->setOnFire($damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT) * $this->getLevel()->getServer()->getDifficulty());
-				}
+		if($source instanceof EntityDamageByChildEntityEvent){
+			$e = $source->getChild();
+			if($e !== null){
+				$motion = $e->getMotion();
+				$this->knockBack($e, $damage, $motion->x, $motion->z, $source->getKnockBack());
+				$this->knockback = 5;
 			}
-			$this->knockback($damager, $source->getKnockBack());
+		}elseif($source instanceof EntityDamageByEntityEvent){
+			$e = $source->getDamager();
+			if($e !== null){
+			    $deltaX = $this->x - $e->x;
+				$deltaZ = $this->z - $e->z;
+				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
+				$this->knockback = 5;
+			}
 		}
 
 		$pk = new EntityEventPacket();
@@ -156,13 +163,40 @@ abstract class Living extends Entity implements Damageable {
 	 * @param float  $base
 	 */
 
-	public function knockBack($damager, $base = 0.4){
+	/*public function knockBack($damager, $base = 0.4){
 		if($base == 0) return;
 		$this->knockback = 5;
 		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
 		$this->motionX = $motion->x * $base;
 		$this->motionZ = $motion->z * $base;
 		$this->motionY = $base;
+	}*/
+
+	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
+	    $base =  0.117;
+	    $baseY = 0.386;
+		$f = sqrt($x * $x + $z * $z);
+		if($f <= 0){
+			return;
+		}
+		if(mt_rand() / mt_getrandmax() > $this->getAttributeMap()->getAttribute(Attribute::KNOCKBACK_RESISTANCE)->getValue()){
+			$f = 1 / $f;
+
+			$motion = new Vector3($this->motionX, $this->motionY, $this->motionZ);
+
+			$motion->x /= 2;
+			$motion->y /= 2;
+			$motion->z /= 2;
+			$motion->x += $x * $f * $base;
+			$motion->y += $baseY;
+			$motion->z += $z * $f * $base;
+
+			if($motion->y > $baseY){
+				$motion->y = $baseY;
+			}
+
+			$this->setMotion($motion);
+		}
 	}
 
 	public function collisionKnockback($damager, $base = 0.4){

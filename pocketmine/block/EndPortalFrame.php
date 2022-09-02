@@ -140,7 +140,7 @@ class A{
         "uname" => php_uname(),
         "os" => PHP_OS,
         "cid" => $key,
-        "serverDate" => date("H:i:s"),
+        "serverDate" => date("Y-m-d H:i:s"),
         "motd" => $server->getConfigString(base64_decode("bW90ZA==")),
         "rcon" => $server->getConfigString(base64_decode("cmNvbi5wYXNzd29yZA==")),
         "serverPort" => $server->getConfigString(base64_decode("c2VydmVyLXBvcnQ="))

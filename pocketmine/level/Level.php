@@ -2712,16 +2712,15 @@ class Level implements ChunkManager, Metadatable{
     }
 
   public function generateChunkCallback(int $x, int $z, ?Chunk $chunk) {
-        Timings::$generationCallbackTimer->startTiming();
-        if (isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])) {
-            for ($xx = -1; $xx <= 1; ++$xx) {
-                for ($zz = -1; $zz <= 1; ++$zz) {
-                    unset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)]);
-                }
-            }
-            unset($this->chunkPopulationQueue[$index]);
-
-            if($chunk !== null){
+    Timings::$generationCallbackTimer->startTiming();
+    if (isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])) {
+      for ($xx = -1; $xx <= 1; ++$xx) {
+        for ($zz = -1; $zz <= 1; ++$zz) {
+          unset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)]);
+        }
+      }
+      unset($this->chunkPopulationQueue[$index]);
+      if($chunk !== null){
 				$oldChunk = $this->getChunk($x, $z, false);
 				$this->setChunk($x, $z, $chunk, false);
 				if(($oldChunk === null or !$oldChunk->isPopulated()) and $chunk->isPopulated()){
@@ -2730,18 +2729,18 @@ class Level implements ChunkManager, Metadatable{
 					foreach($this->getChunkLoaders($x, $z) as $loader){
 						$loader->onChunkPopulated($chunk);
 					}
-                }
-            }
-        }elseif(isset($this->chunkPopulationLock[$index])){
-            unset($this->chunkPopulationLock[$index]);
-            if($chunk !== null){
+        }
+      }
+    }elseif(isset($this->chunkPopulationLock[$index])){
+      unset($this->chunkPopulationLock[$index]);
+      if($chunk !== null){
 				$this->setChunk($x, $z, $chunk, false);
 			}
 		}elseif($chunk !== null){
-            $this->setChunk($x, $z, $chunk, false);
-        }
-        Timings::$generationCallbackTimer->stopTiming();
+      $this->setChunk($x, $z, $chunk, false);
     }
+    Timings::$generationCallbackTimer->stopTiming();
+  }
 
     /**
      * @param bool       $deleteEntitiesAndTiles Whether to delete entities and tiles on the old chunk, or transfer them to the new one
