@@ -262,8 +262,8 @@ abstract class WalkingEntity extends BaseEntity{
 			}
 	  }
 	  $diff = abs($finalX) + abs($finalZ);
-	  $this->motionX = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalX / $diff);
-	  $this->motionZ = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalZ / $diff);
+	  $this->motionX = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalX / $diff > 0 ? $diff : 0);
+	  $this->motionZ = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalZ / $diff > 0 ? $diff : 0);
 		$this->yaw = -atan2($this->motionX, $this->motionZ) * 180 / M_PI;
 
 		$v = $this->getDirectionVector();
