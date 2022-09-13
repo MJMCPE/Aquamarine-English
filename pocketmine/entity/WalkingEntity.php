@@ -25,7 +25,7 @@ use pocketmine\block\Air;
 use pocketmine\block\Liquid;
 use pocketmine\network\Network;
 use pocketmine\level\particle\BubbleParticle;
-use pocketmine\entity\{Player, Entity, Living};
+use pocketmine\entity\{Entity, Living, Human};
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\event\entity\EntityDeathEvent;
 use pocketmine\event\Timings;
@@ -34,6 +34,7 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\Server;
+use pocketmine\Player;
 
 abstract class WalkingEntity extends BaseEntity{
 

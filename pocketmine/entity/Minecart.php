@@ -26,6 +26,7 @@ use pocketmine\block\Rail;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\entity\{Entity, Living, Human};
 use pocketmine\Player;
 
 class Minecart extends Vehicle {
@@ -92,9 +93,9 @@ class Minecart extends Vehicle {
             return false;
         }
 
-        $this->lastUpdate = $currentTick;
+        $this->doKnockback();
 
-        $this->timings->startTiming();
+        $this->lastUpdate = $currentTick;
 
         $hasUpdate = false;
 
@@ -109,9 +110,22 @@ class Minecart extends Vehicle {
                 }
             }
         }
-        $this->timings->stopTiming();
 
         return $hasUpdate or !$this->onGround or abs($this->motionX) > 0.00001 or abs($this->motionY) > 0.00001 or abs($this->motionZ) > 0.00001;
+    }
+
+    public function doKnockback(): bool{
+      foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
+  			if($entity instanceof Living or $entity instanceof Human){
+  				$deltaX = $this->x - $entity->x;
+  				$deltaZ = $this->z - $entity->z;
+  				if($this->collisionKnockback($entity, 0.1) != false){
+  					$this->move($this->motionX, $this->motionY, $this->motionZ);
+            return true;
+  				}
+  			}
+  		}
+      return false;
     }
 
 
