@@ -26,6 +26,7 @@ use pocketmine\block\Wool;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\entity\Creature;
+use pocketmine\math\Vector3;
 use pocketmine\level\sound\ShearSound;
 
 class Sheep extends WalkingAnimal implements Colorable{
@@ -50,8 +51,8 @@ class Sheep extends WalkingAnimal implements Colorable{
 		if($this->isSheared()){
 			return false;
 		}
-		$this->setDataFlag(Entity::DATA_FLAGS, Entity::DATA_FLAG_SHEARED, true);
-		$this->getLevel()->dropItem(new Vector3($this->x, $this->y + 1, $this->z), Item::get(35, $this->getColor(), mt_rand(1, 3)));
+		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SHEARED, true);
+		$this->getLevel()->dropItem(new Vector3($this->x, $this->y + 1, $this->z), ItemItem::get(35, $this->getColor(), mt_rand(1, 3)));
 		$this->getLevel()->addSound(new ShearSound($this));
 		return true;
 	}
