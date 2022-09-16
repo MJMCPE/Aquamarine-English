@@ -10,7 +10,7 @@
  *
  * Author - MaruselPlay
  * VK - https://vk.com/maruselplay
- * fix - https://vk.com/KlainYT
+ * fix crash - https://vk.com/KlainYT
  *
  */
 
