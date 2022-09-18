@@ -10,7 +10,7 @@
  *
  * Author - MaruselPlay
  * VK - https://vk.com/maruselplay
- * fix crash - https://vk.com/KlainYT
+ * 
  *
  */
 
@@ -132,8 +132,8 @@ class PMAnvil extends Anvil {
 			}
 
 			$result = new Chunk(
-                (int)$chunk["xPos"],
-                (int)$chunk["zPos"],
+				(int) $chunk["xPos"],
+				(int) $chunk["zPos"],
 				$subChunks,
 				isset($chunk->Entities) ? $chunk->Entities->getValue() : [],
 				isset($chunk->TileEntities) ? $chunk->TileEntities->getValue() : [],

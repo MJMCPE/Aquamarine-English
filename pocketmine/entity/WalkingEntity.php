@@ -140,10 +140,8 @@ abstract class WalkingEntity extends BaseEntity{
 
 		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human){
-				$deltaX = $this->x - $entity->x;
-				$deltaZ = $this->z - $entity->z;
 				if($this->collisionKnockback($entity, 0.1) != false){
-					$this->move($this->motionX, $this->motionY, $this->motionZ);
+					$this->move($this->motionX, 0, $this->motionZ);
 					if(mt_rand(0, 20) == 1){
 						$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
 					}
@@ -191,28 +189,27 @@ abstract class WalkingEntity extends BaseEntity{
 					}
 				break;
 			}
+			$this->doGravity();
 		}
-
-		$this->doGravity();
+		$this->move($this->motionX, $this->motionY, $this->motionZ);
 	}
 
 	public function doGravity(){
-		$this->motionY -= $this->gravity;
 		if($this->isSwimming()){
-	   $this->motionY = 0.084;
+			$this->motionY = 0.084;
 	  }
-		$this->move($this->motionX, $this->motionY, $this->motionZ);
 		$friction = 1 - $this->drag;
 		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
 			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
 		}
 
 		$this->motionX *= $friction;
-		$this->motionY *= 1 - $this->drag;
 		$this->motionZ *= $friction;
 
 		if($this->onGround){
-			$this->motionY *= -0.5;
+			$this->motionY = 0;
+		}else{
+			$this->motionY -= $this->gravity * 2;
 		}
 		/*$block = $this->level->getBlock(new Vector3(Math::floorFloat($this->x), Math::floorFloat($this->y - 1), Math::floorFloat($this->z)));
 		if($block instanceof Air or !$block->isSolid()){
@@ -261,29 +258,37 @@ abstract class WalkingEntity extends BaseEntity{
 				$this->setMovePosition(null);
 				return;
 			}
-	  }
-	  $diff = abs($finalX) + abs($finalZ);
-	  $this->motionX = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalX / $diff > 0 ? $diff : 0);
-	  $this->motionZ = ($this->isSwimming() ? $this->getSpeed() / 2 : $this->getSpeed()) * 0.15 * ($finalZ / $diff > 0 ? $diff : 0);
-		$this->yaw = -atan2($this->motionX, $this->motionZ) * 180 / M_PI;
-
-		$v = $this->getDirectionVector();
-		$pos = new Vector3($this->x + $v->x, $this->y, $this->z + $v->z);
-		$block = $this->level->getBlock($pos);
-		$blocks = array(85, 183, 184, 185, 186, 187);
-		if($block->isSolid() and !in_array($block->getId(), $blocks)){
-			$blockUp = $block->up(1);
-			if(!$blockUp->isSolid()){
-				if($this->motionY <= 0){
-					$this->jump(); //jump
-				}
-			}else{
-				if($this->getMoveState() !== WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
-					$this->setMovePosition(null);
-					return;
+		}else{
+			$v = $this->getDirectionVector();
+			$pos = new Vector3($this->x + $v->x, $this->y, $this->z + $v->z);
+			$block = $this->level->getBlock($pos);
+			$blocks = [85, 183, 184, 185, 186, 187];
+			$isJump = false;
+			if($block->isSolid() and !in_array($block->getId(), $blocks)){
+				$blockUp = $block->up(1);
+				if(!$blockUp->isSolid()){
+					if($this->motionY <= 0){
+						$this->jump(); //jump
+						$isJump = true;
+					}
+				}else{
+					if($this->getMoveState() !== WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
+						$this->setMovePosition(null);
+						return;
+					}
 				}
 			}
-		}
+
+			$diff = abs($finalX) + abs($finalZ);
+			if($this->isSwimming() or $isJump){
+				$this->motionX = $this->getSpeed() / 2 * 0.15 * ($finalX / $diff);
+			  $this->motionZ = $this->getSpeed() / 2 * 0.15 * ($finalZ / $diff);
+			}else{
+				$this->motionX = $this->getSpeed() * 0.15 * ($finalX / $diff);
+				$this->motionZ = $this->getSpeed() * 0.15 * ($finalZ / $diff);
+			}
+			$this->yaw = -atan2($this->motionX, $this->motionZ) * 180 / M_PI;
+	  }
 
 	  //$angle = atan2($to->z - $this->z, $to->x - $this->x);
 	  //$this->yaw = (($angle * 180) / M_PI) - 90;

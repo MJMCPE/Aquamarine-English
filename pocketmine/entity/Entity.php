@@ -1585,7 +1585,7 @@ abstract class Entity extends Location implements Metadatable {
 
 		$still = $this->getMotion()->lengthSquared() == 0.0;
 		$wasStill = $this->getLastMotion()->lengthSquared() == 0.0;
-		if($wasStill !== $still){
+		if($this instanceof Player and $wasStill !== $still){
 			//TODO: hack for client-side AI interference: prevent client sided movement when motion is 0
 			$this->setImmobile($still);
 		}

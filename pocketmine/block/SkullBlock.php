@@ -115,8 +115,8 @@ class SkullBlock extends Flowable {
 			}
 			Tile::createTile("Skull", $this->getLevel(), $nbt);
 
-			if($item->getDamage() === 1 and $player instanceof Player){ // Wither Skull
-				$level = $player->getLevel();
+			if($item->getDamage() === 1){ // Wither Skull
+				$level = $this->getLevel();
 				if($level->getBlock($target->asVector3())->getId() === 88){
 					if($level->getBlock($target->asVector3()->add(1, 0, 0)) and $level->getBlock($target->asVector3()->subtract(1, 0, 0))->getId() === 88 and $level->getBlock($target->asVector3()->subtract(0, 1, 0))->getId() === 88 and $level->getTile($target->asVector3()->add(1, 1, 0)) instanceof SkullTile and $level->getTile($target->asVector3()->add(0, 1, 0)->subtract(1, 0, 0)) instanceof SkullTile){
 						//    spawn wither

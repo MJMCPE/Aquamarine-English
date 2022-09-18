@@ -55,7 +55,7 @@ class ThrownExpBottle extends Projectile {
 				$this->getLevel()->spawnXPOrb($this->add(0, -0.2, -0.1), mt_rand(1, 4));
 			}
 
-			$this->kill();
+			$this->close();
 		}
 	}
 

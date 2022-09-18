@@ -44,11 +44,11 @@ class ChorusFruit extends Item{
     public function canBeConsumed() : bool{
         return true;
     }
-    # код хоруса
+
     public function onConsume(Entity $consumer){
         $level = $consumer->getLevel();
         assert($level !== null);
-        $consumer->getInventory()->setItemInHand(Item::get(432, 0, $consumer->getItemInHand()->getCount() - 1)); # Удаление одного хоруса когда сьешь!
+        $consumer->getInventory()->setItemInHand(Item::get(432, 0, $consumer->getItemInHand()->getCount() - 1));
 
         $minX = $consumer->getFloorX() - 8;
         $minY = min($consumer->getFloorY(), $consumer->getLevel()->getWorldHeight()) - 8;

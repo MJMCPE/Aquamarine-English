@@ -145,8 +145,8 @@ class Anvil extends McRegion {
 			}
 
 			$result = new Chunk(
-                (int)$chunk["xPos"],
-                (int)$chunk["zPos"],
+				(int) $chunk["xPos"],
+				(int) $chunk["zPos"],
 				$subChunks,
 				isset($chunk->Entities) ? $chunk->Entities->getValue() : [],
 				isset($chunk->TileEntities) ? $chunk->TileEntities->getValue() : [],

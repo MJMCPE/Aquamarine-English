@@ -136,7 +136,7 @@ abstract class Living extends Entity implements Damageable {
 			if($e !== null){
 				$motion = $e->getMotion();
 				$this->knockBack($e, $damage, $motion->x, $motion->z, $source->getKnockBack());
-				$this->knockback = 5;
+				$this->knockback = 3;
 			}
 		}elseif($source instanceof EntityDamageByEntityEvent){
 			$e = $source->getDamager();
@@ -144,7 +144,7 @@ abstract class Living extends Entity implements Damageable {
 			    $deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
 				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
-				$this->knockback = 5;
+				$this->knockback = 3;
 			}
 		}
 

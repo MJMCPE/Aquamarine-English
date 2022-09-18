@@ -180,7 +180,7 @@ class AcaciaTree extends CustomTree
     private function placeLogAt(ChunkManager $level, Vector3 $pos): void
     {
         $level->setBlockIdAt($pos->x, $pos->y, $pos->z, $this->trunkBlock);
-        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, 3);
+        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, $this->blockMeta);
     }
 
     private function placeLeafAt(ChunkManager $worldIn, Vector3 $pos): void
