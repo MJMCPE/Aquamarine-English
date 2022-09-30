@@ -263,23 +263,23 @@ class PlayerInventory extends BaseInventory{
 	public function onSlotChange($index, $before, $send){
 		if($send){
 			$holder = $this->getHolder();
-			 if(!$holder instanceof Player or !$holder->spawned){
-				 return;
-			 }
+			if(!$holder instanceof Player or !$holder->spawned){
+				return;
+			}
 
-			 parent::onSlotChange($index, $before, $send);
-		 }
+			parent::onSlotChange($index, $before, $send);
+		}
 
-		 if($index === $this->itemInHandIndex){
-			 $this->sendHeldItem($this->getHolder()->getViewers());
-			 if($send){
-				 $this->sendHeldItem($this->getHolder());
-			 }
-		 }elseif($index >= $this->getSize()){ //Armour equipment
-			 $this->sendArmorSlot($index, $this->getViewers());
-			 $this->sendArmorSlot($index, $this->getHolder()->getViewers());
-		 }
-	 }
+		if($index === $this->itemInHandIndex){
+			$this->sendHeldItem($this->getHolder()->getViewers());
+			if($send){
+				$this->sendHeldItem($this->getHolder());
+			}
+		}elseif($index >= $this->getSize()){ //Armour equipment
+			$this->sendArmorSlot($index, $this->getViewers());
+			$this->sendArmorSlot($index, $this->getHolder()->getViewers());
+		}
+	}
 
 	/**
 	 * @return int
