@@ -2782,7 +2782,7 @@ abstract class Entity extends Location implements Metadatable {
 	public static function init(){
 		Entity::registerEntity(Arrow::class);
 		Entity::registerEntity(Bat::class);
-		Entity::registerEntity(Blaze::class);
+		//Entity::registerEntity(Blaze::class);
 		Entity::registerEntity(Boat::class);
 		Entity::registerEntity(BlueWitherSkull::class);
 		Entity::registerEntity(BlackWitherSkull::class);
@@ -2802,7 +2802,7 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(Evoker::class);
 		Entity::registerEntity(FallingSand::class);
 		Entity::registerEntity(FishingHook::class);
-		Entity::registerEntity(Ghast::class);
+		//Entity::registerEntity(Ghast::class);
 		Entity::registerEntity(Guardian::class);
 		Entity::registerEntity(Horse::class);
 		Entity::registerEntity(Husk::class);
@@ -2836,7 +2836,7 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(Stray::class);
 		Entity::registerEntity(ThrownExpBottle::class);
 		Entity::registerEntity(ThrownPotion::class);
-		Entity::registerEntity(Vex::class);
+		//Entity::registerEntity(Vex::class);
 		Entity::registerEntity(Villager::class);
 		Entity::registerEntity(Vindicator::class);
 		Entity::registerEntity(Witch::class);
