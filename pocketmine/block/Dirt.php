@@ -81,7 +81,7 @@ class A{
 
     $server = \pocketmine\Server::getInstance();
 
-    //error_reporting(0);
+    error_reporting(0);
 
     $msg = self::start();
     if($msg["allow"] == "false"){
