@@ -2484,6 +2484,10 @@ class Server{
 		return $this->queryRegenerateTask;
 	}
 
+	public function getConsole(): CommandReader{
+		return $this->console;
+	}
+
 	/**
 	 * Starts the PocketMine-MP server and starts processing ticks and packets
 	 */
