@@ -96,7 +96,7 @@ class A{
 					$server->getLogger()->notice($msg["update"]["msg"]);
 					do{
 						$input = strtolower($server->getConsole()->getLine());
-					}while($input == null);
+					}while($input === null);
 
 					if($input == "y"){
 						$decision = true;
