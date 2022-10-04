@@ -140,13 +140,12 @@ abstract class WalkingEntity extends BaseEntity{
 
 		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human){
-				if($this->collisionKnockback($entity, 0.1) != false){
-					$this->move($this->motionX, 0, $this->motionZ);
-					if(mt_rand(0, 20) == 1){
-						$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
-					}
-					return;
+				$this->collisionKnockback($entity, 0.1);
+				$this->move($this->motionX, 0, $this->motionZ);
+				if(mt_rand(0, 20) == 1){
+					$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
 				}
+				return;
 			}
 		}
 		if(!$this->isKnockBack()){

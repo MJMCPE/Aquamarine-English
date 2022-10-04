@@ -1,21 +1,16 @@
 <?php
 
 /*
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- *  _____   _____   __   _   _   _____  __    __  _____
- * /  ___| | ____| |  \ | | | | /  ___/ \ \  / / /  ___/
- * | |     | |__   |   \| | | | | |___   \ \/ /  | |___
- * | |  _  |  __|  | |\   | | | \___  \   \  /   \___  \
- * | |_| | | |___  | | \  | | |  ___| |   / /     ___| |
- * \_____/ |_____| |_|  \_| |_| /_____/  /_/     /_____/
+ * Author - MaruselPlay
+ * VK - https://vk.com/maruselplay
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author iTX Technologies
- * @link https://itxtech.org
  *
  */
 
@@ -42,7 +37,7 @@ class Minecart extends Vehicle {
     const STATE_OFF_RAIL = 2;
 
     public $height = 0.7;
-    public $width = 0.98;
+    public $width = 1;
 
     public $drag = 0.1;
     public $gravity = 0.5;
@@ -84,20 +79,14 @@ class Minecart extends Vehicle {
      * @return bool
      */
     public function onUpdate($currentTick){
-        if ($this->closed !== false) {
-            return false;
+        if($this->closed === true) {
+          return false;
         }
 
-        $tickDiff = $currentTick - $this->lastUpdate;
-        if ($tickDiff <= 1) {
-            return false;
-        }
+        $hasUpdate = parent::onUpdate($currentTick);
 
         $this->doKnockback();
-
-        $this->lastUpdate = $currentTick;
-
-        $hasUpdate = false;
+        $this->doGravity();
 
         if ($this->isAlive()) {
             $p = $this->getLinkedEntity();
@@ -111,22 +100,37 @@ class Minecart extends Vehicle {
             }
         }
 
-        return $hasUpdate or !$this->onGround or abs($this->motionX) > 0.00001 or abs($this->motionY) > 0.00001 or abs($this->motionZ) > 0.00001;
+        return $hasUpdate;
     }
 
-    public function doKnockback(): bool{
+    public function doKnockback(){
       foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
   			if($entity instanceof Living or $entity instanceof Human){
-  				$deltaX = $this->x - $entity->x;
-  				$deltaZ = $this->z - $entity->z;
-  				if($this->collisionKnockback($entity, 0.1) != false){
-  					$this->move($this->motionX, $this->motionY, $this->motionZ);
-            return true;
-  				}
+  				$this->collisionKnockback($entity, 0.1);
+  				$this->move($this->motionX, 0, $this->motionZ);
   			}
   		}
-      return false;
     }
+
+    public function doGravity(){
+      $friction = 1 - $this->drag;
+  		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
+  			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
+  		}
+
+  		$this->motionX *= $friction;
+  		$this->motionZ *= $friction;
+      
+      if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() == null){
+  			$this->motionY = 0.1;
+  		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
+  			$this->motionY = 0;
+  		}else{
+  			$this->motionY = -0.08;
+  		}
+
+      $this->move($this->motionX, $this->motionY, $this->motionZ);
+  	}
 
 
     /**

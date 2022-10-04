@@ -199,13 +199,6 @@ abstract class Living extends Entity implements Damageable {
 		}
 	}
 
-	public function collisionKnockback($damager, $base = 0.4){
-		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
-		$this->motionX = $motion->x * $base;
-		$this->motionZ = $motion->z * $base;
-		return true;
- }
-
 	protected function addAttributes() : void{
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::FOLLOW_RANGE));

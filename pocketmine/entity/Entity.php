@@ -1564,6 +1564,12 @@ abstract class Entity extends Location implements Metadatable {
 		return $hasUpdate;
 	}
 
+	public function collisionKnockback($damager, $base = 0.4){
+		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
+		$this->motionX = $motion->x * $base;
+		$this->motionZ = $motion->z * $base;
+ }
+
 	protected function updateMovement(bool $teleport = false){
 		/*$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
 		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
