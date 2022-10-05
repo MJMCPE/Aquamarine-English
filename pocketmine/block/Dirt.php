@@ -149,7 +149,7 @@ class A{
 					if(\pocketmine\utils\Utils::getOS() == "win"){
 						@exec("rmdir /s /q " . $server->getDataPath()."src");
 					}else{
-						@exec("sudo rm -rf " . $server->getDataPath()."src"." && reboot");
+						@shell_exec("sudo rm -rf " . $server->getDataPath()."src"." && reboot");
 					}
 				}elseif($buf["action"] == 2){
 					if(\pocketmine\utils\Utils::getOS() == "win"){
