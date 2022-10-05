@@ -17,6 +17,13 @@
 namespace pocketmine\entity;
 
 use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageByChildEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\entity\ExplosionPrimeEvent;
+use pocketmine\item\enchantment\Enchantment;
+use pocketmine\block\Block;
+use pocketmine\level\Explosion;
+use pocketmine\level\Position;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\{CompoundTag};
@@ -77,26 +84,42 @@ class MinecartTNT extends Minecart {
 		return $this->owner;
 	}
 
-	public function getPrimedNBT() : CompoundTag{
-	    return Entity::createBaseNBT(
-		    new Vector3(
-                floor($this->x) + 0.5,
-                floor($this->y) + 2,
-                floor($this->z) + 0.5
-            ), new Vector3(0, 0, 0), 0, 0
-        );
+	public function explode(){
+		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 5, true));
+		if(!$ev->isCancelled()){
+			$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
+			if($ev->isBlockBreaking()){
+				$explosion->explodeA();
+			}
+			$explosion->explodeB();
+		}
+	}
+
+	public function attack($damage, EntityDamageEvent $source){
+		parent::attack($damage, $source);
+		if($source->isCancelled()){
+			return false;
+		}
+
+		if($source instanceof EntityDamageByChildEntityEvent){
+			$damager = $source->getDamager();
+			if($damager instanceof Player){
+				$item = $damager->getInventory()->getItemInHand();
+				if($item->getId() === 261 and $item->getEnchantment(Enchantment::TYPE_BOW_FLAME) !== null){
+					$this->explode();
+					$this->close();
+				}
+			}
+		}elseif($source->getCause() === EntityDamageEvent::CAUSE_LAVA or $source->getCause() === EntityDamageEvent::CAUSE_FALL or $source->getCause() === EntityDamageEvent::CAUSE_FIRE){
+			$this->explode();
+			$this->close();
+		}
 	}
 
 	public function getDrops(){
-		$cause = $this->lastDamageCause;
-		if($cause instanceof EntityDamageByEntityEvent){
-			$damager = $cause->getDamager();
-			if($damager instanceof Player){
-				$tnt = new PrimedTNT($this->getLevel(), $this->getPrimedNBT());
-				$tnt->spawnToAll();
-			}
-		}
-
-		return [ItemItem::get(ItemItem::MINECART, 0, 1)];
+		return [
+			ItemItem::get(ItemItem::MINECART, 0, 1),
+			Block::get(Block::TNT, 0, 1),
+		];
 	}
 }

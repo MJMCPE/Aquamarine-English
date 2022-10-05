@@ -3324,7 +3324,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->setLinked(0, $target);
 						$target->setLinked(0, $this);
 					}
-					return;
 				}
 
 				if($packet->action === InteractPacket::ACTION_RIGHT_CLICK){

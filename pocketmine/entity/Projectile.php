@@ -85,7 +85,7 @@ abstract class Projectile extends Entity{
 	 * @return bool
 	 */
 	public function canCollideWith(Entity $entity){
-		return $entity instanceof Living and !$this->onGround;
+		return ($entity instanceof Living and !$this->onGround) or ($entity instanceof Minecart);
 	}
 
 	/**

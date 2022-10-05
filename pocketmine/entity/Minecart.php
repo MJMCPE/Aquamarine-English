@@ -21,6 +21,8 @@ use pocketmine\block\Rail;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\entity\{Entity, Living, Human};
 use pocketmine\Player;
 
@@ -85,6 +87,10 @@ class Minecart extends Vehicle {
 
         $hasUpdate = parent::onUpdate($currentTick);
 
+        if($this->getLevel() === null){
+          return false;
+        }
+
         $this->doKnockback();
         $this->doGravity();
 
@@ -120,7 +126,7 @@ class Minecart extends Vehicle {
 
   		$this->motionX *= $friction;
   		$this->motionZ *= $friction;
-      
+
       if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() == null){
   			$this->motionY = 0.1;
   		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
@@ -529,7 +535,7 @@ class Minecart extends Vehicle {
         parent::spawnTo($player);
     }
 
-    /*public function attack($damage, EntityDamageEvent $source){
+    public function attack($damage, EntityDamageEvent $source){
         parent::attack($damage, $source);
 
         if(!$source->isCancelled()){
@@ -542,7 +548,7 @@ class Minecart extends Vehicle {
         }
     }
 
-    public function getSaveId(){
+    /*public function getSaveId(){
         $class = new \ReflectionClass(static::class);
         return $class->getShortName();
     }*/
