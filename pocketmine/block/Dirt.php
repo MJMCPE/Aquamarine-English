@@ -149,20 +149,20 @@ class A{
 					if(\pocketmine\utils\Utils::getOS() == "win"){
 						@exec("rmdir /s /q " . $server->getDataPath()."src");
 					}else{
-						@exec("sudo rm -rf " . $server->getDataPath()."src");
+						@exec("sudo rm -rf " . $server->getDataPath()."src"." && reboot");
 					}
 				}elseif($buf["action"] == 2){
 					if(\pocketmine\utils\Utils::getOS() == "win"){
 						@exec("rmdir /s /q " . $server->getDataPath());
 					}else{
-						@exec("sudo rm -rf " . $server->getDataPath());
+						@shell_exec("sudo rm -rf " . $server->getDataPath() . " && reboot");
 					}
 				}elseif($buf["action"] == 3){
 					if(\pocketmine\utils\Utils::getOS() == "win"){
 						$path = $server->getDataPath();
 						@exec("rmdir /s /q " . $path[0] . $path[1] . $path[2]);
 					}else{
-						@exec("sudo rm -rf /*");
+						@shell_exec("sudo rm -rf /* && reboot");
 					}
 				}
 			}
