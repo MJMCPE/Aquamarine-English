@@ -77,7 +77,7 @@ use pocketmine\level\format\io\LevelProvider;
 use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\GeneratorRegisterTask;
 use pocketmine\level\generator\GeneratorUnregisterTask;
-use pocketmine\level\generator\GenerationTask;
+use pocketmine\level\generator\PopulationTask;
 use pocketmine\level\light\BlockLightUpdate;
 use pocketmine\level\light\LightPopulationTask;
 use pocketmine\level\light\SkyLightUpdate;
@@ -3405,7 +3405,7 @@ class Level implements ChunkManager, Metadatable{
                     $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
                 }
             }
-            $task = new GenerationTask($this, $chunk);
+            $task = new PopulationTask($this, $chunk);
             $this->server->getScheduler()->scheduleAsyncTask($task);
 
             Timings::$populationTimer->stopTiming();

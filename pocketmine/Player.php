@@ -17,7 +17,6 @@
 namespace pocketmine;
 
 use pocketmine\block\Air;
-use pocketmine\level\sound\{MilkSound, ShearSound, ExpPickupSound};
 use pocketmine\block\Bed;
 use pocketmine\block\Block;
 use pocketmine\block\Fire;
@@ -175,13 +174,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public const VIEW = Player::SPECTATOR;
 
 	public const SKIN_WIDTH_MAP = [
-		64 * 32 * 4   => 64,
-		64 * 64 * 4   => 64,
+		64 * 32 * 4 => 64,
+		64 * 64 * 4 => 64,
 		128 * 128 * 4 => 128,
 	];
 	public const SKIN_HEIGHT_MAP = [
-		64 * 32 * 4   => 32,
-		64 * 64 * 4   => 64,
+		64 * 32 * 4 => 32,
+		64 * 64 * 4 => 64,
 		128 * 128 * 4 => 128,
 	];
 
