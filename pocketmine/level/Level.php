@@ -2958,7 +2958,9 @@ class Level implements ChunkManager, Metadatable{
             foreach($this->chunkSendQueue[$index] as $player){
                 /** @var Player $player */
                 if($player->isConnected() and isset($player->usedChunks[$index])){
+                  if(!$player->closed){
                     $player->sendChunk($x, $z, $this->chunkCache[$index]);
+                  }
                 }
             }
             unset($this->chunkSendQueue[$index]);

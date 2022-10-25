@@ -1149,8 +1149,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->server->onPlayerLogin($this);
 		$this->spawnToAll();
 
-		if($this->level !== null){
-			$this->level->getWeather()->sendWeather($this);
+		if($this->getLevel() instanceof Level){
+			$this->getLevel()->getWeather()->sendWeather($this);
 		}
 
 		if($this->server->dserverConfig["enable"] and $this->server->dserverConfig["queryAutoUpdate"]){
@@ -2142,7 +2142,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($this->isOnFire() or $this->lastUpdate % 10 == 0){
 				if($this->isCreative() and !$this->isInsideOfFire()){
 					$this->extinguish();
-				}elseif($this->getLevel() !== null and $this->getLevel()->getWeather()->isRainy()){
+				}elseif($this->getLevel() instanceof Level and $this->getLevel()->getWeather()->isRainy()){
 					if($this->getLevel()->canBlockSeeSky($this)){
 						$this->extinguish();
 					}
