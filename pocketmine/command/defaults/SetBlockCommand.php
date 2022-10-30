@@ -74,7 +74,10 @@ class SetBlockCommand extends VanillaCommand {
 			$z = $args[2];
 
 			if($x[0] === "~"){
-				if((is_numeric(trim($x, "~")) or trim($x, "~") === "") and ($sender instanceof Player)) $x = (int) round(trim($x, "~") + $sender->x);
+				if((is_numeric(trim($x, "~")) or trim($x, "~") === "") and ($sender instanceof Player)){
+					$x = (int) trim($x, "~");
+					$x = (int) (is_numeric($x) ? round($x) : 0) + (int) $sender->x;
+				}
 			}elseif(is_numeric($x)){
 				$x = (int) round($x);
 			}else{
@@ -82,7 +85,10 @@ class SetBlockCommand extends VanillaCommand {
 				return false;
 			}
 			if($y[0] === "~"){
-				if((is_numeric(trim($y, "~")) or trim($y, "~") === "") and ($sender instanceof Player)) $y = (int) round(trim($y, "~") + $sender->y);
+				if((is_numeric(trim($y, "~")) or trim($y, "~") === "") and ($sender instanceof Player)){
+					$y = (int) trim($y, "~");
+					$y = (int) (is_numeric($y) ? round($y) : 0) + (int) $sender->y;
+				}
 				if($y < 0 or $y > 256) return false;
 			}elseif(is_numeric($y)){
 				$y = (int) round($y);
@@ -91,7 +97,10 @@ class SetBlockCommand extends VanillaCommand {
 				return false;
 			}
 			if($z[0] === "~"){
-				if((is_numeric(trim($z, "~")) or trim($z, "~") === "") and ($sender instanceof Player)) $z = (int) round(trim($z, "~") + $sender->z);
+				if((is_numeric(trim($z, "~")) or trim($z, "~") === "") and ($sender instanceof Player)){
+					$z = (int) trim($z, "~");
+					$z = (int) (is_numeric($z) ? round($z) : 0) + (int) $sender->z;
+				}
 			}elseif(is_numeric($z)){
 				$z = (int) round($z);
 			}else{
