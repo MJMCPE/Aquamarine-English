@@ -1187,18 +1187,14 @@ abstract class Entity extends Location implements Metadatable {
 		$this->server->broadcastPacket($players ?? $this->getViewers(), $pk);
 	}
 
-	/**
-	 * @deprecated WARNING: This function DOES NOT permanently hide the entity from the player. As soon as the entity or
-	 * player moves, the player will once again be able to see the entity.
-	 */
-	public function despawnFrom(Player $player, bool $send = true){
+	public function despawnFrom(Player $player, bool $fully = true){
 		if(isset($this->hasSpawned[$player->getLoaderId()])){
-			if($send){
-				$pk = new RemoveEntityPacket();
-				$pk->eid = $this->id;
-				$player->dataPacket($pk);
+			if($fully){
+				unset($this->hasSpawned[$player->getLoaderId()]);
 			}
-			unset($this->hasSpawned[$player->getLoaderId()]);
+			$pk = new RemoveEntityPacket();
+			$pk->eid = $this->getId();
+			$player->dataPacket($pk);
 		}
 	}
 
@@ -1869,12 +1865,6 @@ abstract class Entity extends Location implements Metadatable {
 		if($this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0)) instanceof SlimeBlock){
 			$damage = 0;
 		}
-		//TODO Improve
-		/*if($this instanceof Player){
-			if($this->getInventory()->getChestplate() instanceof Elytra){
-				$damage = 0;
-			}
-		}*/
 		if($damage > 0){
 			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FALL, $damage);
 			$this->attack($ev->getFinalDamage(), $ev);
@@ -2058,6 +2048,9 @@ abstract class Entity extends Location implements Metadatable {
 				$this->onGround = true;
 			}
 		}
+		if($this->isGliding()){
+			$this->resetFallDistance();
+		}
 		$this->isCollided = $this->onGround;
 		$this->updateFallState($dy, $this->onGround);
 
@@ -2097,72 +2090,26 @@ abstract class Entity extends Location implements Metadatable {
 			$this->boundingBox->offset($dx, $dy, $dz);
 		}else{
 			$this->ySize *= self::STEP_CLIP_MULTIPLIER;
-
-			/*
-			if($this->isColliding){ //With cobweb?
-				$this->isColliding = false;
-				$dx *= 0.25;
-				$dy *= 0.05;
-				$dz *= 0.25;
-				$this->motionX = 0;
-				$this->motionY = 0;
-				$this->motionZ = 0;
-			}
-			*/
-
 			$axisalignedbb = clone $this->boundingBox;
-
-			/*$sneakFlag = $this->onGround and $this instanceof Player;
-
-			if($sneakFlag){
-				for($mov = 0.05; $dx != 0.0 and count($this->level->getCollisionCubes($this, $this->boundingBox->getOffsetBoundingBox($dx, -1, 0))) === 0; $movX = $dx){
-					if($dx < $mov and $dx >= -$mov){
-						$dx = 0;
-					}elseif($dx > 0){
-						$dx -= $mov;
-					}else{
-						$dx += $mov;
-					}
-				}
-
-				for(; $dz != 0.0 and count($this->level->getCollisionCubes($this, $this->boundingBox->getOffsetBoundingBox(0, -1, $dz))) === 0; $movZ = $dz){
-					if($dz < $mov and $dz >= -$mov){
-						$dz = 0;
-					}elseif($dz > 0){
-						$dz -= $mov;
-					}else{
-						$dz += $mov;
-					}
-				}
-
-				//TODO: big messy loop
-			}*/
-
 			assert(abs($dx) <= 20 and abs($dy) <= 20 and abs($dz) <= 20, "Movement distance is excessive: dx=$dx, dy=$dy, dz=$dz");
 
-			//TODO: bad hack here will cause unexpected behaviour under heavy lag
 			$list = $this->level->getCollisionCubes($this, $this->level->getTickRateTime() > 50 ? $this->boundingBox->offsetCopy($dx, $dy, $dz) : $this->boundingBox->addCoord($dx, $dy, $dz), false);
-
 			foreach($list as $bb){
 				$dy = $bb->calculateYOffset($this->boundingBox, $dy);
 			}
 
 			$this->boundingBox->offset(0, $dy, 0);
-
 			$fallingFlag = ($this->onGround or ($dy != $movY and $movY < 0));
-
 			foreach($list as $bb){
 				$dx = $bb->calculateXOffset($this->boundingBox, $dx);
 			}
 
 			$this->boundingBox->offset($dx, 0, 0);
-
 			foreach($list as $bb){
 				$dz = $bb->calculateZOffset($this->boundingBox, $dz);
 			}
-
+			
 			$this->boundingBox->offset(0, 0, $dz);
-
 			if($this->stepHeight > 0 and $fallingFlag and ($movX != $dx or $movZ != $dz)){
 				$cx = $dx;
 				$cy = $dy;
@@ -2170,38 +2117,27 @@ abstract class Entity extends Location implements Metadatable {
 				$dx = $movX;
 				$dy = $this->stepHeight;
 				$dz = $movZ;
-
 				$axisalignedbb1 = clone $this->boundingBox;
-
 				$this->boundingBox->setBB($axisalignedbb);
-
 				$list = $this->level->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
-
 				foreach($list as $bb){
 					$dy = $bb->calculateYOffset($this->boundingBox, $dy);
 				}
-
 				$this->boundingBox->offset(0, $dy, 0);
-
 				foreach($list as $bb){
 					$dx = $bb->calculateXOffset($this->boundingBox, $dx);
 				}
-
 				$this->boundingBox->offset($dx, 0, 0);
-
 				foreach($list as $bb){
 					$dz = $bb->calculateZOffset($this->boundingBox, $dz);
 				}
-
 				$this->boundingBox->offset(0, 0, $dz);
-
 				$reverseDY = -$dy;
 				foreach($list as $bb){
 					$reverseDY = $bb->calculateYOffset($this->boundingBox, $reverseDY);
 				}
 				$dy += $reverseDY;
 				$this->boundingBox->offset(0, $reverseDY, 0);
-
 				if(($cx ** 2 + $cz ** 2) >= ($dx ** 2 + $dz ** 2)){
 					$dx = $cx;
 					$dy = $cy;
@@ -2220,6 +2156,9 @@ abstract class Entity extends Location implements Metadatable {
 		$this->checkChunks();
 		$this->checkBlockCollision();
 		$this->checkGroundState($movX, $movY, $movZ, $dx, $dy, $dz);
+		if($this->isGliding()){
+			$this->resetFallDistance();
+		}
 		$this->updateFallState($dy, $this->onGround);
 
 		if($movX != $dx){
@@ -2233,8 +2172,6 @@ abstract class Entity extends Location implements Metadatable {
 		if($movZ != $dz){
 			$this->motionZ = 0;
 		}
-
-		//TODO: vehicle collision events (first we need to spawn them!)
 
 		Timings::$entityMoveTimer->stopTiming();
 	}
