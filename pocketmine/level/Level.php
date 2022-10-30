@@ -81,8 +81,11 @@ use pocketmine\level\generator\PopulationTask;
 use pocketmine\level\light\BlockLightUpdate;
 use pocketmine\level\light\LightPopulationTask;
 use pocketmine\level\light\SkyLightUpdate;
-use pocketmine\level\particle\DestroyBlockParticle;
-use pocketmine\level\particle\Particle;
+use pocketmine\level\particle\{
+  DestroyBlockParticle,
+  Particle,
+  FloatingTextParticle,
+};
 use pocketmine\level\sound\BlockPlaceSound;
 use pocketmine\level\sound\Sound;
 use pocketmine\level\weather\Weather;
@@ -587,19 +590,19 @@ class Level implements ChunkManager, Metadatable{
      * @return void
      */
     public function addParticle(Particle $particle, array $players = null){
-        $pk = $particle->encode();
-        if(!is_array($pk)){
-            $pk = [$pk];
+      $pk = $particle->encode();
+      if(!is_array($pk)){
+          $pk = [$pk];
+      }
+      if(count($pk) > 0){
+        if($players === null){
+          foreach($pk as $e){
+            $this->broadcastPacketToViewers($particle, $e);
+          }
+        }else{
+          $this->server->batchPackets($players, $pk, false);
         }
-        if(count($pk) > 0){
-            if($players === null){
-                foreach($pk as $e){
-                    $this->broadcastPacketToViewers($particle, $e);
-                }
-            }else{
-                $this->server->batchPackets($players, $pk, false);
-            }
-        }
+      }
     }
 
     /**
@@ -995,14 +998,13 @@ class Level implements ChunkManager, Metadatable{
 
         //Delayed updates
         while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
-            /** @var Vector3 $vec */
-			$vec = $this->scheduledBlockUpdateQueue->extract()["data"];
-			unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
-			if(!$this->isInLoadedTerrain($vec)){
-				continue;
-			}
-			$block = $this->getBlock($vec);
-            $block->onUpdate(self::BLOCK_UPDATE_SCHEDULED);
+          $vec = $this->scheduledBlockUpdateQueue->extract()["data"];
+          unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
+          if(!$this->isInLoadedTerrain($vec)){
+            continue;
+          }
+          $block = $this->getBlock($vec);
+          $block->onUpdate(self::BLOCK_UPDATE_SCHEDULED);
         }
 
         //Normal updates
@@ -1233,8 +1235,8 @@ class Level implements ChunkManager, Metadatable{
      * @phpstan-return \SplFixedArray<Block|null>
      */
     public function getRandomTickedBlocks() : \SplFixedArray{
-		return $this->randomTickBlocks;
-	}
+      return $this->randomTickBlocks;
+    }
 
     private function tickChunks() {
         if ($this->chunksPerTick <= 0 or count($this->loaders) === 0) {
