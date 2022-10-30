@@ -2764,19 +2764,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				$newPos = $rawPos->round(4)->subtract(0, $this->baseOffset, 0);
-		        if($this->forceMoveSync !== null and $newPos->distanceSquared($this->forceMoveSync) > 1){  //Tolerate up to 1 block to avoid problems with client-sided physics when spawning in blocks
-		        	$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
-			        $this->server->getLogger()->debug("Got outdated pre-teleport movement from " . $this->getName() . ", received " . $newPos . ", expected " . $this->asVector3());
-			        //Still getting movements from before teleport, ignore them
-		        }elseif((!$this->isAlive() or !$this->spawned) and $newPos->distanceSquared($this) > 1){//0.01
+        if($this->forceMoveSync !== null and $newPos->distanceSquared($this->forceMoveSync) > 1){  //Tolerate up to 1 block to avoid problems with client-sided physics when spawning in blocks
+        	$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
+	        $this->server->getLogger()->debug("Got outdated pre-teleport movement from " . $this->getName() . ", received " . $newPos . ", expected " . $this->asVector3());
+        }elseif((!$this->isAlive() or !$this->spawned) and $newPos->distanceSquared($this) > 1){//0.01
 					$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
 					$this->server->getLogger()->debug("Reverted movement of " . $this->getName() . " due to not alive or not spawned, received " . $newPos . ", locked at " . $this->asVector3());
 				}else{
 					// Once we get a movement within a reasonable distance, treat it as a teleport ACK and remove position lock
-			        $this->forceMoveSync = null;
+					$this->forceMoveSync = null;
 
 					$packet->yaw = fmod($packet->yaw, 360);
-			        $packet->pitch = fmod($packet->pitch, 360);
+					$packet->pitch = fmod($packet->pitch, 360);
 
 					if($packet->yaw < 0){
 						$packet->yaw += 360;
@@ -4767,15 +4766,16 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->mode = $mode;
 		$pk->onGround = $this->onGround;
 
+		$this->ySize = 0;
+		if($mode !== MovePlayerPacket::MODE_TELEPORT){
+			$this->forceMoveSync = $pos->asVector3();
+		}else{
+			$this->forceMoveSync = null;
+		}
+
 		if($targets !== null){
-			if(in_array($this, $targets, true)){
-				$this->forceMoveSync = $pos->asVector3();
-				$this->ySize = 0;
-			}
 			$this->server->broadcastPacket($targets, $pk);
 		}else{
-			$this->forceMoveSync = $pos->asVector3();
-			$this->ySize = 0;
 			$this->dataPacket($pk);
 		}
 	}
