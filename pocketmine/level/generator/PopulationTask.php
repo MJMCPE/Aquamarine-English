@@ -24,6 +24,7 @@ namespace pocketmine\level\generator;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
 use pocketmine\level\SimpleChunkManager;
+use pocketmine\level\light\LightPopulationTask;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
 
@@ -110,13 +111,13 @@ class PopulationTask extends AsyncTask{
 			}
 		}
 
-		$generator->populateChunk($chunk->getX(), $chunk->getZ());
-		$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
-		$chunk->setPopulated();
-
 		$chunk->recalculateHeightMap();
 		$chunk->populateSkyLight();
 		$chunk->setLightPopulated();
+
+		$generator->populateChunk($chunk->getX(), $chunk->getZ());
+		$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
+		$chunk->setPopulated();
 
 		$this->chunk = $chunk->fastSerialize();
 
@@ -144,10 +145,14 @@ class PopulationTask extends AsyncTask{
 				if($c !== null){
 					$c = Chunk::fastDeserialize($c);
 					$level->generateChunkCallback($c->getX(), $c->getZ(), $this->state ? $c : null);
+
+					//$server->getScheduler()->scheduleAsyncTask(new LightPopulationTask($level, $c));
 				}
 			}
 
 			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
+
+			//$server->getScheduler()->scheduleAsyncTask(new LightPopulationTask($level, $chunk));
 		}
 	}
 }
