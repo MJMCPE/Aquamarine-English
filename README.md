@@ -10,3 +10,10 @@ __Aquamarine - это многофункциональное програмно�
 - [X] Minecraft Windows 10 Edition (v1.1.5.0)
 - [ ] Minecraft Bedrock Edition (v >= 1.10)
 - [ ] Minecraft (Java)
+---------
+
+___Перенаправления___
+
+<a href="https://github.com/MaruselPlay/Aquamarine-private">
+Лог изменений (v1.0.7).
+</a>
