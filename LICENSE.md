@@ -1,7 +1,7 @@
 __Copyright (C) *AquamarineTeam* - All Rights Reserved.__
 
 ------
-Before using this product, you must agree to the terms of the user agreement! 
+>Before using this product, you must agree to the terms of the user agreement! 
 
 This project is proprietary, completely confidential and not subject to any distribution or modification.
 Unauthorized modification, copying of the code for commercial purposes, transmission or distribution through any media is strictly prohibited! 
