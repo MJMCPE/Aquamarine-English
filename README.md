@@ -13,18 +13,17 @@ __Aquamarine - это многофункциональное програмно�
 
 ---------
 Наше сообщество ВКонтакте:<br/>
-<a href="https://vk.com/aquamarine.team">
+– <a href="https://vk.com/aquamarine.team">
 AquamarineTeam
 </a>
 
-__Наши партнёры__
+__Наши партнёры__<br/>
 — <a href="https://vk.com/litecore_team">
 LiteCoreTeam
 </a>
 
 ---------
-___Перенаправления___
-
-<a href="https://github.com/MaruselPlay/Aquamarine-private">
+___Перенаправления___<br/>
+• <a href="https://github.com/MaruselPlay/Aquamarine-private">
 Последний лог изменений.
 </a>
