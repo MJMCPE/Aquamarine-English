@@ -11,9 +11,19 @@ __Aquamarine - это многофункциональное програмно�
 - [ ] Minecraft Bedrock Edition (v >= 1.10)
 - [ ] Minecraft (Java)
 ---------
+Наше сообщество ВКонтакте:<br/>
+<a href="https://vk.com/aquamarine.team">
+AquamarineTeam
+</a>
+
+__Наши партнёры__
+— <a href="https://vk.com/litecore_team">
+LiteCoreTeam
+</a>
+---------
 
 ___Перенаправления___
 
 <a href="https://github.com/MaruselPlay/Aquamarine-private">
-Лог изменений (v1.0.7).
+Последний лог изменений.
 </a>
