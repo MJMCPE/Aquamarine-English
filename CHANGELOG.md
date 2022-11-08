@@ -39,8 +39,10 @@ ___Основная информация___
    > Внимание
    >> Переменная $level в $position должна быть классом Level, иначе будет ошибка: ``InvalidArgumentException``.
 ```PHP
-   Что бы заспавнить текст игроку используйте $floatingTextParticle->spawnTo($player).
-   Что бы задеспавнить текст игроку используйте $floatingTextParticle->despawnFrom($player).
+   //Чтобы заспавнить текст игроку, используйте:
+   $floatingTextParticle->spawnTo($player).
+   //Что бы убрать текст у игрока, используйте:
+   $floatingTextParticle->despawnFrom($player).
 ```
 
 ------
