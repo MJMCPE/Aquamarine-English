@@ -24,6 +24,6 @@ LiteCoreTeam
 
 ---------
 ___Перенаправления___<br/>
-• <a href="https://github.com/MaruselPlay/Aquamarine-private">
+• <a href="https://github.com/MaruselPlay/Aquamarine-private/blob/stable/CHANGELOG.md">
 Последний лог изменений.
 </a>
