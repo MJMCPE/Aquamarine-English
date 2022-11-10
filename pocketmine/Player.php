@@ -791,12 +791,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$data = [];
 		$count = 0;
 		foreach($this->server->getCommandMap()->getCommands() as $command){
-			//if($this->hasPermission($command->getPermission()) or $command->getPermission() == null) {
+			if($this->hasPermission($command->getPermission()) or $command->getPermission() == null) {
 				if (($cmdData = $command->generateCustomCommandData($this)) !== null){
 					++$count;
 					$data[$command->getName()]["versions"][0] = $cmdData;
 				}
-			//}
+			}
 		}
 
 		if($count > 0){
@@ -1134,6 +1134,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if($this->getPing() >= 1000){
 			$this->close("", "disconnectionScreen.invalidName");
+			$this->server->getNetwork()->blockAddress($this->getAddress(), 500);
 		}
 
 		$this->checkSkin();
@@ -2444,11 +2445,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($this->getUniqueId()->getVersion() !== 3){
 			$this->close("", "disconnectionScreen.invalidName", true);
 			$this->server->getNetwork()->blockAddress($this->getAddress(), 1200);
+			return;
 		}
 
 		if($this->getPing() < 5){
 			$this->close("", "disconnectionScreen.invalidName", true);
-			$this->server->getNetwork()->blockAddress($this->getAddress(), 1200);
+			$this->server->getNetwork()->blockAddress($this->getAddress(), 1201);
+			return;
 		}
 
 		if($this->gamemode === Player::SPECTATOR){
@@ -2627,7 +2630,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->protocol = $packet->protocol;
 				$this->deviceModel = $packet->deviceModel;
 				$this->deviceOS = $packet->deviceOS;
-
 				$this->languageCode = $packet->languageCode;
 
 				if($this->server->getConfigBoolean("online-mode", false) && $packet->identityPublicKey === null){
@@ -3425,6 +3427,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				if($packet->eid !== $this->getId()){
 					$this->close("", "disconnectionScreen.invalidName");
+					$this->server->getNetwork()->blockAddress($this->getAddress(), 1199);
 					return;
 				}
 
@@ -3515,7 +3518,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($packet->inputJson !== null){
 					if(is_countable($packet->inputJson)){
 					    if(count($packet->inputJson) > 15){
-						    $this->server->getNetwork()->blockAddress($this->getAddress(), 1200);
+						    $this->server->getNetwork()->blockAddress($this->getAddress(), 1209);
 						    $this->close("", "", false);
 						    return;
 						}
