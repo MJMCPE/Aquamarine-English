@@ -33,7 +33,7 @@ ___Основная информация___
    > Изменения FloatingTextParticle
    >> Теперь он наследует класс Entity, вместо класса Particle.<br/>
 
-   >> Конструктор:<br/>
+   >> Аргументы для онструктора:<br/>
    >> Position $position, string $text = "", string $title = ""
 
    > Внимание
