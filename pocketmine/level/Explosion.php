@@ -22,7 +22,6 @@
 namespace pocketmine\level;
 
 use pocketmine\block\Block;
-use pocketmine\block\BlockIds;
 use pocketmine\block\Water;
 use pocketmine\entity\Entity;
 use pocketmine\event\block\BlockUpdateEvent;
@@ -31,12 +30,11 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityExplodeEvent;
 use pocketmine\item\Item;
-use pocketmine\level\light\LightPopulationTask;
 use pocketmine\level\particle\HugeExplodeSeedParticle;
 use pocketmine\level\utils\SubChunkIteratorManager;
 use pocketmine\math\AxisAlignedBB;
-use pocketmine\math\Math;
 use pocketmine\math\Vector3;
+use pocketmine\math\Math;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\DoubleTag;
@@ -44,13 +42,12 @@ use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\network\mcpe\protocol\ExplodePacket;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
+use pocketmine\utils\Random;
 use pocketmine\tile\Chest;
 use pocketmine\tile\Container;
 use pocketmine\tile\Tile;
-use pocketmine\utils\Random;
 use function ceil;
 use function floor;
-use function in_array;
 use function mt_rand;
 
 class Explosion{
@@ -141,11 +138,8 @@ class Explosion{
 							if($blockId !== 0){
 								$blastForce -= (Block::$blastResistance[$blockId] / 5 + 0.3) * $this->stepLen;
 								if($blastForce > 0){
-									if(!isset($this->affectedBlocks[Level::blockHash($vBlock->x, $vBlock->y, $vBlock->z)])){
-										$_block = Block::get($blockId, $this->subChunkHandler->currentSubChunk->getBlockData($vBlock->x & 0x0f, $vBlock->y & 0x0f, $vBlock->z & 0x0f), $vBlock);
-										foreach($_block->getAffectedBlocks() as $_affectedBlock){
-											$this->affectedBlocks[Level::blockHash($_affectedBlock->x, $_affectedBlock->y, $_affectedBlock->z)] = $_affectedBlock;
-										}
+									if(!isset($this->affectedBlocks[$index = Level::blockHash($vBlock->x, $vBlock->y, $vBlock->z)])){
+										$this->affectedBlocks[$index] = Block::get($blockId, $this->subChunkHandler->currentSubChunk->getBlockData($vBlock->x & 0x0f, $vBlock->y & 0x0f, $vBlock->z & 0x0f), $vBlock);
 									}
 								}
 							}
@@ -295,10 +289,6 @@ class Explosion{
 		$this->level->addParticle(new HugeExplodeSeedParticle($source));
 		$this->level->broadcastLevelSoundEvent($source, LevelSoundEventPacket::SOUND_EXPLODE);
 
-		if($this->level->getChunk($this->source->x >> 4, $this->source->z >> 4) != null){
-			$this->level->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this->level, $this->level->getChunk($this->source->x >> 4, $this->source->z >> 4)));
-		}
-
 		return true;
 	}
 
@@ -355,15 +345,12 @@ class Explosion{
 		return true;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isInsideOfWater(){
-		if($this->level === null or $this->level->isClosed()){
+		if($this->getLevel() === null or $this->getLevel()->isClosed()){
 			return true;
 		}
 
-		$block = $this->level->getBlock((new Vector3())->setComponents(Math::floorFloat($this->source->x), Math::floorFloat($y = ($this->source->y)), Math::floorFloat($this->source->z)));
+		$block = $this->getLevel()->getBlock((new Vector3())->setComponents(Math::floorFloat($this->source->x), Math::floorFloat($y = ($this->source->y)), Math::floorFloat($this->source->z)));
 
 		if($block instanceof Water){
 			$f = ($block->y + 1) - ($block->getFluidHeightPercent() - 0.1111111);

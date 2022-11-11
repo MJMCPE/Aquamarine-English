@@ -432,12 +432,6 @@ abstract class Entity extends Location implements Metadatable {
 		$this->namedtag = $nbt;
 		$this->server = $level->getServer();
 
-		parent::__construct($this->namedtag["Pos"][0], $this->namedtag["Pos"][1], $this->namedtag["Pos"][2], $this->namedtag->Rotation[0], $this->namedtag->Rotation[1], $level);
-		assert(!is_nan($this->x) and !is_infinite($this->x) and !is_nan($this->y) and !is_infinite($this->y) and !is_nan($this->z) and !is_infinite($this->z));
-
-		$this->boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
-		$this->recalculateBoundingBox();
-
 		$this->chunk = $level->getChunkAtPosition($this, true);
 		if($this->chunk === null){
 			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
@@ -445,6 +439,16 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->setLevel($level);
 
+		$this->boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
+		$this->setPositionAndRotation(
+			$this->temporalVector->setComponents(
+				$this->namedtag["Pos"][0],
+				$this->namedtag["Pos"][1],
+				$this->namedtag["Pos"][2]
+			),
+			$this->namedtag->Rotation[0],
+			$this->namedtag->Rotation[1]
+		);
 		if(isset($this->namedtag->Motion)){
 			$this->setMotion($this->temporalVector->setComponents($this->namedtag["Motion"][0], $this->namedtag["Motion"][1], $this->namedtag["Motion"][2]));
 		}else{
@@ -452,6 +456,8 @@ abstract class Entity extends Location implements Metadatable {
 		}
 
 		$this->resetLastMovements();
+
+		assert(!is_nan($this->x) and !is_infinite($this->x) and !is_nan($this->y) and !is_infinite($this->y) and !is_nan($this->z) and !is_infinite($this->z));
 
 		if(!isset($this->namedtag->FallDistance)){
 			$this->namedtag->FallDistance = new FloatTag("FallDistance", 0.0);
@@ -486,14 +492,8 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->initEntity();
 
-		if($this->chunk != null){
-			$this->chunk->addEntity($this);
-		}
-		if($this->level != null){
-			if(!$this->closed){
-				$this->level->addEntity($this);
-			}
-		}
+		$this->chunk->addEntity($this);
+		$this->level->addEntity($this);
 
 		$this->lastUpdate = $this->server->getTick();
 		$this->server->getPluginManager()->callEvent(new EntitySpawnEvent($this));
@@ -1722,10 +1722,10 @@ abstract class Entity extends Location implements Metadatable {
 	public final function scheduleUpdate(){
 		if($this->closed){
 			return;
-			//throw new \InvalidStateException("Cannot schedule update on garbage entity " . get_class($this));
+			throw new \InvalidStateException("Cannot schedule update on garbage entity " . get_class($this));
 		}
 
-		$this->level->updateEntities[$this->id] = $this;
+		$this->getLevel()->updateEntities[$this->getId()] = $this;
 	}
 
 	/**
@@ -2108,7 +2108,7 @@ abstract class Entity extends Location implements Metadatable {
 			foreach($list as $bb){
 				$dz = $bb->calculateZOffset($this->boundingBox, $dz);
 			}
-			
+
 			$this->boundingBox->offset(0, 0, $dz);
 			if($this->stepHeight > 0 and $fallingFlag and ($movX != $dx or $movZ != $dz)){
 				$cx = $dx;
@@ -2394,9 +2394,6 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	public function kill(){
-		if($this->closed or $this->getLevel() == null){
-			return;
-		}
 		$this->health = 0;
 		$this->removeAllEffects();
 		$this->scheduleUpdate();
@@ -2478,11 +2475,6 @@ abstract class Entity extends Location implements Metadatable {
 		return $this->closed;
 	}
 
-	/**
-	 * Closes the entity and frees attached references.
-	 *
-	 * WARNING: Entities are unusable after this has been executed!
-	 */
 	public function close(){
 		if($this->closeInFlight){
 			return;
@@ -2493,7 +2485,7 @@ abstract class Entity extends Location implements Metadatable {
 			$this->server->getPluginManager()->callEvent(new EntityDespawnEvent($this));
 			$this->closed = true;
 
-			$this->removeEffect(Effect::HEALTH_BOOST); //TODO:Проверить данный вызов на нужность.
+			$this->removeEffect(Effect::HEALTH_BOOST);
 
 			$this->despawnFromAll();
 			$this->hasSpawned = [];
@@ -2509,7 +2501,6 @@ abstract class Entity extends Location implements Metadatable {
 
 			if($this->isValid()){
 				$this->level->removeEntity($this);
-				$this->setLevel(null);
 			}
 
 			$this->namedtag = null;
