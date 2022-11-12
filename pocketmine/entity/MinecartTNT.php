@@ -43,9 +43,9 @@ class MinecartTNT extends Minecart {
 	private $owner = null;
 
     public function initEntity(){
-        $this->setMaxHealth(6);
-        $this->setHealth($this->getMaxHealth());
-        parent::initEntity();
+      $this->setMaxHealth(6);
+      $this->setHealth($this->getMaxHealth());
+      parent::initEntity();
     }
 
 	/**
@@ -53,6 +53,13 @@ class MinecartTNT extends Minecart {
 	 */
 	public function getName() : string{
 		return "Minecart TNT";
+	}
+
+	/**
+	 * @return int
+	 */
+	public function getType(): int{
+		return self::TYPE_TNT;
 	}
 
 	/**

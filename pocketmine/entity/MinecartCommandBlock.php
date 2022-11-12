@@ -13,7 +13,7 @@
  *
  *
  */
- 
+
 namespace pocketmine\entity;
 
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
@@ -30,12 +30,12 @@ class MinecartCommandBlock extends Minecart{
 		return "Minecart Command Block";
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getType(): int{
-		return self::TYPE_COMMAND_BLOCK;
-	}
+  /**
+   * @return int
+   */
+  public function getType(): int{
+    return self::TYPE_COMMAND_BLOCK;
+  }
 
 	/**
 	 * @param Player $player

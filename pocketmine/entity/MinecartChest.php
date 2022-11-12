@@ -36,6 +36,7 @@ class MinecartChest extends Minecart {
 		return self::TYPE_CHEST;
 	}
 
+
 	/**
 	 * @param Player $player
 	 */

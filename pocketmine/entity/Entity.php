@@ -59,6 +59,7 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
+use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\network\mcpe\protocol\MobEffectPacket;
 use pocketmine\network\mcpe\protocol\MoveEntityPacket;
@@ -1560,8 +1561,8 @@ abstract class Entity extends Location implements Metadatable {
 		return $hasUpdate;
 	}
 
-	public function collisionKnockback($damager, $base = 0.4){
-		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
+	public function collisionKnockback($entity, $base = 0.4){
+		$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
 		$this->motionX = $motion->x * $base;
 		$this->motionZ = $motion->z * $base;
  }
@@ -1621,17 +1622,15 @@ abstract class Entity extends Location implements Metadatable {
 		$pk->eid = $this->id;
 		$fix = $this->getOffsetPosition($this);
 		$pk->x = $fix->x;
-        $pk->y = $fix->y;
-        $pk->z = $fix->z;
+    $pk->y = $fix->y;
+    $pk->z = $fix->z;
 		$pk->yaw = $this->yaw;
 		$pk->headYaw = $this->yaw;
 		$pk->pitch = $this->pitch;
 		//$pk->onGround = $this->onGround;
 		$pk->teleported = $teleport;
 
-		foreach($this->getViewers() as $viewer){
-			$viewer->dataPacket($pk);
-		}
+		$this->broadcastPacketToViewers($pk);
 	}
 
 	protected function broadcastMotion() : void{
@@ -1641,7 +1640,13 @@ abstract class Entity extends Location implements Metadatable {
 		$pk->motionY = $this->motionY;
 		$pk->motionZ = $this->motionZ;
 
-		$this->level->broadcastPacketToViewers($this, $pk);
+		$this->broadcastPacketToViewers($pk);
+	}
+
+	public function broadcastPacketToViewers(DataPacket $packet){
+		foreach($this->getViewers() as $viewer){
+			$viewer->dataPacket($packet);
+		}
 	}
 
 	/**

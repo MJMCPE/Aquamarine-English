@@ -33,6 +33,7 @@ class Minecart extends Vehicle {
     const TYPE_CHEST = 2;
     const TYPE_HOPPER = 3;
     const TYPE_TNT = 4;
+    const TYPE_COMMAND_BLOCK = 5;
 
     const STATE_INITIAL = 0;
     const STATE_ON_RAIL = 1;
@@ -49,30 +50,32 @@ class Minecart extends Vehicle {
 
     private $state = Minecart::STATE_INITIAL;
     private $direction = -1;
+    private $directionToMove = -1;
+    private $moovingTime = 0;
     private $moveVector = [];
 
     public function initEntity(){
-        $this->setMaxHealth(6);
-        $this->setHealth($this->getMaxHealth());
-        $this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);
-        $this->moveVector[Entity::SOUTH] = new Vector3(1, 0, 0);
-        $this->moveVector[Entity::EAST] = new Vector3(0, 0, -1);
-        $this->moveVector[Entity::WEST] = new Vector3(0, 0, 1);
-        parent::initEntity();
+      $this->setMaxHealth(6);
+      $this->setHealth($this->getMaxHealth());
+      $this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);
+      $this->moveVector[Entity::SOUTH] = new Vector3(1, 0, 0);
+      $this->moveVector[Entity::EAST] = new Vector3(0, 0, -1);
+      $this->moveVector[Entity::WEST] = new Vector3(0, 0, 1);
+      parent::initEntity();
     }
 
     /**
      * @return string
      */
     public function getName() : string{
-        return "Minecart";
+      return "Minecart";
     }
 
     /**
      * @return int
      */
     public function getType(): int{
-        return self::TYPE_NORMAL;
+      return self::TYPE_NORMAL;
     }
 
     /**
@@ -85,35 +88,65 @@ class Minecart extends Vehicle {
           return false;
         }
 
-        $hasUpdate = parent::onUpdate($currentTick);
-
-        if($this->getLevel() === null){
-          return false;
-        }
-
-        $this->doKnockback();
         $this->doGravity();
 
-        if ($this->isAlive()) {
-            $p = $this->getLinkedEntity();
-            if ($p instanceof Player) {
-                if ($this->state === Minecart::STATE_INITIAL) {
-                    $this->checkIfOnRail();
-                } elseif ($this->state === Minecart::STATE_ON_RAIL) {
-                    $hasUpdate = $this->forwardOnRail($p);
-                    $this->updateMovement();
-                }
+        if($this->isAlive()){
+          if(($player = $this->getLinkedEntity()) instanceof Entity){
+            if($this->state === Minecart::STATE_INITIAL){
+              $this->checkIfOnRail();
+            }elseif($this->state === Minecart::STATE_ON_RAIL){
+              $hasUpdate = $this->forwardOnRail($player->getDirection());
             }
+          }else{
+            $this->doKnockback();
+          }
+
+          if($this->directionToMove !== -1){
+            if($this->moovingTime > 0){
+              if(($rail = $this->getCurrentRail()) !== null){
+                $nextDirection = $this->getDirectionToMove($rail->getDamage(), $this->directionToMove);
+                $direction = $this->moveVector[$nextDirection];
+                $speed = $this->moveSpeed * ($this->moovingTime / 20);
+                $this->move($direction->x * $speed, 0, $direction->z * $speed);
+                $this->checkForVertical($rail->getDamage(), $nextDirection);
+                $this->directionToMove = $nextDirection;
+                $this->moovingTime--;
+              }else{
+                $this->directionToMove = -1;
+              }
+            }else{
+              $this->motionZ = 0;
+              $this->motionX = 0;
+              $this->directionToMove = -1;
+            }
+          }
         }
 
-        return $hasUpdate;
+        return parent::onUpdate($currentTick);
+    }
+
+    public function getDirectionFromEntity(Entity $entity): int{//TODO
+      //$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
+  		//$this->motionX = $motion->x * $base;
+  		//$this->motionZ = $motion->z * $base;
+
+      /*$this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);
+      $this->moveVector[Entity::SOUTH] = new Vector3(1, 0, 0);
+      $this->moveVector[Entity::EAST] = new Vector3(0, 0, -1);
+      $this->moveVector[Entity::WEST] = new Vector3(0, 0, 1);*/
     }
 
     public function doKnockback(){
       foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
-  			if($entity instanceof Living or $entity instanceof Human){
-  				$this->collisionKnockback($entity, 0.1);
-  				$this->move($this->motionX, 0, $this->motionZ);
+  			if($entity instanceof Living or $entity instanceof Human or $entity instanceof Vehicle){
+          if(($rail = $this->getCurrentRail()) !== null){
+            $nextDirection = $this->getDirectionToMove($rail->getDamage(), $entity->getDirection());
+            $this->directionToMove = $nextDirection;
+            $this->moovingTime = 20;
+          }else{
+            $this->collisionKnockback($entity, 0.1);
+    				$this->move($this->motionX, 0, $this->motionZ);
+          }
   			}
   		}
     }
@@ -132,11 +165,31 @@ class Minecart extends Vehicle {
   		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
   			$this->motionY = 0;
   		}else{
-  			$this->motionY = -0.08;
+  			$this->motionY -= 0.05;
   		}
 
       $this->move($this->motionX, $this->motionY, $this->motionZ);
   	}
+
+    public function checkifOffRail(){
+      $block = $this->getLevel()->getBlock(new Vector3($this->x + $this->motionX, $this->y, $this->z + $this->motionZ));
+      if(!$this->isRail($block)){
+        $down = $this->temporalVector->setComponents($this->x + $this->motionX, $this->y - 1, $this->z + $this->motionZ);
+        $block = $this->getLevel()->getBlock($down);
+        if(!$this->isRail($block)){
+          $this->motionX = 0;
+        }
+      }
+
+      $block = $this->getLevel()->getBlock(new Vector3($this->x, $this->y, $this->z + $this->motionZ));
+      if(!$this->isRail($block)){
+        $down = $this->temporalVector->setComponents($this->x, $this->y - 1, $this->z + $this->motionZ);
+        $block = $this->getLevel()->getBlock($down);
+        if(!$this->isRail($block)){
+          $this->motionZ = 0;
+        }
+      }
+    }
 
 
     /**
@@ -191,9 +244,9 @@ class Minecart extends Vehicle {
      *
      * @return boolean True if minecart moved, false otherwise.
      */
-    private function forwardOnRail(Player $player){
+    private function forwardOnRail(int $direction){
         if ($this->direction === -1) {
-            $candidateDirection = $player->getDirection();
+            $candidateDirection = $direction;
         } else {
             $candidateDirection = $this->direction;
         }
@@ -539,17 +592,10 @@ class Minecart extends Vehicle {
         parent::attack($damage, $source);
 
         if(!$source->isCancelled()){
-            $pk = new EntityEventPacket();
-            $pk->eid = $this->id;
-            $pk->event = EntityEventPacket::HURT_ANIMATION;
-            foreach($this->getLevel()->getPlayers() as $player){
-                $player->dataPacket($pk);
-            }
+          $pk = new EntityEventPacket();
+          $pk->eid = $this->id;
+          $pk->event = EntityEventPacket::HURT_ANIMATION;
+          $this->broadcastPacketToViewers($pk);
         }
     }
-
-    /*public function getSaveId(){
-        $class = new \ReflectionClass(static::class);
-        return $class->getShortName();
-    }*/
 }
