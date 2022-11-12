@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,7 +9,7 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
+ * @author - MaruselPlay
  * VK - https://vk.com/maruselplay
  *
  *
@@ -16,151 +17,152 @@
 
 namespace pocketmine;
 
-use pocketmine\block\Air;
-use pocketmine\block\Bed;
-use pocketmine\block\Block;
-use pocketmine\block\Fire;
-use pocketmine\command\Command;
-use pocketmine\command\CommandSender;
-use pocketmine\entity\Animal;
-use pocketmine\entity\Arrow;
-use pocketmine\entity\Attribute;
-use pocketmine\entity\Boat;
-use pocketmine\entity\Effect;
-use pocketmine\entity\Entity;
-use pocketmine\entity\FishingHook;
-use pocketmine\entity\Human;
-use pocketmine\entity\Item as DroppedItem;
-use pocketmine\entity\Living;
-use pocketmine\entity\Minecart;
-use pocketmine\entity\Projectile;
-use pocketmine\event\block\ItemFrameDropItemEvent;
-use pocketmine\event\entity\EntityCombustByEntityEvent;
-use pocketmine\event\entity\EntityDamageByBlockEvent;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
-use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\entity\EntityShootBowEvent;
-use pocketmine\event\entity\ProjectileLaunchEvent;
-use pocketmine\event\inventory\CraftItemEvent;
-use pocketmine\event\inventory\InventoryCloseEvent;
-use pocketmine\event\inventory\InventoryPickupArrowEvent;
-use pocketmine\event\inventory\InventoryPickupItemEvent;
-use pocketmine\event\player\cheat\PlayerIllegalMoveEvent;
-use pocketmine\event\player\PlayerAchievementAwardedEvent;
-use pocketmine\event\player\PlayerAnimationEvent;
-use pocketmine\event\player\PlayerBedEnterEvent;
-use pocketmine\event\player\PlayerBedLeaveEvent;
-use pocketmine\event\player\PlayerChatEvent;
-use pocketmine\event\player\PlayerCommandPreprocessEvent;
-use pocketmine\event\player\PlayerDeathEvent;
-use pocketmine\event\player\PlayerDropItemEvent;
-use pocketmine\event\player\PlayerExhaustEvent;
-use pocketmine\event\player\PlayerGameModeChangeEvent;
-use pocketmine\event\player\PlayerInteractEvent;
-use pocketmine\event\player\PlayerItemConsumeEvent;
-use pocketmine\event\player\PlayerJoinEvent;
-use pocketmine\event\player\PlayerJumpEvent;
-use pocketmine\event\player\PlayerKickEvent;
-use pocketmine\event\player\PlayerLoginEvent;
-use pocketmine\event\player\PlayerMoveEvent;
-use pocketmine\event\player\PlayerPreLoginEvent;
-use pocketmine\event\player\PlayerQuitEvent;
-use pocketmine\event\player\PlayerRespawnEvent;
-use pocketmine\event\player\PlayerTextPreSendEvent;
-use pocketmine\event\player\PlayerToggleFlightEvent;
-use pocketmine\event\player\PlayerToggleGlideEvent;
-use pocketmine\event\player\PlayerToggleSneakEvent;
-use pocketmine\event\player\PlayerToggleSprintEvent;
-use pocketmine\event\player\PlayerTransferEvent;
-use pocketmine\event\player\PlayerUseFishingRodEvent;
-use pocketmine\event\server\DataPacketReceiveEvent;
-use pocketmine\event\server\DataPacketSendEvent;
-use pocketmine\event\TextContainer;
-use pocketmine\event\Timings;
-use pocketmine\event\TranslationContainer;
-use pocketmine\inventory\AnvilInventory;
-use pocketmine\inventory\BaseTransaction;
-use pocketmine\inventory\BigShapedRecipe;
-use pocketmine\inventory\BigShapelessRecipe;
-use pocketmine\inventory\DropItemTransaction;
-use pocketmine\inventory\EnchantInventory;
-use pocketmine\inventory\FloatingInventory;
-use pocketmine\inventory\FurnaceInventory;
-use pocketmine\inventory\Inventory;
-use pocketmine\inventory\InventoryHolder;
-use pocketmine\inventory\ShapedRecipe;
-use pocketmine\inventory\ShapelessRecipe;
-use pocketmine\inventory\SimpleTransactionQueue;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\FilledMap;
-use pocketmine\item\Item;
-use pocketmine\level\ChunkLoader;
-use pocketmine\level\format\Chunk;
-use pocketmine\level\Level;
-use pocketmine\level\Location;
-use pocketmine\level\{Position, Explosion};
-use pocketmine\level\sound\LaunchSound;
-use pocketmine\math\AxisAlignedBB;
-use pocketmine\math\Vector3;
+use pocketmine\command\{Command, CommandSender};
+use pocketmine\entity\{
+  Animal,
+  Arrow,
+  Attribute,
+  Boat,
+  Effect,
+  Entity,
+  FishingHook,
+  Human,
+  Item as DroppedItem,
+  Living,
+  Minecart,
+  Projectile,
+};
+use pocketmine\event\{
+  block\ItemFrameDropItemEvent,
+  entity\EntityCombustByEntityEvent,
+  entity\EntityDamageByBlockEvent,
+  entity\EntityDamageByEntityEvent,
+  entity\EntityDamageEvent,
+  entity\EntityShootBowEvent,
+  entity\ProjectileLaunchEvent,
+  inventory\CraftItemEvent,
+  inventory\InventoryCloseEvent,
+  inventory\InventoryPickupArrowEvent,
+  inventory\InventoryPickupItemEvent,
+  player\cheat\PlayerIllegalMoveEvent,
+  player\PlayerAchievementAwardedEvent,
+  player\PlayerAnimationEvent,
+  player\PlayerBedEnterEvent,
+  player\PlayerBedLeaveEvent,
+  player\PlayerChatEvent,
+  player\PlayerCommandPreprocessEvent,
+  player\PlayerDeathEvent,
+  player\PlayerDropItemEvent,
+  player\PlayerExhaustEvent,
+  player\PlayerGameModeChangeEvent,
+  player\PlayerInteractEvent,
+  player\PlayerItemConsumeEvent,
+  player\PlayerJoinEvent,
+  player\PlayerJumpEvent,
+  player\PlayerKickEvent,
+  player\PlayerLoginEvent,
+  player\PlayerMoveEvent,
+  player\PlayerPreLoginEvent,
+  player\PlayerQuitEvent,
+  player\PlayerRespawnEvent,
+  player\PlayerTextPreSendEvent,
+  player\PlayerToggleFlightEvent,
+  player\PlayerToggleGlideEvent,
+  player\PlayerToggleSneakEvent,
+  player\PlayerToggleSprintEvent,
+  player\PlayerTransferEvent,
+  player\PlayerUseFishingRodEvent,
+  server\DataPacketReceiveEvent,
+  server\DataPacketSendEvent,
+  TextContainer,
+  Timings,
+  TranslationContainer,
+};
+use pocketmine\inventory\{
+  AnvilInventory,
+  BaseTransaction,
+  BigShapedRecipe,
+  BigShapelessRecipe,
+  DropItemTransaction,
+  EnchantInventory,
+  FloatingInventory,
+  FurnaceInventory,
+  Inventory,
+  InventoryHolder,
+  ShapedRecipe,
+  ShapelessRecipe,
+  SimpleTransactionQueue,
+};
+use pocketmine\item\{
+	enchantment\Enchantment,
+	FilledMap, Item
+};
+use pocketmine\level\{
+  ChunkLoader, format\Chunk,
+  Level, Location, Position, Explosion,
+  sound\LaunchSound,
+};
+use pocketmine\math\{AxisAlignedBB, Vector3};
+use pocketmine\nbt\{
+  NBT,
+  tag\ByteTag,
+  tag\CompoundTag,
+  tag\DoubleTag,
+  tag\FloatTag,
+  tag\IntTag,
+  tag\ListTag,
+  tag\LongTag,
+  tag\ShortTag,
+  tag\StringTag,
+};
+use pocketmine\network\mcpe\protocol\{
+  AdventureSettingsPacket,
+  AnimatePacket,
+  AvailableCommandsPacket,
+  BatchPacket,
+  ChangeDimensionPacket,
+  ChunkRadiusUpdatedPacket,
+  CommandStepPacket,
+  ContainerSetContentPacket,
+  ContainerSetSlotPacket,
+  DataPacket,
+  DisconnectPacket,
+  EntityEventPacket,
+  InteractPacket,
+  LevelEventPacket,
+  LevelSoundEventPacket,
+  MobEquipmentPacket,
+  MovePlayerPacket,
+  PlayerActionPacket,
+  PlayStatusPacket,
+  ProtocolInfo,
+  ResourcePackChunkDataPacket,
+  ResourcePackClientResponsePacket,
+  ResourcePackDataInfoPacket,
+  ResourcePacksInfoPacket,
+  ResourcePackStackPacket,
+  RespawnPacket,
+  SetEntityMotionPacket,
+  SetPlayerGameTypePacket,
+  SetSpawnPositionPacket,
+  SetTitlePacket,
+  StartGamePacket,
+  TakeItemEntityPacket,
+  TextPacket,
+  TransferPacket,
+  UpdateAttributesPacket,
+  UpdateBlockPacket,
+  ShowCreditsPacket,
+};
+use pocketmine\permission\{PermissibleBase, PermissionAttachment};
+use pocketmine\tile\{ItemFrame, Spawnable};
+use pocketmine\utils\{TextFormat, UUID};
 use pocketmine\metadata\MetadataValue;
-use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\ByteTag;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\LongTag;
-use pocketmine\nbt\tag\ShortTag;
-use pocketmine\nbt\tag\StringTag;
-use pocketmine\network\mcpe\protocol\AdventureSettingsPacket;
-use pocketmine\network\mcpe\protocol\AnimatePacket;
-use pocketmine\network\mcpe\protocol\AvailableCommandsPacket;
-use pocketmine\network\mcpe\protocol\BatchPacket;
-use pocketmine\network\mcpe\protocol\ChangeDimensionPacket;
-use pocketmine\network\mcpe\protocol\ChunkRadiusUpdatedPacket;
-use pocketmine\network\mcpe\protocol\CommandStepPacket;
-use pocketmine\network\mcpe\protocol\ContainerSetContentPacket;
-use pocketmine\network\mcpe\protocol\ContainerSetSlotPacket;
-use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\network\mcpe\protocol\DisconnectPacket;
-use pocketmine\network\mcpe\protocol\EntityEventPacket;
-use pocketmine\network\mcpe\protocol\InteractPacket;
-use pocketmine\network\mcpe\protocol\LevelEventPacket;
-use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
-use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
-use pocketmine\network\mcpe\protocol\MovePlayerPacket;
-use pocketmine\network\mcpe\protocol\PlayerActionPacket;
-use pocketmine\network\mcpe\protocol\PlayStatusPacket;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\ResourcePackChunkDataPacket;
-use pocketmine\network\mcpe\protocol\ResourcePackClientResponsePacket;
-use pocketmine\network\mcpe\protocol\ResourcePackDataInfoPacket;
-use pocketmine\network\mcpe\protocol\ResourcePacksInfoPacket;
-use pocketmine\network\mcpe\protocol\ResourcePackStackPacket;
-use pocketmine\network\mcpe\protocol\RespawnPacket;
-use pocketmine\network\mcpe\protocol\SetEntityMotionPacket;
-use pocketmine\network\mcpe\protocol\SetPlayerGameTypePacket;
-use pocketmine\network\mcpe\protocol\SetSpawnPositionPacket;
-use pocketmine\network\mcpe\protocol\SetTitlePacket;
-use pocketmine\network\mcpe\protocol\StartGamePacket;
-use pocketmine\network\mcpe\protocol\TakeItemEntityPacket;
-use pocketmine\network\mcpe\protocol\TextPacket;
-use pocketmine\network\mcpe\protocol\TransferPacket;
-use pocketmine\network\mcpe\protocol\UpdateAttributesPacket;
-use pocketmine\network\mcpe\protocol\UpdateBlockPacket;
-use pocketmine\network\mcpe\protocol\ShowCreditsPacket;
 use pocketmine\network\SourceInterface;
-use pocketmine\permission\PermissibleBase;
-use pocketmine\permission\PermissionAttachment;
 use pocketmine\plugin\Plugin;
+use pocketmine\player\DataPacketHandler;
 use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\scheduler\SendMapTask;
-use pocketmine\tile\ItemFrame;
-use pocketmine\tile\Spawnable;
-use pocketmine\utils\TextFormat;
-use pocketmine\utils\UUID;
-use pocketmine\player\DataPacketHandler;
 
 /**
  * Main class that handles networking, recovery, and packet sending to the server part
@@ -339,7 +341,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk = new EntityEventPacket();
 			$pk->eid = $this->getFishingHook()->getId();
 			$pk->event = EntityEventPacket::FISH_HOOK_POSITION;
-			$this->server->broadcastPacket($this->level->getPlayers(), $pk);
+			$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
 			return true;
 		}
 		return false;
@@ -353,7 +355,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk = new EntityEventPacket();
 			$pk->eid = $this->fishingHook->getId();
 			$pk->event = EntityEventPacket::FISH_HOOK_TEASE;
-			$this->server->broadcastPacket($this->level->getPlayers(), $pk);
+			$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
 			$this->setFishingHook();
 			return true;
 		}
@@ -941,7 +943,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return bool|void
 	 */
 	protected function switchLevel(Level $targetLevel){
-		$oldLevel = $this->level;
+		$oldLevel = $this->getLevel();
 		if(parent::switchLevel($targetLevel)){
 			if($oldLevel !== null){
 			    foreach($this->usedChunks as $index => $d){
@@ -953,7 +955,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->usedChunks = [];
 			$this->loadQueue = [];
 
-			$this->level->sendTime($this);
+			$this->getLevel()->sendTime($this);
 
 			if($targetLevel->getDimension() != $oldLevel->getDimension()){
 				$pk = new ChangeDimensionPacket();
@@ -979,7 +981,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return void
 	 */
 	private function unloadChunk($x, $z, Level $level = null){
-		$level = $level ?? $this->level;
+		$level = $level ?? $this->getLevel();
 		$index = Level::chunkHash($x, $z);
 		if(isset($this->usedChunks[$index])){
 			foreach($level->getChunkEntities($x, $z) as $entity){
@@ -1023,7 +1025,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->dataPacket($payload);
 
 		if($this->spawned){
-			foreach($this->level->getChunkEntities($x, $z) as $entity){
+			foreach($this->getLevel()->getChunkEntities($x, $z) as $entity){
 				if($entity !== $this and !$entity->closed and $entity->isAlive()){
 					$entity->spawnTo($this);
 				}
@@ -1074,14 +1076,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			++$count;
 
 			$this->usedChunks[$index] = false;
-			$this->level->registerChunkLoader($this, $X, $Z, false);
+			$this->getLevel()->registerChunkLoader($this, $X, $Z, false);
 
-			if(!$this->level->populateChunk($X, $Z)){
+			if(!$this->getLevel()->populateChunk($X, $Z)){
 				continue;
 			}
 
 			unset($this->loadQueue[$index]);
-			$this->level->requestChunk($X, $Z, $this);
+			$this->getLevel()->requestChunk($X, $Z, $this);
 		}
 
 		Timings::$playerChunkSendTimer->stopTiming();
@@ -1118,7 +1120,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				continue; //this will happen when the chunk is ready to send
 			}
 			Level::getXZ($index, $chunkX, $chunkZ);
-			foreach($this->level->getChunkEntities($chunkX, $chunkZ) as $entity){
+			foreach($this->getLevel()->getChunkEntities($chunkX, $chunkZ) as $entity){
 				if($entity !== $this and !$entity->closed and $entity->isAlive()){
 					$entity->spawnTo($this);
 				}
@@ -1403,7 +1405,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		$pos = $pos->floor();
-		$b = $this->level->getBlock($pos);
+		$b = $this->getLevel()->getBlock($pos);
 
 		$this->server->getPluginManager()->callEvent($ev = new PlayerBedEnterEvent($this, $b));
 		if($ev->isCancelled()){
@@ -1421,7 +1423,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$this->setSpawn($pos);
 
-		$this->level->sleepTicks = 60;
+		$this->getLevel()->sleepTicks = 60;
 
 		return true;
 	}
@@ -1436,7 +1438,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 */
 	public function setSpawn(Vector3 $pos){
 		if(!($pos instanceof Position)){
-			$level = $this->level;
+			$level = $this->getLevel();
 		}else{
 			$level = $pos->getLevel();
 		}
@@ -1452,7 +1454,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	public function stopSleep(){
 		if($this->sleeping instanceof Vector3){
-			$b = $this->level->getBlock($this->sleeping);
+			$b = $this->getLevel()->getBlock($this->sleeping);
 			if($b instanceof Bed){
 				$b->setOccupied(false);
 			}
@@ -1463,7 +1465,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->setDataFlag(self::DATA_PLAYER_FLAGS, self::DATA_PLAYER_FLAG_SLEEP, false, self::DATA_TYPE_BYTE);
 
 
-			$this->level->sleepTicks = 0;
+			$this->getLevel()->sleepTicks = 0;
 
 			$pk = new AnimatePacket();
 			$pk->eid = $this->id;
@@ -1721,7 +1723,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$bb->maxY = $this->y + 0.2;
 			$bb = $bb->addCoord(-$dx, -$dy, -$dz);
 
-			$this->onGround = $this->isCollided = count($this->level->getCollisionBlocks($bb, true)) > 0;
+			$this->onGround = $this->isCollided = count($this->getLevel()->getCollisionBlocks($bb, true)) > 0;
 		}
 	}
 
@@ -1741,11 +1743,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             $this->yaw,
             $this->pitch
         );
-        $fishingHook = new FishingHook($this->level, $nbt, $this);
+        $fishingHook = new FishingHook($this->getLevel(), $nbt, $this);
         $this->linkHookToPlayer($fishingHook);
 
         $fishingHook->spawnToAll();
-        $this->level->addSound(new LaunchSound($this), $this->getViewers());
+        $this->getLevel()->addSound(new LaunchSound($this), $this->getViewers());
     }
 
     public function stopFishing(){
@@ -1753,7 +1755,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
     }
 
 	protected function checkNearEntities(){
-		foreach($this->level->getNearbyEntities($this->boundingBox->expandedCopy(1, 0.5, 1), $this) as $entity){
+		foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(1, 0.5, 1), $this) as $entity){
 			$entity->scheduleUpdate();
 
 			if(!$entity->isAlive()){
@@ -1858,7 +1860,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->server->getLogger()->debug($this->getName() . " moved too fast, reverting movement");
 			$this->server->getLogger()->debug("Old position: " . $this->asVector3() . ", new position: " . $newPos);
 			$revert = true;
-		}elseif(!$this->level->isInLoadedTerrain($newPos) or !$this->level->isChunkGenerated($newPos->getFloorX() >> 4, $newPos->getFloorZ() >> 4)){
+		}elseif(!$this->getLevel()->isInLoadedTerrain($newPos) or !$this->getLevel()->isChunkGenerated($newPos->getFloorX() >> 4, $newPos->getFloorZ() >> 4)){
 			$revert = true;
 			$this->nextChunkOrderRun = 0;
 		}
@@ -1910,7 +1912,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->moveRateLimit = min(self::MOVE_BACKLOG_SIZE, max(0, $this->moveRateLimit) + self::MOVES_PER_TICK * $multiplier);
 		$this->lastMovementProcess = $now;
 
-		$from = new Location($this->lastX, $this->lastY, $this->lastZ, $this->lastYaw, $this->lastPitch, $this->level);
+		$from = new Location($this->lastX, $this->lastY, $this->lastZ, $this->lastYaw, $this->lastPitch, $this->getLevel());
 		$to = $this->getLocation();
 
 		$delta = (($this->lastX - $to->x) ** 2) + (($this->lastY - $to->y) ** 2) + (($this->lastZ - $to->z) ** 2);
@@ -2338,10 +2340,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if(($level = $this->server->getLevelByName($this->namedtag["Level"])) === null){
 			$this->setLevel($this->server->getDefaultLevel());
-			$this->namedtag["Level"] = $this->level->getFolderName();
-			$this->namedtag["Pos"][0] = $this->level->getSafeSpawn()->x;
-			$this->namedtag["Pos"][1] = $this->level->getSafeSpawn()->y;
-			$this->namedtag["Pos"][2] = $this->level->getSafeSpawn()->z;
+			$this->namedtag["Level"] = $this->getLevel()->getFolderName();
+			$this->namedtag["Pos"][0] = $this->getLevel()->getSafeSpawn()->x;
+			$this->namedtag["Pos"][1] = $this->getLevel()->getSafeSpawn()->y;
+			$this->namedtag["Pos"][2] = $this->getLevel()->getSafeSpawn()->z;
 		}else{
 			$this->setLevel($level);
 		}
@@ -2370,7 +2372,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	protected function completeLoginSequence(){
-		parent::__construct($this->level, $this->namedtag);
+		parent::__construct($this->getLevel(), $this->namedtag);
 
 		if(!$this->isConnected()){
 			return;
@@ -2380,7 +2382,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if(isset($this->namedtag->SpawnLevel) and ($level = $this->server->getLevelByName((string) $this->namedtag["SpawnLevel"])) instanceof Level){
 				$this->spawnPosition = new Position($this->namedtag["SpawnX"], $this->namedtag["SpawnY"], $this->namedtag["SpawnZ"], $level);
 			}else{
-				$this->spawnPosition = $this->level->getSafeSpawn();
+				$this->spawnPosition = $this->getLevel()->getSafeSpawn();
 			}
 		}
 
@@ -2396,7 +2398,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->pitch = $this->pitch;
 		$pk->yaw = $this->yaw;
 		$pk->seed = -1;
-		$pk->dimension = $this->level->getDimension();
+		$pk->dimension = $this->getLevel()->getDimension();
 		$pk->worldGamemode = Player::getClientFriendlyGamemode($this->server->getGamemode());
 		$pk->difficulty = $this->server->getDifficulty();
 		$pk->spawnX = $spawnPosition->getFloorX();
@@ -2418,7 +2420,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
-		$this->level->sendTime($this);
+		$this->getLevel()->sendTime($this);
 
 		$this->sendAttributes(true);
 		$this->setNameTagVisible(true);
@@ -2432,7 +2434,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->port,
 			TextFormat::GREEN . $this->randomClientId . TextFormat::WHITE,
 			$this->id,
-			$this->level->getName(),
+			$this->getLevel()->getName(),
 			round($this->x, 4),
 			round($this->y, 4),
 			round($this->z, 4)
@@ -2469,7 +2471,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$this->sendCommandData();
 
-		$this->level->getWeather()->sendWeather($this);
+		$this->getLevel()->getWeather()->sendWeather($this);
 
 		$this->server->addOnlinePlayer($this);
 
@@ -2572,10 +2574,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
                     }
                 }
 
-                $this->server->getScheduler()->scheduleAsyncTask(new SendMapTask($this, $packet->uuid, get_class($this->level->getProvider()), $this->level->getProvider()->getPath()));
+                $this->server->getScheduler()->scheduleAsyncTask(new SendMapTask($this, $packet->uuid, get_class($this->getLevel()->getProvider()), $this->getLevel()->getProvider()->getPath()));
                 break;
 			case ProtocolInfo::LEVEL_SOUND_EVENT_PACKET:
-			    $this->level->broadcastPacketToViewers($this, $packet);
+			    $this->broadcastPacketToViewers($packet);
 			    break;
       case ProtocolInfo::LOGIN_PACKET:
 				if($this->loggedIn){
@@ -2851,7 +2853,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if(!$this->canInteract($blockVector->add(0.5, 0.5, 0.5), 13)){
 					}elseif($this->isCreative()){
 						$item = $this->inventory->getItemInHand();
-						if($this->level->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this) === true){
+						if($this->getLevel()->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this) === true){
 							break;
 						}
 					}elseif(!$this->inventory->getItemInHand()->equals($packet->item)){
@@ -2859,7 +2861,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}else{
 						$item = $this->inventory->getItemInHand();
 						$oldItem = clone $item;
-						if($this->level->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this)){
+						if($this->getLevel()->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this)){
 							if(!$item->equals($oldItem) or $item->getCount() !== $oldItem->getCount()){
 								$this->inventory->setItemInHand($item);
 								$this->inventory->sendHeldItem($this->hasSpawned);
@@ -2874,13 +2876,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 					}
 
-					$target = $this->level->getBlock($blockVector);
+					$target = $this->getLevel()->getBlock($blockVector);
 					$block = $target->getSide($packet->face);
 
 					/** @var Block[] $blocks */
 					$blocks = array_merge($target->getAllSides(), $block->getAllSides()); //getAllSides() on each of these will include $target and $block because they are next to each other
 
-					$this->level->sendBlocks([$this], $blocks, UpdateBlockPacket::FLAG_ALL_PRIORITY);
+					$this->getLevel()->sendBlocks([$this], $blocks, UpdateBlockPacket::FLAG_ALL_PRIORITY);
 
 					break;
 				}elseif($packet->face === -1){
@@ -2994,7 +2996,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$this->inventory->setItemInHand($item->getCount() > 0 ? $item : Item::get(Item::AIR));
 						}
 						$entity->spawnToAll();
-						$this->level->addSound(new LaunchSound($this), $this->getViewers());
+						$this->getLevel()->addSound(new LaunchSound($this), $this->getViewers());
 					}
 
 					$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, true);
@@ -3014,9 +3016,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							break;
 						}
 
-						$target = $this->level->getBlock($pos);
+						$target = $this->getLevel()->getBlock($pos);
 						$ev = new PlayerInteractEvent($this, $this->inventory->getItemInHand(), $target, $packet->face, $target->getId() === 0 ? PlayerInteractEvent::LEFT_CLICK_AIR : PlayerInteractEvent::LEFT_CLICK_BLOCK);
-						if($this->isSpectator() || $this->level->checkSpawnProtection($this, $target)){
+						if($this->isSpectator() || $this->getLevel()->checkSpawnProtection($this, $target)){
 					        $ev->setCancelled();
 				        }
 
@@ -3032,7 +3034,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							if(!$this->isCreative()){
 								$breakTime = ceil($target->getBreakTime($this->inventory->getItemInHand()) * 20);
 								if($breakTime > 0){
-									$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_START_BREAK, (int) (65535 / $breakTime));
+									$this->getLevel()->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_START_BREAK, (int) (65535 / $breakTime));
 								}
 							}
 
@@ -3042,11 +3044,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 
 					case PlayerActionPacket::ACTION_ABORT_BREAK:
-						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
+						$this->getLevel()->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
 						break;
 
 					case PlayerActionPacket::ACTION_STOP_BREAK:
-						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
+						$this->getLevel()->broadcastLevelEvent($pos, LevelEventPacket::EVENT_BLOCK_STOP_BREAK);
 						break;
 
 					case PlayerActionPacket::ACTION_RELEASE_ITEM:
@@ -3241,8 +3243,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						break 2;
 					case PlayerActionPacket::ACTION_CONTINUE_BREAK:
-						$block = $this->level->getBlock($pos);
-						$this->level->broadcastLevelEvent($pos, LevelEventPacket::EVENT_PARTICLE_PUNCH_BLOCK, $block->getId() | ($block->getDamage() << 8) | ($packet->face << 16));
+						$block = $this->getLevel()->getBlock($pos);
+						$this->getLevel()->broadcastLevelEvent($pos, LevelEventPacket::EVENT_PARTICLE_PUNCH_BLOCK, $block->getId() | ($block->getDamage() << 8) | ($packet->face << 16));
 						break;
 					default:
 						assert(false, "Unhandled player action " . $packet->action . " from " . $this->getName());
@@ -3263,7 +3265,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$item = $this->inventory->getItemInHand();
 				$oldItem = clone $item;
 
-				if($this->canInteract($vector->add(0.5, 0.5, 0.5), $this->isCreative() ? 13 : 7) and $this->level->useBreakOn($vector, $item, $this, $this->server->destroyBlockParticle)){
+				if($this->canInteract($vector->add(0.5, 0.5, 0.5), $this->isCreative() ? 13 : 7) and $this->getLevel()->useBreakOn($vector, $item, $this, $this->server->destroyBlockParticle)){
 					if($this->isSurvival()){
 						if(!$item->equals($oldItem) or $item->getCount() !== $oldItem->getCount()){
 							$this->inventory->setItemInHand($item);
@@ -3278,15 +3280,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->inventory->sendContents($this);
 				$this->inventory->sendHeldItem($this);
 
-				$target = $this->level->getBlock($vector);
+				$target = $this->getLevel()->getBlock($vector);
 				/** @var Block[] $blocks */
 				$blocks = $target->getAllSides();
 				$blocks[] = $target;
 
-				$this->level->sendBlocks([$this], $blocks, UpdateBlockPacket::FLAG_ALL_PRIORITY);
+				$this->getLevel()->sendBlocks([$this], $blocks, UpdateBlockPacket::FLAG_ALL_PRIORITY);
 
 				foreach($blocks as $b){
-				    $tile = $this->level->getTile($b);
+				    $tile = $this->getLevel()->getTile($b);
 					if($tile instanceof Spawnable){
 						$tile->spawnTo($this);
 					}
@@ -3304,7 +3306,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$this->craftingType = self::CRAFTING_SMALL;
 
-				$target = $this->level->getEntity($packet->target);
+				$target = $this->getLevel()->getEntity($packet->target);
 
 				$cancelled = false;
 
@@ -3838,7 +3840,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$extraItem = $this->inventory->addItem($recipe->getResult());
 					if(count($extraItem) > 0 and !$this->isCreative()){ //Could not add all the items to our inventory (not enough space)
 						foreach($extraItem as $item){
-							$this->level->dropItem($this, $item);
+							$this->getLevel()->dropItem($this, $item);
 						}
 					}
 				}
@@ -3931,11 +3933,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->craftingType = self::CRAFTING_SMALL;
 
 				$pos = new Vector3($packet->x, $packet->y, $packet->z);
-				if($pos->distanceSquared($this) > 10000 or $this->level->checkSpawnProtection($this, $pos)){
+				if($pos->distanceSquared($this) > 10000 or $this->getLevel()->checkSpawnProtection($this, $pos)){
 					break;
 				}
 
-				$t = $this->level->getTile($pos);
+				$t = $this->getLevel()->getTile($pos);
 				if($t instanceof Spawnable){
 					$nbt = new NBT(NBT::LITTLE_ENDIAN);
 					$nbt->read($packet->namedtag, false, true);
@@ -3970,7 +3972,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
-		        $tile = $this->level->getTileAt($packet->x, $packet->y, $packet->z);
+		        $tile = $this->getLevel()->getTileAt($packet->x, $packet->y, $packet->z);
 				if($tile instanceof ItemFrame){
 					$this->server->getPluginManager()->callEvent($ev = new ItemFrameDropItemEvent($this, $tile->getBlock(), $tile, $tile->getItem()));
 					if($this->isSpectator() or $ev->isCancelled()){
@@ -3979,7 +3981,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 
 					if(lcg_value() <= $tile->getItemDropChance()){
-						$this->level->dropItem($tile->getBlock(), $tile->getItem());
+						$this->getLevel()->dropItem($tile->getBlock(), $tile->getItem());
 					}
 					$tile->setItem(null);
 					$tile->setItemRotation(0);
@@ -4056,7 +4058,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$motion = $this->getDirectionVector()->multiply(0.4);
 
-		$this->level->dropItem($this->add(0, 1.3, 0), $item, $motion, 40);
+		$this->getLevel()->dropItem($this->add(0, 1.3, 0), $item, $motion, 40);
 
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, false);
 	}
@@ -4374,8 +4376,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($this->isValid()){
 			    foreach($this->usedChunks as $index => $d){
 				    Level::getXZ($index, $chunkX, $chunkZ);
-				    $this->level->unregisterChunkLoader($this, $chunkX, $chunkZ);
-				    foreach($this->level->getChunkEntities($chunkX, $chunkZ) as $entity){
+				    $this->getLevel()->unregisterChunkLoader($this, $chunkX, $chunkZ);
+				    foreach($this->getLevel()->getChunkEntities($chunkX, $chunkZ) as $entity){
 					    $entity->despawnFrom($this);
 				    }
 				    unset($this->usedChunks[$index]);
@@ -4467,7 +4469,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		parent::saveNBT();
 
 		if($this->isValid()){
-			$this->namedtag->Level = new StringTag("Level", $this->level->getFolderName());
+			$this->namedtag->Level = new StringTag("Level", $this->getLevel()->getFolderName());
 		}
 
 		if($this->hasValidSpawnPosition()){
@@ -4636,7 +4638,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if(!$ev->getKeepInventory()){
 			foreach($ev->getDrops() as $item){
-				$this->level->dropItem($this, $item);
+				$this->getLevel()->dropItem($this, $item);
 			}
 
 			if($this->floatingInventory !== null){
@@ -4722,10 +4724,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
-			$this->chunk = $this->level->getChunk($this->x >> 4, $this->z >> 4, true);
+			$this->chunk = $this->getLevel()->getChunk($this->x >> 4, $this->z >> 4, true);
 
 			if(!$this->justCreated){
-				$newChunk = $this->level->getChunkPlayers($this->x >> 4, $this->z >> 4);
+				$newChunk = $this->getLevel()->getChunkPlayers($this->x >> 4, $this->z >> 4);
 				unset($newChunk[$this->getLoaderId()]);
 
 				/** @var Player[] $reload */

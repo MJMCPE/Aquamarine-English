@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,7 +9,7 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
+ * @author - MaruselPlay
  * VK - https://vk.com/maruselplay
  *
  *
@@ -64,11 +65,7 @@ namespace {
 
 namespace pocketmine {
 
-	use pocketmine\utils\MainLogger;
-	use pocketmine\utils\ServerKiller;
-	use pocketmine\utils\Terminal;
-	use pocketmine\utils\Timezone;
-	use pocketmine\utils\Utils;
+	use pocketmine\utils\{MainLogger, ServerKiller, Terminal, Timezone, Utils};
 	use pocketmine\wizard\Installer;
 	use raklib\RakLib;
 

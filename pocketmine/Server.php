@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,7 +9,7 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
+ * @author - MaruselPlay
  * VK - https://vk.com/maruselplay
  *
  *
@@ -16,107 +17,104 @@
 
 namespace pocketmine;
 
+use pocketmine\command\{
+	CommandReader,
+	CommandSender,
+	ConsoleCommandSender,
+	PluginIdentifiableCommand,
+	SimpleCommandMap,
+	Command,
+};
+use pocketmine\event\{
+	HandlerList,
+	level\LevelInitEvent,
+	level\LevelLoadEvent,
+	server\QueryRegenerateEvent,
+	server\ServerCommandEvent,
+	Timings,
+	TimingsHandler,
+	TranslationContainer,
+};
+use pocketmine\level\{
+	format\io\LevelProviderManager,
+	format\io\leveldb\LevelDB,
+	format\io\region\Anvil,
+	format\io\region\McRegion,
+	format\io\region\PMAnvil,
+	generator\biome\Biome,
+	generator\ender\Ender,
+	generator\Flat,
+	generator\Generator,
+	generator\hell\Nether,
+	generator\normal\Normal,
+	generator\normal\Normal2,
+	generator\VoidGenerator,
+	Level,
+	LevelException,
+};
+use pocketmine\metadata\{
+  EntityMetadataStore,
+  LevelMetadataStore,
+  PlayerMetadataStore,
+};
+use pocketmine\nbt\{
+  NBT,
+  tag\ByteTag,
+  tag\CompoundTag,
+  tag\DoubleTag,
+  tag\FloatTag,
+  tag\IntTag,
+  tag\ListTag,
+  tag\LongTag,
+  tag\ShortTag,
+  tag\StringTag,
+};
+use pocketmine\network\{
+  AdvancedSourceInterface,
+  CompressBatchedTask,
+  Network,
+  mcpe\protocol\BatchPacket,
+  mcpe\protocol\DataPacket,
+  mcpe\protocol\ProtocolInfo,
+  mcpe\protocol\PlayerListPacket,
+  query\QueryHandler,
+  mcpe\RakLibInterface,
+  rcon\RCON,
+  upnp\UPnP,
+};
+use pocketmine\plugin\{
+  PharPluginLoader,
+  FolderPluginLoader,
+  Plugin,
+  PluginLoadOrder,
+  PluginManager,
+  ScriptPluginLoader,
+};
+use pocketmine\utils\{
+  Binary,
+  Color,
+  Config,
+  Internet,
+  MainLogger,
+  ServerException,
+  Terminal,
+  TextFormat,
+  Utils,
+  UUID,
+  VersionString,
+};
 use pocketmine\block\Block;
-use pocketmine\command\CommandReader;
-use pocketmine\command\CommandSender;
-use pocketmine\command\ConsoleCommandSender;
-use pocketmine\command\PluginIdentifiableCommand;
-use pocketmine\command\SimpleCommandMap;
-use pocketmine\command\Command;
-use pocketmine\entity\{Entity, BlazeFireball, Boat, Car, Item as DroppedItem, EnderCrystal, EnderPearl, FallingSand, FishingHook, Lightning, Minecart, MinecartChest, MinecartCommandBlock, MinecartHopper, MinecartTNT, Painting, PrimedTNT, XPOrb, Human, EnderDragon, Endermite, Guardian, PolarBear, Shulker, Slime, SkeletonHorse, Squid, Vindicator, Witch, WitherSkeleton, ZombieHorse, ElderGuardian, BlueWitherSkull, BlackWitherSkull, LavaSlime};
-use pocketmine\entity\animal\walking\{Chicken, Cow, Donkey, Horse, Llama, Mooshroom, Mule, Ocelot, Pig, Rabbit, Sheep, Villager};
-use pocketmine\entity\animal\flying\Bat;
-use pocketmine\entity\monster\flying\{Blaze, Ghast, Vex, Wither};
-use pocketmine\entity\monster\jumping\MagmaCube;
+use pocketmine\entity\Entity;
 use pocketmine\entity\ThrownPotion;
 use pocketmine\entity\ThrownExpBottle;
-use pocketmine\entity\monster\walking\{Evoker, CaveSpider, Creeper, Enderman, Husk, IronGolem, PigZombie, Silverfish, Skeleton, SnowGolem, Spider, Stray, Wolf, Zombie, ZombieVillager};
-use pocketmine\entity\{Egg, FireBall};
-use pocketmine\entity\Arrow;
-use pocketmine\entity\Snowball;
-use pocketmine\entity\SplashPotion;
-use pocketmine\entity\Attribute;
-use pocketmine\entity\Effect;
-use pocketmine\event\HandlerList;
-use pocketmine\event\level\LevelInitEvent;
-use pocketmine\event\level\LevelLoadEvent;
-use pocketmine\event\server\QueryRegenerateEvent;
-use pocketmine\event\server\ServerCommandEvent;
-use pocketmine\event\Timings;
-use pocketmine\event\TimingsHandler;
-use pocketmine\event\TranslationContainer;
-use pocketmine\inventory\CraftingManager;
-use pocketmine\inventory\InventoryType;
-use pocketmine\inventory\Recipe;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\enchantment\EnchantmentLevelTable;
-use pocketmine\item\Item;
+use pocketmine\inventory\{CraftingManager, InventoryType, Recipe};
+use pocketmine\item\{Item, enchantment\Enchantment, enchantment\EnchantmentLevelTable};
 use pocketmine\lang\BaseLang;
-use pocketmine\level\format\io\LevelProviderManager;
-use pocketmine\level\format\io\leveldb\LevelDB;
-use pocketmine\level\format\io\region\Anvil;
-use pocketmine\level\format\io\region\McRegion;
-use pocketmine\level\format\io\region\PMAnvil;
-use pocketmine\level\generator\biome\Biome;
-use pocketmine\level\generator\ender\Ender;
-use pocketmine\level\generator\Flat;
-use pocketmine\level\generator\Generator;
-use pocketmine\level\generator\hell\Nether;
-use pocketmine\level\generator\normal\Normal;
-use pocketmine\level\generator\normal\Normal2;
-use pocketmine\level\generator\VoidGenerator;
-use pocketmine\level\Level;
-use pocketmine\level\LevelException;
-use pocketmine\metadata\EntityMetadataStore;
-use pocketmine\metadata\LevelMetadataStore;
-use pocketmine\metadata\PlayerMetadataStore;
-use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\ByteTag;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\LongTag;
-use pocketmine\nbt\tag\ShortTag;
-use pocketmine\nbt\tag\StringTag;
-use pocketmine\network\AdvancedSourceInterface;
-use pocketmine\network\CompressBatchedTask;
-use pocketmine\network\Network;
-use pocketmine\network\mcpe\protocol\BatchPacket;
-use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\PlayerListPacket;
-use pocketmine\network\query\QueryHandler;
-use pocketmine\network\mcpe\RakLibInterface;
-use pocketmine\network\rcon\RCON;
-use pocketmine\network\upnp\UPnP;
-use pocketmine\permission\BanList;
-use pocketmine\permission\DefaultPermissions;
-use pocketmine\plugin\PharPluginLoader;
-use pocketmine\plugin\FolderPluginLoader;
-use pocketmine\plugin\Plugin;
-use pocketmine\plugin\PluginLoadOrder;
-use pocketmine\plugin\PluginManager;
-use pocketmine\plugin\ScriptPluginLoader;
+use pocketmine\permission\{BanList, DefaultPermissions};
 use pocketmine\resourcepacks\ResourcePackManager;
-use pocketmine\scheduler\CallbackTask;
-use pocketmine\scheduler\DServerTask;
-use pocketmine\scheduler\ServerScheduler;
-use pocketmine\snooze\SleeperHandler;
-use pocketmine\snooze\SleeperNotifier;
+use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
+use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
-use pocketmine\utils\Binary;
-use pocketmine\utils\Color;
-use pocketmine\utils\Config;
-use pocketmine\utils\Internet;
-use pocketmine\utils\MainLogger;
-use pocketmine\utils\ServerException;
-use pocketmine\utils\Terminal;
-use pocketmine\utils\TextFormat;
-use pocketmine\utils\Utils;
-use pocketmine\utils\UUID;
-use pocketmine\utils\VersionString;
 
 /**
  * The class that manages everything

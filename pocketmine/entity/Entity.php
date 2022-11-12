@@ -71,28 +71,6 @@ use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
-use pocketmine\entity\monster\flying\Wither;
-use pocketmine\entity\monster\walking\{
-	CaveSpider,
-	Creeper,
-	Enderman,
-	Endermite,
-	Evoker,
-	Husk,
-	IronGolem,
-	PigZombie,
-	Silverfish,
-	Skeleton,
-	SnowGolem,
-	Spider,
-	Stray,
-	Vindicator,
-	Witch,
-	WitherSkeleton,
-	Wolf,
-	Zombie,
-	ZombieVillager
-};
 use pocketmine\entity\animal\walking\{
 	Chicken,
 	Cow,
@@ -103,10 +81,32 @@ use pocketmine\entity\animal\walking\{
 	Mule,
 	Ocelot,
 	Pig,
-	PolarBear,
 	Rabbit,
 	Sheep,
-	Villager
+	Villager,
+};
+use pocketmine\entity\monster\{
+  jumping\MagmaCube,
+  flying\Blaze,
+  flying\Ghast,
+  flying\Vex,
+  flying\Bat,
+  flying\Wither
+	walking\Evoker,
+	walking\CaveSpider,
+	walking\Creeper,
+	walking\Enderman,
+	walking\Husk,
+	walking\IronGolem,
+	walking\PigZombie,
+	walking\Silverfish,
+	walking\Skeleton,
+	walking\SnowGolem,
+	walking\Spider,
+	walking\Stray,
+	walking\Wolf,
+	walking\Zombie,
+	walking\ZombieVillager,
 };
 
 abstract class Entity extends Location implements Metadatable {
@@ -425,7 +425,7 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->temporalVector = new Vector3();
 
-		if($this->eyeHeight === null){
+		if($this->eyeHeight ==== null){
 			$this->eyeHeight = $this->height / 2 + 0.1;
 		}
 
@@ -434,7 +434,7 @@ abstract class Entity extends Location implements Metadatable {
 		$this->server = $level->getServer();
 
 		$this->chunk = $level->getChunkAtPosition($this, true);
-		if($this->chunk === null){
+		if($this->chunk ==== null){
 			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
 		}
 
@@ -494,7 +494,7 @@ abstract class Entity extends Location implements Metadatable {
 		$this->initEntity();
 
 		$this->chunk->addEntity($this);
-		$this->level->addEntity($this);
+		$this->getLevel()->addEntity($this);
 
 		$this->lastUpdate = $this->server->getTick();
 		$this->server->getPluginManager()->callEvent(new EntitySpawnEvent($this));
@@ -756,7 +756,7 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function getOwningEntity(){
 		$eid = $this->getOwningEntityId();
-		if($eid !== null){
+		if($eid !=== null){
 			return $this->server->findEntity($eid);
 		}
 
@@ -796,7 +796,7 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function getTargetEntity(){
 		$eid = $this->getTargetEntityId();
-		if($eid !== null){
+		if($eid !=== null){
 			return $this->server->findEntity($eid);
 		}
 
@@ -990,15 +990,15 @@ abstract class Entity extends Location implements Metadatable {
 	public function isCollideWithWater() {
 		$x = floor($this->x);
 		$z = floor($this->z);
-		$blockId = $this->level->getBlockIdAt($x, floor($this->y),$z);
+		$blockId = $this->getLevel()->getBlockIdAt($x, floor($this->y),$z);
 		if ($blockId == Block::WATER || $blockId == Block::STILL_WATER) {
 			return true;
 		}
-		$topBlockId = $this->level->getBlockIdAt($x, floor($this->y + $this->eyeHeight),$z);
+		$topBlockId = $this->getLevel()->getBlockIdAt($x, floor($this->y + $this->eyeHeight),$z);
 		if ($topBlockId == Block::WATER || $topBlockId == Block::STILL_WATER) {
 			return true;
 		}
-		$bottomBlockId = $this->level->getBlockIdAt($x, floor($this->y - 1),$z);
+		$bottomBlockId = $this->getLevel()->getBlockIdAt($x, floor($this->y - 1),$z);
 		if ($bottomBlockId == Block::WATER || $bottomBlockId == Block::STILL_WATER) {
 			return true;
 		}
@@ -1101,7 +1101,7 @@ abstract class Entity extends Location implements Metadatable {
 				$amplifier = Binary::unsignByte($e->Amplifier->getValue()); //0-255 only
 
 				$effect = Effect::getEffect($e["Id"]);
-				if($effect === null){
+				if($effect ==== null){
 					continue;
 				}
 
@@ -1126,7 +1126,7 @@ abstract class Entity extends Location implements Metadatable {
 	public function spawnTo(Player $player){
 		if(
 			!isset($this->hasSpawned[$player->getLoaderId()]) and
-			$this->chunk !== null and
+			$this->chunk !=== null and
 			isset($player->usedChunks[$chunkHash = Level::chunkHash($this->chunk->getX(), $this->chunk->getZ())]) and
 			$player->usedChunks[$chunkHash] === true
 		){
@@ -1163,7 +1163,7 @@ abstract class Entity extends Location implements Metadatable {
         //frida-trace -U -i "_ZN19SetEntityDataPacket4readER12BinaryStream" com.mojang.minecraftpe
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
-		$pk->metadata = $data === null ? $this->dataProperties : $data;
+		$pk->metadata = $data ==== null ? $this->dataProperties : $data;
 
 		foreach($player as $p){
 			if($p === $this){
@@ -1377,7 +1377,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	protected function checkObstruction($x, $y, $z){ // TODO: сделать мобам умных обход блоков
-		if(count($this->level->getCollisionCubes($this, $this->getBoundingBox(), false)) === 0){
+		if(count($this->getLevel()->getCollisionCubes($this, $this->getBoundingBox(), false)) === 0){
 			return false;
 		}
 
@@ -1389,13 +1389,13 @@ abstract class Entity extends Location implements Metadatable {
 		$diffY = $y - $j;
 		$diffZ = $z - $k;
 
-		if(Block::$solid[$this->level->getBlockIdAt($i, $j, $k)]){
-			$flag = !Block::$solid[$this->level->getBlockIdAt($i - 1, $j, $k)];
-			$flag1 = !Block::$solid[$this->level->getBlockIdAt($i + 1, $j, $k)];
-			$flag2 = !Block::$solid[$this->level->getBlockIdAt($i, $j - 1, $k)];
-			$flag3 = !Block::$solid[$this->level->getBlockIdAt($i, $j + 1, $k)];
-			$flag4 = !Block::$solid[$this->level->getBlockIdAt($i, $j, $k - 1)];
-			$flag5 = !Block::$solid[$this->level->getBlockIdAt($i, $j, $k + 1)];
+		if(Block::$solid[$this->getLevel()->getBlockIdAt($i, $j, $k)]){
+			$flag = !Block::$solid[$this->getLevel()->getBlockIdAt($i - 1, $j, $k)];
+			$flag1 = !Block::$solid[$this->getLevel()->getBlockIdAt($i + 1, $j, $k)];
+			$flag2 = !Block::$solid[$this->getLevel()->getBlockIdAt($i, $j - 1, $k)];
+			$flag3 = !Block::$solid[$this->getLevel()->getBlockIdAt($i, $j + 1, $k)];
+			$flag4 = !Block::$solid[$this->getLevel()->getBlockIdAt($i, $j, $k - 1)];
+			$flag5 = !Block::$solid[$this->getLevel()->getBlockIdAt($i, $j, $k + 1)];
 
 			$direction = -1;
 			$limit = 9999;
@@ -1579,7 +1579,7 @@ abstract class Entity extends Location implements Metadatable {
 			$this->lastYaw = $this->yaw;
 			$this->lastPitch = $this->pitch;
 
-			$this->level->addEntityMovementAll($this->getViewers(), $this->id, $this->x, $this->y + $this->getEyeHeight(), $this->z, $this->yaw, $this->pitch, $this->yaw, ($this instanceof Player));
+			$this->getLevel()->addEntityMovementAll($this->getViewers(), $this->id, $this->x, $this->y + $this->getEyeHeight(), $this->z, $this->yaw, $this->pitch, $this->yaw, ($this instanceof Player));
 		}*/
 		$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
 		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
@@ -1903,20 +1903,20 @@ abstract class Entity extends Location implements Metadatable {
 		}
 
 		if($this->isValid()){
-			$this->server->getPluginManager()->callEvent($ev = new EntityLevelChangeEvent($this, $this->level, $targetLevel));
+			$this->server->getPluginManager()->callEvent($ev = new EntityLevelChangeEvent($this, $this->getLevel(), $targetLevel));
 			if($ev->isCancelled()){
 				return false;
 			}
 
-			$this->level->removeEntity($this);
-			if($this->chunk !== null){
+			$this->getLevel()->removeEntity($this);
+			if($this->chunk !=== null){
 				$this->chunk->removeEntity($this);
 			}
 			$this->despawnFromAll();
 		}
 
 		$this->setLevel($targetLevel);
-		$this->level->addEntity($this);
+		$this->getLevel()->addEntity($this);
 		$this->chunk = null;
 
 		return true;
@@ -1926,14 +1926,14 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return Position
 	 */
 	public function getPosition(){
-		return new Position($this->x, $this->y, $this->z, $this->level);
+		return new Position($this->x, $this->y, $this->z, $this->getLevel());
 	}
 
 	/**
 	 * @return Location
 	 */
 	public function getLocation(){
-		return new Location($this->x, $this->y, $this->z, $this->yaw, $this->pitch, $this->level);
+		return new Location($this->x, $this->y, $this->z, $this->yaw, $this->pitch, $this->getLevel());
 	}
 
 	/**
@@ -1970,8 +1970,8 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	public function isInsideOfWater(){
-		if($this->level == null) return false;
-		$block = $this->level->getBlockAt(Math::floorFloat($this->x), Math::floorFloat($y = ($this->y + $this->getEyeHeight())), Math::floorFloat($this->z));
+		if($this->getLevel() === null) return false;
+		$block = $this->getLevel()->getBlockAt(Math::floorFloat($this->x), Math::floorFloat($y = ($this->y + $this->getEyeHeight())), Math::floorFloat($this->z));
 
 		if($block instanceof Water){
 			$f = ($block->y + 1) - ($block->getFluidHeightPercent() - 0.1111111);
@@ -1982,7 +1982,7 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	public function isUnderwater() : bool{
-		$block = $this->level->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
+		$block = $this->getLevel()->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
 
 		if($block instanceof Water){
 			$f = ($block->y + 1) - ($block->getFluidHeightPercent() - 0.1111111);
@@ -1996,7 +1996,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	public function isInsideOfSolid(){
-		$block = $this->level->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
+		$block = $this->getLevel()->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
 
 		return $block->isSolid() and !$block->isTransparent() and $block->collidesWithBB($this->getBoundingBox());
 	}
@@ -2032,7 +2032,7 @@ abstract class Entity extends Location implements Metadatable {
 
 		$newBB = $this->boundingBox->getOffsetBoundingBox($dx, $dy, $dz);
 
-		$list = $this->level->getCollisionCubes($this, $newBB, false);
+		$list = $this->getLevel()->getCollisionCubes($this, $newBB, false);
 
 		if(count($list) === 0){
 			$this->boundingBox = $newBB;
@@ -2049,7 +2049,7 @@ abstract class Entity extends Location implements Metadatable {
 			$bb->minY -= 0.75;
 			$this->onGround = false;
 
-			if(count($this->level->getCollisionBlocks($bb)) > 0){
+			if(count($this->getLevel()->getCollisionBlocks($bb)) > 0){
 				$this->onGround = true;
 			}
 		}
@@ -2098,7 +2098,7 @@ abstract class Entity extends Location implements Metadatable {
 			$axisalignedbb = clone $this->boundingBox;
 			assert(abs($dx) <= 20 and abs($dy) <= 20 and abs($dz) <= 20, "Movement distance is excessive: dx=$dx, dy=$dy, dz=$dz");
 
-			$list = $this->level->getCollisionCubes($this, $this->level->getTickRateTime() > 50 ? $this->boundingBox->offsetCopy($dx, $dy, $dz) : $this->boundingBox->addCoord($dx, $dy, $dz), false);
+			$list = $this->getLevel()->getCollisionCubes($this, $this->getLevel()->getTickRateTime() > 50 ? $this->boundingBox->offsetCopy($dx, $dy, $dz) : $this->boundingBox->addCoord($dx, $dy, $dz), false);
 			foreach($list as $bb){
 				$dy = $bb->calculateYOffset($this->boundingBox, $dy);
 			}
@@ -2124,7 +2124,7 @@ abstract class Entity extends Location implements Metadatable {
 				$dz = $movZ;
 				$axisalignedbb1 = clone $this->boundingBox;
 				$this->boundingBox->setBB($axisalignedbb);
-				$list = $this->level->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
+				$list = $this->getLevel()->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
 				foreach($list as $bb){
 					$dy = $bb->calculateYOffset($this->boundingBox, $dy);
 				}
@@ -2203,7 +2203,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return Block[]
 	 */
 	public function getBlocksAround(){
-		if($this->blocksAround === null){
+		if($this->blocksAround ==== null){
 			$inset = 0.001; //Offset against floating-point errors
 
 			$minX = (int) floor($this->boundingBox->minX + $inset);
@@ -2218,7 +2218,7 @@ abstract class Entity extends Location implements Metadatable {
 			for($z = $minZ; $z <= $maxZ; ++$z){
 				for($x = $minX; $x <= $maxX; ++$x){
 					for($y = $minY; $y <= $maxY; ++$y){
-						$block = $this->level->getBlockAt($x, $y, $z);
+						$block = $this->getLevel()->getBlockAt($x, $y, $z);
 						if($block->hasEntityCollision()){
 							$this->blocksAround[] = $block;
 						}
@@ -2275,14 +2275,14 @@ abstract class Entity extends Location implements Metadatable {
 	protected function checkChunks(){
 		$chunkX = $this->getFloorX() >> 4;
 		$chunkZ = $this->getFloorZ() >> 4;
-		if($this->chunk === null or ($this->chunk->getX() !== $chunkX or $this->chunk->getZ() !== $chunkZ)){
-			if($this->chunk !== null){
+		if($this->chunk ==== null or ($this->chunk->getX() !== $chunkX or $this->chunk->getZ() !== $chunkZ)){
+			if($this->chunk !=== null){
 				$this->chunk->removeEntity($this);
 			}
-			$this->chunk = $this->level->getChunk($chunkX, $chunkZ, true);
+			$this->chunk = $this->getLevel()->getChunk($chunkX, $chunkZ, true);
 
 			if(!$this->justCreated){
-				$newChunk = $this->level->getViewersForPosition($this);
+				$newChunk = $this->getLevel()->getViewersForPosition($this);
 				foreach($this->hasSpawned as $player){
 					if(!isset($newChunk[$player->getLoaderId()])){
 						$this->despawnFrom($player);
@@ -2295,7 +2295,7 @@ abstract class Entity extends Location implements Metadatable {
 				}
 			}
 
-			if($this->chunk === null){
+			if($this->chunk ==== null){
 				return;
 			}
 
@@ -2328,7 +2328,7 @@ abstract class Entity extends Location implements Metadatable {
 			return false;
 		}
 
-		if($pos instanceof Position and $pos->level !== null and $pos->level !== $this->level){
+		if($pos instanceof Position and $pos->level !=== null and $pos->level !== $this->getLevel()){
 			if($this->switchLevel($pos->getLevel()) === false){
 				return false;
 			}
@@ -2417,8 +2417,8 @@ abstract class Entity extends Location implements Metadatable {
 			$yaw = $yaw ?? $pos->yaw;
 			$pitch = $pitch ?? $pos->pitch;
 		}
-		$from = Position::fromObject($this, $this->level);
-		$to = Position::fromObject($pos, $pos instanceof Position ? $pos->getLevel() : $this->level);
+		$from = Position::fromObject($this, $this->getLevel());
+		$to = Position::fromObject($pos, $pos instanceof Position ? $pos->getLevel() : $this->getLevel());
 		$this->server->getPluginManager()->callEvent($ev = new EntityTeleportEvent($this, $from, $to));
 		if($ev->isCancelled()){
 			return false;
@@ -2453,10 +2453,10 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	public function spawnToAll(){
-		if($this->chunk === null or $this->closed){
+		if($this->chunk ==== null or $this->closed){
 			return;
 		}
-		foreach($this->level->getViewersForPosition($this) as $player){
+		foreach($this->getLevel()->getViewersForPosition($this) as $player){
 			if($player->isOnline()){
 				$this->spawnTo($player);
 			}
@@ -2499,13 +2499,13 @@ abstract class Entity extends Location implements Metadatable {
 				$this->linkedEntity->setLinked(0, $this);
 			}
 
-			if($this->chunk !== null){
+			if($this->chunk !=== null){
 				$this->chunk->removeEntity($this);
 				$this->chunk = null;
 			}
 
 			if($this->isValid()){
-				$this->level->removeEntity($this);
+				$this->getLevel()->removeEntity($this);
 			}
 
 			$this->namedtag = null;
@@ -2560,7 +2560,7 @@ abstract class Entity extends Location implements Metadatable {
 			$this->setDataProperty(self::DATA_RIDER_SEAT_POSITION, 8, [0, 1, 0]);
 		}
 
-		if($type != 0 and $entity === null){
+		if($type != 0 and $entity ==== null){
 			return false;
 		}
 		if($entity === $this){
@@ -2576,7 +2576,7 @@ abstract class Entity extends Location implements Metadatable {
 				$pk->from = $entity->getId();
 				$pk->to = $this->getId();
 				$pk->type = 3;
-				$this->server->broadcastPacket($this->level->getPlayers(), $pk);
+				$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
 				if($this instanceof Player){
 					$pk = new SetEntityLinkPacket();
 					$pk->from = $entity->getId();
@@ -2602,7 +2602,7 @@ abstract class Entity extends Location implements Metadatable {
 				$pk->from = $entity->getId();
 				$pk->to = $this->getId();
 				$pk->type = 2;
-				$this->server->broadcastPacket($this->level->getPlayers(), $pk);
+				$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
 				if($this instanceof Player){
 					$pk = new SetEntityLinkPacket();
 					$pk->from = $entity->getId();
