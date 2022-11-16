@@ -71,31 +71,33 @@ use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
-use pocketmine\entity\animal\walking\{
-	Chicken,
-	Cow,
-	Donkey,
-	Horse,
-	Llama,
-	Mooshroom,
-	Mule,
-	Ocelot,
-	Pig,
-	Rabbit,
-	Sheep,
-	Villager,
+use pocketmine\entity\animal\{
+	flying\Bat,
+	walking\Chicken,
+	walking\Cow,
+	walking\Donkey,
+	walking\Horse,
+	walking\Llama,
+	walking\Mooshroom,
+	walking\Mule,
+	walking\Ocelot,
+	walking\Pig,
+	walking\PolarBear,
+	walking\Rabbit,
+	walking\Sheep,
+	walking\Villager,
 };
 use pocketmine\entity\monster\{
   jumping\MagmaCube,
   flying\Blaze,
   flying\Ghast,
   flying\Vex,
-  flying\Bat,
-  flying\Wither
+  flying\Wither,
 	walking\Evoker,
 	walking\CaveSpider,
 	walking\Creeper,
 	walking\Enderman,
+	walking\Endermite,
 	walking\Husk,
 	walking\IronGolem,
 	walking\PigZombie,
@@ -105,6 +107,8 @@ use pocketmine\entity\monster\{
 	walking\Spider,
 	walking\Stray,
 	walking\Wolf,
+	walking\Vindicator,
+	walking\Witch,
 	walking\Zombie,
 	walking\ZombieVillager,
 };
@@ -364,7 +368,7 @@ abstract class Entity extends Location implements Metadatable {
 	private $maxHealth = 20;
 
 	protected $ySize = 0;
-	protected $stepHeight = 0;
+	protected float $stepHeight = 0;
 	public $keepMovement = false;
 
 	public $fallDistance = 0.0;
@@ -425,7 +429,7 @@ abstract class Entity extends Location implements Metadatable {
 
 		$this->temporalVector = new Vector3();
 
-		if($this->eyeHeight ==== null){
+		if($this->eyeHeight === null){
 			$this->eyeHeight = $this->height / 2 + 0.1;
 		}
 
@@ -434,7 +438,7 @@ abstract class Entity extends Location implements Metadatable {
 		$this->server = $level->getServer();
 
 		$this->chunk = $level->getChunkAtPosition($this, true);
-		if($this->chunk ==== null){
+		if($this->chunk === null){
 			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
 		}
 
@@ -756,7 +760,7 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function getOwningEntity(){
 		$eid = $this->getOwningEntityId();
-		if($eid !=== null){
+		if($eid !== null){
 			return $this->server->findEntity($eid);
 		}
 
@@ -796,7 +800,7 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function getTargetEntity(){
 		$eid = $this->getTargetEntityId();
-		if($eid !=== null){
+		if($eid !== null){
 			return $this->server->findEntity($eid);
 		}
 
@@ -1101,7 +1105,7 @@ abstract class Entity extends Location implements Metadatable {
 				$amplifier = Binary::unsignByte($e->Amplifier->getValue()); //0-255 only
 
 				$effect = Effect::getEffect($e["Id"]);
-				if($effect ==== null){
+				if($effect === null){
 					continue;
 				}
 
@@ -1126,7 +1130,7 @@ abstract class Entity extends Location implements Metadatable {
 	public function spawnTo(Player $player){
 		if(
 			!isset($this->hasSpawned[$player->getLoaderId()]) and
-			$this->chunk !=== null and
+			$this->chunk !== null and
 			isset($player->usedChunks[$chunkHash = Level::chunkHash($this->chunk->getX(), $this->chunk->getZ())]) and
 			$player->usedChunks[$chunkHash] === true
 		){
@@ -1163,7 +1167,7 @@ abstract class Entity extends Location implements Metadatable {
         //frida-trace -U -i "_ZN19SetEntityDataPacket4readER12BinaryStream" com.mojang.minecraftpe
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
-		$pk->metadata = $data ==== null ? $this->dataProperties : $data;
+		$pk->metadata = $data === null ? $this->dataProperties : $data;
 
 		foreach($player as $p){
 			if($p === $this){
@@ -1909,7 +1913,7 @@ abstract class Entity extends Location implements Metadatable {
 			}
 
 			$this->getLevel()->removeEntity($this);
-			if($this->chunk !=== null){
+			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
 			$this->despawnFromAll();
@@ -2203,7 +2207,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return Block[]
 	 */
 	public function getBlocksAround(){
-		if($this->blocksAround ==== null){
+		if($this->blocksAround === null){
 			$inset = 0.001; //Offset against floating-point errors
 
 			$minX = (int) floor($this->boundingBox->minX + $inset);
@@ -2275,8 +2279,8 @@ abstract class Entity extends Location implements Metadatable {
 	protected function checkChunks(){
 		$chunkX = $this->getFloorX() >> 4;
 		$chunkZ = $this->getFloorZ() >> 4;
-		if($this->chunk ==== null or ($this->chunk->getX() !== $chunkX or $this->chunk->getZ() !== $chunkZ)){
-			if($this->chunk !=== null){
+		if($this->chunk === null or ($this->chunk->getX() !== $chunkX or $this->chunk->getZ() !== $chunkZ)){
+			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
 			$this->chunk = $this->getLevel()->getChunk($chunkX, $chunkZ, true);
@@ -2295,7 +2299,7 @@ abstract class Entity extends Location implements Metadatable {
 				}
 			}
 
-			if($this->chunk ==== null){
+			if($this->chunk === null){
 				return;
 			}
 
@@ -2328,7 +2332,7 @@ abstract class Entity extends Location implements Metadatable {
 			return false;
 		}
 
-		if($pos instanceof Position and $pos->level !=== null and $pos->level !== $this->getLevel()){
+		if($pos instanceof Position and $pos->level !== null and $pos->level !== $this->getLevel()){
 			if($this->switchLevel($pos->getLevel()) === false){
 				return false;
 			}
@@ -2453,7 +2457,7 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	public function spawnToAll(){
-		if($this->chunk ==== null or $this->closed){
+		if($this->chunk === null or $this->closed){
 			return;
 		}
 		foreach($this->getLevel()->getViewersForPosition($this) as $player){
@@ -2499,7 +2503,7 @@ abstract class Entity extends Location implements Metadatable {
 				$this->linkedEntity->setLinked(0, $this);
 			}
 
-			if($this->chunk !=== null){
+			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 				$this->chunk = null;
 			}
@@ -2560,7 +2564,7 @@ abstract class Entity extends Location implements Metadatable {
 			$this->setDataProperty(self::DATA_RIDER_SEAT_POSITION, 8, [0, 1, 0]);
 		}
 
-		if($type != 0 and $entity ==== null){
+		if($type != 0 and $entity === null){
 			return false;
 		}
 		if($entity === $this){

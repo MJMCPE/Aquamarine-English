@@ -56,7 +56,7 @@ class NoiseGeneratorOctaves
     public function generateNoiseOctaves(array $noiseArray, int $xOffset, int $yOffset, int $zOffset, int $xSize, int $ySize, int $zSize, float $xScale, float $yScale, float $zScale)
     {
 
-        if ($noiseArray == null) {
+        if ($noiseArray === null) {
             $noiseArray = [];
         } else {
             for ($i = 0; $i < count($noiseArray); ++$i) {

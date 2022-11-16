@@ -52,7 +52,7 @@ class XPOrb extends Entity {
 			return false;
 		}
 
-		if ($this->level == null) {
+		if ($this->level === null) {
 			return false;
 		}
 

@@ -252,7 +252,6 @@ class Weather {
 		foreach($pks as $pk){
 			$p->dataPacket($pk);
 		}
-		$p->weatherData = [$this->weatherNow, $this->strength1, $this->strength2];
 	}
 
 	public function sendWeatherToAll(){

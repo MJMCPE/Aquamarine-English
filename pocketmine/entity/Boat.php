@@ -117,7 +117,7 @@ class Boat extends Vehicle {
 
 		$hasUpdate = $this->entityBaseTick($tickDiff);
 
-		if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() == null or ($this->level->getBlock(new Vector3($this->x, $this->y - 0.2, $this->z)) instanceof Water)){
+		if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() === null or ($this->level->getBlock(new Vector3($this->x, $this->y - 0.2, $this->z)) instanceof Water)){
 			$this->motionY = 0.1;
 		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.3, $this->z)) instanceof Water or $this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
 			$this->motionY = 0;

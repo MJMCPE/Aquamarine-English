@@ -130,7 +130,7 @@ class WitherSkeleton extends Monster {
 				if($this->willMove()){
 					foreach($this->getViewers() as $viewer){
 						if(($viewer instanceof Player)and($viewer->isSurvival())and($this->distance($viewer) < 16)){
-							if($this->farest == null){
+							if($this->farest === null){
 								$this->farest = $viewer;
 							}
 
@@ -169,7 +169,7 @@ class WitherSkeleton extends Monster {
 						}
 					}
 
-					if(($this->motionVector == null)or($this->distance($this->motionVector) < $this->step)){
+					if(($this->motionVector === null)or($this->distance($this->motionVector) < $this->step)){
 						$rx = mt_rand(-5, 5);
 						$rz = mt_rand(-5, 5);
 						$this->motionVector = new Vector3($this->x + $rx, $this->y, $this->z + $rz);

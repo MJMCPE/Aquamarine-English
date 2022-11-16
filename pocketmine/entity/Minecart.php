@@ -161,7 +161,7 @@ class Minecart extends Vehicle {
   		$this->motionX *= $friction;
   		$this->motionZ *= $friction;
 
-      if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() == null){
+      if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() === null){
   			$this->motionY = 0.1;
   		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
   			$this->motionY = 0;

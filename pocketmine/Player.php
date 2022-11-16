@@ -175,6 +175,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public const SPECTATOR = 3;
 	public const VIEW = Player::SPECTATOR;
 
+	public const NEEDED_PIXELS = 70; // Кол-во нужных пикселей в скине
+
 	public const SKIN_WIDTH_MAP = [
 		64 * 32 * 4 => 64,
 		64 * 64 * 4 => 64,
@@ -186,6 +188,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		128 * 128 * 4 => 128,
 	];
 
+	private const STATUS_UNDEFINED = 0;
+	private const STATUS_HAVE_ALL_PACKS = 1;
+	private const STATUS_LOGINED = 2;
+
 	private const MOVES_PER_TICK = 2;
 	private const MOVE_BACKLOG_SIZE = 100 * self::MOVES_PER_TICK; //100 ticks backlog (5 seconds)
 
@@ -196,10 +202,73 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	private const RESOURCE_PACK_CHUNK_SIZE = 128 * 1024; //128KB
 
+	public bool $playedBefore = false;
+	public bool $spawned = false;
+	public bool $loggedIn = false;
+	public int $gamemode = -1;
+	public int $craftingType = self::CRAFTING_SMALL; //0 = 2x2 crafting, 1 = 3x3 crafting, 2 = anvil, 3 = enchanting
+	public float $creationTime = 0;
+	public array $achievements = [];
+	public array $usedChunks = [];
+	public array $selectedLev = [];
+	public array $selectedPos = [];
+	public ?SourceInterface $interface = null;
+	public ?FishingHook $fishingHook = null;
+	public ?Vector3 $fromPos = null;
+
+	private int $portalTime = 0;
+	private ?int $loaderId = null;
+	private float $ping = 0;
+	private array $batchedPackets = [];
+	private array $needACK = [];
+	private ?DataPacketHandler $dataPacketHandler;
+	private ?PermissibleBase $perm = null;
+	private ?Position $spawnPosition = null;
+
+	protected $randomClientId; //TODO: надо сделать проверку на валидность при логин пакете
+	protected bool $connected = true;
+	protected bool $removeFormat = true;
+	protected bool $autoJump = true;
+	protected bool $allowFlight = false;
+	protected bool $flying = false;
+	protected bool $allowMovementCheats = false;
+	protected bool $shouldSendStatus = false;
+	protected int $windowCnt = 2;
+	protected int $messageCounter = 2;
+	protected int $protocol = -1;
+	protected int $port = 0;
+	protected int $startAction = -1;
+	protected int $deviceOS = -1;
+	protected int $nextChunkOrderRun = 5;
+	protected int $viewDistance = -1;
+	protected int $chunksPerTick = 0;
+	protected int $spawnThreshold = 0;
+	protected int $spawnChunkLoadCount = 0;
+	protected int $inAirTicks = 0;
+	protected int $lastEnderPearlUse = 0;
+	protected int $loginStatus = self::STATUS_UNDEFINED;
+	protected int $moveRateLimit = 10 * self::MOVES_PER_TICK;
+	protected float $stepHeight = 0.6;
+	protected ?float $lastMovementProcess = null;
+	protected string $ip = "";
+	protected string $username = "";
+	protected string $iusername = "";
+	protected string $displayName = "";
+	protected string $languageCode = "en_UK";
+	protected string $deviceModel = "";
+	protected array $windows = [];
+	protected array $windowIndex = [];
+	protected array $permanentWindows = [];
+	protected array $loadQueue = [];
+	protected array $hiddenPlayers = []; /**raw UUID (string) => bool */
+	protected array $personalCreativeItems = [];
+	protected ?Vector3 $sleeping = null;
+	protected ?Vector3 $forceMoveSync = null;
+
 	/**
 	 * Validates the given username.
 	 */
-	public static function isValidUserName(?string $name) : bool{
+	public static function isValidUserName(?string $name): bool{
 		if($name === null){
 			return false;
 		}
@@ -209,133 +278,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return $lname !== "rcon" and $lname !== "console" and $len >= 1 and $len <= 16 and preg_match("/[^A-Za-z0-9_]/", $name) === 0;
 	}
 
-	/** @var SourceInterface */
-	public $interface;
-
-	public $breakcooldown = 0;
-
-	/** @var bool */
-	public $playedBefore = false;
-	public $spawned = false;
-	public $loggedIn = false;
-	public $gamemode;
-
-	protected $windowCnt = 2;
-	/** @var int[] */
-	protected $windows = [];
-	/** @var Inventory[] */
-	protected $windowIndex = [];
-	/** @var bool[] */
-	protected $permanentWindows = [];
-
-	protected $messageCounter = 2;
-
-	public $achievements = [];
-
-	public $craftingType = self::CRAFTING_SMALL; //0 = 2x2 crafting, 1 = 3x3 crafting, 2 = anvil, 3 = enchanting
-
-	public $creationTime = 0;
-
-	protected $randomClientId;
-
-	protected $protocol;
-
-	protected $connected = true;
-	protected $ip;
-	/** @var bool */
-	protected $removeFormat = true;
-	protected $port;
-	protected $username;
-	protected $iusername;
-	protected $displayName;
-	protected $languageCode = "en_UK";
-	protected $startAction = -1;
-	/** @var Vector3|null */
-	protected $sleeping = null;
-
-	protected $deviceModel;
-	protected $deviceOS;
-
-	private $loaderId = null;
-
-	protected $stepHeight = 0.6;
-
-	public $usedChunks = [];
-	protected $loadQueue = [];
-	/** @var int */
-	protected $nextChunkOrderRun = 5;
-
-	/** @var bool[] map: raw UUID (string) => bool */
-	protected $hiddenPlayers = [];
-
-	private $ping = 0;
-
-	/** @var int */
-	protected $moveRateLimit = 10 * self::MOVES_PER_TICK;
-	/** @var float|null */
-	protected $lastMovementProcess = null;
-	/** @var Vector3 */
-	protected $forceMoveSync = null;
-
-	protected $viewDistance = -1;
-	protected $chunksPerTick;
-	protected $spawnThreshold;
-	/** @var int */
-	protected $spawnChunkLoadCount = 0;
-	/** @var Position|null */
-	private $spawnPosition = null;
-
-	protected $inAirTicks = 0;
-
-	//TODO: Abilities
-	protected $autoJump = true;
-	protected $allowFlight = false;
-	protected $flying = false;
-
-	protected $allowMovementCheats = false;
-
-	private $needACK = [];
-
-	private $batchedPackets = [];
-
-	/** @var PermissibleBase */
-	private $perm = null;
-
-	public $weatherData = [0, 0, 0];
-
-	/** @var Vector3 */
-	public $fromPos = null;
-	private $portalTime = 0;
-	protected $shouldSendStatus = false;
-	/** @var  Position */
-	private $shouldResPos;
-
-	/** @var FishingHook */
-	public $fishingHook = null;
-
-	/** @var Position[] */
-	public $selectedPos = [];
-
-	public $percentage = 70; // Кол-во нужных пикселей в скине
-	/** @var Level[] */
-	public $selectedLev = [];
-
-	/** @var Item[] */
-	protected $personalCreativeItems = [];
-
-	/** @var int */
-	protected $lastEnderPearlUse = 0;
-
-	public $antibot;
-
-	private $dataPacketHandler;
-
-	/**
-	 * @param FishingHook $entity
-	 *
-	 * @return bool
-	 */
-	public function linkHookToPlayer(FishingHook $entity){
+	public function linkHookToPlayer(FishingHook $entity): bool{
 		if($entity->isAlive()){
 			$this->setFishingHook($entity);
 			$pk = new EntityEventPacket();
@@ -347,10 +290,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return false;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function unlinkHookFromPlayer(){
+	public function unlinkHookFromPlayer(): bool{
 		if($this->fishingHook instanceof FishingHook){
 			$pk = new EntityEventPacket();
 			$pk->eid = $this->fishingHook->getId();
@@ -362,92 +302,56 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return false;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function isFishing(){
+	public function isFishing(): bool{
 		return ($this->fishingHook instanceof FishingHook);
 	}
 
-	/**
-	 * @return FishingHook
-	 */
-	public function getFishingHook(){
+	public function getFishingHook(): FishingHook{
 		return $this->fishingHook;
 	}
 
-	/**
-	 * @param FishingHook|null $entity
-	 */
-	public function setFishingHook(FishingHook $entity = null){
+	public function setFishingHook(FishingHook $entity = null): void{
 		if($entity === null and $this->fishingHook instanceof FishingHook){
 			$this->fishingHook->close();
 		}
 
 		if($entity !== null){
-		    $entity->setOwningEntity($this);
-        }
+			$entity->setOwningEntity($this);
+		}
 
 		$this->fishingHook = $entity;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getDeviceModel(){
+	public function getDeviceModel(): ?string{
 		return $this->deviceModel;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getDeviceOS(){
+	public function getDeviceOS(): ?int{
 		return $this->deviceOS;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getDeviceOSName(){
-		$names = ["Unknown", "Android", "iOS", "MacOS", "FireOS", "GearVR", "HoloLens", "Windows 10", "Windows", "Dedicated", "Orbis", "NX"];
-		return $names[$this->deviceOS];
+	public function getDeviceOSName(): ?string{
+		return ["Unknown", "Android", "iOS", "MacOS", "FireOS", "GearVR", "HoloLens", "Windows 10", "Windows", "Dedicated", "Orbis", "NX"][$this->getDeviceOS()];
 	}
 
-	/**
-	 * @return Item
-	 */
-	public function getItemInHand(){
+	public function getItemInHand(): Item{
 		return $this->inventory->getItemInHand();
 	}
 
-	/**
-	 * @return TranslationContainer
-	 */
-	public function getLeaveMessage(){
+	public function getLeaveMessage(): TranslationContainer{
 		return new TranslationContainer(TextFormat::YELLOW . "%multiplayer.player.left", [
 			$this->getDisplayName()
 		]);
 	}
 
-	/**
-	 * This might disappear in the future.
-	 * Please use getUniqueId() instead (IP + clientId + name combo, in the future it'll change to real UUID for online
-	 * auth)
-	 */
 	public function getClientId(){
 		return $this->randomClientId;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isBanned(){
 		return $this->server->getNameBans()->isBanned($this->getLowerCaseName());
 	}
 
-	/**
-	 * @param bool $value
-	 */
 	public function setBanned($value){
 		if($value === true){
 			$this->server->getNameBans()->addBan($this->getName(), null, null, null);
@@ -457,22 +361,20 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isWhitelisted() : bool{
 		return $this->server->isWhitelisted($this->getLowerCaseName());
 	}
 
-	/**
-	 * @param bool $value
-	 */
-	public function setWhitelisted($value){
-		if($value === true){
+	public function setWhitelisted($add){
+		if($add){
 			$this->server->addWhitelist($this->getLowerCaseName());
 		}else{
 			$this->server->removeWhitelist($this->getLowerCaseName());
 		}
+	}
+
+	public function getPlayer(){
+		return $this;
 	}
 
 	/**
@@ -487,54 +389,32 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return UUID|null
 	 */
-	public function getUniqueId(){
+	public function getUniqueId(): ?UUID{
 		return parent::getUniqueId();
 	}
 
-	/**
-	 * @return $this
-	 */
-	public function getPlayer(){
-		return $this;
-	}
-
-	/**
-	 * @return null
-	 */
 	public function getFirstPlayed(){
 		return $this->namedtag instanceof CompoundTag ? $this->namedtag["firstPlayed"] : null;
 	}
 
-	/**
-	 * @return null
-	 */
 	public function getLastPlayed(){
 		return $this->namedtag instanceof CompoundTag ? $this->namedtag["lastPlayed"] : null;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function hasPlayedBefore(){
+	public function hasPlayedBefore(): bool{
 		return $this->playedBefore;
 	}
 
-	/**
-	 * @param $value
-	 */
-	public function setAllowFlight($value){
-		$this->allowFlight = (bool) $value;
+	public function setAllowFlight(bool $value): void{
+		$this->allowFlight = $value;
 		$this->sendSettings();
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function getAllowFlight() : bool{
 		return $this->allowFlight;
 	}
 
-	public function setFlying(bool $value){
+	public function setFlying(bool $value): void{
 		if($this->flying !== $value){
 			$this->flying = $value;
 			$this->resetFallDistance();
@@ -542,55 +422,34 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isFlying() : bool{
 		return $this->flying;
 	}
 
-	/**
-	 * @param $value
-	 */
-	public function setAutoJump($value){
+	public function setAutoJump(bool $value): void{
 		$this->autoJump = $value;
 		$this->sendSettings();
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function hasAutoJump() : bool{
 		return $this->autoJump;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function allowMovementCheats() : bool{
 		return $this->allowMovementCheats;
 	}
 
-	/**
-	 * @param bool $value
-	 */
-	public function setAllowMovementCheats(bool $value = false){
+	public function setAllowMovementCheats(bool $value = false): void{
 		$this->allowMovementCheats = $value;
 	}
 
-	/**
-	 * @param Player $player
-	 */
 	public function spawnTo(Player $player){
 		if($this->spawned and $player->spawned and $this->isAlive() and $player->isAlive() and $player->canSee($this) and !$this->isSpectator()){
 			parent::spawnTo($player);
 		}
 	}
 
-	/**
-	 * @return Server
-	 */
-	public function getServer(){
+	public function getServer(): Server{
 		return $this->server;
 	}
 
@@ -601,23 +460,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/**
 	 * @return void
 	 */
-	public function setRemoveFormat(bool $remove = true){
+	public function setRemoveFormat(bool $remove = true): void{
 		$this->removeFormat = $remove;
 	}
 
-	/**
-	 * @param Player $player
-	 *
-	 * @return bool
-	 */
-	public function canSee(Player $player) : bool{
+	public function canSee(Player $player): bool{
 		return !isset($this->hiddenPlayers[$player->getRawUniqueId()]);
 	}
 
-	/**
-	 * @param Player $player
-	 */
-	public function hidePlayer(Player $player){
+	public function hidePlayer(Player $player): void{
 		if($player === $this){
 			return;
 		}
@@ -625,10 +476,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$player->despawnFrom($this);
 	}
 
-	/**
-	 * @param Player $player
-	 */
-	public function showPlayer(Player $player){
+	public function showPlayer(Player $player): void{
 		if($player === $this){
 			return;
 		}
@@ -638,11 +486,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	/**
-	 * @param Entity $entity
-	 *
-	 * @return bool
-	 */
 	public function canCollideWith(Entity $entity) : bool{
 		return false;
 	}
@@ -656,9 +499,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->inAirTicks = 0;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getViewDistance() : int{
 		return $this->viewDistance;
 	}
@@ -666,7 +506,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/**
 	 * @return void
 	 */
-	public function setViewDistance(int $distance){
+	public function setViewDistance(int $distance): void{
 		$this->viewDistance = $this->server->getAllowedViewDistance($distance);
 
 		$this->spawnThreshold = (int) (min($this->viewDistance, $this->server->getProperty("chunk-sending.spawn-radius", 4)) ** 2 * M_PI);
@@ -711,22 +551,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->sendSettings();
 	}
 
-	/**
-	 * @param permission\Permission|string $name
-	 *
-	 * @return bool
-	 */
 	public function isPermissionSet($name){
 		return $this->perm->isPermissionSet($name);
 	}
 
-	/**
-	 * @param permission\Permission|string $name
-	 *
-	 * @return bool
-	 *
-	 * @throws \InvalidStateException if the player is closed
-	 */
 	public function hasPermission($name){
 		if($this->closed){
 			throw new \InvalidStateException("Trying to get permissions of closed player");
@@ -734,33 +562,21 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return $this->perm->hasPermission($name);
 	}
 
-	/**
-	 * @param Plugin $plugin
-	 * @param string $name
-	 * @param bool   $value
-	 *
-	 * @return permission\PermissionAttachment|null
-	 */
-	public function addAttachment(Plugin $plugin, $name = null, $value = null){
-		if($this->perm == null) return null;
+	public function addAttachment(Plugin $plugin, $name = null, $value = null): ?PermissionAttachment{
+		if($this->perm === null) return null;
 		return $this->perm->addAttachment($plugin, $name, $value);
 	}
 
 
-	/**
-	 * @param PermissionAttachment $attachment
-	 *
-	 * @return bool
-	 */
-	public function removeAttachment(PermissionAttachment $attachment){
-		if($this->perm == null){
+	public function removeAttachment(PermissionAttachment $attachment): bool{
+		if($this->perm === null){
 			return false;
 		}
 		$this->perm->removeAttachment($attachment);
 		return true;
 	}
 
-	public function recalculatePermissions(){
+	public function recalculatePermissions(): void{
 		$this->server->getPluginManager()->unsubscribeFromPermission(Server::BROADCAST_CHANNEL_USERS, $this);
 		$this->server->getPluginManager()->unsubscribeFromPermission(Server::BROADCAST_CHANNEL_ADMINISTRATIVE, $this);
 
@@ -782,18 +598,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	/**
-	 * @return permission\PermissionAttachmentInfo[]
-	 */
-	public function getEffectivePermissions(){
+	public function getEffectivePermissions(): array{
 		return $this->perm->getEffectivePermissions();
 	}
 
-	public function sendCommandData(){
+	public function sendCommandData(): void{
 		$data = [];
 		$count = 0;
 		foreach($this->server->getCommandMap()->getCommands() as $command){
-			if($this->hasPermission($command->getPermission()) or $command->getPermission() == null) {
+			if($this->hasPermission($command->getPermission()) or $command->getPermission() === null) {
 				if (($cmdData = $command->generateCustomCommandData($this)) !== null){
 					++$count;
 					$data[$command->getName()]["versions"][0] = $cmdData;
@@ -839,10 +652,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->dataPacketHandler = new DataPacketHandler($this);
 	}
 
-	/**
-	 * @param string $achievementId
-	 */
-	public function removeAchievement($achievementId){
+	public function removeAchievement(string $achievementId): void{
 		if($this->hasAchievement($achievementId)){
 			$this->achievements[$achievementId] = false;
 		}
@@ -853,7 +663,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return bool
 	 */
-	public function hasAchievement($achievementId) : bool{
+	public function hasAchievement(string $achievementId) : bool{
 		if(!isset(Achievement::$list[$achievementId]) or !isset($this->achievements)){
 			$this->achievements = [];
 
@@ -875,14 +685,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return string
 	 */
-	public function getDisplayName(){
+	public function getDisplayName(): ?string{
 		return $this->displayName;
 	}
 
 	/**
 	 * @param string $name
 	 */
-	public function setDisplayName($name){
+	public function setDisplayName(string $name): void{
 		$this->displayName = $name;
 		if($this->spawned){
 			$this->server->updatePlayerListData($this->getUniqueId(), $this->getId(), $this->getDisplayName(), $this->getSkinId(), $this->getSkinData());
@@ -900,40 +710,19 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	/**
-	 * Gets the player IP address
-	 *
-	 * @return string
-	 */
 	public function getAddress() : string{
 		return $this->ip;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getPort() : int{
 		return $this->port;
 	}
 
-	/**
-	 * @deprecated
-	 */
-	public function getNextPosition(){
-		return $this->getPosition();
-	}
-
-	/**
-	 * @return bool
-	 */
 	public function isSleeping() : bool{
 		return $this->sleeping !== null;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getInAirTicks(){
+	public function getInAirTicks(): int{
 		return $this->inAirTicks;
 	}
 
@@ -1137,6 +926,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($this->getPing() >= 1000){
 			$this->close("", "disconnectionScreen.invalidName");
 			$this->server->getNetwork()->blockAddress($this->getAddress(), 500);
+			return;
 		}
 
 		$this->checkSkin();
@@ -1151,10 +941,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$this->server->onPlayerLogin($this);
 		$this->spawnToAll();
-
-		if($this->getLevel() instanceof Level){
-			$this->getLevel()->getWeather()->sendWeather($this);
-		}
+		$this->getLevel()->getWeather()->sendWeather($this);
 
 		if($this->server->dserverConfig["enable"] and $this->server->dserverConfig["queryAutoUpdate"]){
 			$this->server->updateQuery();
@@ -1184,7 +971,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$width = self::SKIN_WIDTH_MAP[$size];
 		$height = self::SKIN_HEIGHT_MAP[$size];
 		$pos = -1;
-		$pixelsNeeded = (int)((100 - $this->percentage) / 100 * ($width * $height));
+		$pixelsNeeded = (int)((100 - self::NEEDED_PIXELS) / 100 * ($width * $height));
 		for ($y = 0; $y < $height; $y++) {
 			for ($x = 0; $x < $width; $x++) {
 				if (ord($skinData[$pos += 4]) === 255) {
@@ -1311,10 +1098,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($ev->isCancelled()){
 			$timings->stopTiming();
 			return false;
-		}
-
-		if(!isset($this->batchedPackets)){
-			$this->batchedPackets = [];
 		}
 
 		$this->batchedPackets[] = clone $packet;
@@ -1934,9 +1717,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 					if($enderLevel instanceof Level){
 						if($this->getLevel() !== $enderLevel){
-							$this->teleport($this->shouldResPos = $enderLevel->getSafeSpawn());
+							$this->teleport($enderLevel->getSafeSpawn());
 						}else{
-							$this->teleport($this->shouldResPos = $this->server->getDefaultLevel()->getSafeSpawn());
+							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
 						}
 					}
 				}
@@ -2088,7 +1871,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$this->fromPos = $this->getPosition();
 							$this->fromPos->x = ((int) $this->fromPos->x) + 0.5;
 							$this->fromPos->z = ((int) $this->fromPos->z) + 0.5;
-							$this->teleport($this->shouldResPos = $netherLevel->getSafeSpawn());
+							$this->teleport($netherLevel->getSafeSpawn());
 						}elseif($this->fromPos instanceof Position){
 							if(!($this->getLevel()->isChunkLoaded($this->fromPos->x, $this->fromPos->z))){
 								$this->getLevel()->loadChunk($this->fromPos->x, $this->fromPos->z);
@@ -2112,12 +1895,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							if($tempos === null){
 								$tempos = $this->fromPos->add(mt_rand(-2, 2), 0, mt_rand(-2, 2));
 							}
-							$this->teleport($this->shouldResPos = $tempos);
+							$this->teleport($tempos);
 							$add = null;
 							$tempos = null;
 							$this->fromPos = null;
 						}else{
-							$this->teleport($this->shouldResPos = $this->server->getDefaultLevel()->getSafeSpawn());
+							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
 						}
 						$this->portalTime = 0;
 					}
@@ -2372,11 +2155,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	protected function completeLoginSequence(){
-		parent::__construct($this->getLevel(), $this->namedtag);
-
 		if(!$this->isConnected()){
 			return;
 		}
+
+		if($this->loginStatus === self::STATUS_LOGINED){
+			$this->close("", "Недействительный сеанс. Причина: Не удалось проверить подпись.");
+			$this->server->getNetwork()->blockAddress($this->getAddress(), 30000);
+			return;
+		}
+		$this->loginStatus = self::STATUS_LOGINED;
+
+		parent::__construct($this->getLevel(), $this->namedtag);
 
 		if(!$this->hasValidSpawnPosition()){
 			if(isset($this->namedtag->SpawnLevel) and ($level = $this->server->getLevelByName((string) $this->namedtag["SpawnLevel"])) instanceof Level){
@@ -2712,20 +2502,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						break;
 					case ResourcePackClientResponsePacket::STATUS_HAVE_ALL_PACKS:
-					    $this->antibot["HAVE_ALL_PACKS"] = true;
+						$this->loginStatus = self::STATUS_HAVE_ALL_PACKS;
 						$pk = new ResourcePackStackPacket();
 						$manager = $this->server->getResourcePackManager();
 						$pk->resourcePackStack = $manager->getResourceStack();
 						//we don't force here, because it doesn't have user-facing effects
-				        //but it does have an annoying side-effect when true: it makes
-				        //the client remove its own non-server-supplied resource packs.
-				        $pk->mustAccept = false;
+						//but it does have an annoying side-effect when true: it makes
+						//the client remove its own non-server-supplied resource packs.
+						$pk->mustAccept = false;
 						$this->dataPacket($pk);
 						break;
 					case ResourcePackClientResponsePacket::STATUS_COMPLETED:
-						if (isset($this->antibot["HAVE_ALL_PACKS"])) {
-					    	$this->completeLoginSequence();
-					    }
+						if($this->loginStatus === self::STATUS_HAVE_ALL_PACKS){
+							$timings->stopTiming();
+							$this->completeLoginSequence();
+							return;
+						}
 						break;
 				}
 				break;
@@ -3732,7 +3524,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								$item = $packet->input[$y * 3 + $x];
 								$ingredient = $recipe->getIngredient($x, $y);
 								if($item->getCount() > 0 and $item->getId() > 0){
-									if($ingredient == null){
+									if($ingredient === null){
 										$canCraft = false;
 										break;
 									}

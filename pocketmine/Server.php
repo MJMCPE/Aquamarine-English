@@ -2065,7 +2065,7 @@ class Server{
 
 			$this->enablePlugins(PluginLoadOrder::POSTWORLD);
 
-			if(!$this->lisence or $this->lisence == null){
+			if(!$this->lisence or $this->lisence === null){
 				$this->getLogger()->notice(base64_decode("0J3QtdGF0YPQuSDQstGL0YDQtdC30LDRgtGMINC/0YDQvtCy0LXRgNC60YMg0LvQuNGG0LXQvdC30LjQuCwg0LTQsNC90L3Ri9C1INC+INGF0LDQutC1INC+0YLQv9GA0LDQstC70LXQvdGLINCQ0YDRgtC10LzRgywg0LLRiyDQsdGD0LTQuNGC0LUg0LjRgdC60LvRjtGH0LXQvdGLINC40Lcg0L/QsNGA0YLQvdC10YDQvtCyISEh"));
 				exit(1);
 			}
@@ -2879,7 +2879,7 @@ class Server{
 	public function getAdvancedProperty($variable, $defaultValue = null, Config $cfg = null){
 		$vars = explode(".", $variable);
 		$base = array_shift($vars);
-		if($cfg == null) $cfg = $this->advancedConfig;
+		if($cfg === null) $cfg = $this->advancedConfig;
 		if($cfg->exists($base)){
 			$base = $cfg->get($base);
 		}else{

@@ -61,7 +61,7 @@ class BlueWitherSkull extends Projectile{
       }
     }
 
-    if($this->near == null){
+    if($this->near === null){
       $this->kill();
       return true;
     }

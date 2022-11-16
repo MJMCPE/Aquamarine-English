@@ -67,7 +67,7 @@ class Cave extends Populator {
 	private function pop(ChunkManager $level, $x, $z, $chunkX, $chunkZ, Random $random){
 		$c = $level->getChunk($x, $z);
 		$oC = $level->getChunk($chunkX, $chunkZ);
-		if($c == null or $oC == null or ($c != null and !$c->isGenerated()) or ($oC != null and !$oC->isGenerated())){
+		if($c === null or $oC === null or ($c != null and !$c->isGenerated()) or ($oC != null and !$oC->isGenerated())){
 			return;
 		}
 		$chunk = new Vector3($x << 4, 0, $z << 4);

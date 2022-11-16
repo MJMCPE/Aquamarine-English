@@ -134,17 +134,16 @@ abstract class Living extends Entity implements Damageable {
 		if($source instanceof EntityDamageByChildEntityEvent){
 			$e = $source->getChild();
 			if($e !== null){
-				$motion = $e->getMotion();
-				$this->knockBack($e, $damage, $motion->x, $motion->z, $source->getKnockBack());
-				$this->knockback = 3;
+				$deltaX = $this->x - $e->x;
+				$deltaZ = $this->z - $e->z;
+				$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
 			}
 		}elseif($source instanceof EntityDamageByEntityEvent){
 			$e = $source->getDamager();
 			if($e !== null){
-			    $deltaX = $this->x - $e->x;
+			  $deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
-				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
-				$this->knockback = 3;
+				$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
 			}
 		}
 
@@ -163,18 +162,17 @@ abstract class Living extends Entity implements Damageable {
 	 * @param float  $base
 	 */
 
-	/*public function knockBack($damager, $base = 0.4){
-		if($base == 0) return;
-		$this->knockback = 5;
+	public function mobKnockBack($damager, $base = 0.4){
+		$this->knockback = 7;
 		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
 		$this->motionX = $motion->x * $base;
 		$this->motionZ = $motion->z * $base;
-		$this->motionY = $base;
-	}*/
+		$this->motionY = $base / 1.5;
+	}
 
 	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
-	    $base =  0.117;
-	    $baseY = 0.386;
+    $base =  0.117;
+    $baseY = 0.386;
 		$f = sqrt($x * $x + $z * $z);
 		if($f <= 0){
 			return;

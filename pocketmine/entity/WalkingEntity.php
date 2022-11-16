@@ -61,6 +61,23 @@ abstract class WalkingEntity extends BaseEntity{
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0) {
 		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
 		if(!$this->isClosed() and $this->isAlive()){
+
+			if($this->insideOfWater()){
+		   	$this->inWaterTicks = 10;
+			}
+			if($this->isSwimming()) {
+				$this->inWaterTicks--;
+			}
+		  if($this->isAgitation()){
+		    $this->agitation--;
+		  }
+		  if($this->isCollide()){
+		   	$this->collide--;
+		  }
+		  if($this->isKnockBack()){
+		  	$this->knockback--;
+		  }
+
 			Timings::$entityProccessMove->startTiming();
 			if($this->getLevel()->getServer()->isMobsEnabled() and $this->mooving and $this->moveTick > 0){
 				$this->processMove();
@@ -118,24 +135,6 @@ abstract class WalkingEntity extends BaseEntity{
 	}
 
 	public function processMove(){
-		if($this->insideOfWater()){
-	   	$this->inWaterTicks = 10;
-		}
-
-		if($this->isSwimming()) {
-			$this->inWaterTicks--;
-		}
-
-	  if($this->isAgitation()){
-	    $this->agitation--;
-	  }
-	  if($this->isCollide()){
-	   	$this->collide--;
-	  }
-	  if($this->isKnockBack()){
-	  	$this->knockback--;
-	  }
-
 		$this->tryFollowTarget();
 
 		if($this->isImmobile()){
@@ -192,9 +191,9 @@ abstract class WalkingEntity extends BaseEntity{
 					}
 				break;
 			}
-			$this->doGravity();
 		}
 
+		$this->doGravity();
 		$this->move($this->motionX, $this->motionY, $this->motionZ);
 	}
 
@@ -210,10 +209,12 @@ abstract class WalkingEntity extends BaseEntity{
 		$this->motionX *= $friction;
 		$this->motionZ *= $friction;
 
-		if($this->onGround){
-			$this->motionY = 0;
-		}else{
-			$this->motionY -= $this->gravity * 2;
+		if(!$this->isKnockBack()){
+			if($this->onGround){
+				$this->motionY = 0;
+			}else{
+				$this->motionY -= $this->gravity * 2;
+			}
 		}
 		/*$block = $this->level->getBlock(new Vector3(Math::floorFloat($this->x), Math::floorFloat($this->y - 1), Math::floorFloat($this->z)));
 		if($block instanceof Air or !$block->isSolid()){

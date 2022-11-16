@@ -67,7 +67,7 @@ class EnchantInventory extends TemporaryInventory {
 	 */
 	public function onOpen(Player $who){
 		parent::onOpen($who);
-		if($this->levels == null){
+		if($this->levels === null){
 			$this->bookshelfAmount = $this->countBookshelf();
 
 			if($this->bookshelfAmount < 0){

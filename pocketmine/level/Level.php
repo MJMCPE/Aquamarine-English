@@ -25,110 +25,91 @@
 
 namespace pocketmine\level;
 
-use pocketmine\block\Air;
-use pocketmine\block\Beetroot;
-use pocketmine\block\Block;
-use pocketmine\block\BrownMushroom;
-use pocketmine\block\Cactus;
-use pocketmine\block\Carrot;
-use pocketmine\block\CocoaBlock;
-use pocketmine\block\Farmland;
-use pocketmine\block\Grass;
-use pocketmine\block\Ice;
-use pocketmine\block\Leaves;
-use pocketmine\block\Leaves2;
-use pocketmine\block\MelonStem;
-use pocketmine\block\Mycelium;
-use pocketmine\block\NetherWart;
-use pocketmine\block\Potato;
-use pocketmine\block\PumpkinStem;
-use pocketmine\block\RedMushroom;
-use pocketmine\block\Sapling;
-use pocketmine\block\SnowLayer;
-use pocketmine\block\Sugarcane;
-use pocketmine\block\Wheat;
-use pocketmine\entity\Entity;
-use pocketmine\entity\Item as DroppedItem;
-use pocketmine\entity\Lightning;
-use pocketmine\entity\XPOrb;
-use pocketmine\entity\monster\flying\Wither;
-use pocketmine\event\block\BlockBreakEvent;
-use pocketmine\event\block\BlockPlaceEvent;
-use pocketmine\event\block\BlockUpdateEvent;
-use pocketmine\event\level\ChunkLoadEvent;
-use pocketmine\event\level\ChunkPopulateEvent;
-use pocketmine\event\level\ChunkUnloadEvent;
-use pocketmine\event\level\LevelSaveEvent;
-use pocketmine\event\level\LevelUnloadEvent;
-use pocketmine\event\level\SpawnChangeEvent;
-use pocketmine\event\LevelTimings;
-use pocketmine\event\player\PlayerInteractEvent;
-use pocketmine\event\Timings;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\Item;
-use pocketmine\level\format\Chunk;
-use pocketmine\level\format\EmptySubChunk;
-use pocketmine\level\format\io\BaseLevelProvider;
-use pocketmine\level\format\io\ChunkException;
-use pocketmine\level\format\io\ChunkRequestTask;
-use pocketmine\level\format\io\exception\CorruptedChunkException;
-use pocketmine\level\format\io\exception\UnsupportedChunkFormatException;
-use pocketmine\level\format\io\LevelProvider;
-use pocketmine\level\generator\Generator;
-use pocketmine\level\generator\GeneratorRegisterTask;
-use pocketmine\level\generator\GeneratorUnregisterTask;
-use pocketmine\level\generator\PopulationTask;
-use pocketmine\level\light\BlockLightUpdate;
-use pocketmine\level\light\LightPopulationTask;
-use pocketmine\level\light\SkyLightUpdate;
-use pocketmine\level\particle\{
-  DestroyBlockParticle,
-  Particle,
-  FloatingTextParticle,
+use pocketmine\block\{
+	Air, Beetroot, Block, BrownMushroom,
+	Cactus, Carrot, CocoaBlock, Farmland,
+	Grass, Ice, Leaves, Leaves2,
+	MelonStem, Mycelium, NetherWart, Potato,
+	PumpkinStem, RedMushroom, Sapling, SnowLayer,
+	Sugarcane, Wheat,
 };
-use pocketmine\level\sound\BlockPlaceSound;
-use pocketmine\level\sound\Sound;
-use pocketmine\level\weather\Weather;
-use pocketmine\math\AxisAlignedBB;
-use pocketmine\math\Math;
-use pocketmine\math\Vector2;
-use pocketmine\math\Vector3;
-use pocketmine\metadata\BlockMetadataStore;
-use pocketmine\metadata\Metadatable;
-use pocketmine\metadata\MetadataValue;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\LongTag;
-use pocketmine\nbt\tag\ShortTag;
-use pocketmine\nbt\tag\StringTag;
-use pocketmine\network\mcpe\protocol\AddEntityPacket;
-use pocketmine\network\mcpe\protocol\BatchPacket;
-use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\network\mcpe\protocol\LevelEventPacket;
-use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
-use pocketmine\network\mcpe\protocol\MoveEntityPacket;
-use pocketmine\network\mcpe\protocol\SetEntityMotionPacket;
-use pocketmine\network\mcpe\protocol\SetTimePacket;
-use pocketmine\network\mcpe\protocol\UpdateBlockPacket;
-use pocketmine\Player;
-use pocketmine\plugin\Plugin;
-use pocketmine\Server;
-use pocketmine\tile\Chest;
-use pocketmine\tile\Container;
-use pocketmine\tile\Tile;
-use pocketmine\utils\Random;
-use pocketmine\utils\ReversePriorityQueue;
+use pocketmine\entity\{
+	Entity,
+	Item as DroppedItem,
+	Lightning,
+	XPOrb,
+};
+use pocketmine\event\{
+	block\BlockBreakEvent,
+	block\BlockPlaceEvent,
+	block\BlockUpdateEvent,
+	level\ChunkLoadEvent,
+	level\ChunkPopulateEvent,
+	level\ChunkUnloadEvent,
+	level\LevelSaveEvent,
+	level\LevelUnloadEvent,
+	level\SpawnChangeEvent,
+	player\PlayerInteractEvent,
+	LevelTimings,
+	Timings,
+};
+use pocketmine\level\{
+	format\Chunk,
+	format\EmptySubChunk,
+	format\io\BaseLevelProvider,
+	format\io\ChunkException,
+	format\io\ChunkRequestTask,
+	format\io\exception\CorruptedChunkException,
+	format\io\exception\UnsupportedChunkFormatException,
+	format\io\LevelProvider,
+	generator\Generator,
+	generator\GeneratorRegisterTask,
+	generator\GeneratorUnregisterTask,
+	generator\PopulationTask,
+	light\BlockLightUpdate,
+	light\LightPopulationTask,
+	light\SkyLightUpdate,
+  particle\DestroyBlockParticle,
+  particle\Particle,
+  particle\FloatingTextParticle,
+	sound\BlockPlaceSound,
+	sound\Sound,
+	weather\Weather,
+};
+use pocketmine\math\{AxisAlignedBB, Math, Vector2, Vector3};
+use pocketmine\metadata\{BlockMetadataStore, Metadatable, MetadataValue};
+use pocketmine\nbt\tag\{
+	CompoundTag,
+	DoubleTag,
+	FloatTag,
+	ListTag,
+	LongTag,
+	ShortTag,
+	StringTag,
+};
+use pocketmine\network\mcpe\protocol\{
+	AddEntityPacket,
+	BatchPacket,
+	DataPacket,
+	LevelEventPacket,
+	LevelSoundEventPacket,
+	MoveEntityPacket,
+	SetEntityMotionPacket,
+	SetTimePacket,
+	UpdateBlockPacket,
+};
+use pocketmine\{
+	Player, Server,
+	plugin\Plugin,
+};
+use pocketmine\tile\{Chest, Container, Tile};
+use pocketmine\utils\{Random, ReversePriorityQueue};
+use pocketmine\item\{Item, enchantment\Enchantment};
 
 class Level implements ChunkManager, Metadatable{
 
-    /** @var int */
-    private static $levelIdCounter = 1;
-    /** @var int */
-    private static $chunkLoaderCounter = 1;
-
-    public $spawnTicks = 20 * 60;
+    private static int $levelIdCounter = 1;
+    private static int $chunkLoaderCounter = 1;
 
     public const Y_MASK = 0xFF;
     public const Y_MAX = 0x100; //256
@@ -145,190 +126,95 @@ class Level implements ChunkManager, Metadatable{
     public const TIME_NIGHT = 13000;
     public const TIME_MIDNIGHT = 18000;
     public const TIME_SUNRISE = 23000;
-
     public const TIME_FULL = 24000;
 
     public const DIMENSION_NORMAL = 0;
     public const DIMENSION_NETHER = 1;
     public const DIMENSION_END = 2;
 
-    /** @var Tile[] */
-    private $tiles = [];
+    public bool $stopTime = false;
+    public int $tickRateTime = 0;
+    public int $sleepTicks = 0;
+    public array $updateEntities = [];
+    public array $updateTiles = [];
+    public LevelTimings $timings;
 
-    /** @var Player[] */
-    private $players = [];
-
-    /** @var Entity[] */
-    private $entities = [];
-
-    /** @var Entity[] */
-    public $updateEntities = [];
-    /** @var Tile[] */
-    public $updateTiles = [];
-
-    /** @var Block[][] */
-    private $blockCache = [];
-
-    /** @var DataPacket[] */
-    private $chunkCache = [];
-
-    /** @var int */
-    private $sendTimeTicker = 0;
-
-    /** @var Server */
-    private $server;
-
-    /** @var int */
-    private $levelId;
-
-    /** @var LevelProvider */
-    private $provider;
-    /** @var int */
-    private $providerGarbageCollectionTicker = 0;
-
-    private $worldHeight;
-
-    /** @var ChunkLoader[] */
-    private $loaders = [];
-    /** @var int[] */
-    private $loaderCounter = [];
-    /** @var ChunkLoader[][] */
-    private $chunkLoaders = [];
-    /** @var Player[][] */
-    private $playerLoaders = [];
-
-    /** @var DataPacket[] */
-    private $chunkPackets = [];
-    /** @var DataPacket[] */
-    private $globalPackets = [];
-
-    /** @var float[] */
-    private $unloadQueue = [];
-
-    /** @var int */
-    private $time;
-    /** @var bool */
-    public $stopTime = false;
-
-    /** @var float */
-    private $sunAnglePercentage = 0.0;
-    /** @var int */
-    private $skyLightReduction = 0;
-
-    /** @var string */
-    private $folderName;
-    /** @var string */
-    private $displayName;
-
-    /** @var Chunk[] */
-    private $chunks = [];
-
-    /** @var Vector3[][] */
-    private $changedBlocks = [];
-
-    /**
-     * @var ReversePriorityQueue
-     * @phpstan-var ReversePriorityQueue<int, Vector3>
-     */
-    private $scheduledBlockUpdateQueue;
-    /** @var int[] */
-    private $scheduledBlockUpdateQueueIndex = [];
-
-    /**
-     * @var \SplQueue
-     * @phpstan-var \SplQueue<int>
-     */
-    private $neighbourBlockUpdateQueue;
-
-    /** @var Player[][] */
-    private $chunkSendQueue = [];
-    /** @var ChunkRequestTask[] */
-    private $chunkSendTasks = [];
-
-    /** @var bool[] */
-    private $chunkPopulationQueue = [];
-    /** @var bool[] */
-    private $chunkPopulationLock = [];
-    /** @var int */
-    private $chunkPopulationQueueSize = 10;
-
-    /** @var bool */
-    private $autoSave = true;
-
-    /** @var BlockMetadataStore */
-    private $blockMetadata;
-
-    /** @var Position */
-    private $temporalPosition;
-    /** @var Vector3 */
-    private $temporalVector;
-
-    /** @var \SplFixedArray */
-    private $blockStates;
-
-    /** @var int */
-    public $sleepTicks = 0;
-
-    /** @var int */
-    private $chunkTickRadius;
-    /** @var int[] */
-    private $chunkTickList = [];
-    /** @var int */
-    private $chunksPerTick;
-    /** @var bool */
-    private $clearChunksOnTick;
-    private $randomTickBlocks = [
-        Block::GRASS => Grass::class,
-        Block::SAPLING => Sapling::class,
-        Block::LEAVES => Leaves::class,
-        Block::WHEAT_BLOCK => Wheat::class,
-        Block::COCOA_BLOCK => CocoaBlock::class,
-        Block::FARMLAND => Farmland::class,
-        Block::SNOW_LAYER => SnowLayer::class,
-        Block::ICE => Ice::class,
-        Block::CACTUS => Cactus::class,
-        Block::SUGARCANE_BLOCK => Sugarcane::class,
-        Block::RED_MUSHROOM => RedMushroom::class,
-        Block::BROWN_MUSHROOM => BrownMushroom::class,
-        Block::PUMPKIN_STEM => PumpkinStem::class,
-        Block::NETHER_WART_BLOCK => NetherWart::class,
-        Block::MELON_STEM => MelonStem::class,
-        //Block::VINE => true,
-        Block::MYCELIUM => Mycelium::class,
-        //Block::COCOA_BLOCK => true,
-        Block::CARROT_BLOCK => Carrot::class,
-        Block::POTATO_BLOCK => Potato::class,
-        Block::LEAVES2 => Leaves2::class,
-
-        Block::BEETROOT_BLOCK => Beetroot::class,
+    private bool $closed = false;
+    private bool $doingTick = false;
+    private bool $autoSave = true;
+    private bool $clearChunksOnTick;
+    private int $spawnTicks = 20 * 60;
+    private int $sendTimeTicker = 0;
+    private int $levelId;
+    private int $providerGarbageCollectionTicker = 0;
+    private int $worldHeight;
+    private int $dimension = self::DIMENSION_NORMAL;
+    private int $time;
+    private int $chunkPopulationQueueSize = 10;
+    private int $skyLightReduction = 0;
+    private int $chunkTickRadius;
+    private int $chunksPerTick;
+    private float $sunAnglePercentage = 0.0;
+    private string $folderName;
+    private string $displayName;
+    private array $players = [];
+    private array $tiles = [];
+    private array $entities = [];
+    private array $blockCache = [];
+    private array $chunkCache = [];
+    private array $loaders = [];
+    private array $loaderCounter = [];
+    private array $chunkLoaders = [];
+    private array $playerLoaders = [];
+    private array $chunkPackets = [];
+    private array $globalPackets = [];
+    private array $unloadQueue = [];
+    private array $chunks = [];
+    private array $changedBlocks = [];
+    private array $scheduledBlockUpdateQueueIndex = [];
+    private array $blockTempData = [];
+    private array $chunkSendQueue = [];
+    private array $chunkSendTasks = [];
+    private array $chunkPopulationQueue = [];
+    private array $chunkPopulationLock = [];
+    private array $chunkTickList = [];
+    private array $randomTickBlocks = [
+      Block::GRASS => Grass::class,
+      Block::SAPLING => Sapling::class,
+      Block::LEAVES => Leaves::class,
+      Block::WHEAT_BLOCK => Wheat::class,
+      Block::COCOA_BLOCK => CocoaBlock::class,
+      Block::FARMLAND => Farmland::class,
+      Block::SNOW_LAYER => SnowLayer::class,
+      Block::ICE => Ice::class,
+      Block::CACTUS => Cactus::class,
+      Block::SUGARCANE_BLOCK => Sugarcane::class,
+      Block::RED_MUSHROOM => RedMushroom::class,
+      Block::BROWN_MUSHROOM => BrownMushroom::class,
+      Block::PUMPKIN_STEM => PumpkinStem::class,
+      Block::NETHER_WART_BLOCK => NetherWart::class,
+      Block::MELON_STEM => MelonStem::class,
+      //Block::VINE => true,
+      Block::MYCELIUM => Mycelium::class,
+      //Block::COCOA_BLOCK => true,
+      Block::CARROT_BLOCK => Carrot::class,
+      Block::POTATO_BLOCK => Potato::class,
+      Block::LEAVES2 => Leaves2::class,
+      Block::BEETROOT_BLOCK => Beetroot::class,
     ];
-
-    /** @var LevelTimings */
-    public $timings;
-
-    /** @var int */
-    public $tickRateTime = 0;
-
-    /** @var bool */
-    private $doingTick = false;
-
+    private Weather $weather;
+    private ReversePriorityQueue $scheduledBlockUpdateQueue;
+    private Server $server;
+    private LevelProvider $provider;
+    private BlockMetadataStore $blockMetadata;
+    private Position $temporalPosition;
+    private Vector3 $temporalVector;
+    private \SplQueue $neighbourBlockUpdateQueue;
+    private ?BlockLightUpdate $blockLightUpdate = null;
+    private ?SkyLightUpdate $skyLightUpdate = null;
+    private \SplFixedArray $blockStates;
     /** @var string|Generator */
     private $generator;
-
-    /** @var bool */
-    private $closed = false;
-
-    /** @var BlockLightUpdate|null */
-    private $blockLightUpdate = null;
-    /** @var SkyLightUpdate|null */
-    private $skyLightUpdate = null;
-
-    /** @var Weather */
-    private $weather;
-
-    private $blockTempData = [];
-
-    private $dimension = self::DIMENSION_NORMAL;
 
     /**
      * This method is internal use only. Do not use this in plugins
@@ -337,7 +223,7 @@ class Level implements ChunkManager, Metadatable{
      * @param         $data
      */
     public function setBlockTempData(Vector3 $pos, $data = null) {
-        if ($data == null and isset($this->blockTempData[self::blockHash($pos->x, $pos->y, $pos->z)])) {
+        if ($data === null and isset($this->blockTempData[self::blockHash($pos->x, $pos->y, $pos->z)])) {
             unset($this->blockTempData[self::blockHash($pos->x, $pos->y, $pos->z)]);
         }else{
             $this->blockTempData[self::blockHash($pos->x, $pos->y, $pos->z)] = $data;
@@ -365,7 +251,7 @@ class Level implements ChunkManager, Metadatable{
      *
      * @return string
      */
-    public static function chunkHash(int $x, int $z) {
+    public static function chunkHash(int $x, int $z){
         return (($x & 0xFFFFFFFF) << 32) | ($z & 0xFFFFFFFF);
     }
 
@@ -797,22 +683,8 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function spawnWither(Vector3 $pos){
-      $wither = new Wither($this, new CompoundTag("", [
-        "Pos" => new ListTag("Pos", [
-          new DoubleTag("", $pos->x),
-          new DoubleTag("", $pos->y),
-          new DoubleTag("", $pos->z)
-        ]),
-        "Motion" => new ListTag("Motion", [
-          new DoubleTag("", 0),
-          new DoubleTag("", 0),
-          new DoubleTag("", 0)
-        ]),
-        "Rotation" => new ListTag("Rotation", [
-          new FloatTag("", 0),
-          new FloatTag("", 0)
-        ]),
-      ]));
+      $nbt = Entity::createBaseNBT(new Vector3(0, 0, 0), new Vector3(0, 0, 0), 0, 0);
+      $wither = Entity::createEntity("Wither", $this, $nbt);
 
       $wither->spawnToAll();
       $wither->setImmobile();
@@ -888,7 +760,7 @@ class Level implements ChunkManager, Metadatable{
             }
           }
           if(count($mobs) > 0){
-            if($this->getChunk($pos->x >> 4, $pos->z >> 4) == null) return;
+            if($this->getChunk($pos->x >> 4, $pos->z >> 4) === null) return;
             $id = array_rand($mobs);
             $nbt = new CompoundTag("", [
               "Pos" => new ListTag("Pos", [
@@ -951,14 +823,13 @@ class Level implements ChunkManager, Metadatable{
      *
      * @return void
      */
-    public function doTick(int $currentTick) {
+    public function doTick(int $currentTick): void{
         if($this->closed){
             throw new \InvalidStateException("Attempted to tick a Level which has been closed");
         }
 
         $this->timings->doTick->startTiming();
         $this->doingTick = true;
-        $this->spawnMobs();
         try{
             $this->actuallyDoTick($currentTick);
         }finally{
@@ -968,136 +839,138 @@ class Level implements ChunkManager, Metadatable{
     }
 
     protected function actuallyDoTick(int $currentTick) : void{
-        if(!$this->stopTime){
-            //this simulates an overflow, as would happen in any language which doesn't do stupid things to var types
-            if($this->time === PHP_INT_MAX){
-                $this->time = PHP_INT_MIN;
-            }else{
-                $this->time++;
-            }
+      if(!$this->stopTime){
+        //this simulates an overflow, as would happen in any language which doesn't do stupid things to var types
+        if($this->time === PHP_INT_MAX){
+          $this->time = PHP_INT_MIN;
+        }else{
+          $this->time++;
         }
+      }
 
-        $this->sunAnglePercentage = $this->computeSunAnglePercentage(); //Sun angle depends on the current time
-        $this->skyLightReduction = $this->computeSkyLightReduction(); //Sky light reduction depends on the sun angle
+      $this->sunAnglePercentage = $this->computeSunAnglePercentage(); //Sun angle depends on the current time
+      $this->skyLightReduction = $this->computeSkyLightReduction(); //Sky light reduction depends on the sun angle
 
-        if (++$this->sendTimeTicker === 200) {
-            $this->sendTime();
-            $this->sendTimeTicker = 0;
+      if (++$this->sendTimeTicker === 200) {
+          $this->sendTime();
+          $this->sendTimeTicker = 0;
+      }
+
+      $this->weather->calcWeather($currentTick);
+
+      $this->unloadChunks();
+      if(++$this->providerGarbageCollectionTicker >= 6000){
+          $this->provider->doGarbageCollection();
+          $this->providerGarbageCollectionTicker = 0;
+      }
+
+      //Do block updates
+      $this->timings->doTickPending->startTiming();
+
+      //Delayed updates
+      while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
+        $vec = $this->scheduledBlockUpdateQueue->extract()["data"];
+        unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
+        if(!$this->isInLoadedTerrain($vec)){
+          continue;
         }
-
-        $this->weather->calcWeather($currentTick);
-
-        $this->unloadChunks();
-        if(++$this->providerGarbageCollectionTicker >= 6000){
-            $this->provider->doGarbageCollection();
-            $this->providerGarbageCollectionTicker = 0;
-        }
-
-        //Do block updates
-        $this->timings->doTickPending->startTiming();
-
-        //Delayed updates
-        while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
-          $vec = $this->scheduledBlockUpdateQueue->extract()["data"];
-          unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
-          if(!$this->isInLoadedTerrain($vec)){
-            continue;
-          }
-          $block = $this->getBlock($vec);
-          $block->onUpdate(self::BLOCK_UPDATE_SCHEDULED);
-        }
+        $block = $this->getBlock($vec);
+        $block->onUpdate(self::BLOCK_UPDATE_SCHEDULED);
+      }
 
         //Normal updates
-        while($this->neighbourBlockUpdateQueue->count() > 0){
-            $index = $this->neighbourBlockUpdateQueue->dequeue();
-            Level::getBlockXYZ($index, $x, $y, $z);
+      while($this->neighbourBlockUpdateQueue->count() > 0){
+          $index = $this->neighbourBlockUpdateQueue->dequeue();
+          Level::getBlockXYZ($index, $x, $y, $z);
 
-            $block = $this->getBlockAt($x, $y, $z);
-            $block->clearCaches(); //for blocks like fences, force recalculation of connected AABBs
+          $block = $this->getBlockAt($x, $y, $z);
+          $block->clearCaches(); //for blocks like fences, force recalculation of connected AABBs
 
-            $this->server->getPluginManager()->callEvent($ev = new BlockUpdateEvent($block));
-            if(!$ev->isCancelled()){
-                $block->onUpdate(self::BLOCK_UPDATE_NORMAL);
-            }
+          $this->server->getPluginManager()->callEvent($ev = new BlockUpdateEvent($block));
+          if(!$ev->isCancelled()){
+              $block->onUpdate(self::BLOCK_UPDATE_NORMAL);
+          }
+      }
+
+      $this->timings->doTickPending->stopTiming();
+
+      $this->timings->entityTick->startTiming();
+      //Update entities that need update
+      Timings::$tickEntityTimer->startTiming();
+      foreach ($this->updateEntities as $id => $entity) {
+          if ($entity->closed or !$entity->onUpdate($currentTick)) {
+              unset($this->updateEntities[$id]);
+          }
+      }
+      Timings::$tickEntityTimer->stopTiming();
+      $this->timings->entityTick->stopTiming();
+
+      $this->timings->tileEntityTick->startTiming();
+      Timings::$tickTileEntityTimer->startTiming();
+      //Update tiles that need update
+      foreach($this->updateTiles as $id => $tile){
+        if(!$tile->onUpdate()){
+  				unset($this->updateTiles[$id]);
         }
+      }
+      Timings::$tickTileEntityTimer->stopTiming();
+      $this->timings->tileEntityTick->stopTiming();
 
-        $this->timings->doTickPending->stopTiming();
+      $this->timings->doTickTiles->startTiming();
+      $this->tickChunks();
+      $this->timings->doTickTiles->stopTiming();
 
-        $this->timings->entityTick->startTiming();
-        //Update entities that need update
-        Timings::$tickEntityTimer->startTiming();
-        foreach ($this->updateEntities as $id => $entity) {
-            if ($entity->closed or !$entity->onUpdate($currentTick)) {
-                unset($this->updateEntities[$id]);
-            }
-        }
-        Timings::$tickEntityTimer->stopTiming();
-        $this->timings->entityTick->stopTiming();
+      $this->executeQueuedLightUpdates();
 
-        $this->timings->tileEntityTick->startTiming();
-        Timings::$tickTileEntityTimer->startTiming();
-        //Update tiles that need update
-        foreach($this->updateTiles as $id => $tile){
-			if(!$tile->onUpdate()){
-				unset($this->updateTiles[$id]);
-            }
-        }
-        Timings::$tickTileEntityTimer->stopTiming();
-        $this->timings->tileEntityTick->stopTiming();
+      if (count($this->changedBlocks) > 0) {
+          if (count($this->players) > 0) {
+              foreach ($this->changedBlocks as $index => $blocks) {
+                  if(count($blocks) === 0){ //blocks can be set normally and then later re-set with direct send
+                      continue;
+                  }
+                  unset($this->chunkCache[$index]);
+                  Level::getXZ($index, $chunkX, $chunkZ);
+                  if (count($blocks) > 512) {
+                      $chunk = $this->getChunk($chunkX, $chunkZ);
+                      foreach ($this->getChunkPlayers($chunkX, $chunkZ) as $p) {
+                          $p->onChunkChanged($chunk);
+                      }
+                  }else{
+                      $this->sendBlocks($this->getChunkPlayers($chunkX, $chunkZ), $blocks, UpdateBlockPacket::FLAG_ALL);
+                  }
+              }
+          }else{
+              $this->chunkCache = [];
+          }
 
-        $this->timings->doTickTiles->startTiming();
-        $this->tickChunks();
-        $this->timings->doTickTiles->stopTiming();
+          $this->changedBlocks = [];
 
-        $this->executeQueuedLightUpdates();
+      }
 
-        if (count($this->changedBlocks) > 0) {
-            if (count($this->players) > 0) {
-                foreach ($this->changedBlocks as $index => $blocks) {
-                    if(count($blocks) === 0){ //blocks can be set normally and then later re-set with direct send
-                        continue;
-                    }
-                    unset($this->chunkCache[$index]);
-                    Level::getXZ($index, $chunkX, $chunkZ);
-                    if (count($blocks) > 512) {
-                        $chunk = $this->getChunk($chunkX, $chunkZ);
-                        foreach ($this->getChunkPlayers($chunkX, $chunkZ) as $p) {
-                            $p->onChunkChanged($chunk);
-                        }
-                    }else{
-                        $this->sendBlocks($this->getChunkPlayers($chunkX, $chunkZ), $blocks, UpdateBlockPacket::FLAG_ALL);
-                    }
-                }
-            }else{
-                $this->chunkCache = [];
-            }
+      $this->processChunkRequest();
 
-            $this->changedBlocks = [];
+      if ($this->sleepTicks > 0 and --$this->sleepTicks <= 0) {
+          $this->checkSleep();
+      }
 
-        }
+      if(count($this->globalPackets) > 0){
+          if(count($this->players) > 0){
+              $this->server->batchPackets($this->players, $this->globalPackets);
+          }
+          $this->globalPackets = [];
+      }
 
-        $this->processChunkRequest();
+      foreach ($this->chunkPackets as $index => $entries) {
+          Level::getXZ($index, $chunkX, $chunkZ);
+          $chunkPlayers = $this->getChunkPlayers($chunkX, $chunkZ);
+          if (count($chunkPlayers) > 0) {
+              $this->server->batchPackets($chunkPlayers, $entries, false, false);
+          }
+      }
 
-        if ($this->sleepTicks > 0 and --$this->sleepTicks <= 0) {
-            $this->checkSleep();
-        }
+      $this->chunkPackets = [];
 
-        if(count($this->globalPackets) > 0){
-            if(count($this->players) > 0){
-                $this->server->batchPackets($this->players, $this->globalPackets);
-            }
-            $this->globalPackets = [];
-        }
-
-        foreach ($this->chunkPackets as $index => $entries) {
-            Level::getXZ($index, $chunkX, $chunkZ);
-            $chunkPlayers = $this->getChunkPlayers($chunkX, $chunkZ);
-            if (count($chunkPlayers) > 0) {
-                $this->server->batchPackets($chunkPlayers, $entries, false, false);
-            }
-        }
-
-        $this->chunkPackets = [];
+      $this->spawnMobs();
     }
 
     public function checkSleep() {
@@ -3409,9 +3282,7 @@ class Level implements ChunkManager, Metadatable{
                     $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
                 }
             }
-            $task = new PopulationTask($this, $chunk);
-            $this->server->getScheduler()->scheduleAsyncTask($task);
-
+            $this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
             Timings::$populationTimer->stopTiming();
             return false;
         }

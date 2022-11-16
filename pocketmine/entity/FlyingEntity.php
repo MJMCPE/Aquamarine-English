@@ -160,7 +160,7 @@ abstract class FlyingEntity extends Living{
 					$bb = $block2->getBoundingBox();
 					if(
 						$this->motionY > -$this->gravity * 4
-						&& ($block2->canPassThrough() || ($bb == null || $bb->maxY - $this->y <= 1))
+						&& ($block2->canPassThrough() || ($bb === null || $bb->maxY - $this->y <= 1))
 					){
 						$isJump = true;
 						if($this->motionY >= 0.3){
