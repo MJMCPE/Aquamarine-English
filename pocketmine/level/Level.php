@@ -205,10 +205,10 @@ class Level implements ChunkManager, Metadatable{
     private Weather $weather;
     private ReversePriorityQueue $scheduledBlockUpdateQueue;
     private Server $server;
-    private LevelProvider $provider;
-    private BlockMetadataStore $blockMetadata;
-    private Position $temporalPosition;
-    private Vector3 $temporalVector;
+    private ?LevelProvider $provider;
+    private ?BlockMetadataStore $blockMetadata;
+    private ?Position $temporalPosition;
+    private ?Vector3 $temporalVector;
     private \SplQueue $neighbourBlockUpdateQueue;
     private ?BlockLightUpdate $blockLightUpdate = null;
     private ?SkyLightUpdate $skyLightUpdate = null;
@@ -445,6 +445,7 @@ class Level implements ChunkManager, Metadatable{
         $this->blockMetadata = null;
         $this->blockCache = [];
         $this->temporalPosition = null;
+        $this->temporalVector = null;
 
         $this->closed = true;
     }
