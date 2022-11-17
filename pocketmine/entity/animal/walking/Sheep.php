@@ -35,8 +35,8 @@ class Sheep extends WalkingAnimal implements Colorable{
 
 	const DATA_COLOR_INFO = 16;
 
-	public $width = 1.45;
-	public $height = 1.12;
+	public float $width = 1.45;
+	public float $height = 1.12;
 	public $shearedTicks = 0;
 
 	public function getName() : string{

@@ -39,6 +39,7 @@ use pocketmine\event\entity\EntityRegainHealthEvent;
 use pocketmine\event\entity\EntitySpawnEvent;
 use pocketmine\event\entity\EntityTeleportEvent;
 use pocketmine\event\Timings;
+use pocketmine\event\TimingsHandler;
 use pocketmine\item\Elytra;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
@@ -273,153 +274,87 @@ abstract class Entity extends Location implements Metadatable {
 	const NORTH = 2;
 	const EAST = 3;
 
-	public static $entityCount = 1;
-	protected $cooldown = 0;
+	public static int $entityCount = 1;
+	private static array $knownEntities = [];
+	private static array $shortNames = [];
 
-	/** @var Entity[] */
-	private static $knownEntities = [];
-	private static $shortNames = [];
+	public bool $isCollided = false;
+	public bool $closed = false;
+	public bool $isCollidedHorizontally = false;
+	public bool $isCollidedVertically = false;
+	public bool $keepMovement = false;
+	public bool $canCollide = true;
+	public bool $onGround;
+	public bool $inBlock = false;
+	public int $noDamageTicks;
+	public int $attackingTick = 0;
+	public int $ticksLived = 0;
+	public int $deadTicks = 0;
+	public int $lastUpdate;
+	public int $fireTicks = 0;
+	public float $lastX = 0;
+	public float $lastY = 0;
+	public float $lastZ = 0;
+	public float $motionX = 0;
+	public float $motionY = 0;
+	public float $motionZ = 0;
+	public float $lastMotionX = 0;
+	public float $lastMotionY = 0;
+	public float $lastMotionZ = 0;
+	public float $lastYaw = 0;
+	public float $lastPitch = 0;
+	public float $height = 0;
+	public float $width = 0;
+	public float $length = 0;
+	public float $fallDistance = 0.0;
+	public ?float $eyeHeight = null;
+	public array $dropExp = [0, 0];
+	public Vector3 $temporalVector;
+	public AxisAlignedBB $boundingBox;
+	public ?CompoundTag $namedtag;
+	public ?Chunk $chunk = null;
 
-	/**
-	 * @var Player[]
-	 */
-	protected $hasSpawned = [];
+	private bool $closeInFlight = false;
+	private bool $moving = false;
+	private bool $invulnerable;
+	private bool $savedWithChunk = true;
+	private int $maxHealth = 20;
+	private float $health = 20.0;
+	private ?array $blocksAround = null;
 
-	/** @var Effect[] */
-	protected $effects = [];
-
-	protected $id;
-
-	protected $dataFlags = 0;
-
-	protected $dataProperties = [
+	protected bool $forceMovementUpdate = false;
+	protected bool $isStatic = false;
+	protected bool $justCreated = true;
+	protected bool $constructed = false;
+	protected bool $isPlayer = false;
+	protected int $cooldown = 0;
+	protected int $maxDeadTicks = 20;
+	protected int $age = 0;
+	protected int $id;
+	protected int $dataFlags = 0;
+	protected int $ySize = 0;
+	protected ?int $linkedType = null; /** 0  - no linked. 1 - linked other. 2 - was linked */
+	protected float $baseOffset = 0.0;
+	protected float $stepHeight = 0;
+	protected float $gravity;
+	protected float $drag;
+	protected array $hasSpawned = [];
+	protected array $effects = [];
+	protected array $dataProperties = [
 		self::DATA_FLAGS => [self::DATA_TYPE_LONG, 0],
 		self::DATA_AIR => [self::DATA_TYPE_SHORT, 400],
 		self::DATA_MAX_AIR => [self::DATA_TYPE_SHORT, 400],
 		self::DATA_NAMETAG => [self::DATA_TYPE_STRING, ""],
 		self::DATA_LEAD_HOLDER_EID => [self::DATA_TYPE_LONG, -1],
 		self::DATA_SCALE => [self::DATA_TYPE_FLOAT, 1],
-//		self::DATA_BOUNDING_BOX_WIDTH => [self::DATA_TYPE_FLOAT, 0.6],
-//		self::DATA_BOUNDING_BOX_HEIGHT => [self::DATA_TYPE_FLOAT, 1.8],
+		//self::DATA_BOUNDING_BOX_WIDTH => [self::DATA_TYPE_FLOAT, 0.6],
+		//self::DATA_BOUNDING_BOX_HEIGHT => [self::DATA_TYPE_FLOAT, 1.8],
 	];
-
-	public $passenger = null;
-	public $vehicle = null;
-
-	/** @var Chunk|null */
-	public $chunk;
-
-	protected $lastDamageCause = null;
-
-	/** @var Block[]|null */
-	private $blocksAround = null;
-
-	/** @var float */
-	public $lastX;
-	/** @var float */
-	public $lastY;
-	/** @var float */
-	public $lastZ;
-
-	public $motionX;
-	public $motionY;
-	public $motionZ;
-	/** @var Vector3 */
-	public $temporalVector;
-	public $lastMotionX;
-	public $lastMotionY;
-	public $lastMotionZ;
-
-	/** @var bool */
-	protected $forceMovementUpdate = false;
-
-	public $lastYaw;
-	public $lastPitch;
-
-	/** @var AxisAlignedBB */
-	public $boundingBox;
-	public $onGround;
-	public $inBlock = false;
-	public $positionChanged;
-	public $motionChanged;
-	/** @var int */
-	public $deadTicks = 0;
-	/** @var int */
-	protected $maxDeadTicks = 20;
-	/** @var int */
-	protected $age = 0;
-
-	public $height;
-
-	public $eyeHeight = null;
-
-	public $width;
-	public $length;
-	public $attackingTick = 0;
-
-	/** @var float */
-	protected $baseOffset = 0.0;
-
-	/** @var bool */
-	private $savedWithChunk = true;
-
-	/** @var float */
-	private $health = 20.0;
-	private $maxHealth = 20;
-
-	protected $ySize = 0;
-	protected float $stepHeight = 0;
-	public $keepMovement = false;
-
-	public $fallDistance = 0.0;
-	public $ticksLived = 0;
-	public $lastUpdate;
-	public $fireTicks = 0;
-	public $namedtag;
-	public $canCollide = true;
-
-	protected $isStatic = false;
-
-	public $isCollided = false;
-	public $isCollidedHorizontally = false;
-	public $isCollidedVertically = false;
-
-	public $noDamageTicks;
-	protected $justCreated = true;
-	private $invulnerable;
-
-	/** @var AttributeMap */
-	protected $attributeMap;
-
-	protected $gravity;
-	protected $drag;
-
-	/** @var Server */
-	protected $server;
-
-	public $closed = false;
-
-	/** @var \pocketmine\event\TimingsHandler */
-	protected $timings;
-	protected $isPlayer = false;
-
-	/** @var Entity */
-	protected $linkedEntity = null;
-	/** 0 no linked 1 linked other 2 be linked */
-	protected $linkedType = null;
-
-
-	protected $riding = null;
-
-	public $dropExp = [0, 0];
-
-	public $isMorph = false;
-
-	/** @var bool */
-	protected $constructed = false;
-
-	/** @var bool */
-	private $closeInFlight = false;
+	protected Server $server;
+	protected TimingsHandler $timings;
+	protected AttributeMap $attributeMap;
+	protected ?Entity $linkedEntity = null;
+	protected ?EntityDamageEvent $lastDamageCause = null;
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		$this->constructed = true;
@@ -576,6 +511,14 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function getScale(){
 		return $this->getDataProperty(self::DATA_SCALE, self::DATA_TYPE_FLOAT);
+	}
+
+	public function setMoving(bool $value = true): void{
+		$this->moving = $value;
+	}
+
+	public function isMoving(): bool{
+		return $this->moving;
 	}
 
 	/**
@@ -995,15 +938,15 @@ abstract class Entity extends Location implements Metadatable {
 		$x = floor($this->x);
 		$z = floor($this->z);
 		$blockId = $this->getLevel()->getBlockIdAt($x, floor($this->y),$z);
-		if ($blockId == Block::WATER || $blockId == Block::STILL_WATER) {
+		if ($blockId === Block::WATER || $blockId === Block::STILL_WATER) {
 			return true;
 		}
 		$topBlockId = $this->getLevel()->getBlockIdAt($x, floor($this->y + $this->eyeHeight),$z);
-		if ($topBlockId == Block::WATER || $topBlockId == Block::STILL_WATER) {
+		if ($topBlockId === Block::WATER || $topBlockId === Block::STILL_WATER) {
 			return true;
 		}
 		$bottomBlockId = $this->getLevel()->getBlockIdAt($x, floor($this->y - 1),$z);
-		if ($bottomBlockId == Block::WATER || $bottomBlockId == Block::STILL_WATER) {
+		if ($bottomBlockId === Block::WATER || $bottomBlockId === Block::STILL_WATER) {
 			return true;
 		}
 		return false;
@@ -1056,7 +999,7 @@ abstract class Entity extends Location implements Metadatable {
 		$this->namedtag->OnGround = new ByteTag("OnGround", $this->onGround ? 1 : 0);
 		$this->namedtag->Invulnerable = new ByteTag("Invulnerable", $this->invulnerable ? 1 : 0);
 		$this->namedtag->Scale = new FloatTag("Scale", $this->getScale());
-		$this->namedtag->Mooving = new ByteTag("Mooving", $this->mooving ? 1 : 0);
+		$this->namedtag->Mooving = new ByteTag("Mooving", $this->isMoving() ? 1 : 0);
 
 		if(count($this->effects) > 0){
 			$effects = [];
@@ -1095,7 +1038,7 @@ abstract class Entity extends Location implements Metadatable {
 		}
 
 		if(isset($this->namedtag->Mooving)){
-			$this->mooving = ((int) $this->namedtag["Mooving"]) > 0 ? true : false;
+			$this->setMoving(((int) $this->namedtag["Mooving"]) > 0 ? true : false);
 		}
 
 		$this->addAttributes();
@@ -1312,7 +1255,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @param float $amount
 	 */
 	public function setHealth(float $amount){
-		if($amount == $this->health){
+		if($amount === $this->health){
 			return;
 		}
 
@@ -2028,7 +1971,7 @@ abstract class Entity extends Location implements Metadatable {
 	public function fastMove($dx, $dy, $dz){
 		$this->blocksAround = null;
 
-		if($dx == 0 and $dz == 0 and $dy == 0){
+		if($dx === 0 and $dz === 0 and $dy === 0){
 			return true;
 		}
 
@@ -2572,7 +2515,7 @@ abstract class Entity extends Location implements Metadatable {
 		}
 		switch($type){
 			case 0:
-				if($this->linkedType == 0){
+				if($this->linkedType === 0){
 					return true;
 				}
 				$this->linkedType = 0;

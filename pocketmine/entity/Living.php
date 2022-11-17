@@ -35,13 +35,13 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 
 abstract class Living extends Entity implements Damageable {
 
-	protected $gravity = 0.08;
-	protected $drag = 0.02;
+	protected float $gravity = 0.08;
+	protected float $drag = 0.02;
 
 	protected $attackTime = 0;
 
 	/** @var int */
-	protected $maxDeadTicks = 10;
+	protected int $maxDeadTicks = 10;
 
 	protected $invisible = false;
 

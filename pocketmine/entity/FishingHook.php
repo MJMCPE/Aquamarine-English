@@ -33,12 +33,12 @@ use pocketmine\Player;
 class FishingHook extends Projectile {
     const NETWORK_ID = 77;
 
-    public $width = 0.2;
-    public $length = 0.2;
-    public $height = 0.2;
+    public float $width = 0.2;
+    public float $length = 0.2;
+    public float $height = 0.2;
 
-    protected $gravity = 0.07;
-    protected $drag = 0.05;
+    protected float $gravity = 0.07;
+    protected float $drag = 0.05;
 
     public $data = 0;
     public $attractTimer = 100;

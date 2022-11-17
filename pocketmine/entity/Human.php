@@ -90,10 +90,10 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	/** @var string */
 	protected $rawUUID;
 
-	public $width = 0.6;
-	public $length = 0.6;
-	public $height = 1.8;
-	public $eyeHeight = 1.62;
+	public float $width = 0.6;
+	public float $length = 0.6;
+	public float $height = 1.8;
+	public ?float $eyeHeight = 1.62;
 
 	protected $skinId;
 	protected $skin;
@@ -108,7 +108,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	/** @var int */
 	protected $xpCooldown = 0;
 
-	protected $baseOffset = 1.62;
+	protected float $baseOffset = 1.62;
 
 	/**
 	 * @return mixed

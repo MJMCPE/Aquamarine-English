@@ -25,12 +25,12 @@ use pocketmine\Player;
 class ThrownExpBottle extends Projectile {
 	const NETWORK_ID = 68;
 
-	public $width = 0.25;
-	public $length = 0.25;
-	public $height = 0.25;
+	public float $width = 0.25;
+	public float $length = 0.25;
+	public float $height = 0.25;
 
-	protected $gravity = 0.1;
-	protected $drag = 0.15;
+	protected float $gravity = 0.1;
+	protected float $drag = 0.15;
 
 	private $hasSplashed = false;
 

@@ -40,15 +40,15 @@ class Item extends Entity {
 	/** @var ItemItem */
 	protected $item;
 
-	public $width = 0.25;
-	public $length = 0.25;
-	public $height = 0.25;
-	protected $baseOffset = 0.125;
+	public float $width = 0.25;
+	public float $length = 0.25;
+	public float $height = 0.25;
+	protected float $baseOffset = 0.125;
 
-	protected $gravity = 0.04;
-	protected $drag = 0.02;
+	protected float $gravity = 0.04;
+	protected float $drag = 0.02;
 
-	public $canCollide = false;
+	public bool $canCollide = false;
 
 	protected function initEntity(){
 		parent::initEntity();

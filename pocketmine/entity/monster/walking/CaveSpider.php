@@ -29,8 +29,8 @@ class CaveSpider extends WalkingMonster{
 
 	const NETWORK_ID = 40;
 
-	public $width = 0.9;
-	public $height = 0.8;
+	public float $width = 0.9;
+	public float $height = 0.8;
 	public $agrDistance = 15;
 
 	public function getSpeed(){

@@ -41,8 +41,8 @@ class SnowGolem extends WalkingMonster{
 
 	const NETWORK_ID = 21;
 
-	public $width = 0.6;
-	public $height = 1.8;
+	public float $width = 0.6;
+	public float $height = 1.8;
 	public $agrDistance = 20;
 
 	public function getSpeed(){

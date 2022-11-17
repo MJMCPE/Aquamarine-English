@@ -23,9 +23,9 @@ class Bat extends FlyingAnimal{
 
     const NETWORK_ID = 19;
 
-    public $width = 0.469;
-    public $length = 0.484;
-    public $height = 0.5;
+    public float $width = 0.469;
+    public float $length = 0.484;
+    public float $height = 0.5;
 
     public function getSpeed(){
         return 1.0;

@@ -28,9 +28,9 @@ use pocketmine\event\entity\EntityDamageEvent;
 class Evoker extends WalkingMonster {
 	const NETWORK_ID = 104;
 
-	public $width = 0.6;
-	public $length = 0.6;
-	public $height = 2;
+	public float $width = 0.6;
+	public float $length = 0.6;
+	public float $height = 2;
 	public $agrDistance = 20;
 
 	/**

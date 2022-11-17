@@ -21,7 +21,7 @@ use pocketmine\level\Level;
 use pocketmine\math\Vector3;
 
 abstract class Creature extends Living {
-	public $attackingTick = 0;
+	public int $attackingTick = 0;
 
 	/**
 	 * @param float             $damage

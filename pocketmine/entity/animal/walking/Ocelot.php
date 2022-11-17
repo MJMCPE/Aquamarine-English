@@ -25,8 +25,8 @@ class Ocelot extends WalkingAnimal{
 
 	const NETWORK_ID = 22;
 
-	public $width = 0.72;
-	public $height = 0.9;
+	public float $width = 0.72;
+	public float $height = 0.9;
 
 	public function getSpeed(){
 		return 1.4;

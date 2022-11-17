@@ -42,8 +42,8 @@ class Creeper extends WalkingMonster implements Explosive{
 	const DATA_SWELL_OLD = 20;
 	const DATA_SWELL_DIRECTION = 21;
 
-	public $width = 0.7;
-	public $height = 1.7;
+	public float $width = 0.7;
+	public float $height = 1.7;
 	protected $bombTime = 30;
 	public $startExplosion = false;
 	public $agrDistance = 15;

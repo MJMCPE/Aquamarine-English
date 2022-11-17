@@ -24,12 +24,12 @@ use pocketmine\Player;
 class XPOrb extends Entity {
 	const NETWORK_ID = 69;
 
-	public $width = 0.25;
-	public $length = 0.25;
-	public $height = 0.25;
+	public float $width = 0.25;
+	public float $length = 0.25;
+	public float $height = 0.25;
 
-	protected $gravity = 0.04;
-	protected $drag = 0;
+	protected float $gravity = 0.04;
+	protected float $drag = 0;
 
 	protected $experience = 0;
 

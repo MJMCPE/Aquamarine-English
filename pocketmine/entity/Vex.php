@@ -31,11 +31,11 @@ class Vex extends Monster {
 	const NETWORK_ID = 105;
 
 
-	public $width = 0.6;
-	public $length = 0.6;
-	public $height = 0;
+	public float $width = 0.6;
+	public float $length = 0.6;
+	public float $height = 0;
 
-	public $dropExp = [5, 5];
+	public array $dropExp = [5, 5];
 
 	/**
 	 * @return string

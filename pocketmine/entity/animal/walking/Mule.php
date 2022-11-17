@@ -27,8 +27,8 @@ class Mule extends WalkingAnimal implements Rideable{
 
   const NETWORK_ID = 25;
 
-  public $width = 0.75;
-  public $height = 1.562;
+  public float $width = 0.75;
+  public float $height = 1.562;
 
   public function getName() : string{
     return "Mule";

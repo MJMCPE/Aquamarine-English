@@ -33,8 +33,8 @@ class Husk extends WalkingMonster implements Ageable{
 
   const NETWORK_ID = 47;
 
-  public $width = 0.72;
-  public $height = 1.8;
+  public float $width = 0.72;
+  public float $height = 1.8;
   public $canBeBaby = true;
   protected $agrDistance = 40;
 

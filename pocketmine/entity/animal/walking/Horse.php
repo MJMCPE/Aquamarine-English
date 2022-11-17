@@ -51,10 +51,10 @@ class Horse extends WalkingAnimal implements Rideable, InventoryHolder{
 	];
 
 	/** @var float */
-	public $width = 1.4;
+	public float $width = 1.4;
 
 	/** @var float */
-	public $height = 1.6;
+	public float $height = 1.6;
 
 	private $jumpStrength = 0.7;
 	private $movementSpeed = 0.225;

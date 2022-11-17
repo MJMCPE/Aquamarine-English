@@ -27,11 +27,11 @@ use pocketmine\Player;
 class CaveSpider extends Monster {
 	const NETWORK_ID = 40;
 
-	public $width = 1;
-	public $length = 1;
-	public $height = 0.5;
+	public float $width = 1;
+	public float $length = 1;
+	public float $height = 0.5;
 
-	public $dropExp = [5, 5];
+	public array $dropExp = [5, 5];
 
 	/**
 	 * @return string

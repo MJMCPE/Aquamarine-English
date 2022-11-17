@@ -41,8 +41,8 @@ class Stray extends WalkingMonster implements ProjectileSource{
 
   const NETWORK_ID = 46;
 
-  public $width = 0.65;
-  public $height = 1.8;
+  public float $width = 0.65;
+  public float $height = 1.8;
   public $agrDistance = 30;
 
   public function getName(){

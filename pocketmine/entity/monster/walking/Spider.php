@@ -33,8 +33,8 @@ class Spider extends WalkingMonster{
 
 	const NETWORK_ID = 35;
 
-	public $width = 1.3;
-	public $height = 1.12;
+	public float $width = 1.3;
+	public float $height = 1.12;
 	public $agrDistance = 15;
 
 	public function getSpeed(){

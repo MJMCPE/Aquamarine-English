@@ -32,8 +32,8 @@ class Ghast extends FlyingMonster implements ProjectileSource{
 
 	const NETWORK_ID = 41;
 
-	public $width = 4;
-	public $height = 4;
+	public float $width = 4;
+	public float $height = 4;
 
 	public function getSpeed(){
 		return 1.2;

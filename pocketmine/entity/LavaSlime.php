@@ -29,7 +29,7 @@ class LavaSlime extends Living {
 
 	const DATA_SLIME_SIZE = 16;
 
-	public $dropExp = [1, 4];
+	public array $dropExp = [1, 4];
 
 	/**
 	 * @return string

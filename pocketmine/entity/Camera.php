@@ -18,9 +18,9 @@ class Camera extends Creature
 {
     const NETWORK_ID = 62;
 
-    public $width = 1;
-    public $length = 2;
-    public $height = 2;
+    public float $width = 1;
+    public float $length = 2;
+    public float $height = 2;
 
     public function getName() : string
     {

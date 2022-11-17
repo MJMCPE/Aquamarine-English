@@ -28,8 +28,8 @@ class Wolf extends WalkingMonster{
 
 	const NETWORK_ID = 14;
 
-	public $width = 0.72;
-	public $height = 0.9;
+	public float $width = 0.72;
+	public float $height = 0.9;
 	public $agrDistance = 40;
 
 	public function getSpeed(){

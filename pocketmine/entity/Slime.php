@@ -31,11 +31,11 @@ class Slime extends Living {
 
 	const DATA_SLIME_SIZE = 16;
 
-	public $width = 0.3;
-	public $length = 0.9;
-	public $height = 5;
+	public float $width = 0.3;
+	public float $length = 0.9;
+	public float $height = 5;
 
-	public $dropExp = [1, 4];
+	public array $dropExp = [1, 4];
 
 	/**
 	 * @return string

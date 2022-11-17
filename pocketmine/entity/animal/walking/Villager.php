@@ -33,8 +33,8 @@ class Villager extends WalkingAnimal{
   const PROFESSION_BUTCHER = 4;
   const PROFESSION_GENERIC = 5;
 
-  public $width = 0.938;
-  public $height = 2;
+  public float $width = 0.938;
+  public float $height = 2;
 
   public function getName() : string{
     return "Villager";

@@ -29,10 +29,10 @@ class EnderCrystal extends Vehicle{
 
 	const NETWORK_ID = 71;
 
-  public $height = 1;
-  public $width = 1;
-  public $gravity = 0.5;
-  public $drag = 0.1;
+  public float $height = 1;
+  public float $width = 1;
+  public float $gravity = 0.5;
+  public float $drag = 0.1;
 	private $dropItem = true;
 	public $blown = false;
 

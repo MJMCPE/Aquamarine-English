@@ -33,8 +33,8 @@ use pocketmine\item\enchantment\Enchantment;
 class Witch extends WalkingMonster implements Ageable{
 	const NETWORK_ID = 45;
 
-	public $width = 0.6;
-	public $height = 1.9;
+	public float $width = 0.6;
+	public float $height = 1.9;
 	public $agrDistance = 20;
 	/**
 	 * @return string

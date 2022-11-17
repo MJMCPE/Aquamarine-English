@@ -26,8 +26,8 @@ use pocketmine\math\Vector3;
 
 abstract class FlyingAnimal extends Creature implements Ageable {
 
-	protected $gravity = 0;
-	protected $drag = 0.02;
+	protected float $gravity = 0;
+	protected float $drag = 0.02;
 
 	/** @var Vector3 */
 	public $flyDirection = null;

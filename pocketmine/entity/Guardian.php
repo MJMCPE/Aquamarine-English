@@ -32,11 +32,11 @@ use pocketmine\Player;
 class Guardian extends Animal {
 	const NETWORK_ID = 49;
 
-	public $width = 0.95;
-	public $length = 0.95;
-	public $height = 0;
+	public float $width = 0.95;
+	public float $length = 0.95;
+	public float $height = 0;
 
-	public $dropExp = [5, 5];
+	public array $dropExp = [5, 5];
 
 	/**
 	 * @return string

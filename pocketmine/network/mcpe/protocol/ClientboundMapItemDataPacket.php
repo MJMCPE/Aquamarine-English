@@ -37,8 +37,8 @@ class ClientboundMapItemDataPacket extends DataPacket {
 	public $eids = [];
 	public $scale;
 	public $decorations = [];
-	public $width;
-	public $height;
+	public float $width;
+	public float $height;
 	public $xOffset = 0;
 	public $yOffset = 0;
 	/** @var Color[][] */

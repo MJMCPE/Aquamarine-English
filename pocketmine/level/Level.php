@@ -339,9 +339,9 @@ class Level implements ChunkManager, Metadatable{
 
         $this->setDimension(self::DIMENSION_NORMAL);
 
-        if ($this->server->netherEnabled and $this->server->netherName == $this->folderName)
+        if ($this->server->netherEnabled and $this->server->netherName === $this->folderName)
             $this->setDimension(self::DIMENSION_NETHER);
-        elseif ($this->server->enderEnabled and $this->server->enderName == $this->folderName)
+        elseif ($this->server->enderEnabled and $this->server->enderName === $this->folderName)
             $this->setDimension(self::DIMENSION_END);
 
         if ($this->server->weatherEnabled and $this->getDimension() == self::DIMENSION_NORMAL) {
@@ -720,13 +720,13 @@ class Level implements ChunkManager, Metadatable{
             }
   					$pos = new Position($pos->x, $pos->y, $pos->z, $this);
 
-            if($this->getName() == $this->getServer()->enderName){
+            if($this->getName() === $this->getServer()->enderName){
               if($this->getServer()->spawnMobsEnder()){
                 $mobs[] = "Enderman";
               }
-            }elseif($this->getName() == $this->getServer()->netherName){
+            }elseif($this->getName() === $this->getServer()->netherName){
               if($this->getServer()->spawnMobsEnder()){
-                if(mt_rand(0, 20) == 1){
+                if(mt_rand(0, 20) === 1){
                   $mobs[] = "Enderman";
                 }
                 $mobs[] = "PigZombie";
@@ -763,25 +763,10 @@ class Level implements ChunkManager, Metadatable{
           if(count($mobs) > 0){
             if($this->getChunk($pos->x >> 4, $pos->z >> 4) === null) return;
             $id = array_rand($mobs);
-            $nbt = new CompoundTag("", [
-              "Pos" => new ListTag("Pos", [
-                new DoubleTag("", $pos->x),
-                new DoubleTag("", $pos->y),
-                new DoubleTag("", $pos->z)
-              ]),
-              "Motion" => new ListTag("Motion", [
-                new DoubleTag("", 0),
-                new DoubleTag("", 0),
-                new DoubleTag("", 0)
-              ]),
-              "Rotation" => new ListTag("Rotation", [
-                new FloatTag("", 0),
-                new FloatTag("", 0)
-              ]),
-            ]);
+            $nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
             $mob = Entity::createEntity($mobs[$id], $this, $nbt);
-            $mob->mooving = true;
             if($mob instanceof Entity){
+              $mob->setMoving();
               $mob->spawnToAll();
             }
           }

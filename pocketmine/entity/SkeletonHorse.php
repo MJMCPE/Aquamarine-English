@@ -30,11 +30,11 @@ use pocketmine\Player;
 class SkeletonHorse extends Animal {
 	const NETWORK_ID = 26;
 
-	public $width = 0.3;
-	public $length = 0.9;
-	public $height = 0;
+	public float $width = 0.3;
+	public float $length = 0.9;
+	public float $height = 0;
 
-	public $dropExp = [5, 5];
+	public array $dropExp = [5, 5];
 
 	/**
 	 * @return string

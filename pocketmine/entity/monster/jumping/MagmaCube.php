@@ -12,9 +12,9 @@ class MagmaCube extends JumpingMonster{
 
     const NETWORK_ID = 42;
 
-    public $width = 1.2;
-    public $height = 1.2;
-    public $length = 1.2;
+    public float $width = 1.2;
+    public float $height = 1.2;
+    public float $length = 1.2;
 
     public function getName() : string{
         return "MagmaCube";

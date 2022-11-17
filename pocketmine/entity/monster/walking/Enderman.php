@@ -31,8 +31,8 @@ class Enderman extends WalkingMonster{
 
 	const NETWORK_ID = 38;
 
-	public $width = 0.72;
-	public $height = 3;
+	public float $width = 0.72;
+	public float $height = 3;
 	private $angry = 0;
 
 	public function getSpeed(){

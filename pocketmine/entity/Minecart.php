@@ -40,11 +40,11 @@ class Minecart extends Vehicle {
     const STATE_ON_RAIL = 1;
     const STATE_OFF_RAIL = 2;
 
-    public $height = 0.7;
-    public $width = 1;
+    public float $height = 0.7;
+    public float $width = 1;
 
-    public $drag = 0.1;
-    public $gravity = 0.5;
+    public float $drag = 0.1;
+    public float $gravity = 0.5;
 
     public $isMoving = false;
     public $moveSpeed = 0.4;

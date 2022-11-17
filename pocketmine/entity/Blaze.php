@@ -30,11 +30,11 @@ use pocketmine\Player;
 class Blaze extends Monster {
 	const NETWORK_ID = 43;
 
-	public $width = 0.3;
-	public $length = 0.9;
-	public $height = 1.8;
+	public float $width = 0.3;
+	public float $length = 0.9;
+	public float $height = 1.8;
 
-	public $dropExp = [10, 10];
+	public array $dropExp = [10, 10];
 
 	/**
 	 * @return string

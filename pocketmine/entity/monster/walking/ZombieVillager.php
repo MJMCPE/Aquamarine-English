@@ -31,8 +31,8 @@ class ZombieVillager extends WalkingMonster{
 
 	const NETWORK_ID = 44;
 
-	public $width = 0.72;
-	public $height = 1.8;
+	public float $width = 0.72;
+	public float $height = 1.8;
 	public $canBeBaby = true;
 	public $agrDistance = 40;
 

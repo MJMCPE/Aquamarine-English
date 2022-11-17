@@ -34,8 +34,8 @@ class Vindicator extends WalkingMonster implements Ageable{
 
 	const NETWORK_ID = 57;
 
-	public $width = 0.6;
-	public $height = 1.9;
+	public float $width = 0.6;
+	public float $height = 1.9;
 	public $agrDistance = 40;
 
 	public function getSpeed(){

@@ -29,12 +29,12 @@ use pocketmine\event\entity\ExplosionPrimeEvent;
 class BlueWitherSkull extends Projectile{
   const NETWORK_ID = 91;
 
-  public $width = 0.25;
-  public $length = 0.25;
-  public $height = 0.25;
+  public float $width = 0.25;
+  public float $length = 0.25;
+  public float $height = 0.25;
 
-  protected $gravity = 0;
-  protected $drag = 0;
+  protected float $gravity = 0;
+  protected float $drag = 0;
   private $near = null;
 
   public function getName() : string{

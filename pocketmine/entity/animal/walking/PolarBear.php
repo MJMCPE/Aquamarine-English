@@ -29,8 +29,8 @@ class PolarBear extends WalkingAnimal implements Rideable{
 
   const NETWORK_ID = 28;
 
-  public $width = 1.4;
-  public $height = 1.4;
+  public float $width = 1.4;
+  public float $height = 1.4;
 
   public function getName() : string{
     return "PolarBear";

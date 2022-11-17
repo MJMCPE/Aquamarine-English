@@ -48,7 +48,7 @@ abstract class WalkingEntity extends BaseEntity{
   protected $speed = 0.0515;
 	protected $collider = null;
   protected $move;
-	protected $gravity = 0.08;
+	protected float $gravity = 0.08;
   protected $inWaterTicks;
   protected $moveState = 0;
   protected $moveTick = 0;
@@ -79,7 +79,7 @@ abstract class WalkingEntity extends BaseEntity{
 		  }
 
 			Timings::$entityProccessMove->startTiming();
-			if($this->getLevel()->getServer()->isMobsEnabled() and $this->mooving and $this->moveTick > 0){
+			if($this->getLevel()->getServer()->isMobsEnabled() and $this->isMoving() and $this->moveTick > 0){
 				$this->processMove();
 				$this->moveTick = 0;
 			}elseif($this->moveTick <= 0){

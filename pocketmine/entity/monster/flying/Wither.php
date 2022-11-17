@@ -41,18 +41,18 @@ use pocketmine\level\Particle;
 class Wither extends FlyingMonster {
 	const NETWORK_ID = 52;
 
-	public $width = 1;
-	public $length = 6;
-	public $height = 4;
+	public float $width = 1;
+	public float $length = 6;
+	public float $height = 4;
 
-	public $dropExp = [25, 50];
+	public array $dropExp = [25, 50];
 	private $boomTicks = 0;
 	private $step = 0.2;
 	private $motionVector = null;
 	private $farest = null;
 	private $attackTicks = 0;
 	private $hadExplode = false;
-	protected $age = 0;
+	protected int $age = 0;
 	protected $deadTick = 0;
 	protected $dead = false;
 	protected $shake = 0;

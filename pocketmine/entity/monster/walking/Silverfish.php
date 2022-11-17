@@ -26,8 +26,8 @@ class Silverfish extends WalkingMonster{
 
 	const NETWORK_ID = 39;
 
-	public $width = 0.4;
-	public $height = 0.2;
+	public float $width = 0.4;
+	public float $height = 0.2;
 	public $agrDistance = 20;
 
 	public function getSpeed(){

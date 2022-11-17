@@ -31,8 +31,8 @@ class IronGolem extends WalkingMonster{
 
 	const NETWORK_ID = 20;
 
-	public $width = 1.9;
-	public $height = 2.1;
+	public float $width = 1.9;
+	public float $height = 2.1;
 	public $agrDistance = 40;
 
 	public function initEntity(){

@@ -24,12 +24,12 @@ class BlazeFireball extends Projectile
 {
     const NETWORK_ID = 94;
 
-    public $width = 0.3125;
-    public $height = 0.3125;
+    public float $width = 0.3125;
+    public float $height = 0.3125;
     
     protected $damage = 4;
-    protected $drag = 0.01;
-    protected $gravity = 0.05;
+    protected float $drag = 0.01;
+    protected float $gravity = 0.05;
     protected $isCritical;
     protected $canExplode = false;
 

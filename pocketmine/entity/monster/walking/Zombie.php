@@ -32,8 +32,8 @@ class Zombie extends WalkingMonster implements Ageable{
 
 	const NETWORK_ID = 32;
 
-	public $width = 0.72;
-	public $height = 1.8;
+	public float $width = 0.72;
+	public float $height = 1.8;
 	public $canBeBaby = true;
 	public $agrDistance = 40;
 

@@ -34,13 +34,13 @@ use pocketmine\level\Level;
 class FireBall extends Projectile{
 	const NETWORK_ID = 85;
 
-	public $width = 0.5;
-	public $height = 0.5;
+	public float $width = 0.5;
+	public float $height = 0.5;
 
 	protected $damage = 4;
 
-	protected $drag = 0.01;
-	protected $gravity = 0.05;
+	protected float $drag = 0.01;
+	protected float $gravity = 0.05;
 
 	protected $isCritical;
 	protected $canExplode = false;

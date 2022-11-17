@@ -30,8 +30,8 @@ class Chicken extends WalkingAnimal{
 
 	const NETWORK_ID = 10;
 
-	public $width = 0.4;
-	public $height = 0.75;
+	public float $width = 0.4;
+	public float $height = 0.75;
 	public $canBeBaby = true;
 
 	public function getName() : string{

@@ -23,9 +23,9 @@ class Blaze extends FlyingMonster implements ProjectileSource{
 
 	const NETWORK_ID = 43;
 
-	public $width = 0.72;
-	public $height = 1.8;
-	public $gravity = 0.04;
+	public float $width = 0.72;
+	public float $height = 1.8;
+	public float $gravity = 0.04;
 
 	public function initEntity(){
 		parent::initEntity();

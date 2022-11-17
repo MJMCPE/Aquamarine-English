@@ -30,8 +30,8 @@ class Cow extends WalkingAnimal{
 
 	const NETWORK_ID = 11;
 
-	public $width = 1.1;
-	public $height = 1.12;
+	public float $width = 1.1;
+	public float $height = 1.12;
 	public $canBeBaby = true;
 
 	public function getName() : string{

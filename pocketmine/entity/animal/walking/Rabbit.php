@@ -41,8 +41,8 @@ class Rabbit extends WalkingAnimal{
 	const TYPE_SALT_PEPPER = 5;
 	const TYPE_KILLER_BUNNY = 99;
 
-	public $width = 0.4;
-	public $height = 0.75;
+	public float $width = 0.4;
+	public float $height = 0.75;
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		if(!isset($nbt->RabbitType)){

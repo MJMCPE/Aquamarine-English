@@ -39,7 +39,7 @@ class EncapsulatedPacket{
 	/** @var bool */
 	public $hasSplit = false;
 	/** @var int */
-	public $length = 0;
+	public float $length = 0;
 	/** @var int|null */
 	public $messageIndex;
 	/** @var int|null */

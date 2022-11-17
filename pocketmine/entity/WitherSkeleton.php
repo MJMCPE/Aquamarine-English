@@ -38,8 +38,8 @@ use pocketmine\level\Level;
 class WitherSkeleton extends Monster {
 	const NETWORK_ID = 48;
 
-	public $width = 0.7;
-	public $height = 2.4;
+	public float $width = 0.7;
+	public float $height = 2.4;
 
 	/**
 	 * @return string

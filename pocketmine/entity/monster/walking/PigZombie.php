@@ -32,8 +32,8 @@ class PigZombie extends WalkingMonster{
 
 	const NETWORK_ID = 36;
 
-	public $width = 0.72;
-	public $height = 1.8;
+	public float $width = 0.72;
+	public float $height = 1.8;
 
 	public function initEntity(){
 		parent::initEntity();
