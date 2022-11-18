@@ -19,6 +19,8 @@ namespace pocketmine\entity;
 
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
+use pocketmine\item\Item as ItemItem;
+use pocketmine\block\Block;
 
 class MinecartChest extends Minecart {
 	const NETWORK_ID = 98;
@@ -35,6 +37,13 @@ class MinecartChest extends Minecart {
 	 */
 	public function getType(): int{
 		return self::TYPE_CHEST;
+	}
+
+	public function getDrops(){
+		return [
+			ItemItem::get(ItemItem::MINECART, 0, 1),
+			ItemItem::get(Block::CHEST, 0, 1),
+		];
 	}
 
 

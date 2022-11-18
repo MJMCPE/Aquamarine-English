@@ -116,7 +116,7 @@ class Pumpkin extends Solid {
 							new FloatTag("", 0)
 						]),
 					]));
-					$golem->mooving = true;
+					$golem->setMoving();
 					$golem->spawnToAll();
 				}
 			}
@@ -161,7 +161,7 @@ class Pumpkin extends Solid {
 							new FloatTag("", 0)
 						]),
 					]));
-					$golem->mooving = true;
+					$golem->setMoving();
 					$golem->spawnToAll();
 				}
 			}

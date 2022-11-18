@@ -141,16 +141,10 @@ abstract class WalkingEntity extends BaseEntity{
 			return;
 		}
 
-		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
-			if($entity instanceof Living or $entity instanceof Human){
-				$this->collisionKnockback($entity, 0.1);
-				$this->move($this->motionX, 0, $this->motionZ);
-				if(mt_rand(0, 20) == 1){
-					$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
-				}
-				return;
-			}
+		if($this->checkCollision()){
+			return;
 		}
+
 		if(!$this->isKnockBack()){
 			switch($this->getMoveState()){
 				case WalkingEntity::MOVE_STATE_LOOK_AT_PLAYER:
@@ -195,6 +189,21 @@ abstract class WalkingEntity extends BaseEntity{
 
 		$this->doGravity();
 		$this->move($this->motionX, $this->motionY, $this->motionZ);
+	}
+
+	public function checkCollision(): bool{
+		$collision = false;
+		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
+			if($entity instanceof Living or $entity instanceof Human){
+				$this->collisionKnockback($entity, 0.2);
+				$this->move($this->motionX, 0, $this->motionZ);
+				if(mt_rand(0, 20) == 1){
+					$this->setMoveState(WalkingEntity::MOVE_STATE_STILL);
+				}
+				$collision = true;
+			}
+		}
+		return $collision;
 	}
 
 	public function doGravity(){

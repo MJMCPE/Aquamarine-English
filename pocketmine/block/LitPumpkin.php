@@ -118,7 +118,7 @@ class LitPumpkin extends Solid implements SolidLight {
 							new FloatTag("", 0)
 						]),
 					]));
-					$golem->mooving = true;
+					$golem->setMoving();
 					$golem->spawnToAll();
 				}
 			}
@@ -163,7 +163,7 @@ class LitPumpkin extends Solid implements SolidLight {
 							new FloatTag("", 0)
 						]),
 					]));
-					$golem->mooving = true;
+					$golem->setMoving();
 					$golem->spawnToAll();
 				}
 			}

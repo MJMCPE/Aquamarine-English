@@ -40,8 +40,7 @@ abstract class Living extends Entity implements Damageable {
 
 	protected $attackTime = 0;
 
-	/** @var int */
-	protected int $maxDeadTicks = 10;
+	protected int $maxDeadTicks = 20;
 
 	protected $invisible = false;
 

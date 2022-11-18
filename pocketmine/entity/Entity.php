@@ -151,7 +151,7 @@ abstract class Entity extends Location implements Metadatable {
 	const DATA_AIR = 7; //short
 	const DATA_POTION_COLOR = 8; //int (ARGB!)
 	const DATA_POTION_AMBIENT = 9; //byte
-	/* 10 (byte) */
+	const DATA_JUMP_DURATION = 10; //byte (or long)
 	const DATA_HURT_TIME = 11; //int (minecart/boat)
 	const DATA_HURT_DIRECTION = 12; //int (minecart/boat)
 	const DATA_PADDLE_TIME_LEFT = 13; //float
@@ -286,7 +286,7 @@ abstract class Entity extends Location implements Metadatable {
 	public bool $canCollide = true;
 	public bool $onGround;
 	public bool $inBlock = false;
-	public int $noDamageTicks;
+	public int $noDamageTicks = 0;
 	public int $attackingTick = 0;
 	public int $ticksLived = 0;
 	public int $deadTicks = 0;
@@ -328,7 +328,7 @@ abstract class Entity extends Location implements Metadatable {
 	protected bool $constructed = false;
 	protected bool $isPlayer = false;
 	protected int $cooldown = 0;
-	protected int $maxDeadTicks = 20;
+	protected int $maxDeadTicks = 0;
 	protected int $age = 0;
 	protected int $id;
 	protected int $dataFlags = 0;

@@ -63,27 +63,6 @@ class MinecartTNT extends Minecart {
 		return self::TYPE_TNT;
 	}
 
-	/**
-	 * @param Player $player
-	 */
-	public function spawnTo(Player $player){
-		$pk = new AddEntityPacket();
-		$pk->eid = $this->getId();
-		$pk->type = MinecartTNT::NETWORK_ID;
-		$pk->x = $this->x;
-		$pk->y = $this->y;
-		$pk->z = $this->z;
-		$pk->speedX = $this->motionX;
-		$pk->speedY = $this->motionY;
-		$pk->speedZ = $this->motionZ;
-		$pk->yaw = $this->yaw;
-		$pk->pitch = $this->pitch;
-		$pk->metadata = $this->dataProperties;
-		$player->dataPacket($pk);
-
-		Entity::spawnTo($player);
-	}
-
 	public function setOwner(Player $owner){
 		$this->owner = $owner;
 	}
@@ -127,7 +106,7 @@ class MinecartTNT extends Minecart {
 	public function getDrops(){
 		return [
 			ItemItem::get(ItemItem::MINECART, 0, 1),
-			Block::get(Block::TNT, 0, 1),
+			ItemItem::get(Block::TNT, 0, 1),
 		];
 	}
 }

@@ -58,43 +58,17 @@ class Boat extends Vehicle {
 	}
 
 	/**
-	 * @param Player $player
-	 */
-	public function spawnTo(Player $player){
-		$pk = new AddEntityPacket();
-		$pk->eid = $this->getId();
-		$pk->type = Boat::NETWORK_ID;
-		$pk->x = $this->x;
-		$pk->y = $this->y;
-		$pk->z = $this->z;
-		$pk->speedX = 0;
-		$pk->speedY = 0;
-		$pk->speedZ = 0;
-		$pk->yaw = 0;
-		$pk->pitch = 0;
-		$pk->metadata = $this->dataProperties;
-		$player->dataPacket($pk);
-
-		parent::spawnTo($player);
-	}
-
-	/**
 	 * @param float             $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool|void
 	 */
 	public function attack($damage, EntityDamageEvent $source){
-		/*parent::attack($damage, $source);
+		parent::attack($damage, $source);
 
 		if(!$source->isCancelled()){
-			$pk = new EntityEventPacket();
-			$pk->eid = $this->id;
-			$pk->event = EntityEventPacket::HURT_ANIMATION;
-			foreach($this->getLevel()->getPlayers() as $player){
-				$player->dataPacket($pk);
-			}
-		}*/
+			$this->performHurtAnimation();
+		}
 	}
 
 	/**
@@ -103,35 +77,46 @@ class Boat extends Vehicle {
 	 * @return bool
 	 */
 	public function onUpdate($currentTick){
+		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}
-		$tickDiff = $currentTick - $this->lastUpdate;
-		if($tickDiff <= 0 and !$this->justCreated){
-			return true;
+
+		$this->doGravity();
+		$this->doKnockback();
+
+		return $hasUpdate;
+	}
+
+	public function doKnockback(){
+    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.10, 0.10, 0.10), $this) as $entity){
+			if($entity instanceof Living or $entity instanceof Human or $entity instanceof Vehicle){
+        $this->collisionKnockback($entity, 0.01);
+				$this->move($this->motionX, 0, $this->motionZ);
+			}
+		}
+  }
+
+  public function doGravity(){
+    $friction = 1 - $this->drag;
+		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
+			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
 		}
 
-		$this->lastUpdate = $currentTick;
+		$this->motionX *= $friction;
+		$this->motionZ *= $friction;
 
-		$this->timings->startTiming();
-
-		$hasUpdate = $this->entityBaseTick($tickDiff);
-
-		if(!$this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() === null or ($this->level->getBlock(new Vector3($this->x, $this->y - 0.2, $this->z)) instanceof Water)){
-			$this->motionY = 0.1;
-		}elseif($this->level->getBlock(new Vector3($this->x, $this->y - 0.3, $this->z)) instanceof Water or $this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() != null){
+    if($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() !== null){
 			$this->motionY = 0;
 		}else{
-			$this->motionY = -0.08;
+			$this->motionY -= 0.05;
 		}
 
-		$this->move($this->motionX, $this->motionY, $this->motionZ);
-		$this->updateMovement();
+    if($this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() !== null){
+			$this->motionY = 0.1;
+		}
 
-		$this->timings->stopTiming();
-
-
-		return $hasUpdate or !$this->onGround or abs($this->motionX) > 0.00001 or abs($this->motionY) > 0.00001 or abs($this->motionZ) > 0.00001;
+    $this->move($this->motionX, $this->motionY, $this->motionZ);
 	}
 
 
@@ -142,13 +127,5 @@ class Boat extends Vehicle {
 		return [
 			ItemItem::get(ItemItem::BOAT, (int) $this->namedtag["WoodID"], 1)
 		];
-	}
-
-	/**
-	 * @return string
-	 */
-	public function getSaveId(){
-		$class = new \ReflectionClass(static::class);
-		return $class->getShortName();
 	}
 }

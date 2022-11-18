@@ -47,8 +47,11 @@ class EntityEventPacket extends DataPacket {
 
 	const XP = 34;
 
+	const MINECART_TNT_PRIME_FUSE = 31;
+	const PRIME_CREEPER = 32;
+
 	const ARROW_SHAKE = 39;
-	
+
 	const EATING_ITEM = 57;
 
 	const CONSUME_TOTEM = 65;
