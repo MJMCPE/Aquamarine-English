@@ -50,6 +50,12 @@ class Boat extends Vehicle {
 		$this->setDataProperty(self::DATA_VARIANT, self::DATA_TYPE_INT, $this->getWoodID());
 	}
 
+	public function initEntity(){
+		$this->setMaxHealth(6);
+    $this->setHealth($this->getMaxHealth());
+		parent::initEntity();
+	}
+
 	/**
 	 * @return int
 	 */
@@ -109,7 +115,8 @@ class Boat extends Vehicle {
 		$this->motionX *= $friction;
 		$this->motionZ *= $friction;
 
-    if($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() !== null){
+		$block = $this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z));
+    if($block->getBoundingBox() !== null or $block instanceof Water){
 			$this->motionY = 0;
 		}else{
 			$this->motionY -= 0.05;
