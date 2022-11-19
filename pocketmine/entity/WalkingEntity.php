@@ -135,6 +135,10 @@ abstract class WalkingEntity extends BaseEntity{
 	}
 
 	public function processMove(){
+		if($this->linkedEntity !== null){
+			return;
+		}
+		
 		$this->tryFollowTarget();
 
 		if($this->isImmobile()){

@@ -186,40 +186,27 @@ class Horse extends WalkingAnimal implements Rideable, InventoryHolder{
 		}
 	}
 
-	public function mount(Entity $rider): void
-	{
-		if ($rider instanceof Player) {
+	public function mount(Entity $rider): void{
+		if($rider instanceof Player){
 			$this->syncAttributes($rider);
 		}
+    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
+    $rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
 
-		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
-		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
+    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
+    $this->broadcastPacketToViewers($pk);
+    $this->linkedEntity = $rider;
+    $rider->linkedEntity = $this;
+  }
 
-		$this->server->broadcastPacket(
-			$this->getLevel()->getPlayers(),
-			SetEntityLinkPacket::create(
-				$this->getId(),
-				$rider->getId(),
-				SetEntityLinkPacket::TYPE_RIDE,
-			),
-		);
-		$this->linkedEntity = $rider;
-	}
+  public function dismount(Entity $rider): void{
+    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
 
-	public function dismount(Entity $rider): void
-	{
-		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
-
-		$this->server->broadcastPacket(
-			$this->getLevel()->getPlayers(),
-			SetEntityLinkPacket::create(
-				$this->getId(),
-				$rider->getId(),
-				SetEntityLinkPacket::TYPE_REMOVE,
-			)
-		);
-		$this->linkedEntity = null;
-	}
+    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
+    $this->broadcastPacketToViewers($pk);
+    $this->linkedEntity = null;
+    $rider->linkedEntity = null;
+  }
 
 	public function getMovementSpeed(): float
 	{

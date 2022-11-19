@@ -2,7 +2,7 @@
 
 namespace pocketmine\player\handler;
 
-use pocketmine\entity\Horse;
+use pocketmine\entity\animal\walking\Horse;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\MoveEntityPacket;
 
