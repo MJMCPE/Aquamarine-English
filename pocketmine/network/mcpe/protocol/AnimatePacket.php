@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -37,7 +37,7 @@ class AnimatePacket extends DataPacket {
 
 	public $action;
 	public $eid;
-	public $float = 0.0; //TODO (Boat rowing time?)
+	public $rowingTime = 0.0; //TODO (Boat rowing time?)
 
 	/**
 	 *
@@ -45,8 +45,8 @@ class AnimatePacket extends DataPacket {
 	public function decode(){
 		$this->action = $this->getVarInt();
 		$this->eid = $this->getEntityId();
-		if($this->float & 0x80){
-			$this->float = $this->getLFloat();
+		if($this->action === self::ACTION_ROW_RIGHT or $this->action === self::ACTION_ROW_LEFT){
+			$this->rowingTime = $this->getLFloat();
 		}
 	}
 
@@ -57,8 +57,8 @@ class AnimatePacket extends DataPacket {
 		$this->reset();
 		$this->putVarInt($this->action);
 		$this->putEntityId($this->eid);
-		if($this->float & 0x80){
-			$this->putLFloat($this->float);
+		if($this->action === self::ACTION_ROW_RIGHT or $this->action === self::ACTION_ROW_LEFT){
+			$this->putLFloat($this->rowingTime);
 		}
 	}
 
