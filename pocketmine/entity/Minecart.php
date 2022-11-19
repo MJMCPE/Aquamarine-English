@@ -49,7 +49,6 @@ class Minecart extends Vehicle {
   private int $state = Minecart::STATE_INITIAL;
   private int $direction = -1;
   private int $directionToMove = -1;
-  private bool $rollingDirection = true;
   private int $moovingTime = 0;
   private array $moveVector = [];
 
@@ -91,8 +90,6 @@ class Minecart extends Vehicle {
         $this->setRollingAmplitude($amplitude - 1);
       }
 
-      $this->doGravity();
-
       if($this->isAlive()){
         if(($player = $this->getLinkedEntity()) instanceof Entity){
           if($this->state === Minecart::STATE_INITIAL){
@@ -101,6 +98,7 @@ class Minecart extends Vehicle {
             $hasUpdate = $this->forwardOnRail($player->getDirection());
           }
         }else{
+          $this->doGravity();
           $this->doKnockback();
         }
 

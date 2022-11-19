@@ -23,9 +23,12 @@ namespace pocketmine\entity;
 
 use pocketmine\event\entity\EntityDeathEvent;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
 use pocketmine\Player;
 
 class Vehicle extends Entity implements Rideable {
+
+  protected bool $rollingDirection = true;
 
   public function kill(){
     parent::kill();
@@ -54,6 +57,25 @@ class Vehicle extends Entity implements Rideable {
 
   public function setRollingDirection(int $direction): void{
     $this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
+  }
+
+  public function mount(Entity $rider): void{
+    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
+    $rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 1, 0]);
+
+    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
+    $this->broadcastPacketToViewers($pk);
+    $this->linkedEntity = $rider;
+    $rider->linkedEntity = $this;
+  }
+
+  public function dismount(Entity $rider): void{
+    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
+
+    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
+    $this->broadcastPacketToViewers($pk);
+    $this->linkedEntity = null;
+    $rider->linkedEntity = null;
   }
 
   public function spawnTo(Player $player){
