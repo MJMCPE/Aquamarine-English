@@ -2539,26 +2539,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 
 			case ProtocolInfo::MOVE_PLAYER_PACKET:
-			    foreach([$packet->x, $packet->y, $packet->z, $packet->yaw, $packet->bodyYaw, $packet->pitch] as $float){
-			        if(is_infinite($float) || is_nan($float)){
-				        $this->server->getLogger()->debug("Invalid movement from " . $this->getName() . ", contains NAN/INF components");
-				        break;
-			        }
-		        }
+		    foreach([$packet->x, $packet->y, $packet->z, $packet->yaw, $packet->bodyYaw, $packet->pitch] as $float){
+          if(is_infinite($float) || is_nan($float)){
+            $this->server->getLogger()->debug("Invalid movement from " . $this->getName() . ", contains NAN/INF components");
+            break;
+          }
+        }
 
-		        $rawPos = new Vector3($packet->x, $packet->y, $packet->z);
-				if($this->linkedEntity instanceof Entity){
-					$entity = $this->linkedEntity;
-					if($entity instanceof Boat){
-						$entity->setPosition($this->temporalVector->setComponents($rawPos->x, $rawPos->y - 0.3, $rawPos->z));
-					}
-					/*if($entity instanceof Minecart){
-						$entity->isFreeMoving = true;
-						$entity->motionX = -sin($packet->yaw / 180 * M_PI);
-						$entity->motionZ = cos($packet->yaw / 180 * M_PI);
-					}*/
-				}
-
+        $rawPos = new Vector3($packet->x, $packet->y, $packet->z);
 				$newPos = $rawPos->round(4)->subtract(0, $this->baseOffset, 0);
         if($this->forceMoveSync !== null and $newPos->distanceSquared($this->forceMoveSync) > 1){  //Tolerate up to 1 block to avoid problems with client-sided physics when spawning in blocks
         	$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
@@ -3090,7 +3078,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			case ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET:
 				//This packet is ignored. Armour changes are also sent by ContainerSetSlotPackets, and are handled there instead.
 				break;
-
+      case ProtocolInfo::PLAYER_INPUT_PACKET:
+        //TODO
+        break;
 			case ProtocolInfo::INTERACT_PACKET:
 				if($this->spawned === false or !$this->isAlive()){
 					break;
@@ -3108,108 +3098,100 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				if($target instanceof Boat or ($target instanceof Minecart and $target->getType() === Minecart::TYPE_NORMAL)){
 					if($packet->action === InteractPacket::ACTION_RIGHT_CLICK){
-						$this->linkEntity($target);
-					}elseif($packet->action === InteractPacket::ACTION_LEFT_CLICK){
-						if($this->linkedEntity === $target){
-							$target->setLinked(0, $this);
-						}
-
+						$target->mount($this);
 					}elseif($packet->action === InteractPacket::ACTION_LEAVE_VEHICLE){
-						$this->setLinked(0, $target);
-						$target->setLinked(0, $this);
+            if($target->linkedEntity === $this){
+							$target->dismount($this);
+						}
 					}
-				}
-
-				if($packet->action === InteractPacket::ACTION_RIGHT_CLICK){
-					break;
-				}elseif($packet->action === InteractPacket::ACTION_MOUSEOVER){
-					break;
 				}
 
 				if($target instanceof Entity and $this->getGamemode() !== Player::VIEW and $this->isAlive() and $target->isAlive()){
-					if($target instanceof DroppedItem or $target instanceof Arrow){
-						$this->kick("Attempting to attack an invalid entity");
-						$this->server->getLogger()->warning($this->getServer()->getLanguage()->translateString("pocketmine.player.invalidEntity", [$this->getName()]));
-						break;
-					}
+          if($packet->action === InteractPacket::ACTION_LEFT_CLICK){
+            if($target instanceof DroppedItem or $target instanceof Arrow){
+  						$this->kick("Attempting to attack an invalid entity");
+  						$this->server->getLogger()->warning($this->getServer()->getLanguage()->translateString("pocketmine.player.invalidEntity", [$this->getName()]));
+  						break;
+  					}
 
-					$item = $this->inventory->getItemInHand();
-					$damage = [
-						EntityDamageEvent::MODIFIER_BASE => $item->getModifyAttackDamage($target),
-					];
+  					$item = $this->inventory->getItemInHand();
+  					$damage = [
+  						EntityDamageEvent::MODIFIER_BASE => $item->getModifyAttackDamage($target),
+  					];
 
-					if(!$this->canInteract($target, 8) or $this->isSpectator()){
-						$cancelled = true;
-					}elseif($target instanceof Player){
-						if(($target->getGamemode() & 0x01) > 0){
-							break;
-						}elseif($this->server->getConfigBoolean("pvp") !== true or $this->server->getDifficulty() === 0){
-							$cancelled = true;
-						}
-					}
+  					if(!$this->canInteract($target, 8) or $this->isSpectator()){
+  						$cancelled = true;
+  					}elseif($target instanceof Player){
+  						if(($target->getGamemode() & 0x01) > 0){
+  							break;
+  						}elseif($this->server->getConfigBoolean("pvp") !== true or $this->server->getDifficulty() === 0){
+  							$cancelled = true;
+  						}
+  					}
 
-					$ev = new EntityDamageByEntityEvent($this, $target, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $damage, 0.4 + $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_KNOCKBACK) * 0.15);
-					if($cancelled){
-						$ev->setCancelled();
-					}
+  					$ev = new EntityDamageByEntityEvent($this, $target, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $damage, 0.4 + $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_KNOCKBACK) * 0.15);
+  					if($cancelled){
+  						$ev->setCancelled();
+  					}
 
-					if($target->attack($ev->getFinalDamage(), $ev) === true){
-						$fireAspectL = $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT);
-						if($fireAspectL > 0){
-							$fireEv = new EntityCombustByEntityEvent($this, $target, $fireAspectL * 4, $ev->getFireProtectL());
-							Server::getInstance()->getPluginManager()->callEvent($fireEv);
-							if(!$fireEv->isCancelled()){
-								$target->setOnFire($fireEv->getDuration());
-							}
-						}
-						//Thorns
-						if($this->isSurvival()){
-							$ev->createThornsDamage();
-							if($ev->getThornsDamage() > 0){
-								$thornsEvent = new EntityDamageByEntityEvent($target, $this, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $ev->getThornsDamage(), 0);
-								if(!$thornsEvent->isCancelled()){
-									if($this->attack($thornsEvent->getFinalDamage(), $thornsEvent) === true){
-										$thornsEvent->useArmors();
-										$ev->setThornsArmorUse();
-									}
-								}
-							}
-						}
-						$ev->useArmors();
-					}
+  					if($target->attack($ev->getFinalDamage(), $ev) === true){
+  						$fireAspectL = $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT);
+  						if($fireAspectL > 0){
+  							$fireEv = new EntityCombustByEntityEvent($this, $target, $fireAspectL * 4, $ev->getFireProtectL());
+  							Server::getInstance()->getPluginManager()->callEvent($fireEv);
+  							if(!$fireEv->isCancelled()){
+  								$target->setOnFire($fireEv->getDuration());
+  							}
+  						}
+  						//Thorns
+  						if($this->isSurvival()){
+  							$ev->createThornsDamage();
+  							if($ev->getThornsDamage() > 0){
+  								$thornsEvent = new EntityDamageByEntityEvent($target, $this, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $ev->getThornsDamage(), 0);
+  								if(!$thornsEvent->isCancelled()){
+  									if($this->attack($thornsEvent->getFinalDamage(), $thornsEvent) === true){
+  										$thornsEvent->useArmors();
+  										$ev->setThornsArmorUse();
+  									}
+  								}
+  							}
+  						}
+  						$ev->useArmors();
+  					}
 
-					if(!$this->isSprinting() and !$this->isFlying() and $this->fallDistance > 0 and !$this->hasEffect(Effect::BLINDNESS) and !$this->isInsideOfWater()){
-						$ev->setDamage($ev->getFinalDamage() / 2, EntityDamageEvent::MODIFIER_CRITICAL);
-					}
+  					if(!$this->isSprinting() and !$this->isFlying() and $this->fallDistance > 0 and !$this->hasEffect(Effect::BLINDNESS) and !$this->isInsideOfWater()){
+  						$ev->setDamage($ev->getFinalDamage() / 2, EntityDamageEvent::MODIFIER_CRITICAL);
+  					}
 
-					if($ev->isCancelled()){
-						if($item->isTool() and $this->isSurvival()){
-							$this->inventory->sendContents($this);
-						}
-						break;
-					}
+  					if($ev->isCancelled()){
+  						if($item->isTool() and $this->isSurvival()){
+  							$this->inventory->sendContents($this);
+  						}
+  						break;
+  					}
 
-					if($ev->getDamage(EntityDamageEvent::MODIFIER_CRITICAL) > 0){
-						$pk = new AnimatePacket();
-						$pk->action = AnimatePacket::ACTION_CRITICAL_HIT;
-						$pk->eid = $target->getId();
-						$this->server->broadcastPacket($target->getViewers(), $pk);
-						if($target instanceof Player){
-							$target->dataPacket($pk);
-						}
-					}
+  					if($ev->getDamage(EntityDamageEvent::MODIFIER_CRITICAL) > 0){
+  						$pk = new AnimatePacket();
+  						$pk->action = AnimatePacket::ACTION_CRITICAL_HIT;
+  						$pk->eid = $target->getId();
+  						$this->server->broadcastPacket($target->getViewers(), $pk);
+  						if($target instanceof Player){
+  							$target->dataPacket($pk);
+  						}
+  					}
 
-					if($this->isSurvival()){
-						if($item->isTool()){
-							if($item->useOn($target) and $item->getDamage() >= $item->getMaxDurability()){
-								$this->inventory->setItemInHand(Item::get(Item::AIR, 0, 1));
-							}else{
-								$this->inventory->setItemInHand($item);
-							}
-						}
+  					if($this->isSurvival()){
+  						if($item->isTool()){
+  							if($item->useOn($target) and $item->getDamage() >= $item->getMaxDurability()){
+  								$this->inventory->setItemInHand(Item::get(Item::AIR, 0, 1));
+  							}else{
+  								$this->inventory->setItemInHand($item);
+  							}
+  						}
 
-						$this->exhaust(0.3, PlayerExhaustEvent::CAUSE_ATTACK);
-					}
+  						$this->exhaust(0.3, PlayerExhaustEvent::CAUSE_ATTACK);
+  					}
+          }
 				}
 
 
@@ -3233,6 +3215,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$pk = new AnimatePacket();
 				$pk->eid = $this->getId();
 				$pk->action = $ev->getAnimationType();
+				$pk->rowingTime = $packet->rowingTime;
 				$this->server->broadcastPacket($this->getViewers(), $pk);
 				break;
 			case ProtocolInfo::SET_HEALTH_PACKET: //Not used

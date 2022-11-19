@@ -82,6 +82,9 @@ class Boat extends Vehicle {
 			return false;
 		}
 
+		if($this->linkedEntity !== null){
+			return;
+		}
 		$this->doGravity();
 		$this->doKnockback();
 

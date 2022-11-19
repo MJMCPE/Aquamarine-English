@@ -1577,6 +1577,10 @@ abstract class Entity extends Location implements Metadatable {
 		//$pk->onGround = $this->onGround;
 		$pk->teleported = $teleport;
 
+		if($this instanceof Player and $this->linkedEntity instanceof Boat){
+			$this->linkedEntity->setPosition(new Vector3($this->x, $this->y + 0.6, $this->z));
+		}
+
 		$this->broadcastPacketToViewers($pk);
 	}
 
