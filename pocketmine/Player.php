@@ -205,6 +205,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public bool $playedBefore = false;
 	public bool $spawned = false;
 	public bool $loggedIn = false;
+	public bool $bypassInventoryCheck = false;
 	public int $gamemode = -1;
 	public int $craftingType = self::CRAFTING_SMALL; //0 = 2x2 crafting, 1 = 3x3 crafting, 2 = anvil, 3 = enchanting
 	public float $creationTime = 0;
@@ -212,6 +213,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public array $usedChunks = [];
 	public array $selectedLev = [];
 	public array $selectedPos = [];
+  public array $windowIndex = [];
 	public ?SourceInterface $interface = null;
 	public ?FishingHook $fishingHook = null;
 	public ?Vector3 $fromPos = null;
@@ -257,7 +259,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected string $languageCode = "en_UK";
 	protected string $deviceModel = "";
 	protected array $windows = [];
-	protected array $windowIndex = [];
 	protected array $permanentWindows = [];
 	protected array $loadQueue = [];
 	protected array $hiddenPlayers = []; /**raw UUID (string) => bool */
@@ -3224,7 +3225,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($this->spawned === false or !$this->isAlive()){
 					break;
 				}
-				$this->craftingType = self::CRAFTING_SMALL;
+
+        if($this->craftingType !== self::CRAFTING_ANVIL and $packet->event !== EntityEventPacket::XP){
+          $this->craftingType = self::CRAFTING_SMALL;
+        }
 
 				$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, false); //TODO: check if this should be true
 
@@ -3265,6 +3269,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							}
 						}
 						break;
+          case EntityEventPacket::XP:
+            $this->bypassInventoryCheck = true;
+            break;
 				}
 				break;
 			case ProtocolInfo::DROP_ITEM_PACKET:
