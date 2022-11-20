@@ -28,16 +28,10 @@ class ChunkRadiusUpdatedPacket extends DataPacket {
 
 	public $radius;
 
-	/**
-	 *
-	 */
 	public function decode(){
-
+		$this->radius = $this->getVarInt();
 	}
 
-	/**
-	 *
-	 */
 	public function encode(){
 		$this->reset();
 		$this->putVarInt($this->radius);

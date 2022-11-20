@@ -2,14 +2,14 @@
 
 /*
  *
- *  _____            _               _____           
- * / ____|          (_)             |  __ \          
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___  
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \ 
+ *  _____            _               _____
+ * / ____|          (_)             |  __ \
+ *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
+ *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
  *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/ 
- *                         __/ |                    
- *                        |___/                     
+ * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
+ *                         __/ |
+ *                        |___/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -24,13 +24,11 @@
 
 namespace pocketmine\network\mcpe\protocol;
 
-#include <rules/DataPacket.h>
-
+use pocketmine\utils\BinaryStream;
+use pocketmine\utils\Utils;
 
 class LoginPacket extends DataPacket {
 	const NETWORK_ID = ProtocolInfo::LOGIN_PACKET;
-
-	const MOJANG_PUBKEY = "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE8ELkixyLcwlZryUQcu1TvPOmI2B7vX83ndnWRUaXm74wFfa5f/lwQNTfrLVHa2PmenpGI6JhIMUJaWZrjmMj90NoKNFSNBuKdm8rYiXsfaz3K36x/1U26HpG0ZxK/V1V";
 
 	const EDITION_POCKET = 0;
 
@@ -62,76 +60,71 @@ class LoginPacket extends DataPacket {
 
 	public function decode(){
 		$this->protocol = $this->getInt();
-		if(!in_array($this->protocol, ProtocolInfo::ACCEPTED_PROTOCOLS)){
+		if(in_array($this->protocol, ProtocolInfo::ACCEPTED_PROTOCOLS)){
+			$this->gameEdition = $this->getByte();
+			$this->decodeConnectionRequest();
+		}else{
 			$this->buffer = null;
-			return;
 		}
+	}
 
-		$this->gameEdition = $this->getByte();
+	protected function decodeConnectionRequest() : void{
+		$buffer = new BinaryStream($this->getString());
 
-		$this->setBuffer($this->getString(), 0);
+		$this->chainData = json_decode($buffer->get($buffer->getLInt()), true);
 
-		$time = time();
-
-		$chainData = json_decode($this->get($this->getLInt()))->{"chain"};
-		// Start with the trusted one
-		$chainKey = self::MOJANG_PUBKEY;
-		while(!empty($chainData)){
-			foreach($chainData as $index => $chain){
-				list($verified, $webtoken) = $this->decodeToken($chain, $chainKey);
-				if(isset($webtoken["extraData"])){
-					if(isset($webtoken["extraData"]["displayName"])){
-						$this->username = $webtoken["extraData"]["displayName"];
-					}
-					if(isset($webtoken["extraData"]["identity"])){
-						$this->clientUUID = $webtoken["extraData"]["identity"];
-					}
+		$hasExtraData = false;
+		foreach($this->chainData["chain"] as $chain){
+			$webtoken = Utils::decodeJWT($chain);
+			if(isset($webtoken["extraData"])){
+				if($hasExtraData){
+					throw new \RuntimeException("Found 'extraData' multiple times in key chain");
 				}
-				if($verified){
-					$verified = isset($webtoken["nbf"]) && $webtoken["nbf"] <= $time && isset($webtoken["exp"]) && $webtoken["exp"] > $time;
+				$hasExtraData = true;
+				if(isset($webtoken["extraData"]["displayName"])){
+					$this->username = $webtoken["extraData"]["displayName"];
 				}
-				if($verified and isset($webtoken["identityPublicKey"])){
-					// Looped key chain. #blamemojang
-					if($webtoken["identityPublicKey"] != self::MOJANG_PUBKEY) $chainKey = $webtoken["identityPublicKey"];
-					break;
-				}elseif($chainKey === null){
-					// We have already gave up
-					break;
+				if(isset($webtoken["extraData"]["identity"])){
+					$this->clientUUID = $webtoken["extraData"]["identity"];
 				}
 			}
-			if(!$verified && $chainKey !== null){
-				$chainKey = null;
-			}else{
-				unset($chainData[$index]);
+
+			if(isset($webtoken["identityPublicKey"])){
+				$this->identityPublicKey = $webtoken["identityPublicKey"];
 			}
 		}
 
-		list($verified, $this->clientData) = $this->decodeToken($this->get($this->getLInt()), $chainKey);
+		$this->clientDataJwt = $buffer->get($buffer->getLInt());
+		$this->clientData = Utils::decodeJWT($this->clientDataJwt);
 
-		$this->clientId = $this->clientData["ClientRandomId"] ?? null;
-		$this->serverAddress = $this->clientData["ServerAddress"] ?? null;
+		$this->clientId = $this->clientData["ClientRandomId"] ?? 0;
+		$this->serverAddress = $this->clientData["ServerAddress"] ?? "";
+
 		$this->skinId = $this->clientData["SkinId"] ?? null;
 
 		if(isset($this->clientData["SkinData"])){
 			$this->skin = base64_decode($this->clientData["SkinData"]);
 		}
 
-		if (isset($this->clientData["LanguageCode"])) {
+		if(isset($this->clientData["LanguageCode"])){
 			$this->languageCode = $this->clientData["LanguageCode"];
 		}
-
 		if(isset($this->clientData["DeviceModel"])){
 			$this->deviceModel = $this->clientData["DeviceModel"];
 		}
-
 		if(isset($this->clientData["DeviceOS"])){
 			$this->deviceOS = $this->clientData["DeviceOS"];
 		}
-
-		if($verified){
-			$this->identityPublicKey = $chainKey;
+		if(isset($this->clientData["CurrentInputMode"])){
+			$this->currentInputMode = $this->clientData["CurrentInputMode"];
 		}
-	}
+		if(isset($this->clientData["DefaultInputMode"])){
+			$this->defaultInputMode = $this->clientData["DefaultInputMode"];
+		}
+		if(isset($this->clientData["UIProfile"])){
+			$this->uiProfile = $this->clientData["UIProfile"];
+		}
+ 	}
 
 	/**
 	 *

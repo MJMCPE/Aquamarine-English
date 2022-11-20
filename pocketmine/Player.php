@@ -129,6 +129,7 @@ use pocketmine\network\mcpe\protocol\{
   DisconnectPacket,
   EntityEventPacket,
   InteractPacket,
+  LoginPacket,
   LevelEventPacket,
   LevelSoundEventPacket,
   MobEquipmentPacket,
@@ -142,6 +143,7 @@ use pocketmine\network\mcpe\protocol\{
   ResourcePacksInfoPacket,
   ResourcePackStackPacket,
   RespawnPacket,
+  ServerToClientHandshakePacket,
   SetEntityMotionPacket,
   SetPlayerGameTypePacket,
   SetSpawnPositionPacket,
@@ -154,6 +156,8 @@ use pocketmine\network\mcpe\protocol\{
   UpdateBlockPacket,
   ShowCreditsPacket,
 };
+use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils};
+use pocketmine\network\mcpe\JwtUtils;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
@@ -229,6 +233,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	protected $randomClientId; //TODO: надо сделать проверку на валидность при логин пакете
 	protected bool $connected = true;
+	protected bool $awaitingEncryptionHandshake = false;
 	protected bool $removeFormat = true;
 	protected bool $autoJump = true;
 	protected bool $allowFlight = false;
@@ -265,6 +270,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected array $personalCreativeItems = [];
 	protected ?Vector3 $sleeping = null;
 	protected ?Vector3 $forceMoveSync = null;
+  protected ?EncryptionContext $cipher = null;
 
 	/**
 	 * Validates the given username.
@@ -2030,14 +2036,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->dataPacket($pk, false, $immediate);
 	}
 
-	public function onPlayerPreLogin(){
-		$pk = new PlayStatusPacket();
-		$pk->status = PlayStatusPacket::LOGIN_SUCCESS;
-		$this->dataPacket($pk);
-
-		$this->processLogin();
-	}
-
 	public function clearCreativeItems(){
 		$this->personalCreativeItems = [];
 	}
@@ -2370,6 +2368,16 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			case ProtocolInfo::LEVEL_SOUND_EVENT_PACKET:
 			    $this->broadcastPacketToViewers($packet);
 			    break;
+      case ProtocolInfo::CLIENT_TO_SERVER_HANDSHAKE_PACKET:
+        if(!$this->awaitingEncryptionHandshake){
+          break;
+        }
+        $this->awaitingEncryptionHandshake = false;
+
+        $this->server->getLogger()->debug("Encryption handshake completed for " . $this->username);
+
+        $this->processLogin();
+        break;
       case ProtocolInfo::LOGIN_PACKET:
 				if($this->loggedIn){
 					break;
@@ -2466,7 +2474,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
         }
 
-				$this->processLogin();
+        $this->processEncryption($packet);
+
+				//$this->processLogin();
 
 				break;
 
@@ -3776,6 +3786,59 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$timings->stopTiming();
 	}
+
+  protected function processEncryption(LoginPacket $packet) : void{
+    if(!$this->isConnected()){
+      return;
+    }
+		$identityPublicKey = base64_decode($packet->identityPublicKey, true);
+
+		if($identityPublicKey === false){
+			//if this is invalid it should have borked VerifyLoginTask
+			throw new \InvalidArgumentException("We should never have reached here if the key is invalid");
+		}
+
+    if(!EncryptionContext::$ENABLED){
+      $this->processLogin();
+      return;
+    }
+
+    $serverPrivDetails = openssl_pkey_get_details(EncryptionContext::getServerPrivateKey());
+
+    $serverPriv = openssl_pkey_new($serverPrivDetails);
+
+    if($serverPriv === false) throw new \InvalidArgumentException("Failed to restore server signing key from details");
+    $clientPub = $identityPublicKey;
+    $clientPub = JwtUtils::parseDerPublicKey($clientPub);
+    $sharedSecret = EncryptionUtils::generateSharedSecret($serverPriv, $clientPub);
+
+    $salt = random_bytes(16);
+    $aesKey = EncryptionUtils::generateKey($sharedSecret, $salt);
+
+    $derServPublicKey = JwtUtils::emitDerPublicKey($serverPriv);
+
+    $serverPublickey = base64_encode($derServPublicKey);
+
+    $serverTokenRandom = $salt;
+
+    @openssl_free_key($serverPriv);
+    @openssl_free_key($clientPub);
+
+		$pk = new ServerToClientHandshakePacket();
+		$pk->publicKey = $serverPublickey;
+		$pk->serverToken = $serverTokenRandom;
+		$this->dataPacket($pk); //make sure this gets sent before encryption is enabled
+
+		$this->awaitingEncryptionHandshake = true;
+
+		$this->cipher = EncryptionContext::cfb8($aesKey);
+
+		$this->server->getLogger()->debug("Enabled encryption for " . $this->username);
+	}
+
+  public function getCipher(): ?EncryptionContext{
+    return $this->cipher;
+  }
 
 	/**
 	 * Kicks a player from the server
