@@ -2474,9 +2474,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
         }
 
-        $this->processEncryption($packet);
-
-				//$this->processLogin();
+				$this->processLogin();
 
 				break;
 
