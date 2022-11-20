@@ -34,12 +34,6 @@ use pocketmine\Player;
 class MinecartTNT extends Minecart {
 	const NETWORK_ID = 97;
 
-	public float $height = 0.7;
-    public float $width = 0.98;
-
-    public float $drag = 0.2;
-	public float $gravity = 0.3;
-
 	private $step = 0.3;
 	private $owner = null;
 

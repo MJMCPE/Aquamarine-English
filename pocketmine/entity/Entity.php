@@ -1766,7 +1766,7 @@ abstract class Entity extends Location implements Metadatable {
 	protected function updateFallState($distanceThisTick, $onGround){
 		if($onGround){
 			if($this->fallDistance > 0){
-				if($this instanceof Living){
+				if($this instanceof Living or $this instanceof MinecartTNT){
 					$this->fall($this->fallDistance);
 				}
 				$this->resetFallDistance();
