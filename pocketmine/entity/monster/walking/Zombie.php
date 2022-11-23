@@ -65,7 +65,7 @@ class Zombie extends WalkingMonster implements Ageable{
 
 	public function attackEntity(Entity $player){
 		if($this->attackDelay <= 0){
-			if($this->distance($player) <= 1){
+			if($this->distance($player) <= 1.5){
 				$ev = new EntityDamageByEntityEvent($this, $player, EntityDamageEvent::CAUSE_ENTITY_ATTACK, 2);
 				$player->attack($ev->getFinalDamage(), $ev);
 				$this->attackDelay = 20;
