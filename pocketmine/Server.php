@@ -333,7 +333,7 @@ class Server{
 	 * @return bool
 	 */
 	public function isRunning(){
-		return $this->isRunning === true;
+		return $this->isRunning;
 	}
 
 	/**
@@ -1892,7 +1892,7 @@ class Server{
 			$this->maxPlayers = $this->getConfigInt("max-players", 20);
 			$this->setAutoSave($this->getConfigBoolean("auto-save", true));
 
-			if($this->getConfigBoolean("hardcore", false) === true and $this->getDifficulty() < 3){
+			if($this->getConfigBoolean("hardcore", false) and $this->getDifficulty() < 3){
 				$this->setConfigInt("difficulty", 3);
 			}
 
@@ -1969,7 +1969,7 @@ class Server{
 			$this->pluginManager->setUseTimings($this->getProperty("settings.enable-profiling", false));
 			$this->profilingTickRate = (float) $this->getProperty("settings.profile-report-trigger", 20);
 			$this->pluginManager->registerInterface(PharPluginLoader::class);
-			if($this->folderpluginloader === true) {
+			if($this->folderpluginloader) {
                 $this->pluginManager->registerInterface(FolderPluginLoader::class);
             }
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
@@ -2368,7 +2368,7 @@ class Server{
 		$this->loadAdvancedConfig();
 		$this->maxPlayers = $this->getConfigInt("max-players", 20);
 
-		if($this->getConfigBoolean("hardcore", false) === true and $this->getDifficulty() < 3){
+		if($this->getConfigBoolean("hardcore", false) and $this->getDifficulty() < 3){
 			$this->setConfigInt("difficulty", 3);
 		}
 
@@ -2385,7 +2385,7 @@ class Server{
 		}
 
 		$this->pluginManager->registerInterface(PharPluginLoader::class);
-		if($this->folderpluginloader === true) {
+		if($this->folderpluginloader) {
                $this->pluginManager->registerInterface(FolderPluginLoader::class);
            }
 		$this->pluginManager->registerInterface(ScriptPluginLoader::class);
@@ -2490,7 +2490,7 @@ class Server{
 	 * Starts the PocketMine-MP server and starts processing ticks and packets
 	 */
 	public function start(){
-		if($this->getConfigBoolean("enable-query", true) === true){
+		if($this->getConfigBoolean("enable-query", true)){
 			$this->queryHandler = new QueryHandler();
 		}
 

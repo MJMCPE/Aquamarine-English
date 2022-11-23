@@ -123,7 +123,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @return bool
 	 */
 	public function hasCancelledRun(){
-		return $this->cancelRun === true;
+		return $this->cancelRun;
 	}
 
 	/**

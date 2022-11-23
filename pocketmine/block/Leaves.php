@@ -111,45 +111,45 @@ class Leaves extends Transparent {
 			}
 			if($fromSide === null){
 				for($side = 2; $side <= 5; ++$side){
-					if($this->findLog($pos->getSide($side), $visited, $distance + 1, $check, $side) === true){
+					if($this->findLog($pos->getSide($side), $visited, $distance + 1, $check, $side)){
 						return true;
 					}
 				}
 			}else{ //No more loops
 				switch($fromSide){
 					case 2:
-						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide) === true){
+						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide)){
 							return true;
 						}
 						break;
 					case 3:
-						if($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide) === true){
+						if($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide)){
 							return true;
 						}
 						break;
 					case 4:
-						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide) === true){
+						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(4), $visited, $distance + 1, $check, $fromSide)){
 							return true;
 						}
 						break;
 					case 5:
-						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide) === true){
+						if($this->findLog($pos->getSide(2), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(3), $visited, $distance + 1, $check, $fromSide)){
 							return true;
-						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide) === true){
+						}elseif($this->findLog($pos->getSide(5), $visited, $distance + 1, $check, $fromSide)){
 							return true;
 						}
 						break;
@@ -179,7 +179,7 @@ class Leaves extends Transparent {
 
 				Server::getInstance()->getPluginManager()->callEvent($ev = new LeavesDecayEvent($this));
 
-				if($ev->isCancelled() or $this->findLog($this, $visited, 0, $check) === true){
+				if($ev->isCancelled() or $this->findLog($this, $visited, 0, $check)){
 					$this->getLevel()->setBlock($this, $this, false, false);
 				}else{
 					$this->getLevel()->useBreakOn($this);

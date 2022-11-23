@@ -98,7 +98,7 @@ class FishingHook extends Projectile {
             $this->motionZ = 0;
             $this->motionChanged = true;
             $hasUpdate = true;
-        }elseif($this->isCollided && $this->keepMovement === true){
+        }elseif($this->isCollided && $this->keepMovement){
             $this->motionX = 0;
             $this->motionY = 0;
             $this->motionZ = 0;

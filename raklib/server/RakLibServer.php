@@ -122,7 +122,7 @@ class RakLibServer extends \Thread{
 	}
 
 	public function isShutdown() : bool{
-		return $this->shutdown === true;
+		return $this->shutdown;
 	}
 
 	public function shutdown() : void{

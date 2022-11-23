@@ -2002,7 +2002,7 @@ class Level implements ChunkManager, Metadatable{
             if (!$ev->isCancelled()) {
                 $target->onUpdate(self::BLOCK_UPDATE_TOUCH);
                 if (!$player->isSneaking()) {
-                    if ($target->onActivate($item, $player) === true) {
+                    if ($target->onActivate($item, $player)) {
                         if ($item->getCount() <= 0) {
                             $item = Item::get(Item::AIR, 0, 0);
                         } elseif ($item->isTool() and $item->getDamage() >= $item->getMaxDurability()) {
@@ -2013,28 +2013,16 @@ class Level implements ChunkManager, Metadatable{
                     if ($item->onActivate($this, $player, $block, $target, $face, $fx, $fy, $fz)) {
                         if ($item->getCount() <= 0) {
                             $item = Item::get(Item::AIR, 0, 0);
-                            return true;
                         } elseif ($item->isTool() and $item->getDamage() >= $item->getMaxDurability()) {
                             $item = Item::get(Item::AIR, 0, 0);
-                            return true;
                         }
+												return true;
                     }
                 }
-                /*if(!$player->isSneaking() and $target->onActivate($item, $player) === true){
-                    return true;
-                }
-
-                if(!$player->isSneaking() and $item->onActivate($this, $player, $block, $target, $face, $fx, $fy, $fz)){
-                    if($item->getCount() <= 0){
-                        $item = Item::get(Item::AIR, 0, 0);
-
-                        return true;
-                    }
-                }*/
             }else{
                 return false;
             }
-        } elseif ($target->onActivate($item, $player) === true) {
+        } elseif ($target->onActivate($item, $player)) {
             return true;
         }
 

@@ -65,7 +65,7 @@ class GlassBottle extends Item {
 					$this->pop();
 					$player->getInventory()->setItemInHand($this);
 				}
-				if($player->getInventory()->canAddItem(Item::get(Item::POTION, 0, 1)) === true){
+				if($player->getInventory()->canAddItem(Item::get(Item::POTION, 0, 1))){
 					$player->getInventory()->AddItem(Item::get(Item::POTION, 0, 1));
 				}else{
 					$motion = $player->getDirectionVector()->multiply(0.4);

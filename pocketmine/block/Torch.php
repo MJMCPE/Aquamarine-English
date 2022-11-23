@@ -73,7 +73,7 @@ class Torch extends Flowable {
 			];
 			$face = $faces[$meta] ?? Vector3::SIDE_DOWN;
 
-			if($this->getSide($face)->isTransparent() === true and
+			if($this->getSide($face)->isTransparent() and
 				!($face === 0 and ($below->getId() === self::FENCE or
 						$below->getId() === self::COBBLE_WALL or
 						$below->getId() == Block::REDSTONE_LAMP or

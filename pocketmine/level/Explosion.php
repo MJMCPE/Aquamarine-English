@@ -202,7 +202,7 @@ class Explosion{
 					$ev = new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_BLOCK_EXPLOSION, $damage);
 				}
 
-				if($entity->attack($ev->getFinalDamage(), $ev) === true){
+				if($entity->attack($ev->getFinalDamage(), $ev)){
 					$ev->useArmors();
 				}
 				$entity->setMotion($motion->multiply($impact));

@@ -110,7 +110,7 @@ abstract class Noise{
 			$amp *= $this->persistence;
 		}
 
-		if($normalized === true){
+		if($normalized){
 			$result /= $max;
 		}
 
@@ -134,7 +134,7 @@ abstract class Noise{
 			$amp *= $this->persistence;
 		}
 
-		if($normalized === true){
+		if($normalized){
 			$result /= $max;
 		}
 

@@ -133,7 +133,7 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 	 * @return bool
 	 */
 	public function onUpdate(){
-		if($this->closed === true){
+		if($this->closed){
 			return false;
 		}
 		if($this->currentTick++ % 100 != 0){

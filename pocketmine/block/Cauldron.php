@@ -305,7 +305,7 @@ class Cauldron extends Solid {
 				}
 				if($tile->hasPotion()){
 					$this->meta -= 2;
-					if($tile->getSplashPotion() === true){
+					if($tile->getSplashPotion()){
 						$result = Item::get(Item::SPLASH_POTION, $tile->getPotionId());
 					}else{
 						$result = Item::get(Item::POTION, $tile->getPotionId());
@@ -362,7 +362,7 @@ class Cauldron extends Solid {
 			$player->getInventory()->setItemInHand($result);
 		}else{
 			$item->pop();
-			if($player->getInventory()->canAddItem($result) === true){
+			if($player->getInventory()->canAddItem($result)){
 				$player->getInventory()->addItem($result);
 			}else{
 				$motion = $player->getDirectionVector()->multiply(0.4);

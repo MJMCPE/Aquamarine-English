@@ -62,7 +62,7 @@ class UDPServerSocket{
 			socket_set_option($this->socket, IPPROTO_IPV6, IPV6_V6ONLY, 1); //Don't map IPv4 to IPv6, the implementation can create another RakLib instance to handle IPv4
 		}
 
-		if(@socket_bind($this->socket, $bindAddress->ip, $bindAddress->port) === true){
+		if(@socket_bind($this->socket, $bindAddress->ip, $bindAddress->port)){
 			$this->setSendBuffer(1024 * 1024 * 8)->setRecvBuffer(1024 * 1024 * 8);
 		}else{
 			$error = socket_last_error($this->socket);

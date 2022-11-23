@@ -1075,7 +1075,7 @@ abstract class Entity extends Location implements Metadatable {
 			!isset($this->hasSpawned[$player->getLoaderId()]) and
 			$this->chunk !== null and
 			isset($player->usedChunks[$chunkHash = Level::chunkHash($this->chunk->getX(), $this->chunk->getZ())]) and
-			$player->usedChunks[$chunkHash] === true
+			$player->usedChunks[$chunkHash]
 		){
 			$this->hasSpawned[$player->getLoaderId()] = $player;
 		}
@@ -2346,7 +2346,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	public function isOnGround(){
-		return $this->onGround === true;
+		return $this->onGround;
 	}
 
 	public function kill(){

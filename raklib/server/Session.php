@@ -337,7 +337,7 @@ class Session{
 
 	public function addEncapsulatedToQueue(EncapsulatedPacket $packet, int $flags = RakLib::PRIORITY_NORMAL) : void{
 
-		if(($packet->needACK = ($flags & RakLib::FLAG_NEED_ACK) > 0) === true){
+		if(($packet->needACK = ($flags & RakLib::FLAG_NEED_ACK) > 0)){
 			$this->needACK[$packet->identifierACK] = [];
 		}
 

@@ -274,7 +274,7 @@ class PluginManager {
 							}
 
 							if($compatible === false){
-								if($this->server->loadIncompatibleAPI === true){
+								if($this->server->loadIncompatibleAPI){
 									$this->server->getLogger()->debug("Плагин {$name} использует не совместимую API версию");
 								}else{
 									$this->server->getLogger()->error($this->server->getLanguage()->translateString("pocketmine.plugin.loadError", [$name, "%pocketmine.plugin.incompatibleAPI"]));
@@ -350,7 +350,7 @@ class PluginManager {
 					}
 				}
 
-				if($missingDependency === true){
+				if($missingDependency){
 					foreach($plugins as $name => $file){
 						if(!isset($dependencies[$name])){
 							unset($softDependencies[$name]);
@@ -365,7 +365,7 @@ class PluginManager {
 					}
 
 					//No plugins loaded :(
-					if($missingDependency === true){
+					if($missingDependency){
 						foreach($plugins as $name => $file){
 							$this->server->getLogger()->critical($this->server->getLanguage()->translateString("pocketmine.plugin.loadError", [$name, "%pocketmine.plugin.circularDependency"]));
 						}
@@ -430,7 +430,7 @@ class PluginManager {
 	 * @return Permission[]
 	 */
 	public function getDefaultPermissions($op){
-		if($op === true){
+		if($op){
 			return $this->defaultPermsOp;
 		}else{
 			return $this->defaultPerms;
@@ -540,7 +540,7 @@ class PluginManager {
 	 * @param Permissible $permissible
 	 */
 	public function subscribeToDefaultPerms($op, Permissible $permissible){
-		if($op === true){
+		if($op){
 			$this->defSubsOp[spl_object_hash($permissible)] = $permissible;
 		}else{
 			$this->defSubs[spl_object_hash($permissible)] = $permissible;
@@ -552,7 +552,7 @@ class PluginManager {
 	 * @param Permissible $permissible
 	 */
 	public function unsubscribeFromDefaultPerms($op, Permissible $permissible){
-		if($op === true){
+		if($op){
 			unset($this->defSubsOp[spl_object_hash($permissible)]);
 		}else{
 			unset($this->defSubs[spl_object_hash($permissible)]);
@@ -565,7 +565,7 @@ class PluginManager {
 	 * @return Permissible[]
 	 */
 	public function getDefaultPermSubscriptions($op){
-		if($op === true){
+		if($op){
 			return $this->defSubsOp;
 			foreach($this->defSubsOp as $k => $perm){
 				/** @var \WeakRef $perm */

@@ -107,7 +107,7 @@ abstract class Projectile extends Entity{
 			$ev = new EntityDamageByChildEntityEvent($this->getOwningEntity(), $this, $entity, EntityDamageEvent::CAUSE_PROJECTILE, $damage);
 		}
 
-		if($entity->attack($ev->getFinalDamage(), $ev) === true){
+		if($entity->attack($ev->getFinalDamage(), $ev)){
 			if($this instanceof Arrow and $this->getPotionId() != 0){
 				foreach(Potion::getEffectsById($this->getPotionId() - 1) as $effect){
 					$entity->addEffect($effect->setDuration($effect->getDuration() / 8));

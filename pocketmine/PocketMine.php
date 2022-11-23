@@ -40,7 +40,7 @@ namespace {
 					echo str_repeat("  ", $cnt) . "float(" . $var . ")" . PHP_EOL;
 					break;
 				case is_bool($var):
-					echo str_repeat("  ", $cnt) . "bool(" . ($var === true ? "true" : "false") . ")" . PHP_EOL;
+					echo str_repeat("  ", $cnt) . "bool(" . ($var ? "true" : "false") . ")" . PHP_EOL;
 					break;
 				case is_string($var):
 					echo str_repeat("  ", $cnt) . "string(" . strlen($var) . ") \"$var\"" . PHP_EOL;

@@ -73,7 +73,7 @@ abstract class PluginBase implements Plugin {
 	 * @return bool
 	 */
 	public final function isEnabled(){
-		return $this->isEnabled === true;
+		return $this->isEnabled;
 	}
 
 	/**
@@ -82,7 +82,7 @@ abstract class PluginBase implements Plugin {
 	public final function setEnabled($boolean = true){
 		if($this->isEnabled !== $boolean){
 			$this->isEnabled = $boolean;
-			if($this->isEnabled === true){
+			if($this->isEnabled){
 				$this->onEnable();
 			}else{
 				$this->onDisable();

@@ -136,7 +136,7 @@ class Config {
 			$this->config = $default;
 			$this->save();
 		}else{
-			if($this->correct === true){
+			if($this->correct){
 				$content = file_get_contents($this->file);
 				switch($this->type){
 					case Config::PROPERTIES:
@@ -179,14 +179,14 @@ class Config {
 	 * @return bool
 	 */
 	public function check(){
-		return $this->correct === true;
+		return $this->correct;
 	}
 
 	/**
 	 * @return bool
 	 */
 	public function save(){
-		if($this->correct === true){
+		if($this->correct){
 			$content = null;
 			switch($this->type){
 				case Config::PROPERTIES:
@@ -439,7 +439,7 @@ class Config {
 	 * @return bool
 	 */
 	public function exists($k, $lowercase = false){
-		if($lowercase === true){
+		if($lowercase){
 			$k = strtolower($k); //Convert requested  key to lower
 			$array = array_change_key_case($this->config, CASE_LOWER); //Change all keys in array to lower
 			return isset($array[$k]); //Find $k in modified array
@@ -519,8 +519,8 @@ class Config {
 	private function writeProperties(){
 		$content = "#Properties Config file\r\n#" . date("D M j H:i:s T Y") . "\r\n";
 		foreach($this->config as $k => $v){
-			if(is_bool($v) === true){
-				$v = $v === true ? "on" : "off";
+			if(is_bool($v)){
+				$v = $v ? "on" : "off";
 			}elseif(is_array($v)){
 				$v = implode(";", $v);
 			}

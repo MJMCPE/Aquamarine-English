@@ -82,7 +82,7 @@ class Minecart extends Vehicle {
    * @return bool
    */
   public function onUpdate($currentTick){
-      if($this->closed === true) {
+      if($this->closed) {
         return false;
       }
 

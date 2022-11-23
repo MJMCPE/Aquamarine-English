@@ -185,7 +185,7 @@ class MobSpawner extends Spawnable {
 	 * @return bool
 	 */
 	public function onUpdate(){
-		if($this->closed === true){
+		if($this->closed){
 			return false;
 		}
 

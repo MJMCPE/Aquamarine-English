@@ -109,7 +109,7 @@ class VersionString {
 	 * @return bool
 	 */
 	public function isDev(){
-		return $this->development === true;
+		return $this->development;
 	}
 
 	/**
@@ -118,7 +118,7 @@ class VersionString {
 	 * @return string
 	 */
 	public function get($build = false){
-		return $this->getRelease() . ($this->development === true ? "dev" : "") . (($this->build > 0 and $build === true) ? "-" . $this->build : "");
+		return $this->getRelease() . ($this->development ? "dev" : "") . (($this->build > 0 and $build) ? "-" . $this->build : "");
 	}
 
 	/**
@@ -140,7 +140,7 @@ class VersionString {
 		}
 		$number = $this->getNumber();
 		$tNumber = $target->getNumber();
-		if($diff === true){
+		if($diff){
 			return $tNumber - $number;
 		}
 		if($number > $tNumber){

@@ -360,7 +360,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	public function setBanned($value){
-		if($value === true){
+		if($value){
 			$this->server->getNameBans()->addBan($this->getName(), null, null, null);
 			$this->kick(TextFormat::RED . "You have been banned");
 		}else{
@@ -531,7 +531,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return bool
 	 */
 	public function isOnline() : bool{
-		return $this->connected === true and $this->loggedIn === true;
+		return $this->connected and $this->loggedIn;
 	}
 
 	/**
@@ -684,7 +684,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return bool
 	 */
 	public function isConnected() : bool{
-		return $this->connected === true;
+		return $this->connected;
 	}
 
 	/**
@@ -2642,7 +2642,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if(!$this->canInteract($blockVector->add(0.5, 0.5, 0.5), 13)){
 					}elseif($this->isCreative()){
 						$item = $this->inventory->getItemInHand();
-						if($this->getLevel()->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this) === true){
+						if($this->getLevel()->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this)){
 							break;
 						}
 					}elseif(!$this->inventory->getItemInHand()->equals($packet->item)){
@@ -3143,7 +3143,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   						$ev->setCancelled();
   					}
 
-  					if($target->attack($ev->getFinalDamage(), $ev) === true){
+  					if($target->attack($ev->getFinalDamage(), $ev)){
   						$fireAspectL = $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT);
   						if($fireAspectL > 0){
   							$fireEv = new EntityCombustByEntityEvent($this, $target, $fireAspectL * 4, $ev->getFireProtectL());
@@ -3158,7 +3158,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   							if($ev->getThornsDamage() > 0){
   								$thornsEvent = new EntityDamageByEntityEvent($target, $this, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $ev->getThornsDamage(), 0);
   								if(!$thornsEvent->isCancelled()){
-  									if($this->attack($thornsEvent->getFinalDamage(), $thornsEvent) === true){
+  									if($this->attack($thornsEvent->getFinalDamage(), $thornsEvent)){
   										$thornsEvent->useArmors();
   										$ev->setThornsArmorUse();
   									}
@@ -4332,7 +4332,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		foreach($this->achievements as $achievement => $status){
-			$this->namedtag->Achievements[$achievement] = new ByteTag($achievement, $status === true ? 1 : 0);
+			$this->namedtag->Achievements[$achievement] = new ByteTag($achievement, $status ? 1 : 0);
 		}
 
 		$this->namedtag["playerGameType"] = $this->gamemode;
@@ -4515,7 +4515,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 */
 	public function setHealth($amount){
 		parent::setHealth($amount);
-		if($this->spawned === true){
+		if($this->spawned){
 			$this->foodTick = 0;
 			$this->getAttributeMap()->getAttribute(Attribute::HEALTH)->setMaxValue($this->getMaxHealth())->setValue($amount, true);
 		}

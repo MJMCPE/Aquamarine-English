@@ -96,7 +96,7 @@ class RedstoneTorch extends RedstoneSource {
 	public function turnOn($ignore = ""){
 		$result = $this->canCalcTurn();
 		$this->setLastUpdateTimeNow();
-		if($result === true){
+		if($result){
 			$faces = [
 				1 => 4,
 				2 => 5,
@@ -126,7 +126,7 @@ class RedstoneTorch extends RedstoneSource {
 	public function turnOff($ignore = ""){
 		$result = $this->canCalcTurn();
 		$this->setLastUpdateTimeNow();
-		if($result === true){
+		if($result){
 			$faces = [
 				1 => 4,
 				2 => 5,
@@ -244,7 +244,7 @@ class RedstoneTorch extends RedstoneSource {
 			$below = $this->getSide(0);
 			$side = $this->getDamage();
 
-			if($this->getSide($faces[$side])->isTransparent() === true and
+			if($this->getSide($faces[$side])->isTransparent() and
 				!($side === 0 and ($below->getId() === self::FENCE or
 						$below->getId() === self::COBBLE_WALL
 					))
