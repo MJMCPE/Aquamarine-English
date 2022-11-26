@@ -23,8 +23,8 @@ class StoneBeachBiome extends CoveredBiome
 
     public function __construct()
     {
-        $this->setBaseHeight(0.1);
-        $this->setHeightVariation(0.8);
+        $this->setBaseHeight(0.175);
+        $this->setHeightVariation(0.05);
     }
 
     public function getSurfaceDepth(int $y): int

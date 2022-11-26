@@ -2076,7 +2076,7 @@ class Server{
 			]), $this->dserverConfig["timer"]);
 
 			if($cfgVer > $advVer){
-				$this->logger->notice("Your lite.yml needs update");
+				$this->logger->notice("Your aquamarine.yml needs update");
 				$this->logger->notice("Current Version: $advVer   Latest Version: $cfgVer");
 			}
 
@@ -2097,6 +2097,7 @@ class Server{
 				$this->commandList->set($command->getName(), true);
 			}
 		}
+		$this->commandList->save();
 	}
 
 	/**

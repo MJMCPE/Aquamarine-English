@@ -3739,7 +3739,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 			case ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET:
 			    $radius = $packet->radius;
-			    if ($radius <= 48 and $radius >= 4) {
+			    if ($radius <= 60 and $radius >= 4) {
 						if ($this->getDeviceOS() == 1 or $this->getDeviceOS() == 2) {
 			    		if ($radius > 22) {
 			    			$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
