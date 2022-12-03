@@ -31,6 +31,7 @@ use pocketmine\level\generator\normal\noise\NoiseGeneratorOctaves;
 use pocketmine\level\generator\normal\populator\BedrockPopulator;
 use pocketmine\level\generator\normal\populator\GroundCoverPopulator;
 use pocketmine\level\generator\normal\populator\CavePopulator;
+use pocketmine\level\generator\normal\populator\DungeonPopulator;
 use pocketmine\level\generator\biome\BiomeSelector;
 use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\normal\math\MathHelper;
@@ -48,7 +49,7 @@ class Normal extends Generator{
 	/** @var Populator[] */
 	private $populators = [];
 	/** @var ChunkManager */
-	private $level;
+	public $level;
 	/** @var Random */
 	private $random;
 	private $bedrockDepth = 5;
@@ -175,6 +176,9 @@ class Normal extends Generator{
 
 		$caves = new CavePopulator();
 		$this->generationPopulators[] = $caves;
+
+		$dange = new DungeonPopulator();
+    $this->generationPopulators[] = $dange;
 
 		$ores = new Ore();
 		$ores->setOreTypes([

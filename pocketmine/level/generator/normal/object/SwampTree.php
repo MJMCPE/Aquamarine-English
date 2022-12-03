@@ -34,10 +34,6 @@ class SwampTree extends CustomTree
      */
     private $metaLeaves = \pocketmine\block\Wood::OAK;
 
-    public function __construct()
-    {
-    }
-
     public function generate(ChunkManager $worldIn, Random $rand, Vector3 $vectorPosition): bool
     {
         $position = $vectorPosition->floor();

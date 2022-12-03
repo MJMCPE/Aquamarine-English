@@ -83,6 +83,7 @@ use pocketmine\nbt\tag\{
 	DoubleTag,
 	FloatTag,
 	ListTag,
+	IntTag,
 	LongTag,
 	ShortTag,
 	StringTag,
@@ -2560,7 +2561,7 @@ class Level implements ChunkManager, Metadatable{
         return $result;
     }
 
-  public function generateChunkCallback(int $x, int $z, ?Chunk $chunk) {
+  public function generateChunkCallback(int $x, int $z, ?Chunk $chunk, array $tiles = null) {
     Timings::$generationCallbackTimer->startTiming();
     if (isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])) {
       for ($xx = -1; $xx <= 1; ++$xx) {
@@ -2571,7 +2572,7 @@ class Level implements ChunkManager, Metadatable{
       unset($this->chunkPopulationQueue[$index]);
       if($chunk !== null){
 				$oldChunk = $this->getChunk($x, $z, false);
-				$this->setChunk($x, $z, $chunk, false);
+				$this->setChunk($x, $z, $chunk, false, $tiles);
 				if(($oldChunk === null or !$oldChunk->isPopulated()) and $chunk->isPopulated()){
 					$this->server->getPluginManager()->callEvent(new ChunkPopulateEvent($this, $chunk));
 
@@ -2583,10 +2584,10 @@ class Level implements ChunkManager, Metadatable{
     }elseif(isset($this->chunkPopulationLock[$index])){
       unset($this->chunkPopulationLock[$index]);
       if($chunk !== null){
-				$this->setChunk($x, $z, $chunk, false);
+				$this->setChunk($x, $z, $chunk, false, $tiles);
 			}
 		}elseif($chunk !== null){
-      $this->setChunk($x, $z, $chunk, false);
+      $this->setChunk($x, $z, $chunk, false, $tiles);
     }
     Timings::$generationCallbackTimer->stopTiming();
   }
@@ -2596,7 +2597,7 @@ class Level implements ChunkManager, Metadatable{
      *
      * @return void
      */
-    public function setChunk(int $chunkX, int $chunkZ, Chunk $chunk = null, bool $deleteEntitiesAndTiles = true){
+    public function setChunk(int $chunkX, int $chunkZ, Chunk $chunk = null, bool $deleteEntitiesAndTiles = true, array $tiles = null){
         if ($chunk === null) {
             return;
         }
@@ -2634,6 +2635,8 @@ class Level implements ChunkManager, Metadatable{
 
         $this->chunks[$index] = $chunk;
 
+				$this->placeTiles($tiles, $chunk);
+
         unset($this->blockCache[$index]);
         unset($this->chunkCache[$index]);
         unset($this->changedBlocks[$index]);
@@ -2651,6 +2654,49 @@ class Level implements ChunkManager, Metadatable{
             }
         }
     }
+
+		public function placeTiles(?array $tiles, Chunk $chunk): void{
+			if($tiles !== null){
+				foreach($tiles as $data){
+					$pos = new Vector3($data["x"] + ($data["chunkX"] << 4), $data["y"], $data["z"] + ($data["chunkZ"] << 4));
+					$nbt = new CompoundTag("", [
+						new StringTag("id", $data["id"]),
+						new IntTag("x", $pos->x),
+						new IntTag("y", $pos->y),
+						new IntTag("z", $pos->z),
+					]);
+					if(isset($data["EntityId"])){
+						$nbt->EntityId = new IntTag("EntityId", (int) $data["EntityId"]);
+					}
+					$tile = Tile::createTile($data["id"], $this, $nbt);
+
+					if($data["id"] === Tile::CHEST){
+						for($i = 0; $i < 20; $i++){
+							//да простит меня кто-нибудь за этот гкод. Крч маруселю в лом делать нормальные шансы, а раз это работает то и похуй
+							//TODO: Made loot table and rewrite this shit
+							$items = [
+								264, 264,
+								265, 265, 265,
+								266, 266, 266,
+								297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297, 297,
+								322, 322,
+								466,
+								334, 334, 334, 334, 334, 334, 334, 334, 334, 334,
+								421, 421, 421,
+								289, 289, 289, 289, 289, 289, 289, 289,
+								325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
+								296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296, 296,
+								352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352, 352,
+								367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367, 367,
+								263, 263, 263, 263, 263, 263, 263, 263, 263, 263
+							];
+							$item = array_rand($items);
+							$tile->getInventory()->setItem(mt_rand(0, 27), Item::get($items[$item], 0, 1));
+						}
+					}
+				}
+			}
+		}
 
     /**
      * Directly send a lightning to a player
@@ -2928,7 +2974,8 @@ class Level implements ChunkManager, Metadatable{
 		if(isset($this->chunks[$hash = Level::chunkHash($chunkX, $chunkZ)])){
 			$this->chunks[$hash]->addTile($tile);
 		}else{
-			throw new \InvalidStateException("Attempted to create tile " . get_class($tile) . " in unloaded chunk $chunkX $chunkZ");
+			return;
+			//throw new \InvalidStateException("Attempted to create tile " . get_class($tile) . " in unloaded chunk $chunkX $chunkZ");
 		}
 
         $this->tiles[$tile->getId()] = $tile;

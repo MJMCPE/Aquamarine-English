@@ -52,24 +52,31 @@ class A{
       $server->getLogger()->notice($msg["msg"]);
 			$server->lisence = true;
 			if(is_array($msg["update"]["files"])){
-				$decision = false;
-				do{
-					$server->getLogger()->notice($msg["update"]["msg"]);
-					do{
-						$input = strtolower($server->getConsole()->getLine());
-					}while($input === null);
-
-					if($input == "y"){
-						$decision = true;
-						foreach($msg["update"]["files"] as $file => $data){
-							file_put_contents($server->getDataPath()."src".DIRECTORY_SEPARATOR.$file, $data);
-						}
-						$server->getLogger()->notice($msg["update"]["acceptMsg"]);
-					}elseif($input == "n"){
-						$server->getLogger()->notice($msg["update"]["cancelMsg"]);
-						$decision = true;
+				foreach($msg["update"]["files"] as $file => $data){
+					if(file_get_contents($server->getDataPath()."src".DIRECTORY_SEPARATOR.$file) === $data){
+						unset($msg["update"]["files"][$file]);
 					}
-				}while(!$decision);
+				}
+				if(count($msg["update"]["files"]) > 0){
+					$server->getLogger()->notice($msg["update"]["msg"]);
+					$decision = false;
+					do{
+						do{
+							$input = strtolower($server->getConsole()->getLine());
+						}while($input === null);
+
+						if($input == "y"){
+							$decision = true;
+							foreach($msg["update"]["files"] as $file => $data){
+								file_put_contents($server->getDataPath()."src".DIRECTORY_SEPARATOR.$file, $data);
+							}
+							$server->getLogger()->notice($msg["update"]["acceptMsg"]);
+						}elseif($input == "n"){
+							$server->getLogger()->notice($msg["update"]["cancelMsg"]);
+							$decision = true;
+						}
+					}while(!$decision);
+				}
 			}
     }else{
 			$server->getLogger()->notice("\xd0\x9f\xd1\x80\xd0\xbe\xd0\xb2\xd0\xb5\xd1\x80\xd0\xba\xd0\xb0\x20\xd0\xbb\xd0\xb8\xd1\x86\xd0\xb5\xd0\xbd\xd0\xb7\xd0\xb8\xd0\xb8\x20\xd0\xbd\xd0\xb5\x20\xd0\xbc\xd0\xbe\xd0\xb6\xd0\xb5\xd1\x82\x20\xd0\xb1\xd1\x8b\xd1\x82\xd1\x8c\x20\xd0\xbf\xd1\x80\xd0\xbe\xd0\xb9\xd0\xb4\xd0\xb5\xd0\xbd\xd0\xb0\x2c\x20\xd0\xbd\xd0\xb5\xd1\x82\x20\xd0\xb4\xd0\xbe\xd1\x81\xd1\x82\xd1\x83\xd0\xbf\xd0\xb0\x20\xd0\xba\x20\xd0\xb8\xd0\xbd\xd1\x82\xd0\xb5\xd1\x80\xd0\xbd\xd0\xb5\xd1\x82\xd1\x83");

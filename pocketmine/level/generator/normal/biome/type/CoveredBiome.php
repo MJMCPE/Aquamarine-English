@@ -18,9 +18,14 @@ namespace pocketmine\level\generator\normal\biome\type;
 
 use pocketmine\level\generator\biome\Biome;
 use pocketmine\block\Block;
+use pocketmine\level\generator\normal\populator\DungeonPopulator;
 
 abstract class CoveredBiome extends Biome
 {
+
+  public function __construct(){
+    parent::__construct();
+  }
 
     /**
      * A single block placed on top of the surface blocks

@@ -44,6 +44,10 @@ abstract class PopulatorCount extends Populator
         $this->spreadChance = $chance;
     }
 
+    public function getAmount(Random $random): int{
+      return $this->baseAmount + $random->nextRange(0, $this->randomAmount + 1);
+    }
+
     public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random)
     {
         $count = $this->baseAmount + $random->nextBoundedInt($this->randomAmount);

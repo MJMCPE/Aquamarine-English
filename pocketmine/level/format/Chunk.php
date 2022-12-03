@@ -64,6 +64,8 @@ class Chunk{
     /** @var bool */
     protected $isInit = false;
 
+    public array $placeTiles = [];
+
     /** @var bool */
     protected $lightPopulated = false;
     /** @var bool */
@@ -463,6 +465,7 @@ class Chunk{
      * @return void
      */
      public function populateSkyLight(){
+       $this->setAllBlockSkyLight(15);
        /*$maxY = $this->getMaxY();
        $this->setAllBlockSkyLight(0);
        for($x = 0; $x < 16; ++$x){
