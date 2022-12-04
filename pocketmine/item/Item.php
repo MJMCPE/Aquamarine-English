@@ -475,7 +475,7 @@ class Item implements ItemIds, JsonSerializable {
 		$this->setDamage($meta);
 		$this->count = $count;
 		$this->name = $name;
-		if(!isset($this->block) and $this->id <= 0xff and isset(Block::$list[$this->id])){
+		if(!isset($this->block) and $this->id <= 0xff){
 			$this->block = Block::get($this->id, $this->meta);
 			$this->name = $this->block->getName();
 		}
