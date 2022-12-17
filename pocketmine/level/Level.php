@@ -32,6 +32,8 @@ use pocketmine\block\{
 	MelonStem, Mycelium, NetherWart, Potato,
 	PumpkinStem, RedMushroom, Sapling, SnowLayer,
 	Sugarcane, Wheat,
+	Piston, RedstoneWire, StickyPiston, PoweredRepeater, UnpoweredRepeater, Dropper, Dispenser,
+	LitRedstoneLamp, RedstoneLamp, RedstoneCalculationTask,
 };
 use pocketmine\entity\{
 	Entity,
@@ -322,6 +324,10 @@ class Level implements ChunkManager, Metadatable{
         $this->server->getLogger()->info($this->server->getLanguage()->translateString("pocketmine.level.preparing", [$this->displayName]));
         $this->generator = Generator::getGenerator($this->provider->getGenerator());
 
+				if($this->getServer()->redstoneEnabled){
+					$this->registerRedstoneTicks();
+				}
+
         $this->scheduledBlockUpdateQueue = new ReversePriorityQueue();
         $this->scheduledBlockUpdateQueue->setExtractFlags(\SplPriorityQueue::EXTR_BOTH);
 
@@ -393,6 +399,28 @@ class Level implements ChunkManager, Metadatable{
             $this->server->getScheduler()->scheduleAsyncTaskToWorker(new GeneratorUnregisterTask($this), $i);
         }
     }
+
+		public function registerRedstoneTicks(): void{
+			$this->redstoneTask = new RedstoneCalculationTask($this->displayName, $this->getServer()->getDataPath() . "worlds/" . $this->folderName . "/");
+			$this->redstoneTask->start();
+		}
+
+		public function receiveFromRedstoneThread(){
+			if($this->getServer()->redstoneEnabled){
+				if(($block = $this->redstoneTask->readThreadToMain()) !== null){
+					$block1 = $this->getBlockAt($block->x, $block->y, $block->z);
+					if($block1->getId() === $block->getId() and $block1->getDamage() === $block->getDamage()){
+						if($block->isActivated() and !$block1->isActivated()){
+							$block1->onRestoneActivate();
+						}elseif(!$block->isActivated() and $block1->isActivated()){
+							$block1->onRestoneDeactivate();
+						}
+					}elseif($block1->getId() !== Block::AIR){
+						$this->setBlock($block, $block);
+					}
+				}
+			}
+		}
 
     /**
      * @return BlockMetadataStore
@@ -697,6 +725,7 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function spawnMobs(){
+			$this->timings->mobSpawn->startTiming();
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
         $this->spawnTicks = 20 * 60 * 2;
@@ -717,6 +746,7 @@ class Level implements ChunkManager, Metadatable{
             $spawnLocation = $this->getSpawnLocation();
             $s = new Vector2($spawnLocation->x, $spawnLocation->z);
             if($t->distance($s) <= $this->getServer()->getMobsNotSpawnRadius()){
+							$this->timings->mobSpawn->stopTiming();
               return false;
             }
   					$pos = new Position($pos->x, $pos->y, $pos->z, $this);
@@ -773,6 +803,7 @@ class Level implements ChunkManager, Metadatable{
           }
         }
       }
+			$this->timings->mobSpawn->stopTiming();
     }
 
     public function unregisterChunkLoader(ChunkLoader $loader, int $chunkX, int $chunkZ) {
@@ -902,6 +933,10 @@ class Level implements ChunkManager, Metadatable{
       }
       Timings::$tickTileEntityTimer->stopTiming();
       $this->timings->tileEntityTick->stopTiming();
+
+			$this->timings->redstoneTick->startTiming();
+			$this->receiveFromRedstoneThread();
+			$this->timings->redstoneTick->stopTiming();
 
       $this->timings->doTickTiles->startTiming();
       $this->tickChunks();
