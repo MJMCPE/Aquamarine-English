@@ -48,6 +48,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	 * communicate. It's important that we check this to avoid catastrophes.
 	 */
 	private const MCPE_RAKNET_PROTOCOL_VERSION = 8;
+	private const MCPE_RAKNET_PACKET_ID = "\xfe";
 
 	/** @var Server */
 	private $server;
@@ -180,8 +181,14 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$address = $player->getAddress();
 			try{
 				if($packet->buffer !== ""){
-					$pk = $this->getPacket($packet->buffer);
-
+					$cipher = $player->getCipher();
+					if($cipher !== null){
+						$packet->buffer = substr($packet->buffer, 1);
+						$packet->buffer = $cipher->decrypt($packet->buffer);
+						$packet->buffer = self::MCPE_RAKNET_PACKET_ID . $packet->buffer;
+					}
+					
+			    $pk = $this->getPacket($packet->buffer);
 					if($this->packetLogger !== null){
 						$this->packetLogger->putPacket($address, $packet->buffer);
 					}
@@ -267,27 +274,19 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			}
 
 			if($packet instanceof BatchPacket){
-				$cipher = $player->getCipher();
-				$rawBuffer = substr($packet->buffer, 1);
-				if($cipher !== null){
-					$packet->buffer = $packet->buffer[0] . $cipher->encrypt($rawBuffer);
-				}
-				if($needACK){
-					$pk = new EncapsulatedPacket();
-					$pk->identifierACK = $this->identifiersACK[$identifier]++;
-					$pk->buffer = $packet->buffer;
-					$pk->reliability = PacketReliability::RELIABLE_ORDERED;
-					$pk->orderChannel = 0;
-				}else{
-					if(!isset($packet->__encapsulatedPacket)){
-						$packet->__encapsulatedPacket = new CachedEncapsulatedPacket;
-						$packet->__encapsulatedPacket->identifierACK = null;
-						$packet->__encapsulatedPacket->buffer = $packet->buffer;
-						$packet->__encapsulatedPacket->reliability = PacketReliability::RELIABLE_ORDERED;
-						$packet->__encapsulatedPacket->orderChannel = 0;
-					}
-					$pk = $packet->__encapsulatedPacket;
-				}
+				$buffer = $packet->buffer;
+	    	$cipher = $player->getCipher();
+	    	$rawBuffer = substr($buffer, 1);
+	    	$buffer = self::MCPE_RAKNET_PACKET_ID . ($cipher !== null ? $cipher->encrypt($rawBuffer) : $rawBuffer);
+
+	    	$pk = new EncapsulatedPacket();
+	    	$pk->buffer = $buffer;
+	    	$pk->reliability = $immediate ? PacketReliability::RELIABLE : PacketReliability::RELIABLE_ORDERED;
+	    	$pk->orderChannel = 0;
+
+	    	if($needACK === true){
+		    	$pk->identifierACK = $this->identifiersACK[$identifier]++;
+	    	}
 
 				$this->interface->sendEncapsulated($identifier, $pk, ($needACK ? RakLib::FLAG_NEED_ACK : 0) | ($immediate ? RakLib::PRIORITY_IMMEDIATE : RakLib::PRIORITY_NORMAL));
 				return $pk->identifierACK;

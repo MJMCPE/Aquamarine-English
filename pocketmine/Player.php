@@ -156,8 +156,8 @@ use pocketmine\network\mcpe\protocol\{
   UpdateBlockPacket,
   ShowCreditsPacket,
 };
-use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils};
-use pocketmine\network\mcpe\JwtUtils;
+use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
+use pocketmine\network\mcpe\VerifyLoginTask;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
@@ -234,6 +234,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected $randomClientId; //TODO: надо сделать проверку на валидность при логин пакете
 	protected bool $connected = true;
 	protected bool $awaitingEncryptionHandshake = false;
+  protected bool $xboxAuthenticated = false;
 	protected bool $removeFormat = true;
 	protected bool $autoJump = true;
 	protected bool $allowFlight = false;
@@ -678,6 +679,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		return isset($this->achievements[$achievementId]) and $this->achievements[$achievementId] != false;
+	}
+
+  public function isAuthenticated(): bool{
+		return $this->xboxAuthenticated;
 	}
 
 	/**
@@ -2433,11 +2438,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->deviceOS = $packet->deviceOS;
 				$this->languageCode = $packet->languageCode;
 
-				if($this->server->getConfigBoolean("online-mode", false) && $packet->identityPublicKey === null){
-					$this->kick("disconnectionScreen.notAuthenticated", false);
-					break;
-				}
-
 				if(count($this->server->getOnlinePlayers()) >= $this->server->getMaxPlayers() and $this->kick("disconnectionScreen.serverFull", false)){
 					break;
 				}
@@ -2462,7 +2462,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
-				if($this->getDeviceOS() == 1){
+				if($this->getDeviceOS() === 1){
 					$deviceModel = explode(" ", $this->getDeviceModel());
 					if(isset($deviceModel[0])){
 						if(strtoupper($deviceModel[0]) !== $deviceModel[0]){
@@ -2474,8 +2474,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
         }
 
-				$this->processLogin();
-
+        $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
+        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
@@ -2635,7 +2635,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$blockVector = new Vector3($packet->x, $packet->y, $packet->z);
 
 				$this->craftingType = self::CRAFTING_SMALL;
-
 				if($packet->face >= 0 and $packet->face <= 5){ //Use Block, place
 					$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, false);
 
@@ -3785,10 +3784,27 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$timings->stopTiming();
 	}
 
-  protected function processEncryption(LoginPacket $packet) : void{
-    if(!$this->isConnected()){
-      return;
+  public function onVerifyCompleted(LoginPacket $packet, ?string $error, bool $signedByMojang) : void{
+    if($this->closed){
+			return;
+		}
+
+		if($error !== null){
+			$this->close("", $this->server->getLanguage()->translateString("pocketmine.disconnect.invalidSession", [$error]));
+			return;
+		}
+
+    $this->xboxAuthenticated = $signedByMojang;
+    if(!$this->xboxAuthenticated){
+      if($this->server->getConfigBoolean("online-mode", false)){ //use kick to allow plugins to cancel this
+        $this->kick("disconnectionScreen.notAuthenticated", false);
+        return;
+      }
+      $this->server->getLogger()->debug($this->getName() . " is NOT logged into Xbox Live");
+    }else{
+      $this->server->getLogger()->debug($this->getName() . " is logged into Xbox Live");
     }
+
 		$identityPublicKey = base64_decode($packet->identityPublicKey, true);
 
 		if($identityPublicKey === false){
@@ -3796,42 +3812,29 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			throw new \InvalidArgumentException("We should never have reached here if the key is invalid");
 		}
 
-    if(!EncryptionContext::$ENABLED){
-      $this->processLogin();
-      return;
-    }
+		if(EncryptionContext::$ENABLED){
+			$this->server->getScheduler()->scheduleAsyncTask(new PrepareEncryptionTask(
+				$identityPublicKey,
+				function(string $encryptionKey, string $handshakeJwt, string $publicServerKey, string $serverToken) : void{
+					if(!$this->isConnected()){
+						return;
+					}
 
-    $serverPrivDetails = openssl_pkey_get_details(EncryptionContext::getServerPrivateKey());
+					$pk = new ServerToClientHandshakePacket();
+					$pk->publicKey = $publicServerKey;
+					$pk->serverToken = $serverToken;
+					$pk->jwt = $handshakeJwt;
+					$this->dataPacket($pk, false, true); //make sure this gets sent before encryption is enabled
 
-    $serverPriv = openssl_pkey_new($serverPrivDetails);
+          $this->awaitingEncryptionHandshake = true;
 
-    if($serverPriv === false) throw new \InvalidArgumentException("Failed to restore server signing key from details");
-    $clientPub = $identityPublicKey;
-    $clientPub = JwtUtils::parseDerPublicKey($clientPub);
-    $sharedSecret = EncryptionUtils::generateSharedSecret($serverPriv, $clientPub);
-
-    $salt = random_bytes(16);
-    $aesKey = EncryptionUtils::generateKey($sharedSecret, $salt);
-
-    $derServPublicKey = JwtUtils::emitDerPublicKey($serverPriv);
-
-    $serverPublickey = base64_encode($derServPublicKey);
-
-    $serverTokenRandom = $salt;
-
-    @openssl_free_key($serverPriv);
-    @openssl_free_key($clientPub);
-
-		$pk = new ServerToClientHandshakePacket();
-		$pk->publicKey = $serverPublickey;
-		$pk->serverToken = $serverTokenRandom;
-		$this->dataPacket($pk); //make sure this gets sent before encryption is enabled
-
-		$this->awaitingEncryptionHandshake = true;
-
-		$this->cipher = EncryptionContext::cfb8($aesKey);
-
-		$this->server->getLogger()->debug("Enabled encryption for " . $this->username);
+					$this->cipher = EncryptionContext::cfb8($encryptionKey);
+          $this->server->getLogger()->debug("Enabled encryption for " . $this->username);
+				}
+			));
+		}else{
+			$this->processLogin();
+		}
 	}
 
   public function getCipher(): ?EncryptionContext{

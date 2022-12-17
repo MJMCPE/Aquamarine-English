@@ -14,12 +14,13 @@
  *
  *
  */
- 
+
 namespace pocketmine\network\mcpe;
 
 use FG\ASN1\Exception\ParserException;
 use FG\ASN1\Universal\Integer;
 use FG\ASN1\Universal\Sequence;
+
 use InvalidArgumentException;
 use function base64_decode;
 use function base64_encode;
