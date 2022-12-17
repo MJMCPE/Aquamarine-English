@@ -27,6 +27,7 @@ use pocketmine\item\Item;
 use pocketmine\item\Tool;
 use pocketmine\Player;
 use pocketmine\tile\Tile;
+use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
@@ -38,14 +39,16 @@ class Piston extends RedstoneSource{
 	protected $id = self::PISTON;
 
 	public $meta = 0;
+	public int $maxMoveBlocks = 13;
+	public array $noMoveBlocks = [Block::AIR, Block::OBSIDIAN, Block::BEDROCK, Block::COMMAND_BLOCK];
 
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-   public function isSticky() : bool {
-		 return false;
-   }
+	public function isSticky(): bool{
+	 return false;
+	}
 
 	public function getHardness(){
 		return 1;
@@ -63,85 +66,124 @@ class Piston extends RedstoneSource{
 		return $this->meta & 0x07; // first 3 bits is face
 	}
 
-	public function onActivate(Item $item, Player $player = null){
-		return false;
+	public function onRestoneActivate(): void{
+		if($this->moveNextBlocks()){
+			$this->activated = true;
+			$this->getLevel()->getTile($this)->close();
+			$tile = Tile::createTile(Tile::PISTON_ARM, $this->getLevel(), new CompoundTag("", [
+				new StringTag("id", Tile::PISTON_ARM),
+				new IntTag("x", $this->x),
+				new IntTag("y", $this->y),
+				new IntTag("z", $this->z),
+				new FloatTag("Progress", 1.0),
+				new ByteTag("State", 0),
+				new ByteTag("Sticky", $this->isSticky() ? 1 : 0),
+			]));
+			$tile->spawnToAll();
+		}
+	}
+
+	public function onRestoneDeactivate(): void{
+		if($this->isSticky()){
+			$this->moveBlockBackwards();
+		}
+		$this->activated = false;
+		$this->getLevel()->getTile($this)->close();
+		$tile = Tile::createTile(Tile::PISTON_ARM, $this->getLevel(), new CompoundTag("", [
+			new StringTag("id", Tile::PISTON_ARM),
+			new IntTag("x", $this->x),
+			new IntTag("y", $this->y),
+			new IntTag("z", $this->z),
+			new FloatTag("Progress", 0.0),
+			new ByteTag("State", 0),
+			new ByteTag("Sticky", $this->isSticky() ? 1 : 0),
+		]));
+		$tile->spawnToAll();
+	}
+
+	public function moveNextBlocks(): bool{
+		$oldBlock = $this->getSide($this->getExtendSide());
+		for($i = 1; $i <= $this->maxMoveBlocks; $i++){
+			$nextBlock = $this->getSide($this->getExtendSide(), $i);
+			$this->getLevel()->setBlock($nextBlock, $oldBlock);
+			if(in_array($nextBlock->getId(), $this->noMoveBlocks)){
+				if($nextBlock->getId() !== 0){
+					return false;
+				}
+				break;
+			}
+			$oldBlock = $nextBlock;
+		}
+		if($i > 1 and $i < $this->maxMoveBlocks + 1){
+			$this->getLevel()->setBlock($this->getSide($this->getExtendSide()), Block::get(Block::AIR));
+		}
+		if($i === $this->maxMoveBlocks + 1){
+			return false;
+		}
+		return true;
+	}
+
+	public function moveBlockBackwards(): void{
+		$nextBlock = $this->getSide($this->getExtendSide(), 2);
+		if(!in_array($nextBlock->getId(), $this->noMoveBlocks)){
+			$this->getLevel()->setBlock($this->getSide($this->getExtendSide()), $nextBlock);
+			$this->getLevel()->setBlock($nextBlock, Block::get(Block::AIR));
+		}
+		/*
+		Двигать все блоки вместо одного, не знаю зачем но пусть тут будет
+		$oldBlock = $this->getSide($this->getExtendSide());
+		for($i = 2; $i <= $this->maxMoveBlocks; $i++){
+			$nextBlock = $this->getSide($this->getExtendSide(), $i);
+			$this->getLevel()->setBlock($oldBlock, $nextBlock);
+			if($nextBlock->getId() === 0){
+				break;
+			}
+			$oldBlock = $nextBlock;
+		}*/
 	}
 
 	public function getExtendSide() {
-		$face = $this->getFace();
-		switch ($face) {
-			case 0:
-				return self::SIDE_DOWN;
-			case 1:
-				return self::SIDE_UP;
-			case 2:
-				return self::SIDE_SOUTH;
-			case 3:
-				return self::SIDE_NORTH;
-			case 4:
-				return self::SIDE_EAST;
-			case 5:
-				return self::SIDE_WEST;
-		}
-		return null;
+		return match($this->getFace()){
+			0 => self::SIDE_DOWN,
+			1 => self::SIDE_UP,
+			2 => self::SIDE_SOUTH,
+			3 => self::SIDE_NORTH,
+			4 => self::SIDE_EAST,
+			5 => self::SIDE_WEST,
+			default => null,
+		};
+	}
+
+	public function createPistonArm(): void{
+		Tile::createTile(Tile::PISTON_ARM, $this->getLevel(), new CompoundTag("", [
+			new StringTag("id", Tile::PISTON_ARM),
+			new IntTag("x", $this->x),
+			new IntTag("y", $this->y),
+			new IntTag("z", $this->z),
+			new FloatTag("Progress", 0.0),
+			new ByteTag("State", 0),
+			new ByteTag("HaveCharge", 0),
+			new ByteTag("Sticky", $this->isSticky() ? 1 : 0),
+		]));
 	}
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		$faces = [
+		if($player instanceof Player){
+			$pitch = $player->getPitch();
+			if(abs($pitch) >= 45){
+				if($pitch < 0) $f = 4;
+				else $f = 5;
+			}else $f = $player->getDirection();
+		}else $f = 0;
+		$this->meta = match($f){
 			0 => 5,
 			1 => 3,
 			2 => 4,
 			3 => 2,
 			4 => 0,
 			5 => 1,
-		];
-		if($player->pitch <= -60){
-			$this->meta = 0;
-		}elseif($player->pitch >= 60){
-			$this->meta = 1;
-		}else{
-			$this->meta = $faces[$player->getDirection()];
-		}
-		$isWasPlaced = $this->getLevel()->setBlock($this, $this, true, true);
-		if ($isWasPlaced) {
-			$nbt = new CompoundTag("", [
-				new StringTag("id", Tile::PISTON_ARM),
-				new IntTag("x", $this->x),
-				new IntTag("y", $this->y),
-				new IntTag("z", $this->z),
-				new FloatTag("Progress", 0.0),
-				new ByteTag("State", 0),
-				new ByteTag("HaveCharge", 0),
-				new ByteTag("Sticky", $this->isSticky() ? 1 : 0),
-			]);
-			$tile = Tile::createTile(Tile::PISTON_ARM, $this->getLevel(), $nbt);
-			//$this->ttile = $tile;
-			//$this->onUpdate(Level::BLOCK_UPDATE_NORMAL, 0);
-		}
-		/*$faces = [
-				0 => 5,
-				1 => 3,
-				2 => 4,
-				3 => 2,
-				4 => 0,
-				5 => 1,
-			];
-		if(floor($player->x) == floor($block->x) && floor($player->z) == floor($block->z)){
-			if($player->y >= $block->y){
-				$this->meta = 1;
-			}
-			if($player->y <= $block->y){
-				$this->meta = 0;
-			}
-		}else
-		$this->meta = $faces[$player instanceof Player ? $player->getDirection() : 0];
-		//var_dump($player->getDirection());
-		$this->getLevel()->setBlock($block, $this, true, true);
-		/*if($player instanceof Player){
-			$this->meta = ((int) $player->getDirection() + 1) % 4;
-		}
-		$this->getLevel()->setBlock($block, $this, true, true);*/
-		return true;
+		};
+		$this->createPistonArm();
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 	}
-
 }

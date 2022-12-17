@@ -47,38 +47,16 @@ class RedstoneTorch extends RedstoneSource {
 		return 7;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLastUpdateTime(){
-		return $this->getLevel()->getBlockTempData($this);
+	public function isSolid(): bool{
+		return false;
 	}
 
-	public function setLastUpdateTimeNow(){
-		$this->getLevel()->setBlockTempData($this, $this->getLevel()->getServer()->getTick());
+	public function getSignalStrength(): int{
+		return 15;
 	}
 
-	/**
-	 * @return bool|int
-	 */
-	public function canCalcTurn(){
-		if(!parent::canCalc()) return false;
-		if($this->getLevel()->getServer()->getTick() != $this->getLastUpdateTime()) return true;
-		return ($this->canScheduleUpdate() ? Level::BLOCK_UPDATE_SCHEDULED : false);
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function canScheduleUpdate(){
-		return $this->getLevel()->getServer()->allowFrequencyPulse;
-	}
-
-	/**
-	 * @return int
-	 */
-	public function getFrequency(){
-		return $this->getLevel()->getServer()->pulseFrequency;
+	public function emitsSignal(): bool{
+		return true;
 	}
 
 	/**
@@ -253,15 +231,7 @@ class RedstoneTorch extends RedstoneSource {
 
 				return Level::BLOCK_UPDATE_NORMAL;
 			}
-			$this->activate([$faces[$side]]);
 		}
-
-		if($type == Level::BLOCK_UPDATE_SCHEDULED){
-			if($this->id == self::UNLIT_REDSTONE_TORCH) $this->turnOn($this->ignore);
-			else $this->turnOff($this->ignore);
-			return Level::BLOCK_UPDATE_SCHEDULED;
-		}
-
 		return false;
 	}
 
@@ -271,6 +241,7 @@ class RedstoneTorch extends RedstoneSource {
 	 * @return mixed|void
 	 */
 	public function onBreak(Item $item){
+		parent::onBreak($item);
 		$this->getLevel()->setBlock($this, new Air(), true, false);
 		$faces = [
 			1 => 4,
@@ -281,8 +252,6 @@ class RedstoneTorch extends RedstoneSource {
 			6 => 0,
 			0 => 0,
 		];
-		$this->deactivate([$faces[$this->meta]]);
-		$this->getLevel()->setBlockTempData($this);
 	}
 
 	/**
@@ -298,9 +267,9 @@ class RedstoneTorch extends RedstoneSource {
 	 * @return bool
 	 */
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 		$below = $this->getSide(0);
-
-		if($target->isTransparent() === false and $face !== 0){
+		if(!$target->isSolid() and $face !== 0){
 			$faces = [
 				1 => 5,
 				2 => 4,
@@ -313,7 +282,7 @@ class RedstoneTorch extends RedstoneSource {
 
 			return true;
 		}elseif(
-			$below->isTransparent() === false or $below->getId() === self::FENCE or
+			!$below->isSolid() or $below->getId() === self::FENCE or
 			$below->getId() === self::COBBLE_WALL or
 			$below->getId() == Block::REDSTONE_LAMP or
 			$below->getId() == Block::LIT_REDSTONE_LAMP

@@ -117,7 +117,7 @@ class Sponge extends Solid {
 			0 => "Sponge",
 			1 => "Wet Sponge",
 		];
-		return $names[$this->meta & 0x0f];
+		return isset($names[$this->meta & 0x0f]) ? $names[$this->meta & 0x0f] : "Sponge";
 	}
 
 	/**

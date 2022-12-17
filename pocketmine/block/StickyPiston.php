@@ -31,7 +31,7 @@ class StickyPiston extends Piston {
 		$this->meta = $meta;
 	}
 
-	public function isSticky() : bool {
+	public function isSticky(): bool{
 		return true;
  	}
 }

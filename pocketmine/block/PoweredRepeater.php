@@ -48,11 +48,12 @@ class PoweredRepeater extends RedstoneSource {
 		return "Powered Repeater";
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getStrength(){
+	public function getSignalStrength(): int{
 		return 15;
+	}
+
+	public function emitsSignal(): bool{
+		return true;
 	}
 
 	/**

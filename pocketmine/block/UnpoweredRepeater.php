@@ -33,11 +33,8 @@ class UnpoweredRepeater extends PoweredRepeater {
 		return "Unpowered Repeater";
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getStrength(){
-		return 0;
+	public function emitsSignal(): bool{
+		return false;
 	}
 
 	/**

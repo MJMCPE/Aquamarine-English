@@ -35,7 +35,7 @@ class LevelTimings {
 
 	/** @var TimingsHandler */
 	public $mobSpawn;
-	
+
 	/** @var TimingsHandler */
 	public $doChunkUnload;
 	/** @var TimingsHandler */
@@ -86,6 +86,8 @@ class LevelTimings {
 	public $syncChunkLoadPostTimer;
 	/** @var TimingsHandler */
 	public $syncChunkSaveTimer;
+	/** @var TimingsHandler */
+	public $redstoneTick;
 
 	/**
 	 * LevelTimings constructor.
@@ -111,6 +113,7 @@ class LevelTimings {
 		$this->entityTick = new TimingsHandler("** " . $name . "entityTick");
 		$this->tileEntityTick = new TimingsHandler("** " . $name . "tileEntityTick");
 		$this->tileEntityPending = new TimingsHandler("** " . $name . "tileEntityPending");
+		$this->redstoneTick = new TimingsHandler("** " . $name . "redstoneTick");
 
 		Timings::init(); //make sure the timers we want are available
 		$this->syncChunkSendTimer = new TimingsHandler("** " . $name . "syncChunkSend", Timings::$playerChunkSendTimer);
