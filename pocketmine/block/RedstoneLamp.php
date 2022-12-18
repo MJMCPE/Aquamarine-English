@@ -1,26 +1,19 @@
 <?php
 
-/*
+/**
  *
- *  _____            _               _____
- * / ____|          (_)             |  __ \
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
- *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
- *                         __/ |
- *                        |___/
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author GenisysPro
- * @link https://github.com/GenisysPro/GenisysPro
+ * @author - MaruselPlay
+ * VK - https://vk.com/maruselplay
  *
  *
-*/
+ */
 
 namespace pocketmine\block;
 
@@ -65,7 +58,7 @@ class RedstoneLamp extends RedstoneSource {
 		}
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.3;
 	}
 }

@@ -1,21 +1,17 @@
 <?php
 
-/*
+/**
  *
- *  _____   _____   __   _   _   _____  __    __  _____
- * /  ___| | ____| |  \ | | | | /  ___/ \ \  / / /  ___/
- * | |     | |__   |   \| | | | | |___   \ \/ /  | |___
- * | |  _  |  __|  | |\   | | | \___  \   \  /   \___  \
- * | |_| | | |___  | | \  | | |  ___| |   / /     ___| |
- * \_____/ |_____| |_|  \_| |_| /_____/  /_/     /_____/
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * @author - MaruselPlay
+ * VK - https://vk.com/maruselplay
  *
- * @author iTX Technologies
- * @link https://itxtech.org
  *
  */
 
@@ -82,7 +78,7 @@ class RedstoneWire extends RedstoneSource {
 	 *
 	 * @return bool
 	 */
-	public function isActivated(Block $from = null){
+	public function isActivated(Block $from = null): bool{
 		return ($this->meta > 0);
 	}
 
@@ -126,7 +122,7 @@ class RedstoneWire extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops(Item $item): array{
 		return [
 			[Item::REDSTONE, 0, 1]
 		];
