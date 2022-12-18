@@ -64,7 +64,7 @@ class MainLogger extends \AttachableThreadedLogger{
 	private $syncFlush = false;
 
 	/** @var string */
-	private $format = TextFormat::AQUA . "[%s] " . TextFormat::RESET . "%s[%s/%s]: %s" . TextFormat::RESET;
+	private $format = TextFormat::AQUA . "[%s] " . TextFormat::RESET . "[%sAquamarine/%s %s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
 
 	/** @var bool */
 	private $mainThreadHasFormattingCodes = false;
@@ -301,15 +301,18 @@ class MainLogger extends \AttachableThreadedLogger{
 
 		$thread = \Thread::getCurrentThread();
 		if($thread === null){
-			$threadName = "§aAquamarine";
+			$threadName = "Server";
 		}elseif($thread instanceof Thread or $thread instanceof Worker){
-			$threadName = $thread->getThreadName() . " thread";
+			$threadName = $thread->getThreadName();
 		}else{
-			$threadName = (new \ReflectionClass($thread))->getShortName() . " thread";
+			$threadName = (new \ReflectionClass($thread))->getShortName();
 		}
-		if($color === TextFormat::GRAY) $threadName = "§2Aquamarine";
-		$message = TextFormat::toANSI(TextFormat::AQUA . "[" . date("H:i:s") . "] " . TextFormat::RESET . $color . "[" . $threadName . $color . "/" . $prefix . "]:" . " " . $message . TextFormat::RESET);
-		//$message = sprintf($this->format, $time->format("H:i:s"), $color, $threadName, $prefix, TextFormat::clean($message, false));
+
+		if($level === LogLevel::DEBUG){
+			$message = sprintf($this->getFormat(), $time->format("H:i:s"), TextFormat::DARK_GREEN, TextFormat::DARK_AQUA . $threadName, $color, $prefix, $color, TextFormat::clean($message, false));
+		}else{
+			$message = sprintf($this->getFormat(), $time->format("H:i:s"), TextFormat::GREEN, TextFormat::AQUA . $threadName, $color, $prefix, $color, TextFormat::clean($message, false));
+		}
 
 		if(!Terminal::isInit()){
 			Terminal::init($this->mainThreadHasFormattingCodes); //lazy-init colour codes because we don't know if they've been registered on this thread
