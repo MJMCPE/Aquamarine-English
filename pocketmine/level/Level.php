@@ -995,6 +995,257 @@ class Level implements ChunkManager, Metadatable{
       $this->spawnMobs();
     }
 
+		/*    protected function actuallyDoTick(int $currentTick) : void{
+					$timngs = [];
+					$start = microtime(true);
+		      if(!$this->stopTime){
+		        //this simulates an overflow, as would happen in any language which doesn't do stupid things to var types
+		        if($this->time === PHP_INT_MAX){
+		          $this->time = PHP_INT_MIN;
+		        }else{
+		          $this->time++;
+		        }
+		      }
+					$timngs["time"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->sunAnglePercentage = $this->computeSunAnglePercentage(); //Sun angle depends on the current time
+		      $this->skyLightReduction = $this->computeSkyLightReduction(); //Sky light reduction depends on the sun angle
+					$timngs["computeSunAnglePercentage"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      if (++$this->sendTimeTicker === 200) {
+		          $this->sendTime();
+		          $this->sendTimeTicker = 0;
+		      }
+
+		      $this->weather->calcWeather($currentTick);
+
+					$timngs["weatherandtime"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->unloadChunks();
+		      if(++$this->providerGarbageCollectionTicker >= 6000){
+		          $this->provider->doGarbageCollection();
+		          $this->providerGarbageCollectionTicker = 0;
+		      }
+					$timngs["unloadChunksdoGarbageCollection"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      //Do block updates
+		      $this->timings->doTickPending->startTiming();
+
+		      //Delayed updates
+		      while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
+		        $vec = $this->scheduledBlockUpdateQueue->extract()["data"];
+		        unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
+		        if(!$this->isInLoadedTerrain($vec)){
+		          continue;
+		        }
+		        $block = $this->getBlock($vec);
+		        $block->onUpdate(self::BLOCK_UPDATE_SCHEDULED);
+		      }
+					$timngs["BLOCK_UPDATE_SCHEDULED"] = [
+						$start,
+						microtime(true)
+					];
+
+		        //Normal updates
+					$start = microtime(true);
+		      while($this->neighbourBlockUpdateQueue->count() > 0){
+		          $index = $this->neighbourBlockUpdateQueue->dequeue();
+		          Level::getBlockXYZ($index, $x, $y, $z);
+
+		          $block = $this->getBlockAt($x, $y, $z);
+		          $block->clearCaches(); //for blocks like fences, force recalculation of connected AABBs
+
+		          $this->server->getPluginManager()->callEvent($ev = new BlockUpdateEvent($block));
+		          if(!$ev->isCancelled()){
+		              $block->onUpdate(self::BLOCK_UPDATE_NORMAL);
+		          }
+		      }
+
+
+		      $this->timings->doTickPending->stopTiming();
+					$timngs["BLOCK_UPDATE_NORMAL"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+
+		      $this->timings->entityTick->startTiming();
+		      //Update entities that need update
+		      Timings::$tickEntityTimer->startTiming();
+		      foreach ($this->updateEntities as $id => $entity) {
+		          if ($entity->closed or !$entity->onUpdate($currentTick)) {
+		              unset($this->updateEntities[$id]);
+		          }
+		      }
+		      Timings::$tickEntityTimer->stopTiming();
+		      $this->timings->entityTick->stopTiming();
+					$timngs["entity"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->timings->tileEntityTick->startTiming();
+		      Timings::$tickTileEntityTimer->startTiming();
+		      //Update tiles that need update
+		      foreach($this->updateTiles as $id => $tile){
+		        if(!$tile->onUpdate()){
+		  				unset($this->updateTiles[$id]);
+		        }
+		      }
+		      Timings::$tickTileEntityTimer->stopTiming();
+		      $this->timings->tileEntityTick->stopTiming();
+
+					$timngs["tile"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+					$this->timings->redstoneTick->startTiming();
+					$this->receiveFromRedstoneThread();
+					$this->timings->redstoneTick->stopTiming();
+					$timngs["redstoneTick"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->timings->doTickTiles->startTiming();
+		      $this->tickChunks();
+		      $this->timings->doTickTiles->stopTiming();
+					$timngs["tickChunks"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->executeQueuedLightUpdates();
+					$timngs["executeQueuedLightUpdates"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+
+		      if (count($this->changedBlocks) > 0) {
+		          if (count($this->players) > 0) {
+		              foreach ($this->changedBlocks as $index => $blocks) {
+		                  if(count($blocks) === 0){ //blocks can be set normally and then later re-set with direct send
+		                      continue;
+		                  }
+		                  unset($this->chunkCache[$index]);
+		                  Level::getXZ($index, $chunkX, $chunkZ);
+		                  if (count($blocks) > 512) {
+		                      $chunk = $this->getChunk($chunkX, $chunkZ);
+		                      foreach ($this->getChunkPlayers($chunkX, $chunkZ) as $p) {
+		                          $p->onChunkChanged($chunk);
+		                      }
+		                  }else{
+		                      $this->sendBlocks($this->getChunkPlayers($chunkX, $chunkZ), $blocks, UpdateBlockPacket::FLAG_ALL);
+		                  }
+		              }
+		          }else{
+		              $this->chunkCache = [];
+		          }
+
+		          $this->changedBlocks = [];
+
+		      }
+
+					$timngs["changedBlocks"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+
+		      $this->processChunkRequest();
+
+					$timngs["processChunkRequest"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      if ($this->sleepTicks > 0 and --$this->sleepTicks <= 0) {
+		          $this->checkSleep();
+		      }
+					$timngs["checkSleep"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      if(count($this->globalPackets) > 0){
+		          if(count($this->players) > 0){
+		              $this->server->batchPackets($this->players, $this->globalPackets);
+		          }
+		          $this->globalPackets = [];
+		      }
+					$timngs["globalPackets"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      foreach ($this->chunkPackets as $index => $entries) {
+		          Level::getXZ($index, $chunkX, $chunkZ);
+		          $chunkPlayers = $this->getChunkPlayers($chunkX, $chunkZ);
+		          if (count($chunkPlayers) > 0) {
+		              $this->server->batchPackets($chunkPlayers, $entries, false, false);
+		          }
+		      }
+
+		      $this->chunkPackets = [];
+					$timngs["chunkPackets"] = [
+						$start,
+						microtime(true)
+					];
+
+					$start = microtime(true);
+		      $this->spawnMobs();
+					$timngs["spawnMobs"] = [
+						$start,
+						microtime(true)
+					];
+
+					$all = 0;
+					foreach($timngs as $name => $timing){
+						$all += $timing[1] - $timing[0];
+					}
+
+					echo "-----START-----\n";
+					foreach($timngs as $name => $timing){
+						if(isset($this->mean[$name])){
+							echo $name . " - " . round(((($timing[1] - $timing[0]) + ($this->mean[$name])) / 2) / $all * 100, 2) . "%\n";
+						}else{
+							echo $name . " - " . round(($timing[1] - $timing[0]) / $all * 100, 2) . "%\n";
+						}
+						$this->mean[$name] = $timing[1] - $timing[0];
+					}
+					echo "-----END-----\n";
+		    }
+
+				public $mean = [];*/
+
     public function checkSleep() {
         if (count($this->players) === 0) {
             return;
