@@ -37,7 +37,7 @@ class WhitelistCommand extends VanillaCommand {
 		parent::__construct(
 			$name,
 			"%pocketmine.command.whitelist.description",
-			"%commands.whitelist.usage",
+			"%pocketmine.command.whitelist.usage",
 			["wl"]
 		);
 		$this->setPermission("pocketmine.command.whitelist.reload;pocketmine.command.whitelist.enable;pocketmine.command.whitelist.disable;pocketmine.command.whitelist.list;pocketmine.command.whitelist.add;pocketmine.command.whitelist.remove");
@@ -93,11 +93,11 @@ class WhitelistCommand extends VanillaCommand {
 					return true;
 
 				case "add":
-					$sender->sendMessage($sender->getServer()->getLanguage()->translateString("commands.generic.usage", ["%commands.whitelist.add.usage"]));
+					$sender->sendMessage($sender->getServer()->getLanguage()->translateString("commands.generic.usage", ["%pocketmine.command.whitelist.add.usage"]));
 					return true;
 
 				case "remove":
-					$sender->sendMessage($sender->getServer()->getLanguage()->translateString("commands.generic.usage", ["%commands.whitelist.remove.usage"]));
+					$sender->sendMessage($sender->getServer()->getLanguage()->translateString("commands.generic.usage", ["%pocketmine.command.whitelist.remove.usage"]));
 					return true;
 			}
 		}elseif(count($args) === 2){

@@ -42,7 +42,7 @@ class FillCommand extends VanillaCommand {
 		parent::__construct(
 			$name,
 			"%pocketmine.command.fill.description",
-			"%commands.fill.usage"
+			"%pocketmine.command.fill.usage"
 		);
 		$this->setPermission("pocketmine.command.fill");
 	}

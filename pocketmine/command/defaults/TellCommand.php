@@ -37,7 +37,7 @@ class TellCommand extends VanillaCommand {
 		parent::__construct(
 			$name,
 			"%pocketmine.command.tell.description",
-			"%commands.tell.usage",
+			"%pocketmine.command.tell.usage",
 			["w", "whisper", "msg", "m"]
 		);
 		$this->setPermission("pocketmine.command.tell");
