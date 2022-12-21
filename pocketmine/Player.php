@@ -156,6 +156,7 @@ use pocketmine\network\mcpe\protocol\{
   UpdateBlockPacket,
   ShowCreditsPacket,
 };
+use pocketmine\block\Block;
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
 use pocketmine\network\mcpe\VerifyLoginTask;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
