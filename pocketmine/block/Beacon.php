@@ -134,7 +134,7 @@ class Beacon extends Transparent {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, new Air(), true, true);
 		return true;
 	}

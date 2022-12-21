@@ -49,7 +49,7 @@ class Wheat extends Crops {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		$drops = [];
 		if($this->meta >= 0x07){
 			$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);

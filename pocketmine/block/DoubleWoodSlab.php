@@ -71,7 +71,7 @@ class DoubleWoodSlab extends Solid{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::WOOD_SLAB, $this->meta & 0x07, 2],
 		];

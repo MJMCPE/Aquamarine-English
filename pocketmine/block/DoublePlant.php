@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -112,15 +112,15 @@ class DoublePlant extends Flowable{
 		return false;
 	}
 
-	public function onBreak(Item $item){
-		if(parent::onBreak($item) and $this->isValidHalfPlant()){
+	public function onBreak(){
+		if(parent::onBreak() and $this->isValidHalfPlant()){
 			return $this->getLevel()->setBlock($this->getSide(($this->meta & self::BITFLAG_TOP) !== 0 ? Vector3::SIDE_DOWN : Vector3::SIDE_UP), Block::get(Block::AIR));
 		}
 
 		return false;
 	}
 
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($this->meta & self::BITFLAG_TOP){
 			if(!$item->isShears() and ($this->meta === 2 or $this->meta === 3)){ //grass or fern
 				if(mt_rand(0, 24) === 0){
@@ -131,7 +131,7 @@ class DoublePlant extends Flowable{
 
 				return [];
 			}
-			
+
 			return parent::getDrops($item);
 		}
 

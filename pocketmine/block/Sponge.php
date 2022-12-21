@@ -125,7 +125,7 @@ class Sponge extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[$this->id, $this->meta & 0x0f, 1],
 		];

@@ -240,8 +240,8 @@ class RedstoneTorch extends RedstoneSource {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
-		parent::onBreak($item);
+	public function onBreak(){
+		parent::onBreak();
 		$this->getLevel()->setBlock($this, new Air(), true, false);
 		$faces = [
 			1 => 4,
@@ -301,7 +301,7 @@ class RedstoneTorch extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::LIT_REDSTONE_TORCH, 0, 1],
 		];

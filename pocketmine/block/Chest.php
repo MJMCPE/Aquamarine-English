@@ -200,7 +200,7 @@ class Chest extends Transparent {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[$this->id, 0, 1],
 		];

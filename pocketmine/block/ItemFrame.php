@@ -84,14 +84,14 @@ class ItemFrame extends Flowable {
 	 *
 	 * @return mixed
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		if(($tile = $this->level->getTile($this)) instanceof TileItemFrame){
 			//TODO: add events
 			if(lcg_value() <= $tile->getItemDropChance() and $tile->getItem()->getId() !== Item::AIR){
 				$this->level->dropItem($tile->getBlock(), $tile->getItem());
 			}
 		}
-		return parent::onBreak($item);
+		return parent::onBreak();
 	}
 
 	/**
@@ -168,7 +168,7 @@ class ItemFrame extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::ITEM_FRAME, 0, 1]
 		];

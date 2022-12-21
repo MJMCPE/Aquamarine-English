@@ -405,7 +405,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return mixed
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		return $this->getLevel()->setBlock($this, new Air(), true, true);
 	}
 
@@ -691,7 +691,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if(!isset(self::$list[$this->getId()])){ //Unknown blocks
 			return [];
 		}else{

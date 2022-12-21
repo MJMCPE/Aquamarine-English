@@ -63,7 +63,7 @@ class SeaLantern extends Transparent{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->hasEnchantment(Enchantment::TYPE_MINING_SILK_TOUCH)){
 			return [
 				[$this->id, 0, 1],

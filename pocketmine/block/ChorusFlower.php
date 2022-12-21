@@ -129,7 +129,7 @@ class ChorusFlower extends Transparent{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		$drops = [];
 		if($this->meta >= 0x07){
 			$drops[] = [Item::CHORUS_FRUIT, 0, 1];

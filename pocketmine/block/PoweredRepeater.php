@@ -207,7 +207,7 @@ class PoweredRepeater extends RedstoneSource {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->deactivateImmediately();
 		$this->getLevel()->setBlock($this, new Air(), true, false);
 		$this->getLevel()->setBlockTempData($this);
@@ -218,7 +218,7 @@ class PoweredRepeater extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::REPEATER, 0, 1]
 		];

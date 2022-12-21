@@ -102,7 +102,7 @@ class DaylightDetector extends RedstoneSource {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, new Air());
 		if($this->isActivated()) $this->deactivate();
 	}
@@ -126,7 +126,7 @@ class DaylightDetector extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[self::DAYLIGHT_SENSOR, 0, 1]
 		];

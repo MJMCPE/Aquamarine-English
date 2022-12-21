@@ -128,7 +128,7 @@ class TallGrass extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if(mt_rand(0, 15) === 0){
 			return [
 				[Item::WHEAT_SEEDS, 0, 1]

@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -246,10 +246,10 @@ class Bed extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, Block::get(Block::AIR), true, true);
 		if(($other = $this->getOtherHalf()) !== null){
-			$this->getLevel()->useBreakOn($other, $item, null); //make sure tiles get removed
+			$this->getLevel()->useBreakOn($other); //make sure tiles get removed
 		}
 
 		return true;
@@ -260,7 +260,7 @@ class Bed extends Transparent{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($this->isHeadPart()){
 			$tile = $this->getLevel()->getTile($this);
 			if($tile instanceof TileBed){

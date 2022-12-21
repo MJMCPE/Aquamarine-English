@@ -62,7 +62,7 @@ class Gravel extends Fallable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		$drops = [];
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 			$drops[] = [Item::GRAVEL, 0, 1];

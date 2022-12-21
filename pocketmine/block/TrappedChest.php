@@ -185,7 +185,7 @@ class TrappedChest extends RedstoneSource {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$t = $this->getLevel()->getTile($this);
 		if($t instanceof TileChest){
 			$t->unpair();
@@ -244,7 +244,7 @@ class TrappedChest extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[$this->id, 0, 1],
 		];

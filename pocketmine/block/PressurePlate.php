@@ -140,7 +140,7 @@ class PressurePlate extends RedstoneSource {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		if($this->isActivated()){
 			$this->meta = 0;
 			$this->deactivate();

@@ -76,7 +76,7 @@ class Bookshelf extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::BOOK, 0, 3]
 		];

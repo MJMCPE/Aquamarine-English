@@ -78,7 +78,7 @@ class RedstoneOre extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= Tool::TIER_IRON){
 			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 				return [

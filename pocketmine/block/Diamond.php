@@ -63,7 +63,7 @@ class Diamond extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= 4){
 			return [
 				[Item::DIAMOND_BLOCK, 0, 1],

@@ -57,7 +57,7 @@ class Stonecutter extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[Item::STONECUTTER, 0, 1],

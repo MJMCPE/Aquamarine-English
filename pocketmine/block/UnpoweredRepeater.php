@@ -51,7 +51,7 @@ class UnpoweredRepeater extends PoweredRepeater {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, new Air(), true);
 	}
 }

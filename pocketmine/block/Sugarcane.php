@@ -54,7 +54,7 @@ class Sugarcane extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::SUGARCANE, 0, 1],
 		];

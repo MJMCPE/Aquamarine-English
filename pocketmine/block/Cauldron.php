@@ -117,7 +117,7 @@ class Cauldron extends Solid {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, new Air(), true);
 		return true;
 	}
@@ -127,7 +127,7 @@ class Cauldron extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[Item::CAULDRON, 0, 1]

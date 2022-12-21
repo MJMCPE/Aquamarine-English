@@ -156,7 +156,7 @@ class WoodenButton extends RedstoneSource {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		if($this->isActivated()){
 			$this->meta ^= 0x08;
 			$this->getLevel()->setBlock($this, $this, true, false);

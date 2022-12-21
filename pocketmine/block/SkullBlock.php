@@ -160,7 +160,7 @@ class SkullBlock extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		$tile = $this->level->getTile($this);
 		if($tile instanceof SkullTile){
 			return [

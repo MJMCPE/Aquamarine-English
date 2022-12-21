@@ -1,9 +1,9 @@
 <?php
 
 /*
- * _      _ _        _____               
- *| |    (_) |      / ____|              
- *| |     _| |_ ___| |     ___  _ __ ___ 
+ * _      _ _        _____
+ *| |    (_) |      / ____|
+ *| |     _| |_ ___| |     ___  _ __ ___
  *| |    | | __/ _ \ |    / _ \| '__/ _ \
  *| |____| | ||  __/ |___| (_) | | |  __/
  *|______|_|\__\___|\_____\___/|_|  \___|
@@ -119,7 +119,7 @@ class ShulkerBox extends Transparent{
      * @param Player|null $player
      * @return bool
      */
-    public function onBreak(Item $item, Player $player = null): bool{
+    public function onBreak(Player $player = null): bool{
         $t = $this->getLevel()->getTile($this);
         if($t instanceof TileShulkerBox) {
             $item = Item::get(Block::SHULKER_BOX, $this->meta, 1);
@@ -165,7 +165,7 @@ class ShulkerBox extends Transparent{
      * @param Item $item
      * @return array
      */
-    public function getDrops(Item $item) : array{
+    public function getDrops() : array{
         return [];
     }
 

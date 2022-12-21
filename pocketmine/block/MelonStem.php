@@ -98,7 +98,7 @@ class MelonStem extends Crops {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [
 			[Item::MELON_SEEDS, 0, mt_rand(0, 2)],
 		];

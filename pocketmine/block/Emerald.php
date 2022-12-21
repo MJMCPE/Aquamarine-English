@@ -63,7 +63,7 @@ class Emerald extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= 4){
 			return [
 				[Item::EMERALD_BLOCK, 0, 1],

@@ -53,9 +53,13 @@ class RedstoneWire extends RedstoneSource {
 	}
 
 	public function redstoneTick(): void{
-		if(($signal = $this->getHighestSignalAround()) > 0){
-			if($this->getSignalStrength() !== $signal - 1){
-				$this->setSignalStrength($signal - 1);
+		if(($signal = $this->getHighestSignalAround(true)) > 0){
+			if(!$this->existsOriginalSource()){
+				$this->setSignalStrength(0);
+			}else{
+				if($this->getSignalStrength() !== $signal - 1){
+					$this->setSignalStrength($signal - 1);
+				}
 			}
 		}else{
 			if($this->getSignalStrength() !== 0){
@@ -122,7 +126,7 @@ class RedstoneWire extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item): array{
+	public function getDrops(): array{
 		return [
 			[Item::REDSTONE, 0, 1]
 		];

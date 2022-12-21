@@ -105,13 +105,24 @@ class Piston extends RedstoneSource{
 		$oldBlock = $this->getSide($this->getExtendSide());
 		for($i = 1; $i <= $this->maxMoveBlocks; $i++){
 			$nextBlock = $this->getSide($this->getExtendSide(), $i);
-			$this->getLevel()->setBlock($nextBlock, $oldBlock);
-			if(in_array($nextBlock->getId(), $this->noMoveBlocks)){
-				if($nextBlock->getId() !== 0){
+			if(in_array($nextBlock->getId(), $this->noMoveBlocks) or !$nextBlock->isSolid()){
+				if(!$nextBlock->isSolid() and !$nextBlock->isTransparent()){
+					$drops = $nextBlock->getDrops(); //Fixes tile entities being deleted before getting drops
+          foreach($drops as $i){
+						$item = Item::get($i[0], $i[1], $i[2]);
+						if($item->getCount() > 0) {
+							$this->getLevel()->dropItem($nextBlock->add(0.5, 0.5, 0.5), $item);
+						}
+          }
+					$nextBlock->onBreak();
+					return true;
+				}elseif($nextBlock->getId() !== 0){
 					return false;
 				}
+				$this->getLevel()->setBlock($nextBlock, $oldBlock);
 				break;
 			}
+			$this->getLevel()->setBlock($nextBlock, $oldBlock);
 			$oldBlock = $nextBlock;
 		}
 		if($i > 1 and $i < $this->maxMoveBlocks + 1){
@@ -125,7 +136,7 @@ class Piston extends RedstoneSource{
 
 	public function moveBlockBackwards(): void{
 		$nextBlock = $this->getSide($this->getExtendSide(), 2);
-		if(!in_array($nextBlock->getId(), $this->noMoveBlocks)){
+		if(!in_array($nextBlock->getId(), $this->noMoveBlocks) and $nextBlock->isSolid()){
 			$this->getLevel()->setBlock($this->getSide($this->getExtendSide()), $nextBlock);
 			$this->getLevel()->setBlock($nextBlock, Block::get(Block::AIR));
 		}

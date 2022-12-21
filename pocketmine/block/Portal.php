@@ -90,7 +90,7 @@ class Portal extends Transparent {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$block = $this;
 		if($this->getLevel()->getBlock($this->temporalVector->setComponents($block->x - 1, $block->y, $block->z))->getId() == Block::PORTAL or
 			$this->getLevel()->getBlock($this->temporalVector->setComponents($block->x + 1, $block->y, $block->z))->getId() == Block::PORTAL
@@ -129,7 +129,7 @@ class Portal extends Transparent {
 				}
 			}
 		}
-		parent::onBreak($item);
+		parent::onBreak();
 	}
 
 	/**
@@ -158,7 +158,7 @@ class Portal extends Transparent {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		return [];
 	}
 }

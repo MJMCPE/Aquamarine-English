@@ -36,6 +36,7 @@ use pocketmine\nbt\tag\StringTag;
 
 class RedstoneSource extends Solid {
 	protected $activated = false;
+	public $originalSource = null;
 	/**
 	 * RedstoneSource constructor.
 	 */
@@ -76,7 +77,7 @@ class RedstoneSource extends Solid {
 		}
 	}
 
-	public function getHighestSignalAround(): int{
+	public function getHighestSignalAround(bool $setSource = false): int{
 		$sides = [
 			Vector3::SIDE_EAST,
 			Vector3::SIDE_WEST,
@@ -90,6 +91,11 @@ class RedstoneSource extends Solid {
 				if($block->emitsSignal()){
 					if($block->getSignalStrength() > $signal){
 						$signal = $block->getSignalStrength();
+						if($block->originalSource !== null){
+							$source = $block->originalSource;
+						}else{
+							$source = $block;
+						}
 					}
 				}
 			}
@@ -102,6 +108,11 @@ class RedstoneSource extends Solid {
 				if($block->emitsSignal()){
 					if($block->getSignalStrength() > $signal){
 						$signal = $block->getSignalStrength();
+						if($block->originalSource !== null){
+							$source = $block->originalSource;
+						}else{
+							$source = $block;
+						}
 					}
 				}
 			}
@@ -114,16 +125,42 @@ class RedstoneSource extends Solid {
 				if($block->emitsSignal()){
 					if($block->getSignalStrength() > $signal){
 						$signal = $block->getSignalStrength();
+						if($block->originalSource !== null){
+							$source = $block->originalSource;
+						}else{
+							$source = $block;
+						}
 					}
 				}
 			}
 		}
+		if($setSource){
+			$this->originalSource = $source;
+		}
 		return $signal;
 	}
 
+	public function existsOriginalSource(): bool{
+		if($this->originalSource === null){
+			return false;
+		}
+		if(!$this->originalSource->placed()){
+			return false;
+		}
+		return true;
+	}
+
+	public function placed(): bool{
+		return $this->task->getBlockAt($this->x, $this->y, $this->z) !== null;
+	}
+
 	public function redstoneTick(): void{
-		if($this->getHighestSignalAround() > 0){
-			$this->activateInTheread();
+		if($this->getHighestSignalAround(true) > 0){
+			if(!$this->existsOriginalSource()){
+				$this->deactivateInTheread();
+			}else{
+				$this->activateInTheread();
+			}
 		}else{
 			$this->deactivateInTheread();
 		}
@@ -144,7 +181,7 @@ class RedstoneSource extends Solid {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(Item $item){
+	public function onBreak(){
 		$this->getLevel()->setBlock($this, new Air(), true);
 		if($this->canCalc()){
 			$this->getLevel()->redstoneTask->pushMainToThread($this, true);

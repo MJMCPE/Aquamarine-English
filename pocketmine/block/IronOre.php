@@ -61,7 +61,7 @@ class IronOre extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item) : array{
+	public function getDrops() : array{
 		if($item->isPickaxe() >= 3){
 			return [
 				[Item::IRON_ORE, 0, 1],
