@@ -61,7 +61,7 @@ class Clay extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::CLAY, 0, 4],
 		];

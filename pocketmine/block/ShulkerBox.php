@@ -165,7 +165,7 @@ class ShulkerBox extends Transparent{
      * @param Item $item
      * @return array
      */
-    public function getDrops() : array{
+    public function getDrops(Item $item = null) : array{
         return [];
     }
 

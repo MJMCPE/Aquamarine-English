@@ -153,7 +153,7 @@ class Anvil extends Fallable {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[$this->id, $this->meta & 0x0c, 1],

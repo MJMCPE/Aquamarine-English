@@ -691,7 +691,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if(!isset(self::$list[$this->getId()])){ //Unknown blocks
 			return [];
 		}else{

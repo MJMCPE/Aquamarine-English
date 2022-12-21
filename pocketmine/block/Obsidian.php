@@ -75,7 +75,7 @@ class Obsidian extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 5){
 			return [
 				[Item::OBSIDIAN, 0, 1],

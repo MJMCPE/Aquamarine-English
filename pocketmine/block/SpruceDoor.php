@@ -63,7 +63,7 @@ class SpruceDoor extends Door {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::SPRUCE_DOOR, 0, 1],
 		];

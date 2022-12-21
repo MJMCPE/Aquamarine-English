@@ -94,7 +94,7 @@ class Redstone extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[Item::REDSTONE_BLOCK, 0, 1],

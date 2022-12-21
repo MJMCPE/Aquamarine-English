@@ -126,7 +126,7 @@ class DaylightDetector extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[self::DAYLIGHT_SENSOR, 0, 1]
 		];

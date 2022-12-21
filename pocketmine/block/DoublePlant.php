@@ -120,16 +120,18 @@ class DoublePlant extends Flowable{
 		return false;
 	}
 
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($this->meta & self::BITFLAG_TOP){
-			if(!$item->isShears() and ($this->meta === 2 or $this->meta === 3)){ //grass or fern
-				if(mt_rand(0, 24) === 0){
-					return [
-						Item::get(Item::SEEDS, 0, 1)
-					];
-				}
+			if($item !== null){
+				if(!$item->isShears() and ($this->meta === 2 or $this->meta === 3)){ //grass or fern
+					if(mt_rand(0, 24) === 0){
+						return [
+							Item::get(Item::SEEDS, 0, 1)
+						];
+					}
 
-				return [];
+					return [];
+				}
 			}
 
 			return parent::getDrops($item);

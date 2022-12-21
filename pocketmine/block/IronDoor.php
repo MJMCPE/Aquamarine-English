@@ -64,7 +64,7 @@ class IronDoor extends Door {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[Item::IRON_DOOR, 0, 1],

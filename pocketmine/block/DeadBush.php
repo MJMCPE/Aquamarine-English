@@ -91,7 +91,7 @@ class DeadBush extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isShears()){
 			return [
 				[Item::DEAD_BUSH, 0, 1],

@@ -75,7 +75,7 @@ class Purpur extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 
 			return [

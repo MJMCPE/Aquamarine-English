@@ -49,7 +49,7 @@ class Carrot extends Crops {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($this->meta >= 0x07){
 			$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);

@@ -66,7 +66,7 @@ class EndStoneBricks extends Solid {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[self::END_STONE_BRICKS, $this->meta & 0x03, 1],

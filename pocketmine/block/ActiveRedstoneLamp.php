@@ -48,7 +48,7 @@ class ActiveRedstoneLamp extends Solid implements ElectricalAppliance, SolidLigh
 		return 15;
 	}
 
-	public function getDrops() : array {
+	public function getDrops(Item $item = null) : array {
 		return [
 			[Item::INACTIVE_REDSTONE_LAMP, 0 ,1],
 		];

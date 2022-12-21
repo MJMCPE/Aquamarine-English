@@ -158,7 +158,7 @@ class Portal extends Transparent {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [];
 	}
 }

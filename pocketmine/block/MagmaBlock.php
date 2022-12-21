@@ -70,7 +70,7 @@ class MagmaBlock extends Solid implements SolidLight{
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				[Item::MAGMA_BLOCK, 0, 1],

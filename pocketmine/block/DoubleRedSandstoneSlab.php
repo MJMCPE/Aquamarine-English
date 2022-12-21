@@ -39,7 +39,7 @@ class DoubleRedSandstoneSlab extends DoubleSlab {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
 				[Item::RED_SANDSTONE_SLAB, $this->meta, 2],

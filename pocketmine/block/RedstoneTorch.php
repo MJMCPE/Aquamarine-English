@@ -301,7 +301,7 @@ class RedstoneTorch extends RedstoneSource {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::LIT_REDSTONE_TORCH, 0, 1],
 		];

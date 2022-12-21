@@ -20,7 +20,7 @@ class PistonHead extends Transparent {
 		return true;
 	}
 
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [];
 	}
 }

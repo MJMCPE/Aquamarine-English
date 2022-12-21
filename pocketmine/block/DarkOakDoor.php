@@ -63,7 +63,7 @@ class DarkOakDoor extends Door {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::DARK_OAK_DOOR, 0, 1],
 		];

@@ -105,7 +105,7 @@ class NetherWart extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($this->meta >= 0x03){
 			$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);

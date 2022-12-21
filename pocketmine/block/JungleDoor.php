@@ -63,7 +63,7 @@ class JungleDoor extends Door {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::JUNGLE_DOOR, 0, 1],
 		];

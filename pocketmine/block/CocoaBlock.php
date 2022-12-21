@@ -149,7 +149,7 @@ class CocoaBlock extends Transparent{
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($this->meta >= 8){
 			$drops[] = [Item::DYE, 3, 3];

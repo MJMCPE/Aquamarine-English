@@ -138,7 +138,7 @@ class EndRod extends Flowable {
 	 *
 	 * @return array
 	 */
-	public function getDrops() : array{
+	public function getDrops(Item $item = null) : array{
 		return [
 			[$this->id, 0, 1],
 		];

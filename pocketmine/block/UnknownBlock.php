@@ -32,7 +32,7 @@ class UnknownBlock extends Transparent{
 		return 0;
 	}
 
-    public function getDrops() : array{
+    public function getDrops(Item $item = null) : array{
         return [];
     }
 }
