@@ -18,7 +18,6 @@ namespace pocketmine\level\generator\normal\biome\impl\plains;
 
 use pocketmine\level\generator\biome\Biome;
 use pocketmine\level\generator\normal\biome\type\GrassyBiome;
-use pocketmine\level\generator\normal\populator\MonsterDange;
 
 class PlainsBiome extends GrassyBiome
 {

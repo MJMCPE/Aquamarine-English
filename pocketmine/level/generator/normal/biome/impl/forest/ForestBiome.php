@@ -31,6 +31,7 @@ class ForestBiome extends GrassyBiome
 
     public function __construct(int $type = self::TYPE_NORMAL)
     {
+      parent::__construct();
 
         $this->type = $type;
 
@@ -38,7 +39,7 @@ class ForestBiome extends GrassyBiome
         $trees->setBaseAmount($type === self::TYPE_NORMAL ? 3 : 6);
         $this->addPopulator($trees);
 
-        if ($type == self::TYPE_NORMAL) {
+        if ($type === self::TYPE_NORMAL) {
             //normal forest biomes have both oak and birch trees
             $trees = new TreePopulator(\pocketmine\block\Wood::BIRCH);
             $trees->setBaseAmount(3);

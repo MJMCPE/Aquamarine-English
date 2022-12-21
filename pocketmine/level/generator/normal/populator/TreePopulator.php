@@ -63,11 +63,6 @@ class TreePopulator extends PopulatorCount
             case \pocketmine\block\Wood::JUNGLE:
                 $tree = new JungleTree();
                 break;
-            case \pocketmine\block\Wood2::ACACIA:
-                $tree = new AcaciaTree();
-                break;
-            case \pocketmine\block\Wood2::DARK_OAK:
-                return; //TODO
             default:
                 $tree = new OakTree();
                 /*if($random->nextRange(0, 9) === 0){

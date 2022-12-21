@@ -20,6 +20,7 @@ use pocketmine\level\generator\normal\biome\type\GrassyBiome;
 use pocketmine\level\generator\normal\populator\MelonPopulator;
 use pocketmine\level\generator\normal\populator\tree\BigJungleTreePopulator;
 use pocketmine\level\generator\normal\populator\tree\JungleTreePopulator;
+use pocketmine\level\generator\normal\populator\tree\JungleFloorPopulator;
 
 class JungleBiome extends GrassyBiome
 {
@@ -33,13 +34,19 @@ class JungleBiome extends GrassyBiome
         $this->addPopulator($trees);
 
         $bigTrees = new BigJungleTreePopulator();
-        $bigTrees->setBaseAmount(6);
+        $bigTrees->setBaseAmount(10);
+        $bigTrees->setRandomAmount(20);
         $this->addPopulator($bigTrees);
 
         $melon = new MelonPopulator();
         $melon->setBaseAmount(-65);
         $melon->setRandomAmount(70);
         $this->addPopulator($melon);
+
+        $floor = new JungleFloorPopulator();
+        $floor->setBaseAmount(10);
+        $floor->setRandomAmount(10);
+        $this->addPopulator($floor);
     }
 
     public function getName(): string

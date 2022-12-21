@@ -466,26 +466,6 @@ class Chunk{
      */
      public function populateSkyLight(){
        $this->setAllBlockSkyLight(15);
-       /*$maxY = $this->getMaxY();
-       $this->setAllBlockSkyLight(0);
-       for($x = 0; $x < 16; ++$x){
-         for($z = 0; $z < 16; ++$z){
-           $y = $maxY;
-           $heightMap = $this->getHeightMap($x, $z);
-           for(; $y >= $heightMap; --$y){
-             $this->setBlockSkyLight($x, $y, $z, 15);
-           }
-
-           $light = 15;
-           for(; $y >= 0; --$y){
-             $light -= Block::$lightFilter[$this->getBlockId($x, $y, $z)];
-             if($light <= 0){
-               break;
-             }
-             $this->setBlockSkyLight($x, $y, $z, $light);
-           }
-         }
-       }*/
      }
 
     /**

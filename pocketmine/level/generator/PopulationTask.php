@@ -24,7 +24,6 @@ namespace pocketmine\level\generator;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
 use pocketmine\level\SimpleChunkManager;
-use pocketmine\level\light\LightPopulationTask;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
 
@@ -37,8 +36,6 @@ class PopulationTask extends AsyncTask{
 	public $levelId;
 	/** @var string */
 	public $chunk;
-	/** @var string */
-	public ?array $tiles = null;
 
 	/** @var string */
 	public $chunk0;
@@ -78,14 +75,10 @@ class PopulationTask extends AsyncTask{
 			return;
 		}
 
+		/** @var Chunk[] $chunks */
+		$chunks = [];
+
 		$chunk = Chunk::fastDeserialize($this->chunk);
-		$manager->setChunk($chunk->getX(), $chunk->getZ(), $chunk);
-		//if(!$chunk->isGenerated()){
-			$generator->generateChunk($chunk->getX(), $chunk->getZ());
-			$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
-			$this->tiles = (array) $chunk->placeTiles;
-			$chunk->setGenerated();
-		//}
 
 		for($i = 0; $i < 9; ++$i){
 			if($i === 4){
@@ -95,29 +88,42 @@ class PopulationTask extends AsyncTask{
 			$zz = -1 + (int) ($i / 3);
 			$ck = $this->{"chunk$i"};
 			if($ck === null){
-				$adjacentChunk = new Chunk($chunk->getX() + $xx, $chunk->getZ() + $zz);
+				$chunks[$i] = new Chunk($chunk->getX() + $xx, $chunk->getZ() + $zz);
 			}else{
-				$adjacentChunk = Chunk::fastDeserialize($ck);
+				$chunks[$i] = Chunk::fastDeserialize($ck);
 			}
-
-			$manager->setChunk($adjacentChunk->getX(), $adjacentChunk->getZ(), $adjacentChunk);
-			if(!$adjacentChunk->isGenerated()){
-				$generator->generateChunk($adjacentChunk->getX(), $adjacentChunk->getZ());
-				$adjacentChunk = $manager->getChunk($adjacentChunk->getX(), $adjacentChunk->getZ());
-				$adjacentChunk->setGenerated();
-			}
-			$this->{"chunk$i"} = $adjacentChunk->hasChanged() ? $adjacentChunk->fastSerialize() : null;
 		}
 
-		$chunk->recalculateHeightMap();
-		$chunk->populateSkyLight();
-		$chunk->setLightPopulated();
+		$manager->setChunk($chunk->getX(), $chunk->getZ(), $chunk);
+		if(!$chunk->isGenerated()){
+			$generator->generateChunk($chunk->getX(), $chunk->getZ());
+			$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
+			$chunk->setGenerated();
+			$this->tiles = (array) $chunk->placeTiles;
+		}
+
+		foreach($chunks as $i => $c){
+			$manager->setChunk($c->getX(), $c->getZ(), $c);
+			if(!$c->isGenerated()){
+				$generator->generateChunk($c->getX(), $c->getZ());
+				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
+				$chunks[$i]->setGenerated();
+			}
+		}
 
 		$generator->populateChunk($chunk->getX(), $chunk->getZ());
 		$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
 		$chunk->setPopulated();
 
+		$chunk->recalculateHeightMap();
+		$chunk->populateSkyLight();
+		$chunk->setLightPopulated();
+
 		$this->chunk = $chunk->fastSerialize();
+
+		foreach($chunks as $i => $c){
+			$this->{"chunk$i"} = $c->hasChanged() ? $c->fastSerialize() : null;
+		}
 
 		$manager->cleanChunks();
 	}
@@ -139,14 +145,10 @@ class PopulationTask extends AsyncTask{
 				if($c !== null){
 					$c = Chunk::fastDeserialize($c);
 					$level->generateChunkCallback($c->getX(), $c->getZ(), $this->state ? $c : null);
-
-					//$server->getScheduler()->scheduleAsyncTask(new LightPopulationTask($level, $c));
 				}
 			}
 
 			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null, $this->tiles);
-
-			//$server->getScheduler()->scheduleAsyncTask(new LightPopulationTask($level, $chunk));
 		}
 	}
 }

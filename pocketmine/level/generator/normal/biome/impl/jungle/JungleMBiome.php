@@ -16,19 +16,12 @@
 
 namespace pocketmine\level\generator\normal\biome\impl\jungle;
 
-use pocketmine\level\generator\normal\populator\tree\JungleFloorPopulator;
-
 class JungleMBiome extends JungleBiome
 {
 
     public function __construct()
     {
         parent::__construct();
-
-        $floor = new JungleFloorPopulator();
-        $floor->setBaseAmount(10);
-        $floor->setRandomAmount(5);
-        $this->addPopulator($floor);
 
         $this->setBaseHeight(0.2);
         $this->setHeightVariation(0.4);

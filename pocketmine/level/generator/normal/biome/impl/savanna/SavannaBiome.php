@@ -18,6 +18,7 @@ namespace pocketmine\level\generator\normal\biome\impl\savanna;
 
 use pocketmine\level\generator\normal\biome\type\GrassyBiome;
 use pocketmine\level\generator\normal\populator\TreePopulator;
+use pocketmine\level\generator\normal\populator\tree\AcaciaTreePopulator;
 
 
 class SavannaBiome extends GrassyBiome
@@ -25,9 +26,10 @@ class SavannaBiome extends GrassyBiome
 
     public function __construct()
     {
+        parent::__construct();
 
-        $tree = new TreePopulator(\pocketmine\block\Wood2::ACACIA);
-        $tree->setBaseAmount(1);
+        $tree = new AcaciaTreePopulator();
+        $tree->setBaseAmount(2);
         $this->addPopulator($tree);
 
         $this->setBaseHeight(0.125);
