@@ -2207,7 +2207,7 @@ class Level implements ChunkManager, Metadatable{
         } elseif (!$target->isBreakable($item)) {
             return false;
         }else{
-            $drops = $target->getDrops($item); //Fixes tile entities being deleted before getting drops
+            $drops = $target->getDrops(); //Fixes tile entities being deleted before getting drops
             foreach ($drops as $k => $i) {
                 if ((isset ($i[0])) && (isset ($i[1])) && (isset ($i[2]))) $drops[$k] = Item::get($i[0], $i[1], $i[2]);
             }
@@ -2217,7 +2217,7 @@ class Level implements ChunkManager, Metadatable{
             $this->addParticle(new DestroyBlockParticle($target, $target));
         }
 
-        $target->onBreak($item);
+        $target->onBreak();
 
         $tile = $this->getTile($target);
         if ($tile !== null) {
