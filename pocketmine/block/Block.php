@@ -342,10 +342,11 @@ class Block extends Position implements BlockIds, Metadatable{
  			trigger_error("BlockID cannot be higher than 255, defaulting to 0", E_USER_NOTICE);
  			$id = 0;
  		}
-		
+
  		try{
  			$block = self::$fullList[($id << 4) | $meta];
  			if($block !== null){
+				var_dump($block);
  				$block = clone $block;
  			}else{
  				$block = new UnknownBlock($id, $meta);
