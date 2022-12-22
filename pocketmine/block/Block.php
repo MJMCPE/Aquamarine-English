@@ -338,6 +338,11 @@ class Block extends Position implements BlockIds, Metadatable{
 	 * @return Block
 	 */
 	 public static function get(int $id, int $meta = 0, Position $pos = null): Block{
+		 if($id > 0xff){
+ 			trigger_error("BlockID cannot be higher than 255, defaulting to 0", E_USER_NOTICE);
+ 			$id = 0;
+ 		}
+		
  		try{
  			$block = self::$fullList[($id << 4) | $meta];
  			if($block !== null){
