@@ -3791,8 +3791,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($error !== null){
-			$this->close("", $this->server->getLanguage()->translateString("pocketmine.disconnect.invalidSession", [$error]));
-      $this->getServer()->getLogger()->error($error);
+			$this->close("", $this->server->getLanguage()->translateString("pocketmine.disconnect.invalidSession"));
+      $this->getServer()->getLogger()->notice("Игрок {$this->getName()} не прошел проверку на бота: " . $this->server->getLanguage()->translateString($error));
 			return;
 		}
 

@@ -68,15 +68,21 @@ class VerifyLoginTask extends AsyncTask{
 		$packet = $this->packet; //Get it in a local variable to make sure it stays unserialized
 
 		try{
+			$this->authenticated = false;
+
 			$currentKey = null;
 			$first = true;
 
 			foreach($packet->chainData["chain"] as $jwt){
-				$this->validateToken($jwt, $currentKey, $first);
+				if(self::validateToken($jwt, $currentKey, $first)){
+					$this->authenticated = true;
+				}
 				$first = false;
 			}
 
-			$this->validateToken($packet->clientDataJwt, $currentKey);
+			if(self::validateToken($packet->clientDataJwt, $currentKey)){
+				$this->authenticated = true;
+			}
 
 			$this->error = null;
 		}catch(VerifyLoginException $e){
@@ -91,65 +97,77 @@ class VerifyLoginTask extends AsyncTask{
 	 *
 	 * @throws VerifyLoginException if errors are encountered
 	 */
-	private function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : void{
-		[$headB64, $payloadB64, $sigB64] = explode('.', $jwt);
+	 private static function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : bool{
+ 		$authenticated = false;
 
-		$headers = json_decode(base64_decode(strtr($headB64, '-_', '+/'), true), true);
+ 		$rawParts = explode('.', $jwt);
+ 		if(count($rawParts) !== 3){
+ 			throw new VerifyLoginException("Wrong number of JWT parts, expected 3, got " . count($rawParts));
+ 		}
+ 		[$headB64, $payloadB64, $sigB64] = $rawParts;
 
-		if($currentPublicKey === null){
-			if(!$first){
-				throw new VerifyLoginException("%pocketmine.disconnect.invalidSession.missingKey");
-			}
+ 		$headers = json_decode(base64_decode(strtr($headB64, '-_', '+/'), true), true);
 
-			//First link, check that it is self-signed
-			$currentPublicKey = $headers["x5u"];
-		}
+ 		if($currentPublicKey === null){
+ 			if(!$first){
+ 				throw new VerifyLoginException("Previous keychain link does not have expected public key.");
+ 			}
 
-		$plainSignature = base64_decode(strtr($sigB64, '-_', '+/'), true);
+ 			//First link, check that it is self-signed
+ 			$currentPublicKey = $headers["x5u"];
+ 		}elseif($headers["x5u"] !== $currentPublicKey){
+ 			//Fast path: if the header key doesn't match what we expected, the signature isn't going to validate anyway
+ 			throw new VerifyLoginException("Failed to verify keychain link signature.");
+ 		}
 
-		//OpenSSL wants a DER-encoded signature, so we extract R and S from the plain signature and crudely serialize it.
+ 		$plainSignature = base64_decode(strtr($sigB64, '-_', '+/'), true);
 
-		assert(strlen($plainSignature) === 96);
+ 		//OpenSSL wants a DER-encoded signature, so we extract R and S from the plain signature and crudely serialize it.
 
-		[$rString, $sString] = str_split($plainSignature, 48);
+ 		if(strlen($plainSignature) !== 96){
+ 			throw new VerifyLoginException("Wrong signature length, expected 96, got " . strlen($plainSignature));
+ 		}
 
-		$rString = ltrim($rString, "\x00");
-		if(ord($rString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
-			$rString = "\x00" . $rString;
-		}
+ 		[$rString, $sString] = str_split($plainSignature, 48);
 
-		$sString = ltrim($sString, "\x00");
-		if(ord($sString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
-			$sString = "\x00" . $sString;
-		}
+ 		$rString = ltrim($rString, "\x00");
+ 		if(ord($rString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
+ 			$rString = "\x00" . $rString;
+ 		}
 
-		//0x02 = Integer ASN.1 tag
-		$sequence = "\x02" . chr(strlen($rString)) . $rString . "\x02" . chr(strlen($sString)) . $sString;
-		//0x30 = Sequence ASN.1 tag
-		$derSignature = "\x30" . chr(strlen($sequence)) . $sequence;
+ 		$sString = ltrim($sString, "\x00");
+ 		if(ord($sString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
+ 			$sString = "\x00" . $sString;
+ 		}
 
-		$v = openssl_verify("$headB64.$payloadB64", $derSignature, "-----BEGIN PUBLIC KEY-----\n" . wordwrap($currentPublicKey, 64, "\n", true) . "\n-----END PUBLIC KEY-----\n", OPENSSL_ALGO_SHA384);
-		if($v !== 1){
-			throw new VerifyLoginException("%pocketmine.disconnect.invalidSession.badSignature");
-		}
+ 		//0x02 = Integer ASN.1 tag
+ 		$sequence = "\x02" . chr(strlen($rString)) . $rString . "\x02" . chr(strlen($sString)) . $sString;
+ 		//0x30 = Sequence ASN.1 tag
+ 		$derSignature = "\x30" . chr(strlen($sequence)) . $sequence;
 
-		if($currentPublicKey === self::MOJANG_ROOT_PUBLIC_KEY){
-			$this->authenticated = true; //we're signed into xbox live
-		}
+ 		$v = openssl_verify("$headB64.$payloadB64", $derSignature, "-----BEGIN PUBLIC KEY-----\n" . wordwrap($currentPublicKey, 64, "\n", true) . "\n-----END PUBLIC KEY-----\n", OPENSSL_ALGO_SHA384);
+ 		if($v !== 1){
+ 			throw new VerifyLoginException("Failed to verify keychain link signature.");
+ 		}
 
-		$claims = json_decode(base64_decode(strtr($payloadB64, '-_', '+/'), true), true);
+ 		if($currentPublicKey === self::MOJANG_ROOT_PUBLIC_KEY){
+ 			$authenticated = true; //we're signed into xbox live
+ 		}
 
-		$time = time();
-		if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
-			throw new VerifyLoginException("%pocketmine.disconnect.invalidSession.tooEarly");
-		}
+ 		$claims = json_decode(base64_decode(strtr($payloadB64, '-_', '+/'), true), true);
 
-		if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
-			throw new VerifyLoginException("%pocketmine.disconnect.invalidSession.tooLate");
-		}
+ 		$time = time();
+ 		if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
+ 			throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.");
+ 		}
 
-		$currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
-	}
+ 		if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
+ 			throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.");
+ 		}
+
+ 		$currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
+ 		return $authenticated;
+ 	}
 
 	public function onCompletion(Server $server){
 		/** @var Player $player */
