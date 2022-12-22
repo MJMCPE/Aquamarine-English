@@ -345,8 +345,7 @@ class Block extends Position implements BlockIds, Metadatable{
 
  		try{
  			$block = self::$fullList[($id << 4) | $meta];
- 			if($block !== null){
-				var_dump($block);
+ 			if($block instanceof Block){
  				$block = clone $block;
  			}else{
  				$block = new UnknownBlock($id, $meta);
