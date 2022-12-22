@@ -81,28 +81,6 @@ class WoodenButton extends RedstoneSource {
 	 * @return bool|void
 	 */
 	public function deactivate(array $ignore = []){
-		parent::deactivate($ignore = []);
-		$faces = [
-			0 => 1,
-			1 => 0,
-			2 => 3,
-			3 => 2,
-			4 => 5,
-			5 => 4,
-		];
-		$side = $this->meta;
-		if($this->isActivated()) $side ^= 0x08;
-
-		$block = $this->getSide($faces[$side])->getSide(Vector3::SIDE_UP);
-		if(!$this->equals($block)){
-			$this->deactivateBlock($block);
-		}
-
-		if($side != 1){
-			$this->deactivateBlock($this->getSide($faces[$side], 2));
-		}
-
-		$this->checkTorchOff($this->getSide($faces[$side]), [static::getOppositeSide($faces[$side])]);
 	}
 
 	/**
@@ -111,30 +89,6 @@ class WoodenButton extends RedstoneSource {
 	 * @return bool|void
 	 */
 	public function activate(array $ignore = []){
-		parent::activate($ignore = []);
-		$faces = [
-			0 => 1,
-			1 => 0,
-			2 => 3,
-			3 => 2,
-			4 => 5,
-			5 => 4,
-		];
-
-		$side = $this->meta;
-		if($this->isActivated()) $side ^= 0x08;
-
-		$block = $this->getSide($faces[$side])->getSide(Vector3::SIDE_UP);
-		if(!$this->equals($block)){
-			$this->activateBlock($block);
-		}
-
-		if($side != 1){
-			$block = $this->getSide($faces[$side], 2);
-			$this->activateBlock($block);
-		}
-
-		$this->checkTorchOn($this->getSide($faces[$side]), [static::getOppositeSide($faces[$side])]);
 	}
 
 	/**

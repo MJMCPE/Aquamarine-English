@@ -117,26 +117,7 @@ class Lever extends RedstoneSource {
 	 * @return bool|void
 	 */
 	public function activate(array $ignore = []){
-		parent::activate($ignore);
-		$side = $this->meta;
-		if($this->isActivated()) $side ^= 0x08;
-		$faces = [
-			5 => 0,
-			6 => 0,
-			3 => 2,
-			1 => 4,
-			4 => 3,
-			2 => 5,
-			0 => 1,
-			7 => 1,
-		];
 
-		$block = $this->getSide($faces[$side])->getSide(Vector3::SIDE_UP);
-		if(!$this->equals($block)){
-			$this->activateBlock($block);
-		}
-
-		$this->checkTorchOn($this->getSide($faces[$side]), [static::getOppositeSide($faces[$side])]);
 	}
 
 	/**
@@ -145,26 +126,7 @@ class Lever extends RedstoneSource {
 	 * @return bool|void
 	 */
 	public function deactivate(array $ignore = []){
-		parent::deactivate($ignore);
-		$side = $this->meta;
-		if($this->isActivated()) $side ^= 0x08;
-		$faces = [
-			5 => 0,
-			6 => 0,
-			3 => 2,
-			1 => 4,
-			4 => 3,
-			2 => 5,
-			0 => 1,
-			7 => 1,
-		];
 
-		$block = $this->getSide($faces[$side])->getSide(Vector3::SIDE_UP);
-		if(!$this->equals($block)){
-			$this->deactivateBlock($block);
-		}
-
-		$this->checkTorchOff($this->getSide($faces[$side]), [static::getOppositeSide($faces[$side])]);
 	}
 
 	/**
