@@ -350,7 +350,7 @@ class Block extends Position implements BlockIds, Metadatable{
  			}else{
  				$block = new UnknownBlock($id, $meta);
  			}
- 		}catch(\RuntimeException $e){
+ 		}catch(\Throwable $e){
  			//TODO: this probably should return null (out of bounds IDs may cause unexpected behaviour)
  			$block = new UnknownBlock($id, $meta);
  		}
