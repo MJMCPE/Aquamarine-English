@@ -1850,7 +1850,12 @@ class Level implements ChunkManager, Metadatable{
             }
         }
 
-        $block = clone $this->blockStates[$fullState & 0xfff];
+        $block = $this->blockStates[$fullState & 0xfff];
+				if($block instanceof Block){
+					$block = clone $block;
+				}else{
+					$block = Block::get(Block::AIR);
+				}
 
         $block->x = $x;
 		$block->y = $y;

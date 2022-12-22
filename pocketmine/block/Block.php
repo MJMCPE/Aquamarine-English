@@ -345,12 +345,12 @@ class Block extends Position implements BlockIds, Metadatable{
 
  		try{
  			$block = self::$fullList[($id << 4) | $meta];
- 			if($block instanceof Block){
+ 			if($block !== null){
  				$block = clone $block;
  			}else{
  				$block = new UnknownBlock($id, $meta);
  			}
- 		}catch(\Throwable $e){
+ 		}catch(\RuntimeException $e){
  			//TODO: this probably should return null (out of bounds IDs may cause unexpected behaviour)
  			$block = new UnknownBlock($id, $meta);
  		}
