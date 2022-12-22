@@ -109,7 +109,6 @@ class PopulationTask extends AsyncTask{
 				$generator->generateChunk($c->getX(), $c->getZ());
 				$tiles = array_merge($tiles, (array) $c->placeTiles);
 				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
-				//print_r($chunks[$i]->placeTiles);
 				$chunks[$i]->setGenerated();
 			}
 		}
