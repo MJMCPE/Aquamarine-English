@@ -2171,7 +2171,7 @@ class Level implements ChunkManager, Metadatable{
     	        $player->breakcooldown = microtime(true);
             }
 
-            $drops = $ev->getDrops();
+            $drops = $ev->getDrops($item);
 
             if ($player->isSurvival() and $this->getServer()->expEnabled) {
                 $exp = 0;
