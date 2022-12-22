@@ -158,6 +158,7 @@ class VerifyLoginTask extends AsyncTask{
 
  		$time = time();
  		if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
+			var_dump([$claims["nbf"], $time + self::CLOCK_DRIFT_MAX, $time]);
  			throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.");
  		}
 
