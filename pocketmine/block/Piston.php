@@ -197,4 +197,10 @@ class Piston extends RedstoneSource{
 		$this->createPistonArm();
 		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 	}
+
+	public function getDrops(Item $item = null) : array{
+		return [
+			[$this->getId(), 0, 1]
+		];
+	}
 }

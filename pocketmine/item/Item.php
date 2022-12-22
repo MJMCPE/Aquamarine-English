@@ -1365,12 +1365,22 @@ class Item implements ItemIds, JsonSerializable {
 	 *
 	 * @return bool
 	 */
-	public final function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true, bool $checkCount = false) : bool{
-		return $this->id === $item->getId() and
-			(!$checkDamage or $this->getDamage() === $item->getDamage()) and
-			(!$checkCount or $this->getCount() === $item->getCount()) and
-			(!$checkCompound or NBT::matchTree($this->getNamedTag(), $item->getNamedTag()));
-	}
+	 public final function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true, $checkCount = false) : bool{
+ 		if($this->id === $item->getId() and ($checkDamage === false or $this->getDamage() === $item->getDamage()) and ($checkCount === false or $this->getCount() === $item->getCount())){
+ 			if($checkCompound){
+ 				if($item->getCompoundTag() === $this->getCompoundTag()){
+ 					return true;
+ 				}elseif($this->hasCompoundTag() and $item->hasCompoundTag()){
+ 					//Serialized NBT didn't match, check the cached object tree.
+ 					return NBT::matchTree($this->getNamedTag(), $item->getNamedTag());
+ 				}
+ 			}else{
+ 				return true;
+ 			}
+ 		}
+
+ 		return false;
+ 	}
 
 	/**
 	 * @return string

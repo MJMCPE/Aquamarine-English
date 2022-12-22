@@ -3211,13 +3211,13 @@
   },
   {
     "id": 33,
-    "damage": 1,
+    "damage": 0,
     "count": 1,
     "nbt_hex": ""
   },
   {
     "id": 29,
-    "damage": 1,
+    "damage": 0,
     "count": 1,
     "nbt_hex": ""
   },
