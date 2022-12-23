@@ -102,36 +102,22 @@ abstract class WalkingMonster extends WalkingEntity implements Monster{
 			$this->attackDelay--;
 		}
 
-		if($this->isImmobile() and $this->getTarget() != null){
+		if($this->isImmobile() and $this->getTarget() !== null){
 			$this->setImmobile(false);
 		}
 
-		if($this->getTarget() instanceof Entity){
+		/*if($this->getTarget() instanceof Entity){
 			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ANGRY, true);
 		}else{
 			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ANGRY, false);
-		}
+		}*/
 
 		if($this instanceof Enderman or $this instanceof MagmaCube){
 			if($this->level->getBlock(new Vector3(Math::floorFloat($this->x), (int) $this->y, Math::floorFloat($this->z))) instanceof Water){
 				$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 2);
 				$this->attack($ev->getFinalDamage(), $ev);
 			}
-		}else{
-			if(!$this->hasEffect(Effect::WATER_BREATHING) and $this->isInsideOfWater()){
-				$hasUpdate = true;
-				$airTicks = $this->getDataProperty(self::DATA_AIR) - $tickDiff;
-				if($airTicks <= -20){
-					$airTicks = 0;
-					$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 2);
-					$this->attack($ev->getFinalDamage(), $ev);
-				}
-				$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $airTicks);
-			}else{
-				$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, 300);
-			}
 		}
-
 		return $hasUpdate;
 	}
 }

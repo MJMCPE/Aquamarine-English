@@ -87,22 +87,22 @@ abstract class LightUpdate{
 
     private function prepareNodes() : void{
         foreach($this->updateNodes as $blockHash => [$x, $y, $z, $newLevel]){
+          if($newLevel !== null){
             if($this->subChunkHandler->moveTo($x, $y, $z)){
                 $oldLevel = $this->getLight($x, $y, $z);
 
                 if($oldLevel !== $newLevel){
-                  if($newLevel !== null){
-                    $this->setLight($x, $y, $z, $newLevel);
-                    if($oldLevel < $newLevel){ //light increased
-                        $this->spreadVisited[$blockHash] = true;
-                        $this->spreadQueue->enqueue([$x, $y, $z]);
-                    }else{ //light removed
-                        $this->removalVisited[$blockHash] = true;
-                        $this->removalQueue->enqueue([$x, $y, $z, $oldLevel]);
-                    }
+                  $this->setLight($x, $y, $z, $newLevel);
+                  if($oldLevel < $newLevel){ //light increased
+                      $this->spreadVisited[$blockHash] = true;
+                      $this->spreadQueue->enqueue([$x, $y, $z]);
+                  }else{ //light removed
+                      $this->removalVisited[$blockHash] = true;
+                      $this->removalQueue->enqueue([$x, $y, $z, $oldLevel]);
                   }
                 }
             }
+          }
         }
     }
 

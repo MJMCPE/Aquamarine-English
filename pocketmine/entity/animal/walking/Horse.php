@@ -361,6 +361,6 @@ class Horse extends WalkingAnimal implements Rideable, InventoryHolder{
 	}
 
 	public function canDoAgr(Entity $entity, bool $force = false): bool{
-    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
+    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() === ItemItem::WHEAT;
   }
 }

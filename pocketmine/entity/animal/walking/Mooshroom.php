@@ -45,7 +45,7 @@ class Mooshroom extends WalkingAnimal{
   }
 
 	public function canDoAgr(Entity $entity, bool $force = false): bool{
-		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() =-= ItemItem::WHEAT;
 	}
 
 	public function getDrops(){

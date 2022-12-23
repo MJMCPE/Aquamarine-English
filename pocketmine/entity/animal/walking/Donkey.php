@@ -33,7 +33,7 @@ class Donkey extends WalkingAnimal implements Rideable{
   public float $height = 1.562;
 
   public function getName() : string{
-      return "Donkey";
+    return "Donkey";
   }
 
   public function initEntity(){
@@ -46,7 +46,7 @@ class Donkey extends WalkingAnimal implements Rideable{
   }
 
   public function canDoAgr(Entity $entity, bool $force = false): bool{
-    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
+    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() === ItemItem::WHEAT;
   }
 
   public function getDrops(){

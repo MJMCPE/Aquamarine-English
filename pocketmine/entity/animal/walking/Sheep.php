@@ -85,18 +85,19 @@ class Sheep extends WalkingAnimal implements Colorable{
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
-		$this->shearedTicks--;
-
-		if($this->shearedTicks <= 0){
-			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SHEARED, false);
-			$this->shearedTicks = 20 * 60 * 3;
+		if($this->isSheared()){
+			$this->shearedTicks--;
+			if($this->shearedTicks <= 0){
+				$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SHEARED, false);
+				$this->shearedTicks = 20 * 60 * 3;
+			}
 		}
 
 		return $hasUpdate;
 	}
 
 	public function canDoAgr(Entity $entity, bool $force = false): bool{
-		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::WHEAT;
+		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() === ItemItem::WHEAT;
 	}
 
 	public function getDrops(){

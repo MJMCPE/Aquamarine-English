@@ -1951,13 +1951,13 @@ class Level implements ChunkManager, Metadatable{
 
         $id = $this->getBlockIdAt($x, $y, $z);
         $newLevel = max(Block::$light[$id], $this->getHighestAdjacentBlockLight($x, $y, $z) - Block::$lightFilter[$id]);
-
-        if($this->blockLightUpdate === null){
-            $this->blockLightUpdate = new BlockLightUpdate($this);
-        }
-        $this->blockLightUpdate->setAndUpdateLight($x, $y, $z, $newLevel);
-
-        $this->timings->doBlockLightUpdates->stopTiming();
+				if($newLevel !== null){
+					if($this->blockLightUpdate === null){
+	            $this->blockLightUpdate = new BlockLightUpdate($this);
+	        }
+	        $this->blockLightUpdate->setAndUpdateLight($x, $y, $z, $newLevel);
+				}
+				$this->timings->doBlockLightUpdates->stopTiming();
     }
 
     public function executeQueuedLightUpdates() : void{

@@ -74,23 +74,4 @@ abstract class WalkingAnimal extends WalkingEntity implements Animal{
 			}
 		}
 	}
-
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
-
-		if(!$this->hasEffect(Effect::WATER_BREATHING) && $this->isInsideOfWater()){
-			$hasUpdate = true;
-			$airTicks = $this->getDataProperty(self::DATA_AIR) - $tickDiff;
-			if($airTicks <= -20){
-				$airTicks = 0;
-				$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 2);
-				$this->attack($ev->getFinalDamage(), $ev);
-			}
-			$this->setDataProperty(Entity::DATA_AIR, Entity::DATA_TYPE_SHORT, $airTicks);
-		}else{
-			$this->setDataProperty(Entity::DATA_AIR, Entity::DATA_TYPE_SHORT, 300);
-		}
-
-		return $hasUpdate;
-	}
 }

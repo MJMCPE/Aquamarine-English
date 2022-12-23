@@ -46,7 +46,7 @@ class PolarBear extends WalkingAnimal implements Rideable{
   }
 
   public function canDoAgr(Entity $entity, bool $force = false): bool{
-    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() == ItemItem::RAW_FISH;
+    return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() === ItemItem::RAW_FISH;
   }
 
   public function getDrops(){
