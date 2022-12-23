@@ -110,6 +110,7 @@ use pocketmine\entity\monster\{
 	walking\Wolf,
 	walking\Vindicator,
 	walking\Witch,
+	walking\WitherSkeleton,
 	walking\Zombie,
 	walking\ZombieVillager,
 };
