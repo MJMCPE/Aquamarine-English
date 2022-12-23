@@ -29,7 +29,7 @@ use pocketmine\Player;
 
 class WoodSlab extends Transparent{
 
-	protected $id = self::WOOD_SLAB;
+	protected int $id = self::WOOD_SLAB;
 
 	/**
 	 * WoodSlab constructor.

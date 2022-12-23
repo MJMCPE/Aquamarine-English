@@ -32,7 +32,7 @@ use pocketmine\tile\Tile;
 
 class MonsterSpawner extends Transparent{
 
-	protected $id = self::MONSTER_SPAWNER;
+	protected int $id = self::MONSTER_SPAWNER;
 
 	/**
 	 * MonsterSpawner constructor.

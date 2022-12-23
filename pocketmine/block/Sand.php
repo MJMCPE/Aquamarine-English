@@ -29,7 +29,7 @@ class Sand extends Fallable {
 	const NORMAL = 0;
 	const RED = 1;
 
-	protected $id = self::SAND;
+	protected int $id = self::SAND;
 
 	/**
 	 * Sand constructor.

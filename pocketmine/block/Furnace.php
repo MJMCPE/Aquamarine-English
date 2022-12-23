@@ -24,7 +24,7 @@ namespace pocketmine\block;
 
 class Furnace extends BurningFurnace {
 
-	protected $id = self::FURNACE;
+	protected int $id = self::FURNACE;
 
 	/**
 	 * @return string

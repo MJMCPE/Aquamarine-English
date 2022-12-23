@@ -24,7 +24,7 @@ namespace pocketmine\block;
 
 class FenceGateJungle extends FenceGate {
 
-	protected $id = self::FENCE_GATE_JUNGLE;
+	protected int $id = self::FENCE_GATE_JUNGLE;
 
 	/**
 	 * @return string

@@ -31,7 +31,7 @@ use pocketmine\Player;
 
 class EndRod extends Flowable {
 
-	protected $id = self::END_ROD;
+	protected int $id = self::END_ROD;
 
 	/**
 	 * EndRod constructor.

@@ -39,7 +39,7 @@ class Rail extends Flowable {
 	const CURVED_NORTH_EAST = 8;
 
 
-	protected $id = self::RAIL;
+	protected int $id = self::RAIL;
 	/** @var Vector3 [] */
 	protected $connected = [];
 

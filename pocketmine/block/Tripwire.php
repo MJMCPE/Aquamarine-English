@@ -25,7 +25,7 @@ use pocketmine\item\Tool;
 
 class Tripwire extends Transparent {
 
-	protected $id = self::TRIPWIRE;
+	protected int $id = self::TRIPWIRE;
 
 	/**
 	 * Tripwire constructor.

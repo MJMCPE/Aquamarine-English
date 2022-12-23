@@ -31,7 +31,7 @@ class TallGrass extends Flowable {
 	const NORMAL = 1;
 	const FERN = 2;
 
-	protected $id = self::TALL_GRASS;
+	protected int $id = self::TALL_GRASS;
 
 	/**
 	 * TallGrass constructor.

@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class CobblestoneStairs extends Stair {
 
-	protected $id = self::COBBLESTONE_STAIRS;
+	protected int $id = self::COBBLESTONE_STAIRS;
 
 	/**
 	 * CobblestoneStairs constructor.

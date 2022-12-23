@@ -37,7 +37,7 @@ class Flower extends Flowable{
 	const TYPE_PINK_TULIP = 7;
 	const TYPE_OXEYE_DAISY = 8;
 
-	protected $id = self::RED_FLOWER;
+	protected int $id = self::RED_FLOWER;
 
 	/**
 	 * Flower constructor.

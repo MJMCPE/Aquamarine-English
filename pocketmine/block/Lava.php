@@ -34,7 +34,7 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 
 class Lava extends Liquid {
 
-	protected $id = self::LAVA;
+	protected int $id = self::LAVA;
 
 	/**
 	 * Lava constructor.

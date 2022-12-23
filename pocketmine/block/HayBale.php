@@ -26,7 +26,7 @@ use pocketmine\Player;
 
 class HayBale extends Solid {
 
-	protected $id = self::HAY_BALE;
+	protected int $id = self::HAY_BALE;
 
 	/**
 	 * HayBale constructor.

@@ -29,7 +29,7 @@ use pocketmine\item\Tool;
 
 class Purpur extends Solid {
 
-	protected $id = self::PURPUR;
+	protected int $id = self::PURPUR;
 
 	/**
 	 * Purpur constructor.

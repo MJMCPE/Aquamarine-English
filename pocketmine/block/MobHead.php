@@ -35,7 +35,7 @@ use pocketmine\tile\Tile;
 
 class MobHead extends Flowable {
 
-	protected $id = self::SKULL_BLOCK;
+	protected int $id = self::SKULL_BLOCK;
 
 	/**
 	 * MobHead constructor.

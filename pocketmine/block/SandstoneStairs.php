@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class SandstoneStairs extends Stair {
 
-	protected $id = self::SANDSTONE_STAIRS;
+	protected int $id = self::SANDSTONE_STAIRS;
 
 	/**
 	 * SandstoneStairs constructor.

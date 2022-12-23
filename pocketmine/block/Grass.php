@@ -34,7 +34,7 @@ use pocketmine\utils\Random;
 
 class Grass extends Solid {
 
-	protected $id = self::GRASS;
+	protected int $id = self::GRASS;
 
 	/**
 	 * Grass constructor.

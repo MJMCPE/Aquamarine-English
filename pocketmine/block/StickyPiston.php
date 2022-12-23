@@ -23,7 +23,7 @@ namespace pocketmine\block;
 
 class StickyPiston extends Piston {
 
-	protected $id = self::STICKY_PISTON;
+	protected int $id = self::STICKY_PISTON;
 
 	public $meta = 0;
 

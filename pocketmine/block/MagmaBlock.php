@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class MagmaBlock extends Solid implements SolidLight{
 
-	protected $id = self::MAGMA_BLOCK;
+	protected int $id = self::MAGMA_BLOCK;
 
 	/**
 	 * MagmaBlock constructor.

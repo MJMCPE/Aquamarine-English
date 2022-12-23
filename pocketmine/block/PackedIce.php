@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class PackedIce extends Solid {
 
-	protected $id = self::PACKED_ICE;
+	protected int $id = self::PACKED_ICE;
 
 	/**
 	 * PackedIce constructor.

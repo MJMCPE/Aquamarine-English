@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class DeadBush extends Flowable {
 
-	protected $id = self::DEAD_BUSH;
+	protected int $id = self::DEAD_BUSH;
 
 	/**
 	 * DeadBush constructor.

@@ -29,7 +29,7 @@ class Leaves2 extends Leaves {
 
 	const WOOD_TYPE = self::WOOD2;
 
-	protected $id = self::LEAVES2;
+	protected int $id = self::LEAVES2;
 
 	/**
 	 * Leaves2 constructor.

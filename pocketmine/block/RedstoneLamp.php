@@ -17,23 +17,38 @@
 
 namespace pocketmine\block;
 
-class RedstoneLamp extends RedstoneSource {
-	protected $id = self::REDSTONE_LAMP;
+use pocketmine\item\Item;
+use pocketmine\Player;
 
-	/**
-	 * RedstoneLamp constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+class RedstoneLamp extends RedstoneSource {
+	protected int $id = self::REDSTONE_LAMP;
+
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
+	public function isSolid(): bool{
+		return true;
+	}
+
 	public function getName() : string{
 		return "Redstone Lamp";
+	}
+
+	public function getToolType(): int{
+		return Tool::TYPE_PICKAXE;
+	}
+
+	public function redstoneTick(): void{
+		if($this->getHighestSignalAround(true) > 0){
+			if(!$this->existsOriginalSource()){
+				$this->deactivateInTheread();
+			}else{
+				$this->activateInTheread();
+			}
+		}else{
+			$this->deactivateInTheread();
+		}
 	}
 
 	public function activateInTheread(): void{
@@ -56,6 +71,12 @@ class RedstoneLamp extends RedstoneSource {
 			$lamp->z = $this->z;
 			$this->task->pushThreadToMain($lamp);
 		}
+	}
+
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+		$this->getLevel()->setBlock($this, $this, true, true);
+		return true;
 	}
 
 	public function getHardness(): float{

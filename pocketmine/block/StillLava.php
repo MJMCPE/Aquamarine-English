@@ -25,7 +25,7 @@ use pocketmine\level\Level;
 
 class StillLava extends Lava {
 
-	protected $id = self::STILL_LAVA;
+	protected int $id = self::STILL_LAVA;
 
 	/**
 	 * @return string

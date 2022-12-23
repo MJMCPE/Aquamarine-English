@@ -38,7 +38,7 @@ class Slab extends Transparent {
 	const QUARTZ = 6;
 	const NETHER_BRICK = 7;
 
-	protected $id = self::SLAB;
+	protected int $id = self::SLAB;
 
 	/**
 	 * Slab constructor.

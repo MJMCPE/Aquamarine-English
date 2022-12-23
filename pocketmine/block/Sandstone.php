@@ -30,7 +30,7 @@ class Sandstone extends Solid {
 	const CHISELED = 1;
 	const SMOOTH = 2;
 
-	protected $id = self::SANDSTONE;
+	protected int $id = self::SANDSTONE;
 
 	/**
 	 * Sandstone constructor.

@@ -23,7 +23,7 @@ namespace pocketmine\block;
 
 class TripwireHook extends Solid {
 
-	protected $id = self::TRIPWIRE_HOOK;
+	protected int $id = self::TRIPWIRE_HOOK;
 
 	/**
 	 * TripwireHook constructor.

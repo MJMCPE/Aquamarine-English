@@ -35,7 +35,7 @@ use pocketmine\tile\Tile;
 
 class BrewingStand extends Transparent {
 
-	protected $id = self::BREWING_STAND_BLOCK;
+	protected int $id = self::BREWING_STAND_BLOCK;
 
 	/**
 	 * BrewingStand constructor.

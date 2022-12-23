@@ -26,7 +26,7 @@ use pocketmine\item\Item;
 
 class Wheat extends Crops {
 
-	protected $id = self::WHEAT_BLOCK;
+	protected int $id = self::WHEAT_BLOCK;
 
 	/**
 	 * Wheat constructor.

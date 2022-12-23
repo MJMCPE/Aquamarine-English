@@ -26,7 +26,7 @@ use pocketmine\item\Item;
 
 class Glass extends Transparent {
 
-	protected $id = self::GLASS;
+	protected int $id = self::GLASS;
 
 	/**
 	 * Glass constructor.

@@ -30,37 +30,26 @@ use pocketmine\tile\DLDetector;
 use pocketmine\tile\Tile;
 
 class DaylightDetector extends RedstoneSource {
-	protected $id = self::DAYLIGHT_SENSOR;
+	protected int $id = self::DAYLIGHT_SENSOR;
 
-	//protected $hasStartedUpdate = false;
-
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Daylight Sensor";
 	}
 
-	/**
-	 * @return \pocketmine\math\AxisAlignedBB
-	 */
-	public function getBoundingBox(){
-		if($this->boundingBox === null){
-			$this->boundingBox = $this->recalculateBoundingBox();
-		}
-		return $this->boundingBox;
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return false;
 	}
 
-	/**
-	 * @return DLDetector
-	 */
+	public function emitsSignal(): bool{
+		false;
+	}
+
+	public function getSignalStrength(): int{
+		return 0;
+	}
+
+	public function redstoneTick(): void{}
+
 	protected function getTile(){
 		$t = $this->getLevel()->getTile($this);
 		if($t instanceof DLDetector){
@@ -76,56 +65,25 @@ class DaylightDetector extends RedstoneSource {
 		}
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function onActivate(Item $item, Player $player = null): bool{
 		$this->getLevel()->setBlock($this, new DaylightDetectorInverted(), true, true);
 		$this->getTile()->onUpdate();
+		$this->getLevel()->redstoneTask->pushMainToThread($this);
 		return true;
 	}
 
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
-	public function isActivated(Block $from = null){
+	public function isActivated(Block $from = null): bool{
 		return $this->getTile()->isActivated();
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
-		$this->getLevel()->setBlock($this, new Air());
-		if($this->isActivated()) $this->deactivate();
-	}
-
-	/**
-	 * @return float
-	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.2;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getResistance(){
+	public function getResistance(): int{
 		return 1;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
 	public function getDrops(Item $item = null) : array{
 		return [
 			[self::DAYLIGHT_SENSOR, 0, 1]

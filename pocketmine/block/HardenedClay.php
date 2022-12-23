@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class HardenedClay extends Solid {
 
-	protected $id = self::HARDENED_CLAY;
+	protected int $id = self::HARDENED_CLAY;
 
 	/**
 	 * HardenedClay constructor.

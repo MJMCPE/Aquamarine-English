@@ -32,7 +32,7 @@ use pocketmine\Server;
 
 class Mycelium extends Solid {
 
-	protected $id = self::MYCELIUM;
+	protected int $id = self::MYCELIUM;
 
 	/**
 	 * Mycelium constructor.

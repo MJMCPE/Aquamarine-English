@@ -33,7 +33,7 @@ class Quartz extends Solid {
 	const QUARTZ_PILLAR2 = 3;
 
 
-	protected $id = self::QUARTZ_BLOCK;
+	protected int $id = self::QUARTZ_BLOCK;
 
 	/**
 	 * Quartz constructor.

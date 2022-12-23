@@ -42,7 +42,7 @@ class Wool extends Solid{
 	const RED = 14;
 	const BLACK = 15;
 
-	protected $id = self::WOOL;
+	protected int $id = self::WOOL;
 
 	public function __construct($meta = 0){
 		$this->meta = $meta;

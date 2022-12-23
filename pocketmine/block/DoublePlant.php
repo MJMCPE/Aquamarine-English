@@ -29,7 +29,7 @@ use pocketmine\Player;
 class DoublePlant extends Flowable{
 	const BITFLAG_TOP = 0x08;
 
-	protected $id = self::DOUBLE_PLANT;
+	protected int $id = self::DOUBLE_PLANT;
 
 	const SUNFLOWER = 0;
 	const LILAC = 1;
@@ -112,7 +112,7 @@ class DoublePlant extends Flowable{
 		return false;
 	}
 
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		if(parent::onBreak() and $this->isValidHalfPlant()){
 			return $this->getLevel()->setBlock($this->getSide(($this->meta & self::BITFLAG_TOP) !== 0 ? Vector3::SIDE_DOWN : Vector3::SIDE_UP), Block::get(Block::AIR));
 		}

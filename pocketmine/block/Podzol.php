@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Podzol extends Solid {
 
-	protected $id = self::PODZOL;
+	protected int $id = self::PODZOL;
 
 	/**
 	 * Podzol constructor.

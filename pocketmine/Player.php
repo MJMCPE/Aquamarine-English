@@ -937,8 +937,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		])));
 
 		if($this->getPing() >= 1000){
-			$this->close("", "disconnectionScreen.invalidName");
-			$this->server->getNetwork()->blockAddress($this->getAddress(), 500);
+			$this->close("", "У вас слишком большой пинг");
 			return;
 		}
 

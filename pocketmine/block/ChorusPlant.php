@@ -32,7 +32,7 @@ use pocketmine\Player;
 
 class ChorusPlant extends Transparent{
 
-	protected $id = self::CHORUS_PLANT;
+	protected int $id = self::CHORUS_PLANT;
 
 	/**
 	 * ChorusPlant constructor.

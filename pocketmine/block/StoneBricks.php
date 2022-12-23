@@ -31,7 +31,7 @@ class StoneBricks extends Solid {
 	const CRACKED = 2;
 	const CHISELED = 3;
 
-	protected $id = self::STONE_BRICKS;
+	protected int $id = self::STONE_BRICKS;
 
 	/**
 	 * StoneBricks constructor.

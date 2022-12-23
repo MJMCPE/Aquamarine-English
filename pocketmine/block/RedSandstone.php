@@ -22,7 +22,7 @@
 namespace pocketmine\block;
 
 class RedSandstone extends Sandstone {
-	protected $id = Block::RED_SANDSTONE;
+	protected int $id = Block::RED_SANDSTONE;
 
 	/**
 	 * @return string

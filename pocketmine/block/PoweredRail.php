@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class PoweredRail extends Rail {
 
-	protected $id = self::POWERED_RAIL;
+	protected int $id = self::POWERED_RAIL;
 	/** @var Vector3 [] */
 	protected $connected = [];
 

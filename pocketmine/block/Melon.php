@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Melon extends Transparent {
 
-	protected $id = self::MELON_BLOCK;
+	protected int $id = self::MELON_BLOCK;
 
 	/**
 	 * Melon constructor.

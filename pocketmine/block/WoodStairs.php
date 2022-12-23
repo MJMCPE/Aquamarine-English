@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class WoodStairs extends Stair {
 
-	protected $id = self::WOOD_STAIRS;
+	protected int $id = self::WOOD_STAIRS;
 
 	/**
 	 * WoodStairs constructor.

@@ -28,29 +28,31 @@ use pocketmine\math\Vector3;
 use pocketmine\Player;
 
 class WoodenButton extends RedstoneSource {
-	protected $id = self::WOODEN_BUTTON;
+	protected int $id = self::WOODEN_BUTTON;
 
-	/**
-	 * WoodenButton constructor.
-	 *
-	 * @param int $meta
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @param int $type
-	 *
-	 * @return bool|int
-	 */
+	public function redstoneTick(): void{
+		$this->tryActivateTNT();
+	}
+
+	public function emitsSignal(): bool{
+		return $this->isActivated();
+	}
+
+	public function getSignalStrength(): int{
+		return 15;
+	}
+
 	public function onUpdate($type){
 		if($type == Level::BLOCK_UPDATE_SCHEDULED){
 			if($this->isActivated()){
 				$this->meta ^= 0x08;
 				$this->getLevel()->setBlock($this, $this, true, false);
 				$this->getLevel()->addSound(new ButtonClickSound($this));
-				$this->deactivate();
+				$this->getLevel()->redstoneTask->pushMainToThread($this);
 			}
 			return Level::BLOCK_UPDATE_SCHEDULED;
 		}
@@ -75,93 +77,42 @@ class WoodenButton extends RedstoneSource {
 		return false;
 	}
 
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function deactivate(array $ignore = []){
-	}
-
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function activate(array $ignore = []){
-	}
-
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Wooden Button";
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null): void{
 		if($this->isActivated()){
 			$this->meta ^= 0x08;
-			$this->getLevel()->setBlock($this, $this, true, false);
-			$this->deactivate();
 		}
-		$this->getLevel()->setBlock($this, new Air(), true, false);
+		parent::onBreak();
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		if($target->isTransparent() === false){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		if(!$target->isTransparent() and $target->isSolid()){
 			$this->meta = $face;
 			$this->getLevel()->setBlock($block, $this, true, false);
+			parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 			return true;
 		}
 		return false;
 	}
 
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
 	public function isActivated(Block $from = null){
 		return (($this->meta & 0x08) === 0x08);
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function onActivate(Item $item, Player $player = null): bool{
 		if(!$this->isActivated()){
 			$this->meta ^= 0x08;
 			$this->getLevel()->setBlock($this, $this, true, false);
 			$this->getLevel()->addSound(new ButtonClickSound($this));
-			$this->activate();
 			$this->getLevel()->scheduleUpdate($this, 30);
+			$this->getLevel()->redstoneTask->pushMainToThread($this);
 		}
 		return true;
 	}

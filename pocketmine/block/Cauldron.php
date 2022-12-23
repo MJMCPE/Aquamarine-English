@@ -45,7 +45,7 @@ use pocketmine\utils\Color;
 
 class Cauldron extends Solid {
 
-	protected $id = self::CAULDRON_BLOCK;
+	protected int $id = self::CAULDRON_BLOCK;
 
 	/**
 	 * Cauldron constructor.
@@ -117,7 +117,7 @@ class Cauldron extends Solid {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		$this->getLevel()->setBlock($this, new Air(), true);
 		return true;
 	}

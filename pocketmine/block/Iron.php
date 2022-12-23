@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Iron extends Solid {
 
-	protected $id = self::IRON_BLOCK;
+	protected int $id = self::IRON_BLOCK;
 
 	/**
 	 * Iron constructor.

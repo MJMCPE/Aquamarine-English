@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Cobblestone extends Solid {
 
-	protected $id = self::COBBLESTONE;
+	protected int $id = self::COBBLESTONE;
 
 	/**
 	 * Cobblestone constructor.

@@ -34,7 +34,7 @@ use pocketmine\Player;
 
 class LitPumpkin extends Solid implements SolidLight {
 
-	protected $id = self::LIT_PUMPKIN;
+	protected int $id = self::LIT_PUMPKIN;
 
 	/**
 	 * @return int

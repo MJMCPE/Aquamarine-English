@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class SpruceDoor extends Door {
 
-	protected $id = self::SPRUCE_DOOR_BLOCK;
+	protected int $id = self::SPRUCE_DOOR_BLOCK;
 
 	/**
 	 * SpruceDoor constructor.

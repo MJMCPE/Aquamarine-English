@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Coal extends Solid {
 
-	protected $id = self::COAL_BLOCK;
+	protected int $id = self::COAL_BLOCK;
 
 	/**
 	 * Coal constructor.

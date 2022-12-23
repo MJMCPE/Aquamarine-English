@@ -43,7 +43,7 @@ class Bed extends Transparent{
 	/**
 	 * @var int
 	 */
-	protected $id = self::BED_BLOCK;
+	protected int $id = self::BED_BLOCK;
 
 	/**
 	 * Bed constructor.
@@ -246,7 +246,7 @@ class Bed extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		$this->getLevel()->setBlock($this, Block::get(Block::AIR), true, true);
 		if(($other = $this->getOtherHalf()) !== null){
 			$this->getLevel()->useBreakOn($other); //make sure tiles get removed

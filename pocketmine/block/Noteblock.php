@@ -28,7 +28,7 @@ use pocketmine\math\Vector3;
 use pocketmine\Player;
 
 class Noteblock extends Solid implements ElectricalAppliance {
-	protected $id = self::NOTEBLOCK;
+	protected int $id = self::NOTEBLOCK;
 
 	/**
 	 * Noteblock constructor.

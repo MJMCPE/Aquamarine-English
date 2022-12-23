@@ -35,7 +35,7 @@ use pocketmine\tile\Tile;
 use pocketmine\tile\ShulkerBox as TileShulkerBox;
 
 class ShulkerBox extends Transparent{
-    protected $id = self::SHULKER_BOX;
+    protected int $id = self::SHULKER_BOX;
 
     /**
      * ShulkerBox constructor.
@@ -114,12 +114,7 @@ class ShulkerBox extends Transparent{
         }
     }
 
-    /**
-     * @param Item $item
-     * @param Player|null $player
-     * @return bool
-     */
-    public function onBreak(Player $player = null): bool{
+    public function onBreak(Item $item = null): bool{
         $t = $this->getLevel()->getTile($this);
         if($t instanceof TileShulkerBox) {
             $item = Item::get(Block::SHULKER_BOX, $this->meta, 1);

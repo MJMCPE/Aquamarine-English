@@ -63,7 +63,7 @@ class Block extends Position implements BlockIds, Metadatable{
     /** @var \SplFixedArray */
 	public static $blastResistance = null;
 
-	protected $id;
+	protected int $id;
 	protected $meta = 0;
 
 	/** @var AxisAlignedBB */
@@ -410,7 +410,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return mixed
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		return $this->getLevel()->setBlock($this, new Air(), true, true);
 	}
 

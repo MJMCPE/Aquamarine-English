@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class IronBars extends Thin {
 
-	protected $id = self::IRON_BARS;
+	protected int $id = self::IRON_BARS;
 
 	/**
 	 * IronBars constructor.

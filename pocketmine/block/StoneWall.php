@@ -30,7 +30,7 @@ class StoneWall extends Transparent{
 	const NONE_MOSSY_WALL = 0;
 	const MOSSY_WALL = 1;
 
-	protected $id = self::STONE_WALL;
+	protected int $id = self::STONE_WALL;
 
 	public function __construct($meta = 0){
 		$this->meta = $meta;

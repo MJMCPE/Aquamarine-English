@@ -30,7 +30,7 @@ class Prismarine extends Solid {
 	const DARK = 1;
 	const BRICKS = 2;
 
-	protected $id = self::PRISMARINE;
+	protected int $id = self::PRISMARINE;
 
 	/**
 	 * Prismarine constructor.

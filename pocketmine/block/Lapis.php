@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Lapis extends Solid {
 
-	protected $id = self::LAPIS_BLOCK;
+	protected int $id = self::LAPIS_BLOCK;
 
 	/**
 	 * Lapis constructor.

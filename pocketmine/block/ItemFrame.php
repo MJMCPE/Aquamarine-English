@@ -31,7 +31,7 @@ use pocketmine\tile\ItemFrame as TileItemFrame;
 use pocketmine\tile\Tile;
 
 class ItemFrame extends Flowable {
-	protected $id = Block::ITEM_FRAME_BLOCK;
+	protected int $id = Block::ITEM_FRAME_BLOCK;
 
 	/**
 	 * ItemFrame constructor.
@@ -84,7 +84,7 @@ class ItemFrame extends Flowable {
 	 *
 	 * @return mixed
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		if(($tile = $this->level->getTile($this)) instanceof TileItemFrame){
 			//TODO: add events
 			if(lcg_value() <= $tile->getItemDropChance() and $tile->getItem()->getId() !== Item::AIR){

@@ -28,7 +28,7 @@ use pocketmine\level\Level;
 
 class RedstoneOre extends Solid {
 
-	protected $id = self::REDSTONE_ORE;
+	protected int $id = self::REDSTONE_ORE;
 
 	/**
 	 * RedstoneOre constructor.

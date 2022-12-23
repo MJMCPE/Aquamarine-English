@@ -35,7 +35,7 @@ class Sapling extends Flowable{
 	const ACACIA = 4;
 	const DARK_OAK = 5;
 
-	protected $id = self::SAPLING;
+	protected int $id = self::SAPLING;
 
 	/**
 	 * Sapling constructor.

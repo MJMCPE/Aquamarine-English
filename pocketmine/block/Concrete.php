@@ -28,7 +28,7 @@ use pocketmine\item\Tool;
 
 class Concrete extends Solid {
 
-	protected $id = self::CONCRETE;
+	protected int $id = self::CONCRETE;
 
 	/**
 	 * Concrete constructor.

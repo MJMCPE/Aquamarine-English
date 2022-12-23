@@ -23,7 +23,7 @@ namespace pocketmine\block;
 
 class WetSponge extends Solid {
 
-	protected $id = self::WET_SPONGE;
+	protected int $id = self::WET_SPONGE;
 
 	/**
 	 * WetSponge constructor.

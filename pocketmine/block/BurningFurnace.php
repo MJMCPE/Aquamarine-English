@@ -34,7 +34,7 @@ use pocketmine\tile\Tile;
 
 class BurningFurnace extends Solid {
 
-	protected $id = self::BURNING_FURNACE;
+	protected int $id = self::BURNING_FURNACE;
 
 	protected $itemId = self::FURNACE;
 

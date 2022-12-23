@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class NetherBrickStairs extends Stair {
 
-	protected $id = self::NETHER_BRICKS_STAIRS;
+	protected int $id = self::NETHER_BRICKS_STAIRS;
 
 	/**
 	 * NetherBrickStairs constructor.

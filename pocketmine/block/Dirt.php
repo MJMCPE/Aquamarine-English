@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class Dirt extends Solid {
 
-	protected $id = self::DIRT;
+	protected int $id = self::DIRT;
 
 	/**
 	 * Dirt constructor.

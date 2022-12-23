@@ -28,27 +28,14 @@ use pocketmine\Player;
 
 class RedstoneTorch extends RedstoneSource {
 
-	protected $id = self::REDSTONE_TORCH;
-	protected $ignore = "";
+	protected int $id = self::REDSTONE_TORCH;
 
-	/**
-	 * RedstoneTorch constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLightLevel(){
+	public function getLightLevel(): int{
 		return 7;
-	}
-
-	public function isSolid(): bool{
-		return false;
 	}
 
 	public function getSignalStrength(): int{
@@ -59,18 +46,16 @@ class RedstoneTorch extends RedstoneSource {
 		return true;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Redstone Torch";
 	}
 
-	/**
-	 * @param string $ignore
-	 *
-	 * @return bool
-	 */
+	public function redstoneTick(): void{
+		if($this->isActivated()){
+			$this->tryActivateTNT();
+		}
+	}
+
 	public function turnOn($ignore = ""){
 		$result = $this->canCalcTurn();
 		$this->setLastUpdateTimeNow();
@@ -84,7 +69,7 @@ class RedstoneTorch extends RedstoneSource {
 				6 => 0,
 				0 => 0,
 			];
-			$this->id = self::REDSTONE_TORCH;
+			$this->id = Block::REDSTONE_TORCH;
 			$this->getLevel()->setBlock($this, $this, true);
 			$this->activateTorch([$faces[$this->meta]], [$ignore]);
 			return true;
@@ -114,7 +99,7 @@ class RedstoneTorch extends RedstoneSource {
 				6 => 0,
 				0 => 0,
 			];
-			$this->id = self::UNLIT_REDSTONE_TORCH;
+			$this->id = Block::UNLIT_REDSTONE_TORCH;
 			$this->getLevel()->setBlock($this, $this, true);
 			$this->deactivateTorch([$faces[$this->meta]], [$ignore]);
 			return true;
@@ -126,88 +111,6 @@ class RedstoneTorch extends RedstoneSource {
 		return false;
 	}
 
-	/**
-	 * @param array $ignore
-	 * @param array $notCheck
-	 */
-	public function activateTorch(array $ignore = [], $notCheck = []){
-		if($this->canCalc()){
-			$this->activated = true;
-			/** @var Door $block */
-
-			$sides = [Vector3::SIDE_EAST, Vector3::SIDE_WEST, Vector3::SIDE_SOUTH, Vector3::SIDE_NORTH, Vector3::SIDE_UP, Vector3::SIDE_DOWN];
-
-			foreach($sides as $side){
-				if(!in_array($side, $ignore)){
-					$block = $this->getSide($side);
-					if(!in_array($hash = Level::blockHash($block->x, $block->y, $block->z), $notCheck)){
-						$this->activateBlock($block);
-					}
-				}
-			}
-			//$this->lastUpdateTime = $this->getLevel()->getServer()->getTick();
-		}
-	}
-
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function activate(array $ignore = []){
-		$this->activateTorch($ignore);
-	}
-
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function deactivate(array $ignore = []){
-		$this->deactivateTorch($ignore);
-	}
-
-	/**
-	 * @param array $ignore
-	 * @param array $notCheck
-	 */
-	public function deactivateTorch(array $ignore = [], array $notCheck = []){
-		if($this->canCalc()){
-			$this->activated = false;
-			/** @var Door $block */
-
-			$sides = [Vector3::SIDE_EAST, Vector3::SIDE_WEST, Vector3::SIDE_SOUTH, Vector3::SIDE_NORTH];
-
-			foreach($sides as $side){
-				if(!in_array($side, $ignore)){
-					$block = $this->getSide($side);
-					if(!in_array($hash = Level::blockHash($block->x, $block->y, $block->z), $notCheck)){
-						$this->deactivateBlock($block);
-					}
-				}
-			}
-
-			if(!in_array(Vector3::SIDE_DOWN, $ignore)){
-				$block = $this->getSide(Vector3::SIDE_DOWN);
-				if(!in_array($hash = Level::blockHash($block->x, $block->y, $block->z), $notCheck)){
-					if(!$this->checkPower($block)){
-						/** @var $block ActiveRedstoneLamp */
-						if($block->getId() == Block::LIT_REDSTONE_LAMP) $block->turnOff();
-					}
-
-					$block = $this->getSide(Vector3::SIDE_DOWN, 2);
-					$this->deactivateBlock($block);
-				}
-			}
-			//$this->lastUpdateTime = $this->getLevel()->getServer()->getTick();
-		}
-	}
-
-	/**
-	 * @param int $type
-	 *
-	 * @return bool|int
-	 */
 	public function onUpdate($type){
 		$faces = [
 			1 => 4,
@@ -235,41 +138,9 @@ class RedstoneTorch extends RedstoneSource {
 		return false;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
-		parent::onBreak();
-		$this->getLevel()->setBlock($this, new Air(), true, false);
-		$faces = [
-			1 => 4,
-			2 => 5,
-			3 => 2,
-			4 => 3,
-			5 => 0,
-			6 => 0,
-			0 => 0,
-		];
-	}
-
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
-		$below = $this->getSide(0);
-		if(!$target->isSolid() and $face !== 0){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		if($target->isSolid()){
+			//parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 			$faces = [
 				1 => 5,
 				2 => 4,
@@ -279,21 +150,10 @@ class RedstoneTorch extends RedstoneSource {
 			];
 			$this->meta = $faces[$face];
 			$this->getLevel()->setBlock($block, $this, true, true);
-
-			return true;
-		}elseif(
-			!$below->isSolid() or $below->getId() === self::FENCE or
-			$below->getId() === self::COBBLE_WALL or
-			$below->getId() == Block::REDSTONE_LAMP or
-			$below->getId() == Block::LIT_REDSTONE_LAMP
-		){
-			$this->meta = 0;
-			$this->getLevel()->setBlock($block, $this, true, true);
-
-			return true;
+			//return true;
 		}
-
-		return false;
+		$this->getLevel()->useBreakOn($this);
+		return true;
 	}
 
 	/**
@@ -312,7 +172,7 @@ class RedstoneTorch extends RedstoneSource {
 	 *
 	 * @return bool
 	 */
-	public function isActivated(Block $from = null){
+	public function isActivated(Block $from = null): bool{
 		return true;
 	}
 }

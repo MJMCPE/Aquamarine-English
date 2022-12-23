@@ -25,7 +25,7 @@ use pocketmine\item\Item;
 
 class EndPortal extends Solid implements SolidLight {
 
-	protected $id = self::END_PORTAL;
+	protected int $id = self::END_PORTAL;
 
 	/**
 	 * EndPortal constructor.

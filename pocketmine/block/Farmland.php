@@ -30,7 +30,7 @@ use pocketmine\block\Block;
 
 class Farmland extends Transparent{
 
-	protected $id = self::FARMLAND;
+	protected int $id = self::FARMLAND;
 
 	/**
 	 * Farmland constructor.

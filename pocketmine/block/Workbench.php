@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class Workbench extends Solid {
 
-	protected $id = self::WORKBENCH;
+	protected int $id = self::WORKBENCH;
 
 	/**
 	 * Workbench constructor.

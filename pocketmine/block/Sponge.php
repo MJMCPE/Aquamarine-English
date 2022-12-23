@@ -28,7 +28,7 @@ use pocketmine\Server;
 
 class Sponge extends Solid {
 
-	protected $id = self::SPONGE;
+	protected int $id = self::SPONGE;
 	protected $absorbRange = 6;
 
 	/**

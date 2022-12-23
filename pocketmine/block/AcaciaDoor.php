@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class AcaciaDoor extends Door {
 
-	protected $id = self::ACACIA_DOOR_BLOCK;
+	protected int $id = self::ACACIA_DOOR_BLOCK;
 
 	/**
 	 * AcaciaDoor constructor.

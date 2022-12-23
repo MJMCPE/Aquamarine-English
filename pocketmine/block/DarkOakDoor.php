@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class DarkOakDoor extends Door {
 
-	protected $id = self::DARK_OAK_DOOR_BLOCK;
+	protected int $id = self::DARK_OAK_DOOR_BLOCK;
 
 	/**
 	 * DarkOakDoor constructor.

@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class JungleDoor extends Door {
 
-	protected $id = self::JUNGLE_DOOR_BLOCK;
+	protected int $id = self::JUNGLE_DOOR_BLOCK;
 
 	/**
 	 * JungleDoor constructor.

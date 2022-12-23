@@ -38,7 +38,7 @@ class FlowerPot extends Flowable {
 	const STATE_EMPTY = 0;
 	const STATE_FULL = 1;
 
-	protected $id = self::FLOWER_POT_BLOCK;
+	protected int $id = self::FLOWER_POT_BLOCK;
 
 	/**
 	 * FlowerPot constructor.

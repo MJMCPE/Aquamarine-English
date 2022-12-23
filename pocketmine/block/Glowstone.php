@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Glowstone extends Transparent implements SolidLight {
 
-	protected $id = self::GLOWSTONE_BLOCK;
+	protected int $id = self::GLOWSTONE_BLOCK;
 
 	/**
 	 * Glowstone constructor.

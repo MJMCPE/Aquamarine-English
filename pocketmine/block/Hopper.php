@@ -34,7 +34,7 @@ use pocketmine\tile\Tile;
 
 class Hopper extends Transparent {
 
-	protected $id = self::HOPPER_BLOCK;
+	protected int $id = self::HOPPER_BLOCK;
 
 	/**
 	 * Hopper constructor.

@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 //TODO: check orientation
 class Stonecutter extends Solid {
 
-	protected $id = self::STONECUTTER;
+	protected int $id = self::STONECUTTER;
 
 	/**
 	 * Stonecutter constructor.

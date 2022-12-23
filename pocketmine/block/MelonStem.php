@@ -29,7 +29,7 @@ use pocketmine\Server;
 
 class MelonStem extends Crops {
 
-	protected $id = self::MELON_STEM;
+	protected int $id = self::MELON_STEM;
 
 	/**
 	 * @return string

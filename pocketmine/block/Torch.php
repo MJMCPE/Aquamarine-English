@@ -28,7 +28,7 @@ use pocketmine\Player;
 
 class Torch extends Flowable {
 
-	protected $id = self::TORCH;
+	protected int $id = self::TORCH;
 
 	/**
 	 * Torch constructor.

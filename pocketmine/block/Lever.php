@@ -28,29 +28,28 @@ use pocketmine\math\Vector3;
 use pocketmine\Player;
 
 class Lever extends RedstoneSource {
-	protected $id = self::LEVER;
+	protected int $id = self::LEVER;
 
-	/**
-	 * Lever constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
+	public function redstoneTick(): void{
+		$this->tryActivateTNT();
+	}
+
+	public function emitsSignal(): bool{
+		return $this->isActivated();
+	}
+
+	public function getSignalStrength(): int{
+		return 15;
+	}
+
 	public function getName() : string{
 		return "Lever";
 	}
 
-	/**
-	 * @param int $type
-	 *
-	 * @return bool|int
-	 */
 	public function onUpdate($type){
 		if($type === Level::BLOCK_UPDATE_NORMAL){
 			$side = $this->getDamage();
@@ -76,20 +75,9 @@ class Lever extends RedstoneSource {
 		return false;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		if($target->isTransparent() === false){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		if(!$target->isTransparent() and $target->isSolid()){
+			parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 			$faces = [
 				3 => 3,
 				2 => 4,
@@ -111,81 +99,33 @@ class Lever extends RedstoneSource {
 		return false;
 	}
 
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function activate(array $ignore = []){
-
-	}
-
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function deactivate(array $ignore = []){
-
-	}
-
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function onActivate(Item $item, Player $player = null): bool{
 		$this->meta ^= 0x08;
 		$this->getLevel()->setBlock($this, $this, true, false);
 		$this->getLevel()->addSound(new ButtonClickSound($this));
-		if($this->isActivated()) $this->activate();
-		else $this->deactivate();
+		$this->getLevel()->redstoneTask->pushMainToThread($this);
 		return true;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		if($this->isActivated()){
 			$this->meta ^= 0x08;
-			$this->getLevel()->setBlock($this, $this, true, false);
-			$this->deactivate();
 		}
-		$this->getLevel()->setBlock($this, new Air(), true, false);
+		parent::onBreak();
 	}
 
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
-	public function isActivated(Block $from = null){
+	public function isActivated(Block $from = null): bool{
 		return (($this->meta & 0x08) === 0x08);
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 2.5;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
 	public function getDrops(Item $item = null) : array{
 		return [
 			[$this->id, 0, 1],

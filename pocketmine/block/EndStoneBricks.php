@@ -29,7 +29,7 @@ use pocketmine\item\Tool;
 
 class EndStoneBricks extends Solid {
 
-	protected $id = self::END_STONE_BRICKS;
+	protected int $id = self::END_STONE_BRICKS;
 
 	/**
 	 * EndStoneBricks constructor.

@@ -35,7 +35,7 @@ use pocketmine\Server;
 
 class Fire extends Flowable {
 
-	protected $id = self::FIRE;
+	protected int $id = self::FIRE;
 
 	/** @var Vector3 */
 	private $temporalVector = null;

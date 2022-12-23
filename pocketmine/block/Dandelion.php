@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class Dandelion extends Flowable {
 
-	protected $id = self::DANDELION;
+	protected int $id = self::DANDELION;
 
 	/**
 	 * Dandelion constructor.

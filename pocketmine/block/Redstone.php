@@ -23,25 +23,14 @@ namespace pocketmine\block;
 
 use pocketmine\item\Item;
 use pocketmine\item\Tool;
+use pocketmine\Player;
 
 class Redstone extends RedstoneSource {
 
-	protected $id = self::REDSTONE_BLOCK;
+	protected int $id = self::REDSTONE_BLOCK;
 
-	/**
-	 * Redstone constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function canBeFlowedInto(){
-		return false;
 	}
 
 	public function getSignalStrength(): int{
@@ -52,50 +41,40 @@ class Redstone extends RedstoneSource {
 		return true;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function isSolid(){
+	public function isSolid(): bool{
 		return true;
 	}
 
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
-	public function isActivated(Block $from = null){
+	public function isActivated(Block $from = null): bool{
 		return true;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getHardness(){
+	public function getHardness(): int{
 		return 5;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Block of Redstone";
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
+	public function redstoneTick(): void{
+		if($this->isActivated()){
+			$this->tryActivateTNT();
+		}
+	}
+
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+		$this->getLevel()->setBlock($block, $this, true, true);
+		return true;
+	}
+
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe()){
 			return [
 				[Item::REDSTONE_BLOCK, 0, 1],
 			];

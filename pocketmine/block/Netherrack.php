@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Netherrack extends Solid {
 
-	protected $id = self::NETHERRACK;
+	protected int $id = self::NETHERRACK;
 
 	/**
 	 * Netherrack constructor.

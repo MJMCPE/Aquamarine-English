@@ -29,7 +29,7 @@ use pocketmine\math\Vector3;
 
 class SnowLayer extends Flowable{
 
-	protected $id = self::SNOW_LAYER;
+	protected int $id = self::SNOW_LAYER;
 
 	/**
 	 * SnowLayer constructor.

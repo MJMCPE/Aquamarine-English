@@ -28,7 +28,7 @@ use pocketmine\level\Level;
 
 class Ice extends Transparent{
 
-	protected $id = self::ICE;
+	protected int $id = self::ICE;
 
 	/**
 	 * Ice constructor.
@@ -67,7 +67,7 @@ class Ice extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0){
 			$this->getLevel()->setBlock($this, new Water(), true);
 		}

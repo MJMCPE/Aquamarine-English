@@ -29,7 +29,7 @@ use pocketmine\Player;
 
 class Trapdoor extends Transparent {
 
-	protected $id = self::TRAPDOOR;
+	protected int $id = self::TRAPDOOR;
 
 	/**
 	 * Trapdoor constructor.

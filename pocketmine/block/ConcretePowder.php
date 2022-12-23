@@ -28,7 +28,7 @@ use pocketmine\item\Tool;
 
 class ConcretePowder extends Fallable {
 
-	protected $id = self::CONCRETE_POWDER;
+	protected int $id = self::CONCRETE_POWDER;
 
 	/**
 	 * ConcretePowder constructor.

@@ -24,7 +24,7 @@ namespace pocketmine\block;
 
 class GlowingObsidian extends Solid implements SolidLight {
 
-	protected $id = self::GLOWING_OBSIDIAN;
+	protected int $id = self::GLOWING_OBSIDIAN;
 
 	/**
 	 * GlowingObsidian constructor.

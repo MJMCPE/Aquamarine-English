@@ -2222,7 +2222,7 @@ class Level implements ChunkManager, Metadatable{
             $this->addParticle(new DestroyBlockParticle($target, $target));
         }
 
-        $target->onBreak();
+        $target->onBreak($item);
 
         $tile = $this->getTile($target);
         if ($tile !== null) {

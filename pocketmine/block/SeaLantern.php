@@ -26,7 +26,7 @@ use pocketmine\item\enchantment\Enchantment;
 
 class SeaLantern extends Transparent{
 
-	protected $id = self::SEA_LANTERN;
+	protected int $id = self::SEA_LANTERN;
 
 	/**
 	 * SeaLantern constructor.

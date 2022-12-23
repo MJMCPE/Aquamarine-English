@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class QuartzStairs extends Stair {
 
-	protected $id = self::QUARTZ_STAIRS;
+	protected int $id = self::QUARTZ_STAIRS;
 
 	/**
 	 * QuartzStairs constructor.

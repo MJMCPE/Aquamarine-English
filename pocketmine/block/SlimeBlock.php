@@ -24,7 +24,7 @@ namespace pocketmine\block;
 
 class SlimeBlock extends Solid {
 
-	protected $id = self::SLIME_BLOCK;
+	protected int $id = self::SLIME_BLOCK;
 
 	/**
 	 * SlimeBlock constructor.

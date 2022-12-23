@@ -25,7 +25,7 @@ use pocketmine\item\Item;
 
 class InvisibleBedrock extends Transparent {
 
-	protected $id = self::INVISIBLE_BEDROCK;
+	protected int $id = self::INVISIBLE_BEDROCK;
 
 	/**
 	 * InvisibleBedrock constructor.

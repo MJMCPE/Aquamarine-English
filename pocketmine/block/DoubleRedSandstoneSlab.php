@@ -25,7 +25,7 @@ use pocketmine\item\Item;
 
 class DoubleRedSandstoneSlab extends DoubleSlab {
 
-	protected $id = Block::DOUBLE_RED_SANDSTONE_SLAB;
+	protected int $id = Block::DOUBLE_RED_SANDSTONE_SLAB;
 
 	/**
 	 * @return string

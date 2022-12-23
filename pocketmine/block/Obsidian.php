@@ -27,7 +27,7 @@ use pocketmine\math\Vector3;
 
 class Obsidian extends Solid {
 
-	protected $id = self::OBSIDIAN;
+	protected int $id = self::OBSIDIAN;
 
 	/** @var Vector3 */
 	private $temporalVector = null;
@@ -90,7 +90,7 @@ class Obsidian extends Solid {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		parent::onBreak();
 
 		if($this->getLevel()->getServer()->netherEnabled){

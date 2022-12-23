@@ -29,7 +29,7 @@ class BrownMushroomBlock extends Solid {
 
 	const BROWN = 14;
 
-	protected $id = self::BROWN_MUSHROOM_BLOCK;
+	protected int $id = self::BROWN_MUSHROOM_BLOCK;
 
 	/**
 	 * BrownMushroomBlock constructor.

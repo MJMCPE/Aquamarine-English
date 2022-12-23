@@ -25,7 +25,7 @@ use pocketmine\level\Level;
 
 class StillWater extends Water {
 
-	protected $id = self::STILL_WATER;
+	protected int $id = self::STILL_WATER;
 
 	/**
 	 * @return string

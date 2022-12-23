@@ -37,53 +37,41 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\Player;
 use pocketmine\utils\Random;
 
-class TNT extends Solid implements ElectricalAppliance {
+class TNT extends RedstoneSource{
 
-	protected $id = self::TNT;
+	protected int $id = self::TNT;
 
-	/**
-	 * TNT constructor.
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
+	public function isSolid(): bool{
+		return true;
+	}
+
 	public function getName() : string{
 		return "TNT";
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getHardness(){
+	public function getHardness(): int{
 		return 0;
 	}
 
-	public function hasEntityCollision(){
+	public function hasEntityCollision(): bool{
 		return true;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getBurnChance() : int{
 		return 15;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getBurnAbility() : int{
 		return 100;
 	}
 
-	/**
-	 * @param Player|null $player
-	 */
-	public function prime(Player $player = null){
+	public function redstoneTick(): void{}
+
+	public function prime(Player $player = null): void{
 		$this->meta = 1;
 		if($player != null and $player->isCreative()){
 			$dropItem = false;
@@ -113,19 +101,14 @@ class TNT extends Solid implements ElectricalAppliance {
 		$this->level->addSound(new TNTPrimeSound($this));
 	}
 
-	public function onEntityCollide(Entity $entity){
+	public function onEntityCollide(Entity $entity): void{
 		if($entity instanceof Arrow and $entity->isOnFire()){
 			$this->prime();
 			$this->getLevel()->setBlock($this, new Air(), true);
 		}
 	}
 
-	/**
-	 * @param int $type
-	 *
-	 * @return bool|int
-	 */
-	public function onUpdate($type){
+	public function onUpdate($type): bool{
 		if($type == Level::BLOCK_UPDATE_SCHEDULED){
 			$sides = [0, 1, 2, 3, 4, 5];
 			foreach($sides as $side){
@@ -141,40 +124,25 @@ class TNT extends Solid implements ElectricalAppliance {
 		return false;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool|void
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 		$this->getLevel()->setBlock($this, $this, true, false);
-
 		$this->getLevel()->scheduleUpdate($this, 40);
+		return true;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function onRestoneActivate(): void{
+		$this->onBreak();
+		$this->prime();
+	}
+
+	public function onActivate(Item $item, Player $player = null): bool{
 		if($item->getId() === Item::FLINT_STEEL or $item->hasEnchantment(Enchantment::TYPE_WEAPON_FIRE_ASPECT)){
 			$this->prime($player);
 			$this->getLevel()->setBlock($this, new Air(), true);
-
 			$item->useOn($this);
-
 			return true;
 		}
-
 		return false;
 	}
 }

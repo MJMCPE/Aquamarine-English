@@ -28,7 +28,7 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 
 class Water extends Liquid {
 
-	protected $id = self::WATER;
+	protected int $id = self::WATER;
 
 	/**
 	 * Water constructor.

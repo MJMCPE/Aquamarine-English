@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class GoldOre extends Solid {
 
-	protected $id = self::GOLD_ORE;
+	protected int $id = self::GOLD_ORE;
 
 	/**
 	 * GoldOre constructor.

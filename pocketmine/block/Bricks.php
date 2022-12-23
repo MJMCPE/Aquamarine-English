@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Bricks extends Solid {
 
-	protected $id = self::BRICKS_BLOCK;
+	protected int $id = self::BRICKS_BLOCK;
 
 	/**
 	 * Bricks constructor.

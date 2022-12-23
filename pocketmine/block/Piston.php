@@ -36,7 +36,7 @@ use pocketmine\nbt\tag\StringTag;
 
 class Piston extends RedstoneSource{
 
-	protected $id = self::PISTON;
+	protected int $id = self::PISTON;
 
 	public $meta = 0;
 	public int $maxMoveBlocks = 13;
@@ -64,6 +64,18 @@ class Piston extends RedstoneSource{
 
 	public function getFace() {
 		return $this->meta & 0x07; // first 3 bits is face
+	}
+
+	public function redstoneTick(): void{
+		if($this->getHighestSignalAround(true) > 0){
+			if(!$this->existsOriginalSource()){
+				$this->deactivateInTheread();
+			}else{
+				$this->activateInTheread();
+			}
+		}else{
+			$this->deactivateInTheread();
+		}
 	}
 
 	public function onRestoneActivate(): void{
@@ -173,12 +185,11 @@ class Piston extends RedstoneSource{
 			new IntTag("z", $this->z),
 			new FloatTag("Progress", 0.0),
 			new ByteTag("State", 0),
-			new ByteTag("HaveCharge", 0),
 			new ByteTag("Sticky", $this->isSticky() ? 1 : 0),
 		]));
 	}
 
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
 		if($player instanceof Player){
 			$pitch = $player->getPitch();
 			if(abs($pitch) >= 45){
@@ -196,6 +207,8 @@ class Piston extends RedstoneSource{
 		};
 		$this->createPistonArm();
 		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+		$this->getLevel()->setBlock($this, $this, true, true);
+		return true;
 	}
 
 	public function getDrops(Item $item = null) : array{

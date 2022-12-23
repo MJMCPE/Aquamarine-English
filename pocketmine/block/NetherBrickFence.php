@@ -28,7 +28,7 @@ use pocketmine\math\Vector3;
 
 class NetherBrickFence extends Transparent {
 
-	protected $id = self::NETHER_BRICK_FENCE;
+	protected int $id = self::NETHER_BRICK_FENCE;
 
 	/**
 	 * NetherBrickFence constructor.

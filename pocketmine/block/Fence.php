@@ -34,7 +34,7 @@ class Fence extends Transparent {
 	const FENCE_ACACIA = 4;
 	const FENCE_DARKOAK = 5;
 
-	protected $id = self::FENCE;
+	protected int $id = self::FENCE;
 
 	/**
 	 * Fence constructor.

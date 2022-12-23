@@ -24,7 +24,7 @@ namespace pocketmine\block;
 
 class NetherReactor extends Solid {
 
-	protected $id = self::NETHER_REACTOR;
+	protected int $id = self::NETHER_REACTOR;
 
 	/**
 	 * NetherReactor constructor.

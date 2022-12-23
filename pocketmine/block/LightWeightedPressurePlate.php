@@ -22,7 +22,7 @@
 namespace pocketmine\block;
 
 class LightWeightedPressurePlate extends PressurePlate {
-	protected $id = self::LIGHT_WEIGHTED_PRESSURE_PLATE;
+	protected int $id = self::LIGHT_WEIGHTED_PRESSURE_PLATE;
 
 	/**
 	 * @return string

@@ -34,7 +34,7 @@ use pocketmine\tile\Tile;
 
 class Dropper extends Solid implements ElectricalAppliance {
 
-	protected $id = self::DROPPER;
+	protected int $id = self::DROPPER;
 
 	/**
 	 * Dropper constructor.

@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class MossStone extends Solid {
 
-	protected $id = self::MOSS_STONE;
+	protected int $id = self::MOSS_STONE;
 
 	/**
 	 * MossStone constructor.

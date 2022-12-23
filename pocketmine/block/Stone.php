@@ -34,7 +34,7 @@ class Stone extends Solid {
 	const ANDESITE = 5;
 	const POLISHED_ANDESITE = 6;
 
-	protected $id = self::STONE;
+	protected int $id = self::STONE;
 
 	/**
 	 * Stone constructor.

@@ -34,7 +34,7 @@ use pocketmine\tile\Tile;
 
 class EnchantingTable extends Transparent {
 
-	protected $id = self::ENCHANTING_TABLE;
+	protected int $id = self::ENCHANTING_TABLE;
 
 	/**
 	 * EnchantingTable constructor.

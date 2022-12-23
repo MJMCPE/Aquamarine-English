@@ -34,7 +34,7 @@ use pocketmine\Server;
 
 class Cactus extends Transparent {
 
-	protected $id = self::CACTUS;
+	protected int $id = self::CACTUS;
 
 	/**
 	 * Cactus constructor.

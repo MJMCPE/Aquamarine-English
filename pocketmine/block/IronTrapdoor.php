@@ -22,7 +22,7 @@
 namespace pocketmine\block;
 
 class IronTrapdoor extends Trapdoor {
-	protected $id = self::IRON_TRAPDOOR;
+	protected int $id = self::IRON_TRAPDOOR;
 
 	/**
 	 * @return string

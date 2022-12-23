@@ -25,7 +25,7 @@ use pocketmine\item\Item;
 
 class Beetroot extends Crops {
 
-	protected $id = self::BEETROOT_BLOCK;
+	protected int $id = self::BEETROOT_BLOCK;
 
 	/**
 	 * Beetroot constructor.

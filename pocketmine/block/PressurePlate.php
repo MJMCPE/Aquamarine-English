@@ -32,34 +32,36 @@ class PressurePlate extends RedstoneSource {
 	protected $activateTime = 0;
 	protected $canActivate = true;
 
-	/**
-	 * PressurePlate constructor.
-	 *
-	 * @param int $meta
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function hasEntityCollision(){
 		return true;
 	}
 
-	/**
-	 * @param Entity $entity
-	 */
+	public function emitsSignal(): bool{
+		return $this->isActivated();
+	}
+
+	public function getSignalStrength(): int{
+		return 15;
+	}
+
+	public function redstoneTick(): void{
+		if($this->isActivated()){
+			$this->tryActivateTNT();
+		}
+	}
+
 	public function onEntityCollide(Entity $entity){
 		if($this->getLevel()->getServer()->redstoneEnabled and $this->canActivate){
 			if(!$this->isActivated()){
 				$this->meta = 1;
 				$this->getLevel()->setBlock($this, $this, true, false);
 				$this->getLevel()->addSound(new GenericSound($this, 1000));
-			}
-			if(!$this->isActivated() or ($this->isActivated() and ($this->getLevel()->getServer()->getTick() % 30) == 0)){
-				$this->activate();
+				$this->getLevel()->scheduleUpdate($this, 2);
+				$this->getLevel()->redstoneTask->pushMainToThread($this);
 			}
 		}
 	}
@@ -86,80 +88,53 @@ class PressurePlate extends RedstoneSource {
 				return Level::BLOCK_UPDATE_NORMAL;
 			}
 		}
-		/*if($type == Level::BLOCK_UPDATE_SCHEDULED){
+		if($type === Level::BLOCK_UPDATE_SCHEDULED){
 			if($this->isActivated()){
 				if(!$this->isCollided()){
 					$this->meta = 0;
 					$this->getLevel()->setBlock($this, $this, true, false);
-					$this->deactivate();
+					$this->getLevel()->redstoneTask->pushMainToThread($this);
 					return Level::BLOCK_UPDATE_SCHEDULED;
+				}else{
+					$this->getLevel()->scheduleUpdate($this, 2);
 				}
 			}
-		}*/
+		}
 		return true;
 	}
 
-	public function checkActivation(){
-		if($this->isActivated()){
-			if((($this->getLevel()->getServer()->getTick() - $this->activateTime)) >= 3){
-				$this->meta = 0;
-				$this->getLevel()->setBlock($this, $this, true, false);
-				$this->deactivate();
-			}
-		}
-	}
-
-	/*public function isCollided(){
+	public function isCollided(){
 		foreach($this->getLevel()->getEntities() as $p){
 			$blocks = $p->getBlocksAround();
 			if(isset($blocks[Level::blockHash($this->x, $this->y, $this->z)])) return true;
 		}
 		return false;
-	}*/
-
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool|void
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		$below = $this->getSide(Vector3::SIDE_DOWN);
-		if($below instanceof Transparent) return;
-		else $this->getLevel()->setBlock($block, $this, true, false);
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
+		$below = $this->getSide(Vector3::SIDE_DOWN);
+		if(!$below instanceof Transparent and $below->isSolid()){
+			$this->getLevel()->setBlock($block, $this, true, false);
+			parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+			return true;
+		}
+		return false;
+	}
+
+	public function onBreak(Item $item = null){
 		if($this->isActivated()){
 			$this->meta = 0;
-			$this->deactivate();
+			$this->getLevel()->redstoneTask->pushMainToThread($this);
 		}
 		$this->canActivate = false;
-		$this->getLevel()->setBlock($this, new Air(), true);
+		parent::onBreak();
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getResistance(){
+	public function getResistance():float{
 		return 2.5;
 	}
 }

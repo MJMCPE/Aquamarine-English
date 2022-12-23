@@ -31,7 +31,7 @@ use pocketmine\Player;
 
 class Ladder extends Transparent {
 
-	protected $id = self::LADDER;
+	protected int $id = self::LADDER;
 
 	/**
 	 * Ladder constructor.

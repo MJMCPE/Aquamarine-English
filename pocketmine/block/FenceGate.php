@@ -29,7 +29,7 @@ use pocketmine\Player;
 
 class FenceGate extends Transparent implements ElectricalAppliance {
 
-	protected $id = self::FENCE_GATE;
+	protected int $id = self::FENCE_GATE;
 
 	/**
 	 * FenceGate constructor.

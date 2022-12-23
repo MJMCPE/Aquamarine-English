@@ -27,7 +27,7 @@ use pocketmine\math\AxisAlignedBB;
 
 class SoulSand extends Solid {
 
-	protected $id = self::SOUL_SAND;
+	protected int $id = self::SOUL_SAND;
 
 	/**
 	 * SoulSand constructor.

@@ -29,7 +29,7 @@ use pocketmine\item\Item;
  */
 class Air extends Transparent {
 
-	protected $id = self::AIR;
+	protected int $id = self::AIR;
 
 	/**
 	 * Air constructor.

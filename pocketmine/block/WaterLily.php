@@ -30,7 +30,7 @@ use pocketmine\Player;
 
 class WaterLily extends Flowable {
 
-	protected $id = self::WATER_LILY;
+	protected int $id = self::WATER_LILY;
 
 	/**
 	 * WaterLily constructor.

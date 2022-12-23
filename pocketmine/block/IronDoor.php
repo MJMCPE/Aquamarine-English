@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class IronDoor extends Door {
 
-	protected $id = self::IRON_DOOR_BLOCK;
+	protected int $id = self::IRON_DOOR_BLOCK;
 
 	/**
 	 * IronDoor constructor.

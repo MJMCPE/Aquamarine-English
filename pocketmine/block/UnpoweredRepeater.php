@@ -24,34 +24,9 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class UnpoweredRepeater extends PoweredRepeater {
-	protected $id = self::UNPOWERED_REPEATER_BLOCK;
+	protected int $id = self::UNPOWERED_REPEATER_BLOCK;
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Unpowered Repeater";
-	}
-
-	public function emitsSignal(): bool{
-		return false;
-	}
-
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
-	public function isActivated(Block $from = null){
-		return false;
-	}
-
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
-		$this->getLevel()->setBlock($this, new Air(), true);
 	}
 }

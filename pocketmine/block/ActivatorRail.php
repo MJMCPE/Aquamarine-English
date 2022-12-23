@@ -23,7 +23,7 @@ namespace pocketmine\block;
 
 class ActivatorRail extends PoweredRail {
 
-	protected $id = self::ACTIVATOR_RAIL;
+	protected int $id = self::ACTIVATOR_RAIL;
 
 	/**
 	 * ActivatorRail constructor.

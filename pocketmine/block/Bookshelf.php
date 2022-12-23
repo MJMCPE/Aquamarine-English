@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Bookshelf extends Solid {
 
-	protected $id = self::BOOKSHELF;
+	protected int $id = self::BOOKSHELF;
 
 	/**
 	 * Bookshelf constructor.

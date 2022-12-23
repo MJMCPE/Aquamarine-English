@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Emerald extends Solid {
 
-	protected $id = self::EMERALD_BLOCK;
+	protected int $id = self::EMERALD_BLOCK;
 
 	/**
 	 * Emerald constructor.

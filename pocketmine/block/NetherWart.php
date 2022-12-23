@@ -30,7 +30,7 @@ use pocketmine\Server;
 
 class NetherWart extends Flowable {
 
-	protected $id = self::NETHER_WART_BLOCK;
+	protected int $id = self::NETHER_WART_BLOCK;
 
 	/**
 	 * NetherWart constructor.

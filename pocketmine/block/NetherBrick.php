@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class NetherBrick extends Solid {
 
-	protected $id = self::NETHER_BRICKS;
+	protected int $id = self::NETHER_BRICKS;
 
 	/**
 	 * NetherBrick constructor.

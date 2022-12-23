@@ -28,7 +28,7 @@ use pocketmine\Player;
 
 class Portal extends Transparent {
 
-	protected $id = self::PORTAL;
+	protected int $id = self::PORTAL;
 
 	/** @var  Vector3 */
 	private $temporalVector = null;
@@ -90,7 +90,7 @@ class Portal extends Transparent {
 	 *
 	 * @return mixed|void
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		$block = $this;
 		if($this->getLevel()->getBlock($this->temporalVector->setComponents($block->x - 1, $block->y, $block->z))->getId() == Block::PORTAL or
 			$this->getLevel()->getBlock($this->temporalVector->setComponents($block->x + 1, $block->y, $block->z))->getId() == Block::PORTAL

@@ -27,23 +27,18 @@ use pocketmine\math\Vector3;
 use pocketmine\Player;
 
 class PoweredRepeater extends RedstoneSource {
-	protected $id = self::POWERED_REPEATER_BLOCK;
+	protected int $id = self::POWERED_REPEATER_BLOCK;
+	protected int $ticks = 0;
+	protected int $shouldActivate = 0;
+	protected int $shouldDeactivate = 0;
 
 	const ACTION_ACTIVATE = "Repeater Activate";
 	const ACTION_DEACTIVATE = "Repeater Deactivate";
 
-	/**
-	 * PoweredRepeater constructor.
-	 *
-	 * @param int $meta
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Powered Repeater";
 	}
@@ -53,12 +48,13 @@ class PoweredRepeater extends RedstoneSource {
 	}
 
 	public function emitsSignal(): bool{
-		return true;
+		return $this->isActivated();
 	}
 
-	/**
-	 * @return int
-	 */
+	public function isActivated(Block $from = null){
+		return $this->activated;
+	}
+
 	public function getDirection() : int{
 		$direction = 0;
 		switch($this->meta % 4){
@@ -85,139 +81,90 @@ class PoweredRepeater extends RedstoneSource {
 		return static::getOppositeSide($this->getDirection());
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getDelayLevel() : int{
 		return round(($this->meta - ($this->meta % 4)) / 4) + 1;
 	}
 
-	/**
-	 * @param Block|null $from
-	 *
-	 * @return bool
-	 */
-	public function isActivated(Block $from = null){
-		if(!$from instanceof Block){
-			return false;
+	public function redstoneTick(): void{
+		$this->ticks++;
+		if(($signal = $this->getHighestSignalAround(true)) > 0){
+			if(!$this->existsOriginalSource()){
+				if($this->shouldDeactivate === 0){
+					$this->shouldDeactivate = $this->ticks + ($this->getDelayLevel() * 5);
+				}
+				if($this->ticks > $this->shouldDeactivate){
+					$this->shouldDeactivate = 0;
+					$this->deactivateInTheread();
+				}
+			}else{
+				if($this->shouldActivate === 0){
+					$this->shouldActivate = $this->ticks + ($this->getDelayLevel() * 5);
+				}
+				if($this->ticks > $this->shouldActivate){
+					$this->shouldActivate = 0;
+					$this->activateInTheread();
+				}
+			}
 		}else{
-			if($this->y != $from->y){
-				return false;
+			if($this->shouldDeactivate === 0){
+				$this->shouldDeactivate = $this->ticks + ($this->getDelayLevel() * 5);
 			}
-			if($from->equals($this->getSide($this->getOppositeDirection()))){
-				return true;
+			if($this->ticks > $this->shouldDeactivate){
+				$this->shouldDeactivate = 0;
+				$this->deactivateInTheread();
 			}
-			return false;
+		}
+		if($this->isActivated()){
+			$this->shouldActivate = 0;
+			$this->tryActivateTNT();
+		}else{
+			$this->shouldDeactivate = 0;
 		}
 	}
 
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function activate(array $ignore = []){
-		if($this->canCalc()){
-			if($this->id != self::POWERED_REPEATER_BLOCK){
-				$this->id = self::POWERED_REPEATER_BLOCK;
-				$this->getLevel()->setBlock($this, $this, true, false);
-			}
-			$this->getLevel()->setBlockTempData($this, self::ACTION_ACTIVATE);
-			$this->getLevel()->scheduleUpdate($this, $this->getDelayLevel() * 2);
-		}
-	}
-
-	/**
-	 * @param array $ignore
-	 *
-	 * @return bool|void
-	 */
-	public function deactivate(array $ignore = []){
-		if($this->canCalc()){
-			if($this->id != self::UNPOWERED_REPEATER_BLOCK){
-				$this->id = self::UNPOWERED_REPEATER_BLOCK;
-				$this->getLevel()->setBlock($this, $this, true, false);
-			}
-			$this->getLevel()->setBlockTempData($this, self::ACTION_DEACTIVATE);
-			$this->getLevel()->scheduleUpdate($this, $this->getDelayLevel() * 2);
-		}
-	}
-
-	public function deactivateImmediately(){
-		$this->deactivateBlock($this->getSide($this->getOppositeDirection()));
-		$this->deactivateBlock($this->getSide(Vector3::SIDE_DOWN, 2));//TODO: improve
-	}
-
-	/**
-	 * @param int $type
-	 *
-	 * @return int
-	 */
 	public function onUpdate($type){
-		if($type == Level::BLOCK_UPDATE_SCHEDULED){
-			if($this->getLevel()->getBlockTempData($this) == self::ACTION_ACTIVATE){
-				$this->activateBlock($this->getSide($this->getOppositeDirection()));
-				$this->activateBlock($this->getSide(Vector3::SIDE_DOWN, 2));
-			}elseif($this->getLevel()->getBlockTempData($this) == self::ACTION_DEACTIVATE){
-				$this->deactivateImmediately();
+		if($type === Level::BLOCK_UPDATE_NORMAL){
+			$down = $this->getSide(Vector3::SIDE_DOWN);
+			if(!$down->isSolid()){
+				$this->getLevel()->useBreakOn($this);
+				return Level::BLOCK_UPDATE_NORMAL;
 			}
-			$this->getLevel()->setBlockTempData($this);
 		}
-		return $type;
+		return true;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function deactivateInTheread(): void{
+		if($this->id !== self::UNPOWERED_REPEATER_BLOCK){
+			$this->id = self::UNPOWERED_REPEATER_BLOCK;
+		}
+		parent::deactivateInTheread();
+	}
+
+	public function activateInTheread(): void{
+		if($this->id !== self::POWERED_REPEATER_BLOCK){
+			$this->id = self::POWERED_REPEATER_BLOCK;
+		}
+		parent::activateInTheread();
+	}
+
+	public function onActivate(Item $item, Player $player = null): bool{
 		$meta = $this->meta + 4;
 		if($meta > 15) $this->meta = $this->meta % 4;
 		else $this->meta = $meta;
 		$this->getLevel()->setBlock($this, $this, true, false);
+		$this->getLevel()->redstoneTask->pushMainToThread($this);
 		return true;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool|void
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
 		if($player instanceof Player){
 			$this->meta = ((int) $player->getDirection() + 5) % 4;
 		}
-		$this->getLevel()->setBlock($block, $this, true, false);
-		if($this->checkPower($this)){
-			$this->activate();
-		}
+		$this->getLevel()->setBlock($this, $this, true, false);
+		parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+		return true;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
-		$this->deactivateImmediately();
-		$this->getLevel()->setBlock($this, new Air(), true, false);
-		$this->getLevel()->setBlockTempData($this);
-	}
-
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
 	public function getDrops(Item $item = null) : array{
 		return [
 			[Item::REPEATER, 0, 1]

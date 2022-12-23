@@ -31,7 +31,7 @@ use pocketmine\math\Vector3;
 
 class GrassPath extends Transparent{
 
-	protected $id = self::GRASS_PATH;
+	protected int $id = self::GRASS_PATH;
 
 	/**
 	 * GrassPath constructor.

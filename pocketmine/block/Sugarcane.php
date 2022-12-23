@@ -30,7 +30,7 @@ use pocketmine\Server;
 
 class Sugarcane extends Flowable {
 
-	protected $id = self::SUGARCANE_BLOCK;
+	protected int $id = self::SUGARCANE_BLOCK;
 
 	/**
 	 * Sugarcane constructor.

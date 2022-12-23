@@ -34,7 +34,7 @@ use pocketmine\level\particle\DestroyBlockParticle;
 
 class Pumpkin extends Solid {
 
-	protected $id = self::PUMPKIN;
+	protected int $id = self::PUMPKIN;
 
 	/**
 	 * Pumpkin constructor.

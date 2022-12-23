@@ -29,7 +29,7 @@ use pocketmine\Server;
 
 class CocoaBlock extends Transparent{
 
-	protected $id = self::COCOA_BLOCK;
+	protected int $id = self::COCOA_BLOCK;
 
 	/**
 	 * CocoaBlock constructor.

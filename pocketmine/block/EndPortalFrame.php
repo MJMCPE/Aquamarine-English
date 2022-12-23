@@ -23,7 +23,7 @@ use pocketmine\Server;
 
 class EndPortalFrame extends Solid implements SolidLight {
 
-	protected $id = self::END_PORTAL_FRAME;
+	protected int $id = self::END_PORTAL_FRAME;
 
 	/**
 	 * EndPortalFrame constructor.

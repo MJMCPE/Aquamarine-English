@@ -31,7 +31,7 @@ use pocketmine\Player;
 
 class Cake extends Transparent implements FoodSource {
 
-	protected $id = self::CAKE_BLOCK;
+	protected int $id = self::CAKE_BLOCK;
 
 	/**
 	 * Cake constructor.

@@ -34,7 +34,7 @@ use pocketmine\tile\Tile;
 
 class Dispenser extends Solid {
 
-	protected $id = self::DISPENSER;
+	protected int $id = self::DISPENSER;
 
 	/**
 	 * Dispenser constructor.

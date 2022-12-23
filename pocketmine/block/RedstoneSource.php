@@ -34,17 +34,22 @@ use pocketmine\nbt\tag\StringTag;
  * This class is the power of all redstone blocks!
  */
 
-class RedstoneSource extends Solid {
-	protected $activated = false;
-	public $originalSource = null;
-	/**
-	 * RedstoneSource constructor.
-	 */
+abstract class RedstoneSource extends Block{
+
+	protected bool $activated = false;
+	public ?Block $originalSource = null;
+
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
+	public abstract function redstoneTick(): void;
+
 	public function emitsSignal(): bool{
+		return false;
+	}
+
+	public function isSolid(){
 		return false;
 	}
 
@@ -56,10 +61,19 @@ class RedstoneSource extends Solid {
 		return $this->getLevel()->getServer()->redstoneEnabled;
 	}
 
+	public function onRestoneDeactivate(): void{}
+	public function onRestoneActivate(): void{}
+
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		$this->getLevel()->setBlock($this, $this, true);
 		if($this->canCalc()){
 			$this->getLevel()->redstoneTask->pushMainToThread($this);
+		}
+	}
+
+	public function onBreak(Item $item = null){
+		$this->getLevel()->setBlock($this, new Air(), true, true);
+		if($this->canCalc()){
+			$this->getLevel()->redstoneTask->pushMainToThread($this, true);
 		}
 	}
 
@@ -134,6 +148,9 @@ class RedstoneSource extends Solid {
 				}
 			}
 		}
+		if($source !== null and in_array($source->getId(), [Block::UNPOWERED_REPEATER_BLOCK, Block::POWERED_REPEATER_BLOCK])){
+			return 0;
+		}
 		if($setSource){
 			$this->originalSource = $source;
 		}
@@ -144,25 +161,35 @@ class RedstoneSource extends Solid {
 		if($this->originalSource === null){
 			return false;
 		}
-		if(!$this->originalSource->placed()){
+		if(!$this->originalSource->isPlaced()){
 			return false;
 		}
 		return true;
 	}
 
-	public function placed(): bool{
+	public function isPlaced(): bool{
 		return $this->task->getBlockAt($this->x, $this->y, $this->z) !== null;
 	}
 
-	public function redstoneTick(): void{
-		if($this->getHighestSignalAround(true) > 0){
-			if(!$this->existsOriginalSource()){
-				$this->deactivateInTheread();
-			}else{
-				$this->activateInTheread();
+	public function tryActivateTNT(): void{
+		if(($block = $this->task->getBlockAt($this->add(0, -1, 0))) instanceof TNT){
+			$block->activateInTheread();
+		}
+		if(($block = $this->task->getBlockAt($this->add(0, 1, 0))) instanceof TNT){
+			$block->activateInTheread();
+		}
+
+		$sides = [
+			Vector3::SIDE_EAST,
+			Vector3::SIDE_WEST,
+			Vector3::SIDE_SOUTH,
+			Vector3::SIDE_NORTH
+		];
+		foreach($sides as $side){
+			$block = $this->task->getBlockAt($this->getSide($side, 1));
+			if($block instanceof TNT){
+				$block->activateInTheread();
 			}
-		}else{
-			$this->deactivateInTheread();
 		}
 	}
 
@@ -174,18 +201,6 @@ class RedstoneSource extends Solid {
 			"y" => new IntTag("y", $this->y),
 			"z" => new IntTag("z", $this->z)
 		]);
-	}
-
-	/**
-	 * @param Item $item
-	 *
-	 * @return mixed|void
-	 */
-	public function onBreak(){
-		$this->getLevel()->setBlock($this, new Air(), true);
-		if($this->canCalc()){
-			$this->getLevel()->redstoneTask->pushMainToThread($this, true);
-		}
 	}
 
 	/**

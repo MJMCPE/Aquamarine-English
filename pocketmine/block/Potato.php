@@ -26,7 +26,7 @@ use pocketmine\item\Item;
 
 class Potato extends Crops {
 
-	protected $id = self::POTATO_BLOCK;
+	protected int $id = self::POTATO_BLOCK;
 
 	/**
 	 * Potato constructor.

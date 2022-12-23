@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Snow extends Solid {
 
-	protected $id = self::SNOW_BLOCK;
+	protected int $id = self::SNOW_BLOCK;
 
 	/**
 	 * Snow constructor.

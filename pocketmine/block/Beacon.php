@@ -24,7 +24,7 @@ use pocketmine\tile\Tile;
 
 class Beacon extends Transparent {
 
-	protected $id = self::BEACON;
+	protected int $id = self::BEACON;
 
 	/**
 	 * Beacon constructor.
@@ -134,7 +134,7 @@ class Beacon extends Transparent {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		$this->getLevel()->setBlock($this, new Air(), true, true);
 		return true;
 	}

@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class Gravel extends Fallable {
 
-	protected $id = self::GRAVEL;
+	protected int $id = self::GRAVEL;
 
 	/**
 	 * Gravel constructor.

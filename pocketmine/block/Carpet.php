@@ -29,7 +29,7 @@ use pocketmine\Player;
 
 class Carpet extends Flowable{
 
-	protected $id = self::CARPET;
+	protected int $id = self::CARPET;
 
 	/**
 	 * Carpet constructor.

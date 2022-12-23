@@ -36,7 +36,7 @@ use pocketmine\tile\Tile;
 
 class Chest extends Transparent {
 
-	protected $id = self::CHEST;
+	protected int $id = self::CHEST;
 
 	/**
 	 * Chest constructor.

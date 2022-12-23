@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 
 class NetherQuartzOre extends Solid {
-	protected $id = self::NETHER_QUARTZ_ORE;
+	protected int $id = self::NETHER_QUARTZ_ORE;
 
 	/**
 	 * NetherQuartzOre constructor.

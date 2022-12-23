@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class Clay extends Solid {
 
-	protected $id = self::CLAY_BLOCK;
+	protected int $id = self::CLAY_BLOCK;
 
 	/**
 	 * Clay constructor.

@@ -28,7 +28,7 @@ use pocketmine\item\Tool;
 
 class PurpleGlazedTerracotta extends Solid {
 
-	protected $id = self::PURPLE_GLAZED_TERRACOTTA;
+	protected int $id = self::PURPLE_GLAZED_TERRACOTTA;
 
 	/**
 	 * PurpleGlazedTerracotta constructor.

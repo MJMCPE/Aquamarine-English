@@ -29,7 +29,7 @@ use pocketmine\item\Tool;
 
 class PurpurStairs extends Stair {
 
-	protected $id = self::PURPUR_STAIRS;
+	protected int $id = self::PURPUR_STAIRS;
 
 	/**
 	 * PurpurStairs constructor.

@@ -35,7 +35,7 @@ class Vine extends Flowable{
 	const FLAG_NORTH = 0x04;
 	const FLAG_EAST = 0x08;
 
-	protected $id = self::VINE;
+	protected int $id = self::VINE;
 
 	public function __construct($meta = 0){
 		$this->meta = $meta;

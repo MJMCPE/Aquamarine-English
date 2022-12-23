@@ -25,7 +25,7 @@ use pocketmine\item\Item;
 
 class Bedrock extends Solid {
 
-	protected $id = self::BEDROCK;
+	protected int $id = self::BEDROCK;
 
 	/**
 	 * Bedrock constructor.

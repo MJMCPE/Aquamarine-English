@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class LapisOre extends Solid {
 
-	protected $id = self::LAPIS_ORE;
+	protected int $id = self::LAPIS_ORE;
 
 	/**
 	 * LapisOre constructor.

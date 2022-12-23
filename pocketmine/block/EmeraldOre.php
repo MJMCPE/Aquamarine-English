@@ -27,7 +27,7 @@ use pocketmine\item\Tool;
 
 class EmeraldOre extends Solid {
 
-	protected $id = self::EMERALD_ORE;
+	protected int $id = self::EMERALD_ORE;
 
 	/**
 	 * EmeraldOre constructor.

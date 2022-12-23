@@ -23,7 +23,7 @@ namespace pocketmine\block;
 
 class SpruceWoodStairs extends WoodStairs {
 
-	protected $id = self::SPRUCE_WOOD_STAIRS;
+	protected int $id = self::SPRUCE_WOOD_STAIRS;
 
 	/**
 	 * @return string

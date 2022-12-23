@@ -29,19 +29,10 @@ class RedstoneWire extends RedstoneSource {
 	const PLACE = 3;
 	const DESTROY = 4;
 
-	protected $id = self::REDSTONE_WIRE;
+	protected int $id = self::REDSTONE_WIRE;
 
-	/**
-	 * RedstoneWire constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
-	}
-
-	public function isSolid(): bool{
-		return false;
 	}
 
 	public function getName() : string{
@@ -65,6 +56,9 @@ class RedstoneWire extends RedstoneSource {
 			if($this->getSignalStrength() !== 0){
 				$this->setSignalStrength(0);
 			}
+		}
+		if($this->isActivated()){
+			$this->tryActivateTNT();
 		}
 	}
 
@@ -102,22 +96,11 @@ class RedstoneWire extends RedstoneSource {
 		return true;
 	}
 
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool|void
-	 */
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		$down = $this->getSide(Vector3::SIDE_DOWN);
-		if($down->isSolid()){
+		if($down->isSolid() and !$down->isTransparent()){
 			parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+			$this->getLevel()->setBlock($this, $this, true, true);
 		}
 	}
 

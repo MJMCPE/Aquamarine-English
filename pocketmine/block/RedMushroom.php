@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class RedMushroom extends Flowable {
 
-	protected $id = self::RED_MUSHROOM;
+	protected int $id = self::RED_MUSHROOM;
 
 	/**
 	 * RedMushroom constructor.

@@ -33,7 +33,7 @@ class Wood extends Solid {
 	//const ACACIA = 4;
 	//const DARK_OAK = 5;
 
-	protected $id = self::WOOD;
+	protected int $id = self::WOOD;
 
 	/**
 	 * Wood constructor.

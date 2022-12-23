@@ -34,7 +34,7 @@ class Anvil extends Fallable {
 	const SLIGHTLY_DAMAGED = 4;
 	const VERY_DAMAGED = 8;
 
-	protected $id = self::ANVIL;
+	protected int $id = self::ANVIL;
 
 	/**
 	 * Anvil constructor.

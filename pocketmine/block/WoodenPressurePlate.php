@@ -22,7 +22,7 @@
 namespace pocketmine\block;
 
 class WoodenPressurePlate extends PressurePlate {
-	protected $id = self::WOODEN_PRESSURE_PLATE;
+	protected int $id = self::WOODEN_PRESSURE_PLATE;
 
 	/**
 	 * @return string

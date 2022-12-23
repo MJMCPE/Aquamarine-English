@@ -32,7 +32,7 @@ class Planks extends Solid {
 	const ACACIA = 4;
 	const DARK_OAK = 5;
 
-	protected $id = self::WOODEN_PLANKS;
+	protected int $id = self::WOODEN_PLANKS;
 
 	/**
 	 * Planks constructor.

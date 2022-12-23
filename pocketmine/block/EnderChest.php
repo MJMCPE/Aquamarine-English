@@ -37,7 +37,7 @@ use pocketmine\tile\Tile;
 
 class EnderChest extends Transparent {
 
-	protected $id = self::ENDER_CHEST;
+	protected int $id = self::ENDER_CHEST;
 
 	/**
 	 * EnderChest constructor.

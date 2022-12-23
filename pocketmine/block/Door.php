@@ -285,7 +285,7 @@ abstract class Door extends Transparent implements ElectricalAppliance{
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		if(($this->getDamage() & 0x08) === 0x08){
 			$down = $this->getSide(Vector3::SIDE_DOWN);
 			if($down->getId() === $this->getId()){

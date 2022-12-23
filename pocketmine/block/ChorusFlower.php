@@ -34,7 +34,7 @@ use pocketmine\Server;
 
 class ChorusFlower extends Transparent{
 
-	protected $id = self::CHORUS_FLOWER;
+	protected int $id = self::CHORUS_FLOWER;
 
 	/**
 	 * ChorusFlower constructor.

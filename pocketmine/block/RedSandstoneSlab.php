@@ -26,7 +26,7 @@ use pocketmine\Player;
 
 class RedSandstoneSlab extends Slab {
 
-	protected $id = Block::RED_SANDSTONE_SLAB;
+	protected int $id = Block::RED_SANDSTONE_SLAB;
 
 	/**
 	 * @return string

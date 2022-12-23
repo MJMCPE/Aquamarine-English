@@ -37,7 +37,7 @@ use pocketmine\tile\Tile;
 
 class SkullBlock extends Flowable {
 
-	protected $id = self::SKULL_BLOCK;
+	protected int $id = self::SKULL_BLOCK;
 
 	/**
 	 * SkullBlock constructor.

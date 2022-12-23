@@ -33,8 +33,8 @@ use pocketmine\Player;
 use pocketmine\tile\Chest as TileChest;
 use pocketmine\tile\Tile;
 
-class TrappedChest extends RedstoneSource {
-	protected $id = self::TRAPPED_CHEST;
+class TrappedChest extends Solid {
+	protected int $id = self::TRAPPED_CHEST;
 
 	/**
 	 * TrappedChest constructor.
@@ -43,16 +43,6 @@ class TrappedChest extends RedstoneSource {
 	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
-	}
-
-	/**
-	 * @return AxisAlignedBB
-	 */
-	public function getBoundingBox(){
-		if($this->boundingBox === null){
-			$this->boundingBox = $this->recalculateBoundingBox();
-		}
-		return $this->boundingBox;
 	}
 
 	/**
@@ -185,7 +175,7 @@ class TrappedChest extends RedstoneSource {
 	 *
 	 * @return bool
 	 */
-	public function onBreak(){
+	public function onBreak(Item $item = null){
 		$t = $this->getLevel()->getTile($this);
 		if($t instanceof TileChest){
 			$t->unpair();

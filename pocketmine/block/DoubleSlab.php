@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class DoubleSlab extends Solid {
 
-	protected $id = self::DOUBLE_SLAB;
+	protected int $id = self::DOUBLE_SLAB;
 
 	/**
 	 * DoubleSlab constructor.

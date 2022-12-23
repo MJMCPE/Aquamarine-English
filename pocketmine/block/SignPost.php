@@ -33,7 +33,7 @@ use pocketmine\tile\Tile;
 
 class SignPost extends Transparent {
 
-	protected $id = self::SIGN_POST;
+	protected int $id = self::SIGN_POST;
 
 	/**
 	 * SignPost constructor.

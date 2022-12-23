@@ -29,7 +29,7 @@ use pocketmine\Server;
 
 class PumpkinStem extends Crops {
 
-	protected $id = self::PUMPKIN_STEM;
+	protected int $id = self::PUMPKIN_STEM;
 
 	/**
 	 * PumpkinStem constructor.

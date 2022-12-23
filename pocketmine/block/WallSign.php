@@ -25,7 +25,7 @@ use pocketmine\level\Level;
 
 class WallSign extends SignPost {
 
-	protected $id = self::WALL_SIGN;
+	protected int $id = self::WALL_SIGN;
 
 	/**
 	 * @return string

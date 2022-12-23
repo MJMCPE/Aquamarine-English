@@ -25,7 +25,7 @@
 namespace pocketmine\block;
 
 class CommandBlock extends Solid {
-	protected $id = self::COMMAND_BLOCK;
+	protected int $id = self::COMMAND_BLOCK;
 
 	/**
 	 * CommandBlock constructor.

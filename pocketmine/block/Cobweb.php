@@ -28,7 +28,7 @@ use pocketmine\item\Tool;
 
 class Cobweb extends Flowable {
 
-	protected $id = self::COBWEB;
+	protected int $id = self::COBWEB;
 
 	/**
 	 * Cobweb constructor.

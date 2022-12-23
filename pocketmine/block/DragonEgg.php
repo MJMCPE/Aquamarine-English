@@ -27,7 +27,7 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class DragonEgg extends Fallable {
-	protected $id = self::DRAGON_EGG;
+	protected int $id = self::DRAGON_EGG;
 
 	/**
 	 * DragonEgg constructor.

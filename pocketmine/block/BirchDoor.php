@@ -26,7 +26,7 @@ use pocketmine\item\Tool;
 
 class BirchDoor extends Door {
 
-	protected $id = self::BIRCH_DOOR_BLOCK;
+	protected int $id = self::BIRCH_DOOR_BLOCK;
 
 	/**
 	 * BirchDoor constructor.
