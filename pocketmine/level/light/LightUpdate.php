@@ -91,6 +91,7 @@ abstract class LightUpdate{
                 $oldLevel = $this->getLight($x, $y, $z);
 
                 if($oldLevel !== $newLevel){
+                  if($newLevel !== null){
                     $this->setLight($x, $y, $z, $newLevel);
                     if($oldLevel < $newLevel){ //light increased
                         $this->spreadVisited[$blockHash] = true;
@@ -99,6 +100,7 @@ abstract class LightUpdate{
                         $this->removalVisited[$blockHash] = true;
                         $this->removalQueue->enqueue([$x, $y, $z, $oldLevel]);
                     }
+                  }
                 }
             }
         }
