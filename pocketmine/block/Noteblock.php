@@ -49,7 +49,7 @@ class Noteblock extends Solid implements ElectricalAppliance {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 4;
 	}
 

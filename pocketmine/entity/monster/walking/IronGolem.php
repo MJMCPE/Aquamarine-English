@@ -31,7 +31,7 @@ class IronGolem extends WalkingMonster{
 
 	const NETWORK_ID = 20;
 
-	public float $width = 1.9;
+	public float $width = 1;
 	public float $height = 2.1;
 	public $agrDistance = 40;
 
@@ -46,7 +46,7 @@ class IronGolem extends WalkingMonster{
 	}
 
 	public function getSpeed(){
-		return $this->getTarget() instanceof Entity ? 1 : 0.5;
+		return $this->getTarget() instanceof Entity ? 1.5 : 0.5;
 	}
 
 	public function attackEntity(Entity $player){

@@ -44,7 +44,7 @@ class WoodStairs extends Stair {
 		return "Wood Stairs";
 	}
 
-	public function getResistance(){
+	public function getResistance(): float{
 		return 15;
 	}
 

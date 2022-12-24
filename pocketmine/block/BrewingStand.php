@@ -96,7 +96,7 @@ class BrewingStand extends Transparent {
 	/**
 	 * @return float
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 2.5;
 	}
 

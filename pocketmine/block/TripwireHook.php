@@ -51,7 +51,7 @@ class TripwireHook extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 0;
 	}
 

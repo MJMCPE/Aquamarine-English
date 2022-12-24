@@ -43,6 +43,10 @@ class PackedIce extends Solid {
 		return "Packed Ice";
 	}
 
+	public function getFrictionFactor(): float{
+		return 0.98;
+	}
+
 	/**
 	 * @return float
 	 */
@@ -71,4 +75,4 @@ class PackedIce extends Solid {
 			return [];
 		}
 	}
-} 
+}

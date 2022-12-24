@@ -47,7 +47,7 @@ class BrickStairs extends Stair {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 30;
 	}
 

@@ -47,7 +47,7 @@ class Purpur extends Solid {
 		return 1.5;
 	}
 
-	public function getResistance(){
+	public function getResistance(): float{
 		return 30;
 	}
 

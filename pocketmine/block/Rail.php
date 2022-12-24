@@ -257,7 +257,7 @@ class Rail extends Flowable {
 	/**
 	 * @return float
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 3.5;
 	}
 

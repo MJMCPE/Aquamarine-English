@@ -61,7 +61,7 @@ abstract class FlyingAnimal extends FlyingEntity implements Animal{
         return $hasUpdate;
     }
 
-    public function onUpdate($currentTick){
+    public function onUpdate(int $currentTick): bool{
         if(!$this->isAlive()){
             if(++$this->deadTicks >= 23){
                 $this->close();

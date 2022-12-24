@@ -69,7 +69,7 @@ class TrappedChest extends Solid {
 	/**
 	 * @return float|int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return $this->getHardness() * 5;
 	}
 

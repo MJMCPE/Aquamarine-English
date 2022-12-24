@@ -96,7 +96,7 @@ class EndRod extends Flowable {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 0;
 	}
 

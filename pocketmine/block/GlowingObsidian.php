@@ -53,7 +53,7 @@ class GlowingObsidian extends Solid implements SolidLight {
 		return 10;
 	}
 
-	public function getResistance(){
+	public function getResistance(): float{
 		return 50;
 	}
 }

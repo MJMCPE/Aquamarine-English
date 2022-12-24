@@ -341,6 +341,7 @@ abstract class Entity extends Location implements Metadatable {
 	protected float $drag;
 	protected array $hasSpawned = [];
 	protected array $effects = [];
+	protected array $changedDataProperties = [];
 	protected array $dataProperties = [
 		self::DATA_FLAGS => [self::DATA_TYPE_LONG, 0],
 		self::DATA_AIR => [self::DATA_TYPE_SHORT, 400],
@@ -1111,7 +1112,7 @@ abstract class Entity extends Location implements Metadatable {
         //frida-trace -U -i "_ZN19SetEntityDataPacket4readER12BinaryStream" com.mojang.minecraftpe
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
-		$pk->metadata = $data === null ? $this->dataProperties : $data;
+		$pk->metadata = $data ?? $this->dataProperties;
 
 		foreach($player as $p){
 			if($p === $this){
@@ -1162,27 +1163,21 @@ abstract class Entity extends Location implements Metadatable {
 			$source->setCancelled();
 		}
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
+			$damager = $source->getDamager();
 			if($this->distance($source->getDamager()) >= 5){
 				$source->setCancelled();
-			}
-			if($this->attackingTick > 0){
+			}elseif($damager->attackingTick > 0){
 				$source->setCancelled();
+			}elseif($damager instanceof Player){
+				$damager->attackingTick = 10;
 			}else{
-				if(!$source->isCancelled()){
-					if($source->getDamager() instanceof Player){
-						$this->attackingTick = 10;
-					}else{
-						$this->attackingTick = 20;
-					}
-				}
+				$damager->attackingTick = 15;
 			}
-		}else{
+		}elseif(!$source->isCancelled()){
 			if($this->cooldown > 0){
 				$source->setCancelled();
 			}else{
-				if(!$source->isCancelled()){
-					$this->cooldown = 20;
-				}
+				$this->cooldown = 10;
 			}
 		}
 		$this->server->getPluginManager()->callEvent($source);
@@ -1425,23 +1420,19 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-
-		Timings::$timerEntityBaseTick->startTiming();
-		//TODO: check vehicles
-
-		//$this->blocksAround = null;
 		$this->justCreated = false;
-
 		if(!$this->isAlive()){
 			$this->removeAllEffects();
 			$this->despawnFromAll();
 			if(!$this->isPlayer){
 				$this->close();
 			}
-
-			Timings::$timerEntityBaseTick->stopTiming();
-
 			return false;
+		}
+
+		if(count($this->changedDataProperties) > 0){
+			$this->sendData($this->hasSpawned, $this->changedDataProperties);
+			$this->changedDataProperties = [];
 		}
 
 		$this->age += $tickDiff;
@@ -1504,8 +1495,6 @@ abstract class Entity extends Location implements Metadatable {
 			}
 		}
 
-		Timings::$timerEntityBaseTick->stopTiming();
-
 		return $hasUpdate;
 	}
 
@@ -1517,19 +1506,6 @@ abstract class Entity extends Location implements Metadatable {
 
 	protected function updateMovement(bool $teleport = false){
 		/*$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
-		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
-
-		if($diffPosition > 0.04 || $diffRotation > 2.25){
-			$this->lastX = $this->x;
-			$this->lastY = $this->y;
-			$this->lastZ = $this->z;
-
-			$this->lastYaw = $this->yaw;
-			$this->lastPitch = $this->pitch;
-
-			$this->getLevel()->addEntityMovementAll($this->getViewers(), $this->id, $this->x, $this->y + $this->getEyeHeight(), $this->z, $this->yaw, $this->pitch, $this->yaw, ($this instanceof Player));
-		}*/
-		$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
 		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
 
 		$diffMotion = $this->getMotion()->subtract($this->getLastMotion())->lengthSquared();
@@ -1558,6 +1534,29 @@ abstract class Entity extends Location implements Metadatable {
 			$this->lastMotionZ = $this->motionZ;
 
 			$this->broadcastMotion();
+		}*/
+		$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
+		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
+
+		$diffMotion = ($this->motionX - $this->lastMotionX) ** 2 + ($this->motionY - $this->lastMotionY) ** 2 + ($this->motionZ - $this->lastMotionZ) ** 2;
+
+		if($diffPosition > 0.0001 or $diffRotation > 1.0){
+			$this->lastX = $this->x;
+			$this->lastY = $this->y;
+			$this->lastZ = $this->z;
+
+			$this->lastYaw = $this->yaw;
+			$this->lastPitch = $this->pitch;
+
+			$this->level->addEntityMovement($this->chunk->getX(), $this->chunk->getZ(), $this->id, $this->x, $this->y + $this->baseOffset, $this->z, $this->yaw, $this->pitch, $this->yaw);
+		}
+
+		if($diffMotion > 0.0025 or ($diffMotion > 0.0001 and $this->getMotion()->lengthSquared() <= 0.0001)){ //0.05 ** 2
+			$this->lastMotionX = $this->motionX;
+			$this->lastMotionY = $this->motionY;
+			$this->lastMotionZ = $this->motionZ;
+
+			$this->level->addEntityMotion($this->chunk->getX(), $this->chunk->getZ(), $this->id, $this->motionX, $this->motionY, $this->motionZ);
 		}
 	}
 
@@ -1620,45 +1619,90 @@ abstract class Entity extends Location implements Metadatable {
 		return (new Vector2(-cos(deg2rad($this->yaw) - M_PI_2), -sin(deg2rad($this->yaw) - M_PI_2)))->normalize();
 	}
 
-	/**
-	 * @param $currentTick
-	 *
-	 * @return bool
-	 */
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}
 
-		if(!$this->isAlive()){
-			++$this->deadTicks;
-			if($this->deadTicks >= $this->maxDeadTicks){
-				$this->despawnFromAll();
-				if(!$this->isPlayer) $this->close();
-			}
-
-			return $this->deadTicks < $this->maxDeadTicks;
-		}
-
 		$tickDiff = $currentTick - $this->lastUpdate;
 		if($tickDiff <= 0){
-			if(!$this->justCreated){
-				$this->server->getLogger()->debug("Expected tick difference of at least 1, got $tickDiff for " . get_class($this));
-			}
+			$this->server->getLogger()->debug("Expected tick difference of at least 1, got $tickDiff for " . get_class($this));
+			return false;
+		}
 
-			return true;
+		if(!$this->isAlive()){
+			$this->deadTicks += $tickDiff;
+			if($this->deadTicks >= 10){
+				$this->despawnFromAll();
+				if(!$this->isPlayer){
+					$this->close();
+				}
+			}
+			return $this->deadTicks < 10;
 		}
 
 		$this->lastUpdate = $currentTick;
 
 		$this->timings->startTiming();
-		$this->updateMovement();
+
+		if($this->hasMovementUpdate()){
+			$this->tryChangeMovement();
+			$this->move($this->motionX, $this->motionY, $this->motionZ);
+
+			if(abs($this->motionX) <= self::MOTION_THRESHOLD){
+				$this->motionX = 0;
+			}
+			if(abs($this->motionY) <= self::MOTION_THRESHOLD){
+				$this->motionY = 0;
+			}
+			if(abs($this->motionZ) <= self::MOTION_THRESHOLD){
+				$this->motionZ = 0;
+			}
+
+			$this->updateMovement();
+			$this->forceMovementUpdate = false;
+		}
+
+		Timings::$timerEntityBaseTick->startTiming();
 		$hasUpdate = $this->entityBaseTick($tickDiff);
+		Timings::$timerEntityBaseTick->stopTiming();
+
+
+
 		$this->timings->stopTiming();
 
 		//if($this->isStatic())
-		return $hasUpdate;
+		return ($hasUpdate or $this->hasMovementUpdate());
 		//return !($this instanceof Player);
+	}
+
+	protected function applyDragBeforeGravity() : bool{
+		return false;
+	}
+
+	protected function applyGravity(){
+		$this->motionY -= $this->gravity;
+	}
+
+	protected function tryChangeMovement(){
+		$friction = 1 - $this->drag;
+
+		if($this->applyDragBeforeGravity()){
+			$this->motionY *= $friction;
+		}
+
+		$this->applyGravity();
+
+		if(!$this->applyDragBeforeGravity()){
+			$this->motionY *= $friction;
+		}
+
+		if($this->onGround){
+			$friction *= $this->level->getBlock($this->floor()->subtract(0, 1, 0))->getFrictionFactor();
+		}
+
+		$this->motionX *= $friction;
+		$this->motionZ *= $friction;
 	}
 
 	public function onNearbyBlockChange() : void{
@@ -1674,6 +1718,20 @@ abstract class Entity extends Location implements Metadatable {
 		$this->forceMovementUpdate = $value;
 
 		$this->blocksAround = null;
+	}
+
+	/**
+	 * Returns whether the entity needs a movement update on the next tick.
+	 * @return bool
+	 */
+	final public function hasMovementUpdate() : bool{
+		return (
+			$this->forceMovementUpdate or
+			$this->motionX != 0 or
+			$this->motionY != 0 or
+			$this->motionZ != 0 or
+			!$this->onGround
+		);
 	}
 
 	public final function scheduleUpdate(){
@@ -2476,9 +2534,7 @@ abstract class Entity extends Location implements Metadatable {
 	public function setDataProperty($id, $type, $value){
 		if($this->getDataProperty($id) !== $value){
 			$this->dataProperties[$id] = [$type, $value];
-
-			$this->sendData($this->hasSpawned, [$id => $this->dataProperties[$id]]);
-
+			$this->changedDataProperties[$id] = $this->dataProperties[$id]; //This will be sent on the next tick
 			return true;
 		}
 

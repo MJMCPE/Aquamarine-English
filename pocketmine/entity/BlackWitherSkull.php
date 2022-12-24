@@ -50,7 +50,7 @@ class BlackWitherSkull extends Projectile{
     $entity->addEffect($effect);
   }
 
-  public function onUpdate($currentTick){
+  public function onUpdate(int $currentTick): bool{
     $hasUpdate = parent::onUpdate($currentTick);
     if($this->closed){
       return false;

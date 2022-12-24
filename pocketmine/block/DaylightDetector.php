@@ -80,7 +80,7 @@ class DaylightDetector extends RedstoneSource {
 		return 0.2;
 	}
 
-	public function getResistance(): int{
+	public function getResistance(): float{
 		return 1;
 	}
 

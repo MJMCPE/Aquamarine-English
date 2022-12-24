@@ -47,7 +47,7 @@ class Pig extends WalkingAnimal implements Rideable{
   }
 
 	public function canDoAgr(Entity $entity, bool $force = false): bool{
-		return $entity instanceof Player and $entity->isAlive() and $entity->getInventory()->getItemInHand()->getId() === ItemItem::CARROT;
+		return $entity instanceof Player and $entity->isAlive() and $entity->getInventory() !== null and $entity->getInventory()->getItemInHand()->getId() === ItemItem::CARROT;
 	}
 
 	public function getDrops(){

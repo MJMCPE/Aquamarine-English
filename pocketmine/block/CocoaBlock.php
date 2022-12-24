@@ -57,7 +57,7 @@ class CocoaBlock extends Transparent{
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 15;
 	}
 

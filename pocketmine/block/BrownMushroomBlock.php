@@ -57,7 +57,7 @@ class BrownMushroomBlock extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 1;
 	}
 

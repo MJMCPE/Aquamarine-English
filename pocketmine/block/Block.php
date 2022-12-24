@@ -324,6 +324,7 @@ class Block extends Position implements BlockIds, Metadatable{
 		self::$light[$id] = $block->getLightLevel();
 		self::$lightFilter[$id] = $block->getLightFilter() + 1; //opacity plus 1 standard light filter
 		self::$diffusesSkyLight[$id] = $block->diffusesSkyLight();
+		self::$blastResistance[$id] = $block->getResistance();
 	}
 
 	public static function isInit() : bool{
@@ -447,7 +448,15 @@ class Block extends Position implements BlockIds, Metadatable{
 	/**
 	 * @return float
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
+		return $this->getBlastResistance();
+	}
+
+	/**
+	 * Returns the block's resistance to explosions. Usually 5x hardness.
+	 * @return float
+	 */
+	public function getBlastResistance() : float{
 		return $this->getHardness() * 5;
 	}
 

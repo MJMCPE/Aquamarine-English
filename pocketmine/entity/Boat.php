@@ -82,17 +82,16 @@ class Boat extends Vehicle {
 	 *
 	 * @return bool
 	 */
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}
 
-		if($this->linkedEntity !== null){
-			return;
+		if($this->linkedEntity === null){
+			$this->doGravity();
+			$this->doKnockback();
 		}
-		$this->doGravity();
-		$this->doKnockback();
 
 		return $hasUpdate;
 	}

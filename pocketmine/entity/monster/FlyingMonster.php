@@ -98,7 +98,7 @@ abstract class FlyingMonster extends FlyingEntity implements Monster{
 		}
 	}
 
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		if(!$this->isAlive()){
 			if(++$this->deadTicks >= 23){
 				$this->close();

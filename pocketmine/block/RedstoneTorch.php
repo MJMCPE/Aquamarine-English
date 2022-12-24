@@ -140,7 +140,7 @@ class RedstoneTorch extends RedstoneSource {
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool{
 		if($target->isSolid()){
-			//parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
+			parent::place($item, $block, $target, $face, $fx, $fy, $fz, $player);
 			$faces = [
 				1 => 5,
 				2 => 4,
@@ -150,9 +150,9 @@ class RedstoneTorch extends RedstoneSource {
 			];
 			$this->meta = $faces[$face];
 			$this->getLevel()->setBlock($block, $this, true, true);
-			//return true;
+			return true;
 		}
-		$this->getLevel()->useBreakOn($this);
+		//$this->getLevel()->useBreakOn($this);
 		return true;
 	}
 

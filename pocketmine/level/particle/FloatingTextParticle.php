@@ -119,7 +119,7 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}

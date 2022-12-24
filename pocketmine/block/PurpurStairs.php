@@ -61,7 +61,7 @@ class PurpurStairs extends Stair {
 		return "Purpur Stairs";
 	}
 
-	public function getResistance(){
+	public function getResistance(): float{
 		return 30;
 	}
 } 

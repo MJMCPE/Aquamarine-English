@@ -60,7 +60,7 @@ class Podzol extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 2.5;
 	}
 

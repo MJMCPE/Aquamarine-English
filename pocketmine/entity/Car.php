@@ -66,7 +66,7 @@ class Car extends Vehicle{
 		return self::TYPE_NORMAL;
 	}
 
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed !== false){
 			return false;
 		}

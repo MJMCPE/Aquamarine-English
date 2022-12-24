@@ -163,7 +163,7 @@ class Wither extends FlyingMonster {
 			$this->attackTicks = 20;
 		}
 	}
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->isClosed() or !$this->isAlive()){
 			return false;
@@ -203,7 +203,6 @@ class Wither extends FlyingMonster {
 				$this->motionY = 0;
 				$this->motionZ = 0;
 				$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 200 - $this->age);
-				return;
 			}elseif(!$this->hadExplode){
 				$this->setImmobile(false);
 				$this->hadExplode = true;

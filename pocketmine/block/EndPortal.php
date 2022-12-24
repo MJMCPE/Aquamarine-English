@@ -71,7 +71,7 @@ class EndPortal extends Solid implements SolidLight {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 18000000;
 	}
 

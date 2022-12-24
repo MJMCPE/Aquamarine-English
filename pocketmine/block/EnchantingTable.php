@@ -110,7 +110,7 @@ class EnchantingTable extends Transparent {
 	/**
 	 * @return int
 	 */
-	public function getResistance(){
+	public function getResistance(): float{
 		return 6000;
 	}
 
