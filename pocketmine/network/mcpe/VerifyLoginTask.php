@@ -159,11 +159,11 @@ class VerifyLoginTask extends AsyncTask{
  		$time = time();
  		if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
 			var_dump([$claims["nbf"], $time + self::CLOCK_DRIFT_MAX, $time]);
- 			throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.");
+ 			throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
  		}
 
  		if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
- 			throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.");
+ 			throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
  		}
 
  		$currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
