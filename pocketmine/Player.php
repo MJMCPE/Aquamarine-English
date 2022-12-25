@@ -156,7 +156,7 @@ use pocketmine\network\mcpe\protocol\{
   UpdateBlockPacket,
   ShowCreditsPacket,
 };
-use pocketmine\block\Block;
+use pocketmine\block\{Block, Fire, Air};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
 use pocketmine\network\mcpe\VerifyLoginTask;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
@@ -208,10 +208,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private const RESOURCE_PACK_CHUNK_SIZE = 128 * 1024; //128KB
 
 	public bool $playedBefore = false;
+	public bool $canEnchant = false;
 	public bool $spawned = false;
 	public bool $loggedIn = false;
 	public bool $bypassInventoryCheck = false;
 	public int $gamemode = -1;
+	public int $takeLevel = 0;
 	public int $craftingType = self::CRAFTING_SMALL; //0 = 2x2 crafting, 1 = 3x3 crafting, 2 = anvil, 3 = enchanting
 	public float $creationTime = 0;
 	public array $achievements = [];
@@ -1821,6 +1823,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	}
 
+  protected function tryChangeMovement(){
+
+  }
+
 	public $foodTick = 0;
 
 	public $starvationTick = 0;
@@ -1843,7 +1849,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	public function onUpdate($currentTick){
+	public function onUpdate(int $currentTick): bool{
 		if(!$this->loggedIn){
 			return false;
 		}
@@ -2644,7 +2650,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						if($this->getLevel()->useItemOn($blockVector, $item, $packet->face, $packet->fx, $packet->fy, $packet->fz, $this)){
 							break;
 						}
-					}elseif(!$this->inventory->getItemInHand()->equals($packet->item)){
+					}elseif(!$this->inventory->getItemInHand()->equals($packet->item, true, false)){
 						$this->inventory->sendHeldItem($this);
 					}else{
 						$item = $this->inventory->getItemInHand();
@@ -3277,7 +3283,19 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						break;
           case EntityEventPacket::XP:
-            $this->bypassInventoryCheck = true;
+            if($this->spawned === false or !$this->isAlive()){
+    					break;
+    				}
+            $inventory = null;
+            foreach($this->windowIndex as $window){
+              if($window instanceof AnvilInventory or $window instanceof EnchantInventory){
+                $inventory = $window;
+              }
+            }
+            if($inventory !== null){
+              $this->canEnchant = true;
+              $inventory->onEnchant($this, $packet->data);
+            }
             break;
 				}
 				break;
@@ -3681,10 +3699,20 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
-				if($packet->windowid === 0){ //Our inventory
+        if($packet->windowid === 0){ //Our inventory
 					if($packet->slot >= $this->inventory->getSize()){
 						break;
 					}
+
+          $inventory = null;
+   				foreach($this->windowIndex as $window){
+   					if($window instanceof AnvilInventory or $window instanceof EnchantInventory){
+   						$inventory = $window;
+            }
+   				}
+          if($inventory !== null){
+            $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+          }
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot, $packet->item);
 				}elseif($packet->windowid === ContainerSetContentPacket::SPECIAL_ARMOR){ //Our armor
@@ -3701,9 +3729,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($inv instanceof FurnaceInventory and $inv->getItem($packet->slot)->getId() === Item::IRON_INGOT and $packet->slot === FurnaceInventory::RESULT){
 						$achievements[] = "acquireIron";
-
-					}elseif($inv instanceof EnchantInventory and $packet->item->hasEnchantments()){
-						$inv->onEnchant($this, $inv->getItem($packet->slot), $packet->item);
 					}
 
 					$transaction = new BaseTransaction($inv, $packet->slot, $packet->item, $achievements);
