@@ -36,6 +36,8 @@ use pocketmine\Player;
 
 class MobSpawner extends Spawnable {
 
+	private int $tick = 0;
+
 	/**
 	 * MobSpawner constructor.
 	 *
@@ -164,6 +166,8 @@ class MobSpawner extends Spawnable {
 	 * @return bool
 	 */
 	public function canUpdate() : bool{
+		$this->tick++;
+		if($this->tick % 10 !== 0) return false;
 		if($this->getEntityId() === 0) return false;
 		$hasPlayer = false;
 		$count = 0;
