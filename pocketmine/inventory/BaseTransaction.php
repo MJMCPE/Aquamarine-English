@@ -229,65 +229,44 @@ class BaseTransaction implements Transaction {
 	 * Handles transaction execution. Returns whether transaction was successful or not.
 	 */
 
-	public function execute(Player $source) : bool{
-		if($this->getInventory()->processSlotChange($this)){ //This means that the transaction should be handled the normal way
-			if(!$source->getServer()->allowInventoryCheats and !$source->isCreative()){
-				$anvil = null;
-				$enchantingTable = null;
-				foreach($source->windowIndex as $window){
-					if($window instanceof AnvilInventory){
-						$anvil = $window;
-					}elseif($window instanceof EnchantInventory){
-						$enchantingTable = $window;
-					}
-				}
-				$change = $this->getChange();
-				if($change !== null){
-					if($anvil === null and $enchantingTable === null){
-						if($change["out"] instanceof Item){
-							if(!$this->getInventory()->slotContains($this->getSlot(), $change["out"])){
-								return false;
-							}
-						}
-						if($change["in"] instanceof Item){
-							if(!$source->getFloatingInventory()->contains($change["in"])){
-								return false;
-							}
-						}
-						if($change["out"] instanceof Item){
-							$source->getFloatingInventory()->addItem($change["out"]);
-						}
-						if($change["in"] instanceof Item){
-							$source->getFloatingInventory()->removeItem($change["in"]);
-						}
-					}elseif($anvil instanceof AnvilInventory or $enchantingTable instanceof EnchantInventory){
-						if($change["out"] instanceof Item){
-							if(!$this->getInventory()->slotContains($this->getSlot(), $change["out"])){
-								return false;
-							}
-						}
-						if($change["in"] instanceof Item){
-							if(!$source->getFloatingInventory()->contains($change["in"])){
-								if(!$source->bypassInventoryCheck){
-									return false;
-								}
-							}
-						}
-						if($change["in"] instanceof Item){
-							$source->getFloatingInventory()->removeItem($change["in"]);
-						}
-					}
-				}
-			}
-			$source->bypassInventoryCheck = false;
-			$this->getInventory()->setItem($this->getSlot(), $this->getTargetItem(), false);
-		}
+	 public function execute(Player $source) : bool{
+ 		if($this->getInventory()->processSlotChange($this)){ //This means that the transaction should be handled the normal way
+ 			if(!$source->getServer()->allowInventoryCheats and !$source->isCreative()){
+ 				$change = $this->getChange();
 
-		/* Process transaction achievements, like getting iron from a furnace */
-		foreach($this->achievements as $achievement){
-			$source->awardAchievement($achievement);
-		}
+ 				if($change === null){ //No changes to make, ignore this transaction
+ 					return true;
+ 				}
 
-		return true;
-	}
+ 				/* Verify that we have the required items */
+ 				if($change["out"] instanceof Item){
+ 					if(!$this->getInventory()->slotContains($this->getSlot(), $change["out"])){
+ 						return false;
+ 					}
+ 				}
+ 				if($change["in"] instanceof Item){
+ 					if(!$source->getFloatingInventory()->contains($change["in"])){
+ 						return false;
+ 					}
+ 				}
+
+ 				/* All checks passed, make changes to floating inventory
+ 				 * This will not be reached unless all requirements are met */
+ 				if($change["out"] instanceof Item){
+ 					$source->getFloatingInventory()->addItem($change["out"]);
+ 				}
+ 				if($change["in"] instanceof Item){
+ 					$source->getFloatingInventory()->removeItem($change["in"]);
+ 				}
+ 			}
+ 			$this->getInventory()->setItem($this->getSlot(), $this->getTargetItem(), false);
+ 		}
+
+ 		/* Process transaction achievements, like getting iron from a furnace */
+ 		foreach($this->achievements as $achievement){
+ 			$source->awardAchievement($achievement);
+ 		}
+
+ 		return true;
+ 	}
 }
