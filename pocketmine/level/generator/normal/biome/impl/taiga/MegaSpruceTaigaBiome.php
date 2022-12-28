@@ -26,7 +26,7 @@ class MegaSpruceTaigaBiome extends MegaTaigaBiome
         parent::__construct();
 
         $bigTrees = new SpruceBigTreePopulator();
-        $bigTrees->setBaseAmount(6);
+        $bigTrees->setBaseAmount(50);
         $bigTrees->setRandomAmount(30); // invalid
         $this->addPopulator($bigTrees);
     }

@@ -29,22 +29,22 @@ class JungleBiome extends GrassyBiome
     {
         parent::__construct();
 
+        $bigTrees = new BigJungleTreePopulator();
+        $bigTrees->setBaseAmount(20);
+        $bigTrees->setRandomAmount(60);
+        $this->addPopulator($bigTrees);
+
         $trees = new JungleTreePopulator();
         $trees->setBaseAmount(10);
         $this->addPopulator($trees);
 
-        $bigTrees = new BigJungleTreePopulator();
-        $bigTrees->setBaseAmount(10);
-        $bigTrees->setRandomAmount(20);
-        $this->addPopulator($bigTrees);
-
         $melon = new MelonPopulator();
-        $melon->setBaseAmount(-65);
+        $melon->setBaseAmount(-40);
         $melon->setRandomAmount(70);
         $this->addPopulator($melon);
 
         $floor = new JungleFloorPopulator();
-        $floor->setBaseAmount(10);
+        $floor->setBaseAmount(20);
         $floor->setRandomAmount(10);
         $this->addPopulator($floor);
     }
