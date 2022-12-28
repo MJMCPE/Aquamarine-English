@@ -172,7 +172,7 @@ class EnchantInventory extends TemporaryInventory {
 			$this->swapSlot($player, $real, $item, $slot);
 		}else{
 			if($item->hasEnchantments() and (!$player->getInventory()->contains($item) or $real->getId() === 0)){
-				$this->onEnchantFully($player, $this->getItem(0), $item, $slot);
+				$this->onEnchant($player, $this->getItem(0), $item, $slot);
 			}else{
 				if($item->getId() === Item::DYE and $item->getDamage() === 4){
 					$this->handleLapisSlotTake($player, $real, $item, $slot);
@@ -233,17 +233,8 @@ class EnchantInventory extends TemporaryInventory {
 		}
 	}
 
-	/**
-	 * @param Player $who
-	 * @param Item   $before
-	 * @param Item   $after
-	 */
-	public function onEnchant(Player $who, int $level){
-		$who->takeLevel = $level;
-	}
-	public function onEnchantFully(Player $who, Item $before, Item $after, $slot){
-		if(!$who->canEnchant) return;
-		$who->canEnchant = false;
+	public function onEnchant(Player $who, Item $before, Item $after, $slot){
+		if($who->getEnchantedData() === null) return;
 		$result = ($before->getId() === Item::BOOK) ? new EnchantedBook() : $before;
 		if(!$before->hasEnchantments() and $after->hasEnchantments() and $after->getId() == $result->getId() and
 			$this->levels !== null
@@ -253,18 +244,18 @@ class EnchantInventory extends TemporaryInventory {
 					$lapis = $this->getItem(1);
 					$level = $who->getXpLevel();
 				if($lapis->getId() === Item::DYE and $lapis->getDamage() === Dye::BLUE and $level >= abs($who->takeLevel)){
-						foreach($enchantments as $enchantment){
-							$result->addEnchantment($enchantment);
-						}
-						$who->getInventory()->setItem($slot, $result);
-						$lapis->setCount($lapis->getCount() - abs($who->takeLevel));
-						$this->setItem(1, $lapis);
-						$this->setItem(0, Item::get(0, 0, 9));
-						$who->takeXpLevel(abs($who->takeLevel));
+					foreach($enchantments as $enchantment){
+						$result->addEnchantment($enchantment);
 					}
-				}else{
+					$who->getInventory()->setItem($slot, $result);
+					$lapis->setCount($lapis->getCount() - abs($who->getEnchantedData()));
+					$this->setItem(1, $lapis);
+					$this->setItem(0, Item::get(0, 0, 9));
+					$who->takeXpLevel(abs($who->getEnchantedData()));
 				}
+			}
 		}
+		$who->setEnchantedData(null);
 	}
 
 	public function checkEnchantments(Item $item): bool{

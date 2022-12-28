@@ -158,7 +158,7 @@ use pocketmine\network\mcpe\protocol\{
 };
 use pocketmine\block\{Block, Fire, Air};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
-use pocketmine\network\mcpe\VerifyLoginTask;
+use pocketmine\network\mcpe\VerifyLoginException;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
@@ -179,8 +179,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public const ADVENTURE = 2;
 	public const SPECTATOR = 3;
 	public const VIEW = Player::SPECTATOR;
-
-	public const NEEDED_PIXELS = 70; // Кол-во нужных пикселей в скине
+  public const NEEDED_PIXELS = 70; // Кол-во нужных пикселей в скине
+  public const MOJANG_ROOT_PUBLIC_KEY = "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE8ELkixyLcwlZryUQcu1TvPOmI2B7vX83ndnWRUaXm74wFfa5f/lwQNTfrLVHa2PmenpGI6JhIMUJaWZrjmMj90NoKNFSNBuKdm8rYiXsfaz3K36x/1U26HpG0ZxK/V1V";
 
 	public const SKIN_WIDTH_MAP = [
 		64 * 32 * 4 => 64,
@@ -199,6 +199,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	private const MOVES_PER_TICK = 2;
 	private const MOVE_BACKLOG_SIZE = 100 * self::MOVES_PER_TICK; //100 ticks backlog (5 seconds)
+  private const CLOCK_DRIFT_MAX = 60;
 
 	const CRAFTING_SMALL = 0;
 	const CRAFTING_BIG = 1;
@@ -208,7 +209,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private const RESOURCE_PACK_CHUNK_SIZE = 128 * 1024; //128KB
 
 	public bool $playedBefore = false;
-	public bool $canEnchant = false;
 	public bool $spawned = false;
 	public bool $loggedIn = false;
 	public bool $bypassInventoryCheck = false;
@@ -226,6 +226,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public ?Vector3 $fromPos = null;
 
 	private int $portalTime = 0;
+	private ?int $enchantedLevels = null;
 	private ?int $loaderId = null;
 	private float $ping = 0;
 	private array $batchedPackets = [];
@@ -2481,7 +2482,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
         }
 
         $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
-        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
+        $this->checkJwt($packet);
+        //$this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
@@ -3286,6 +3288,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             if($this->spawned === false or !$this->isAlive()){
     					break;
     				}
+            if(!is_int($packet->data) or $packet->data > 50){
+              break;
+            }
             $inventory = null;
             foreach($this->windowIndex as $window){
               if($window instanceof AnvilInventory or $window instanceof EnchantInventory){
@@ -3293,8 +3298,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
               }
             }
             if($inventory !== null){
-              $this->canEnchant = true;
-              $inventory->onEnchant($this, $packet->data);
+              $this->setEnchantedData($packet->data);
             }
             break;
 				}
@@ -3809,10 +3813,111 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$timings->stopTiming();
 	}
 
+  public function checkJwt(LoginPacket $packet): void{
+    try{
+			$authenticated = false;
+
+			$currentKey = null;
+			$first = true;
+
+			foreach($packet->chainData["chain"] as $jwt){
+				if(self::validateToken($jwt, $currentKey, $first)){
+					$this->authenticated = true;
+				}
+				$first = false;
+			}
+
+			if(self::validateToken($packet->clientDataJwt, $currentKey)){
+				$authenticated = true;
+			}
+
+			$error = null;
+		}catch(VerifyLoginException $e){
+			$error = $e->getMessage();
+		}
+		$this->onVerifyCompleted($packet, $error, $authenticated);
+  }
+
+  private static function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : bool{
+   $authenticated = false;
+
+   $rawParts = explode('.', $jwt);
+   if(count($rawParts) !== 3){
+     throw new VerifyLoginException("Wrong number of JWT parts, expected 3, got " . count($rawParts));
+   }
+   [$headB64, $payloadB64, $sigB64] = $rawParts;
+
+   $headers = json_decode(base64_decode(strtr($headB64, '-_', '+/'), true), true);
+
+   if($currentPublicKey === null){
+     if(!$first){
+       throw new VerifyLoginException("Previous keychain link does not have expected public key.");
+     }
+
+     //First link, check that it is self-signed
+     $currentPublicKey = $headers["x5u"];
+   }elseif($headers["x5u"] !== $currentPublicKey){
+     //Fast path: if the header key doesn't match what we expected, the signature isn't going to validate anyway
+     throw new VerifyLoginException("Failed to verify keychain link signature.");
+   }
+
+   $plainSignature = base64_decode(strtr($sigB64, '-_', '+/'), true);
+
+   //OpenSSL wants a DER-encoded signature, so we extract R and S from the plain signature and crudely serialize it.
+
+   if(strlen($plainSignature) !== 96){
+     throw new VerifyLoginException("Wrong signature length, expected 96, got " . strlen($plainSignature));
+   }
+
+   [$rString, $sString] = str_split($plainSignature, 48);
+
+   $rString = ltrim($rString, "\x00");
+   if(ord($rString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
+     $rString = "\x00" . $rString;
+   }
+
+   $sString = ltrim($sString, "\x00");
+   if(ord($sString[0]) >= 128){ //Would be considered signed, pad it with an extra zero
+     $sString = "\x00" . $sString;
+   }
+
+   //0x02 = Integer ASN.1 tag
+   $sequence = "\x02" . chr(strlen($rString)) . $rString . "\x02" . chr(strlen($sString)) . $sString;
+   //0x30 = Sequence ASN.1 tag
+   $derSignature = "\x30" . chr(strlen($sequence)) . $sequence;
+
+   $v = openssl_verify("$headB64.$payloadB64", $derSignature, "-----BEGIN PUBLIC KEY-----\n" . wordwrap($currentPublicKey, 64, "\n", true) . "\n-----END PUBLIC KEY-----\n", OPENSSL_ALGO_SHA384);
+   if($v !== 1){
+     throw new VerifyLoginException("Failed to verify keychain link signature.");
+   }
+
+   if($currentPublicKey === self::MOJANG_ROOT_PUBLIC_KEY){
+     $authenticated = true; //we're signed into xbox live
+   }
+
+   $claims = json_decode(base64_decode(strtr($payloadB64, '-_', '+/'), true), true);
+
+   $time = time();
+   if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
+     var_dump([$claims["nbf"], $time + self::CLOCK_DRIFT_MAX, $time]);
+     throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
+   }
+
+   if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
+     throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
+   }
+
+   $currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
+   return $authenticated;
+ }
+
   public function onVerifyCompleted(LoginPacket $packet, ?string $error, bool $signedByMojang) : void{
     if($this->closed){
 			return;
 		}
+    if(!$this->isConnected()){
+      return;
+    }
 
 		if($error !== null){
 			$this->close("", $this->server->getLanguage()->translateString("pocketmine.disconnect.invalidSession"));
@@ -3839,25 +3944,39 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if(EncryptionContext::$ENABLED){
-			$this->server->getScheduler()->scheduleAsyncTask(new PrepareEncryptionTask(
-				$identityPublicKey,
-				function(string $encryptionKey, string $handshakeJwt, string $publicServerKey, string $serverToken) : void{
-					if(!$this->isConnected()){
-						return;
-					}
 
-					$pk = new ServerToClientHandshakePacket();
-					$pk->publicKey = $publicServerKey;
-					$pk->serverToken = $serverToken;
-					$pk->jwt = $handshakeJwt;
-					$this->dataPacket($pk, false, true); //make sure this gets sent before encryption is enabled
+  		$publicServerKey = igbinary_serialize(openssl_pkey_get_details(openssl_pkey_new(["ec" => ["curve_name" => "secp384r1"]])));
+  		$identityPublicKey = $identityPublicKey;
 
-          $this->awaitingEncryptionHandshake = true;
+      $serverPrivDetails = igbinary_unserialize($publicServerKey);
+  		$serverPriv = openssl_pkey_new($serverPrivDetails);
 
-					$this->cipher = EncryptionContext::cfb8($encryptionKey);
-          $this->server->getLogger()->debug("Enabled encryption for " . $this->username);
-				}
-			));
+  		if($serverPriv === false) throw new  \InvalidArgumentException("Failed to restore server signing key from details");
+
+  		$identityPublicKey = \pocketmine\network\mcpe\JwtUtils::parseDerPublicKey($identityPublicKey);
+  		$sharedSecret = EncryptionUtils::generateSharedSecret($serverPriv, $identityPublicKey);
+
+  		$salt = random_bytes(16);
+  		$encryptionKey = EncryptionUtils::generateKey($sharedSecret, $salt);
+
+  		$derServPublicKey = \pocketmine\network\mcpe\JwtUtils::emitDerPublicKey($serverPriv);
+
+  		$publicServerKey = base64_encode($derServPublicKey);
+  		$handshakeJwt = EncryptionUtils::generateServerHandshakeJwt($derServPublicKey, $serverPriv, $salt);
+
+  		@openssl_free_key($serverPriv);
+  		@openssl_free_key($identityPublicKey);
+
+      $pk = new ServerToClientHandshakePacket();
+      $pk->publicKey = $publicServerKey;
+      $pk->serverToken = $salt;
+      $pk->jwt = $handshakeJwt;
+      $this->dataPacket($pk, false, true); //make sure this gets sent before encryption is enabled
+
+      $this->awaitingEncryptionHandshake = true;
+
+      $this->cipher = EncryptionContext::cfb8($encryptionKey);
+      $this->server->getLogger()->debug("Enabled encryption for " . $this->username);
 		}else{
 			$this->processLogin();
 		}
@@ -4138,6 +4257,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 		return false;
 	}
+
+  public function setEnchantedData(?int $count): void{
+    $this->enchantedLevels = $count;
+  }
+
+  public function getEnchantedData(): ?int{
+    return $this->enchantedLevels;
+  }
 
 	/**
 	 * @param        $message
