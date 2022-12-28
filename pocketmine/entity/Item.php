@@ -124,7 +124,7 @@ class Item extends Entity {
  				}
  			}
 
- 			if($this->age > 6000){
+ 			if($this->age > 2000){
  				$this->server->getPluginManager()->callEvent($ev = new ItemDespawnEvent($this));
  				if($ev->isCancelled()){
  					$this->age = 0;

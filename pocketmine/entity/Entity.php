@@ -1632,13 +1632,13 @@ abstract class Entity extends Location implements Metadatable {
 
 		if(!$this->isAlive()){
 			$this->deadTicks += $tickDiff;
-			if($this->deadTicks >= 10){
+			if($this->deadTicks >= 20){
 				$this->despawnFromAll();
 				if(!$this->isPlayer){
 					$this->close();
 				}
 			}
-			return $this->deadTicks < 10;
+			return $this->deadTicks < 20;
 		}
 
 		$this->lastUpdate = $currentTick;
@@ -1647,7 +1647,6 @@ abstract class Entity extends Location implements Metadatable {
 
 		if($this->hasMovementUpdate()){
 			$this->tryChangeMovement();
-			$this->move($this->motionX, $this->motionY, $this->motionZ);
 
 			if(abs($this->motionX) <= self::MOTION_THRESHOLD){
 				$this->motionX = 0;
@@ -1657,6 +1656,10 @@ abstract class Entity extends Location implements Metadatable {
 			}
 			if(abs($this->motionZ) <= self::MOTION_THRESHOLD){
 				$this->motionZ = 0;
+			}
+
+			if($this->motionX !== 0 or $this->motionY !== 0 or $this->motionZ !== 0){
+				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 
 			$this->updateMovement();

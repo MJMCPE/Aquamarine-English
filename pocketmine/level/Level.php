@@ -406,7 +406,7 @@ class Level implements ChunkManager, Metadatable{
 		}
 
 		public function receiveFromRedstoneThread(){
-			if($this->getServer()->redstoneEnabled){
+			if($this->getServer()->redstoneEnabled and $this->redstoneTask !== null){
 				if(($block = $this->redstoneTask->readThreadToMain()) !== null){
 					$block1 = $this->getBlockAt($block->x, $block->y, $block->z);
 					if($block1->getId() === $block->getId() and $block1->getDamage() === $block->getDamage()){
@@ -2033,7 +2033,11 @@ class Level implements ChunkManager, Metadatable{
             }
 
             if ($update) {
-                $this->updateAllLight($block);
+							if($this->getDimension() === self::DIMENSION_END){
+								$this->updateBlockLight($block->x, $block->y, $block->z);
+							}else{
+								$this->updateAllLight($block);
+							}
 
                 $this->server->getPluginManager()->callEvent($ev = new BlockUpdateEvent($block));
                 if (!$ev->isCancelled()) {
