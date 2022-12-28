@@ -696,6 +696,7 @@ class Block extends Position implements BlockIds, Metadatable{
 		$this->z = (int) $v->z;
 		$this->level = $v->level;
 		$this->boundingBox = null;
+		$this->collisionBoxes = null;
 	}
 
 	/**
