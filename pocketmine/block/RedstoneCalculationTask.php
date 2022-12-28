@@ -92,18 +92,18 @@ class RedstoneCalculationTask extends Thread{
 			/* Типо тик, если кто-то ивидет этот код - идите нахуй, я потом сделаю слипер, но щас мне важнее сделать рабочие механизмы, а слипер это мелочи */
       usleep(3); //TODO: make slepper (это временное решение для тестов)
     }
+		$redstoneData = [];
+		foreach($this->blocks as $block){
+			$block->task = null;
+			$redstoneData[] = serialize($block);
+		}
+		if(count($redstoneData) > 0){
+			file_put_contents($this->path . "mechanics.json", json_encode($redstoneData));
+		}
 	}
 
 	public function quit(): void{
 		$this->synchronized(function() : void{
-			$redstoneData = [];
-			foreach($this->blocks as $block){
-				$block->task = null;
-				$redstoneData[] = serialize($block);
-			}
-			if(count($redstoneData) > 0){
-				file_put_contents($this->path . "mechanics.json", json_encode($redstoneData));
-			}
 			$this->running = false;
 			$this->notify();
 		});
