@@ -159,6 +159,7 @@ use pocketmine\network\mcpe\protocol\{
 use pocketmine\block\{Block, Fire, Air};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
 use pocketmine\network\mcpe\VerifyLoginException;
+use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
@@ -805,7 +806,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return Position
 	 */
 	public function getSpawn(){
-		if($this->hasValidSpawnPosition()){
+    if($this->getLevel() instanceof Level and $this->getLevel()->getDimension() === Level::DIMENSION_END){
+      return $this->getServer()->getDefaultLevel()->getSafeSpawn();
+    }elseif($this->hasValidSpawnPosition()){
 			return $this->spawnPosition;
 		}else{
 			$level = $this->server->getDefaultLevel();
@@ -1725,7 +1728,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				return;
 			}
 
-			if($this->server->enderEnabled){
+			/*if($this->server->enderEnabled){
 				if($this->isInsideOfEndPortal()){
 					if($this->server->isLevelLoaded($this->server->enderName) or $this->server->loadLevel($this->server->enderName)){
 						$enderLevel = $this->server->getLevelByName($this->server->enderName);
@@ -1738,7 +1741,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 					}
 				}
-			}
+			}*/
 
 			if($this->server->netherEnabled){
 				if($this->isInsideOfPortal()){
@@ -1922,6 +1925,54 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
 						}
 						$this->portalTime = 0;
+					}
+				}
+			}
+
+      if($this->server->enderEnabled){
+				if($this->isInsideOfEndPortal()){
+					$enderLevel = null;
+					if($this->server->isLevelLoaded($this->server->enderName) or $this->server->loadLevel($this->server->enderName)){
+						$enderLevel = $this->server->getLevelByName($this->server->enderName);
+					}
+
+					if($enderLevel instanceof Level){
+						if($this->getLevel() !== $enderLevel){
+							$this->fromPos = $this->getPosition();
+							$this->fromPos->x = ((int) $this->fromPos->x) + 0.5;
+							$this->fromPos->z = ((int) $this->fromPos->z) + 0.5;
+              Ender::spawnPlatform($enderLevel);
+							$this->teleport($enderLevel->getSafeSpawn());
+						}elseif($this->fromPos instanceof Position){
+							if(!($this->getLevel()->isChunkLoaded($this->fromPos->x, $this->fromPos->z))){
+								$this->getLevel()->loadChunk($this->fromPos->x, $this->fromPos->z);
+							}
+							$add = [1, 0, -1, 0, 0, 1, 0, -1];
+							$tempos = null;
+							for($j = 2; $j < 5; $j++){
+								for($i = 0; $i < 4; $i++){
+									if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 0, $add[$i + 4] * $j))->getId() === Block::AIR){
+										if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 1, $add[$i + 4] * $j))->getId() === Block::AIR){
+											$tempos = $this->fromPos->add($add[$i] * $j, 0, $add[$i + 4] * $j);
+											//$this->getLevel()->getServer()->getLogger()->debug($tempos);
+											break;
+										}
+									}
+								}
+								if($tempos !== null){
+									break;
+								}
+							}
+							if($tempos === null){
+								$tempos = $this->fromPos->add(mt_rand(-2, 2), 0, mt_rand(-2, 2));
+							}
+							$this->teleport($tempos);
+							$add = null;
+							$tempos = null;
+							$this->fromPos = null;
+						}else{
+							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
+						}
 					}
 				}
 			}
@@ -2335,13 +2386,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
-		if(isset($this->server->getNetwork()->ipSec[$this->getAddress()])){
+		/*if(isset($this->server->getNetwork()->ipSec[$this->getAddress()])){
 			if(++$this->server->getNetwork()->ipSec[$this->getAddress()] >= $this->server->getNetwork()->packetLimit){
 				$this->server->getNetwork()->blockAddress($this->getAddress(), 300);
 				return;
 			}
 			$this->server->getNetwork()->ipSec[$this->getAddress()] = 1;
-		}
+		}*/
 
 		if($packet::NETWORK_ID === 0xfe){
 			/** @var BatchPacket $packet */
@@ -3092,7 +3143,23 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				break;
 			case ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET:
-				//This packet is ignored. Armour changes are also sent by ContainerSetSlotPackets, and are handled there instead.
+        if($this->spawned === false or !$this->isAlive()){
+          break;
+        }
+        if(!is_array($packet->slots)){
+          break;
+        }
+        if(count($packet->slots) > 4){
+          break;
+        }
+        foreach($packet->slots as $slot => $item){
+          if($item instanceof Item){
+            if($item->getId() !== 0 and $this->getInventory()->contains($item)){
+              $this->getInventory()->setItem($this->getInventory()->getSize() + $slot, $item);
+              $this->getInventory()->removeItem($item);
+            }
+          }
+        }
 				break;
       case ProtocolInfo::PLAYER_INPUT_PACKET:
         //TODO
@@ -3723,6 +3790,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if($packet->slot >= 4){
 						break;
 					}
+          if(!$packet->item instanceof Item or $packet->item->getId() !== 0){
+            break;
+          }
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item);
 				}elseif(isset($this->windowIndex[$packet->windowid])){
@@ -3767,8 +3837,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 			case ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET:
 			    $radius = $packet->radius;
-			    if ($radius <= 60 and $radius >= 4) {
-						if ($this->getDeviceOS() == 1 or $this->getDeviceOS() == 2) {
+			    if ($radius <= 80 and $radius >= 4) {
+						if ($this->getDeviceOS() === 1 or $this->getDeviceOS() === 2) {
 			    		if ($radius > 22) {
 			    			$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
 			    		}
