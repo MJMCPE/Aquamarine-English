@@ -167,7 +167,7 @@ class PoweredRepeater extends RedstoneSource {
 
 	public function getDrops(Item $item = null) : array{
 		return [
-			[Item::REPEATER, 0, 1]
+			Item::get(Item::REPEATER, 0, 1)
 		];
 	}
 }

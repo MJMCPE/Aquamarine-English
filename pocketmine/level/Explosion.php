@@ -236,7 +236,7 @@ class Explosion{
 				$tnt->spawnToAll();
 			}elseif(($yieldDrops = (mt_rand(0, 100)) < $yield)){
 				foreach($block->getDrops($air) as $drop){
-					$this->level->dropItem($block->add(0.5, 0.5, 0.5), Item::get(...$drop));
+					$this->level->dropItem($block->add(0.5, 0.5, 0.5), $drop);
 				}
 			}
 
@@ -331,7 +331,7 @@ class Explosion{
 							$block = $this->level->getBlock($vBlock);
 
 							$blockId = $block->getId();
-							if(!in_array($blockId, [0, 7, BlockIds::END_PORTAL_FRAME, BlockIds::END_PORTAL], true)){
+							if(!in_array($blockId, [0, 7, Block::END_PORTAL_FRAME, Block::END_PORTAL], true)){
 								if(!isset($this->affectedBlocks[$index = Level::blockHash($block->x, $block->y, $block->z)])){
 									$this->affectedBlocks[$index] = $block;
 								}
@@ -346,11 +346,11 @@ class Explosion{
 	}
 
 	public function isInsideOfWater(){
-		if($this->getLevel() === null or $this->getLevel()->isClosed()){
+		if($this->level === null or $this->level->isClosed()){
 			return true;
 		}
 
-		$block = $this->getLevel()->getBlock((new Vector3())->setComponents(Math::floorFloat($this->source->x), Math::floorFloat($y = ($this->source->y)), Math::floorFloat($this->source->z)));
+		$block = $this->level->getBlock((new Vector3())->setComponents(Math::floorFloat($this->source->x), Math::floorFloat($y = ($this->source->y)), Math::floorFloat($this->source->z)));
 
 		if($block instanceof Water){
 			$f = ($block->y + 1) - ($block->getFluidHeightPercent() - 0.1111111);

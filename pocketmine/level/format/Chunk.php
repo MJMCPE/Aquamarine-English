@@ -64,8 +64,6 @@ class Chunk{
     /** @var bool */
     protected $isInit = false;
 
-    public array $placeTiles = [];
-
     /** @var bool */
     protected $lightPopulated = false;
     /** @var bool */

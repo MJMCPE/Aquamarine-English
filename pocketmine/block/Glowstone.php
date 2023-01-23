@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -46,14 +46,14 @@ class Glowstone extends Transparent implements SolidLight {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.3;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -72,7 +72,7 @@ class Glowstone extends Transparent implements SolidLight {
 	public function getDrops(Item $item = null) : array{
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 			return [
-				[Item::GLOWSTONE_BLOCK, 0, 1],
+				Item::get(Item::GLOWSTONE_BLOCK, 0, 1),
 			];
 		}else{
 			$fortuneL = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);
@@ -82,7 +82,7 @@ class Glowstone extends Transparent implements SolidLight {
 			$num = mt_rand(2, 4) * $time;
 			$num = $num > 4 ? 4 : $num;
 			return [
-				[Item::GLOWSTONE_DUST, 0, $num],
+				Item::get(Item::GLOWSTONE_DUST, 0, $num),
 			];
 		}
 	}

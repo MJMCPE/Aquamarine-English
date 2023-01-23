@@ -2,14 +2,14 @@
 
 /*
  *
- *  _____            _               _____           
- * / ____|          (_)             |  __ \          
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___  
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \ 
+ *  _____            _               _____
+ * / ____|          (_)             |  __ \
+ *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
+ *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
  *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/ 
- *                         __/ |                    
- *                        |___/                     
+ * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
+ *                         __/ |
+ *                        |___/
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -43,14 +43,14 @@ class EndStoneBricks extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.8;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -69,7 +69,7 @@ class EndStoneBricks extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
-				[self::END_STONE_BRICKS, $this->meta & 0x03, 1],
+				Item::get(self::END_STONE_BRICKS, $this->meta & 0x03, 1),
 			];
 		}else{
 			return [];

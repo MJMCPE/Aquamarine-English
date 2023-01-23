@@ -37,7 +37,7 @@ class SpruceBigTreePopulator extends Populator {
         $this->baseAmount = $baseAmount;
     }
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         $this->level = $level;
         $amount = $random->nextBoundedInt($this->randomAmount + 1) + $this->baseAmount;
         $v = new Vector3();

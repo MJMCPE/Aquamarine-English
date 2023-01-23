@@ -48,14 +48,14 @@ class EndStone extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 3;
 	}
 }

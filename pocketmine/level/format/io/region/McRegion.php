@@ -264,15 +264,16 @@ class McRegion extends BaseLevelProvider{
 		if(!file_exists($path . "/region")){
 			mkdir($path . "/region", 0777);
 		}
+		$spawn = $generator::getSpawn();
 		//TODO, add extra details
 		$levelData = new CompoundTag("Data", [
 			"hardcore" => new ByteTag("hardcore", 0),
 			"initialized" => new ByteTag("initialized", 1),
 			"GameType" => new IntTag("GameType", 0),
 			"generatorVersion" => new IntTag("generatorVersion", 1), //2 in MCPE
-			"SpawnX" => new IntTag("SpawnX", 381),
-			"SpawnY" => new IntTag("SpawnY", 70),
-			"SpawnZ" => new IntTag("SpawnZ", -225),
+			"SpawnX" => new IntTag("SpawnX", $spawn->x),
+			"SpawnY" => new IntTag("SpawnY", $spawn->y),
+			"SpawnZ" => new IntTag("SpawnZ", $spawn->z),
 			"version" => new IntTag("version", static::getPcWorldFormatVersion()),
 			"DayTime" => new IntTag("DayTime", 0),
 			"LastPlayed" => new LongTag("LastPlayed", microtime(true) * 1000),

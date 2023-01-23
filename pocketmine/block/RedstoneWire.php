@@ -111,7 +111,7 @@ class RedstoneWire extends RedstoneSource {
 	 */
 	public function getDrops(Item $item = null): array{
 		return [
-			[Item::REDSTONE, 0, 1]
+			Item::get(Item::REDSTONE, 0, 1)
 		];
 	}
 }

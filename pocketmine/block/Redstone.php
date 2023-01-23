@@ -49,7 +49,7 @@ class Redstone extends RedstoneSource {
 		return true;
 	}
 
-	public function getHardness(): int{
+	public function getHardness(): float{
 		return 5;
 	}
 
@@ -76,7 +76,7 @@ class Redstone extends RedstoneSource {
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe()){
 			return [
-				[Item::REDSTONE_BLOCK, 0, 1],
+				Item::get(Item::REDSTONE_BLOCK, 0, 1),
 			];
 		}else{
 			return [];

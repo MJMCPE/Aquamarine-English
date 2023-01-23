@@ -43,7 +43,7 @@ class Carpet extends Flowable{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.1;
 	}
 

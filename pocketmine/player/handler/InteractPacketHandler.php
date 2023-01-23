@@ -82,7 +82,7 @@ class InteractPacketHandler extends PacketHandler{
 			$item->setCount($item->getCount() - 1);
 			$this->player->getInventory()->setItemInHand($item);
 			$this->player->getInventory()->addItem(Item::get(325, 1, 1));
-			$this->getLevel()->addSound(new MilkSound($target));
+			$this->player->getLevel()->addSound(new MilkSound($target));
 			return true;
 		}
 

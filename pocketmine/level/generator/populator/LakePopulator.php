@@ -22,7 +22,7 @@ class LakePopulator extends Populator {
     /** @var ChunkManager $level */
     private $level;
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random) {
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         if($random->nextRange(0, 16) != 0) {
             return;
         }

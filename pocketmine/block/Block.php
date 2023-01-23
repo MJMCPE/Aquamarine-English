@@ -145,6 +145,7 @@ class Block extends Position implements BlockIds, Metadatable{
 			self::registerBlock(new EmeraldOre());
 			self::registerBlock(new EnchantingTable());
 			self::registerBlock(new EndPortal());
+			self::registerBlock(new EndGateway());
 			self::registerBlock(new EndPortalFrame());
 			self::registerBlock(new EndRod());
 			self::registerBlock(new EndStone());
@@ -400,7 +401,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return true;
 	}
 
@@ -441,7 +442,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 10;
 	}
 
@@ -521,7 +522,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_NONE;
 	}
 
@@ -567,7 +568,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return bool
 	 */
-	public function canBePlaced(){
+	public function canBePlaced(): bool{
 		return true;
 	}
 
@@ -580,7 +581,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return bool
 	 */
-	public function canBeReplaced(){
+	public function canBeReplaced(): bool{
 		return false;
 	}
 
@@ -591,7 +592,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	/**
 	 * @return bool
 	 */
-	public function isTransparent(){
+	public function isTransparent(): bool{
 		return false;
 	}
 
@@ -604,7 +605,7 @@ class Block extends Position implements BlockIds, Metadatable{
 	 *
 	 * @return bool
 	 */
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return false;
 	}
 
@@ -624,7 +625,7 @@ class Block extends Position implements BlockIds, Metadatable{
 		return false;
 	}
 
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return false;
 	}
 
@@ -707,13 +708,9 @@ class Block extends Position implements BlockIds, Metadatable{
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if(!isset(self::$list[$this->getId()])){ //Unknown blocks
-			return [];
-		}else{
-			return [
-				[$this->getId(), $this->getVariant(), 1]
-			];
-		}
+		return [
+			Item::get($this->getId(), $this->getVariant(), 1)
+		];
 	}
 
 	/**

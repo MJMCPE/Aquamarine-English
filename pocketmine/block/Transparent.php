@@ -27,7 +27,7 @@ abstract class Transparent extends Block {
 	/**
 	 * @return bool
 	 */
-	public function isTransparent(){
+	public function isTransparent(): bool{
 		return true;
 	}
 

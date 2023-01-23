@@ -38,7 +38,9 @@ class StoneButton extends WoodenButton {
 			$this->getLevel()->setBlock($this, $this, true, false);
 			$this->getLevel()->addSound(new ButtonClickSound($this));
 			$this->getLevel()->scheduleUpdate($this, 40);
-			$this->getLevel()->redstoneTask->pushMainToThread($this);
+			if($this->canCalc()){
+				$this->getLevel()->redstoneTask->pushMainToThread($this);
+			}
 		}
 		return true;
 	}

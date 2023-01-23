@@ -49,8 +49,9 @@ class BaseTransaction implements Transaction {
 	 * @param string[]  $achievements
 	 * @param int       $transactionType
 	 */
-	public function __construct($inventory, $slot, Item $targetItem, $achievements = [], $transactionType = Transaction::TYPE_NORMAL){
+	public function __construct($inventory, $slot, Item $targetItem, $achievements = [], $transactionType = Transaction::TYPE_NORMAL, $isOffHandInventory = false){
 		$this->inventory = $inventory;
+		$this->isOffHandInventory = $isOffHandInventory;
 		$this->slot = (int) $slot;
 		$this->targetItem = clone $targetItem;
 		$this->creationTime = microtime(true);
@@ -259,7 +260,7 @@ class BaseTransaction implements Transaction {
  					$source->getFloatingInventory()->removeItem($change["in"]);
  				}
  			}
- 			$this->getInventory()->setItem($this->getSlot(), $this->getTargetItem(), false);
+ 			$this->getInventory()->setItem($this->getSlot(), $this->getTargetItem(), !$this->isOffHandInventory);
  		}
 
  		/* Process transaction achievements, like getting iron from a furnace */

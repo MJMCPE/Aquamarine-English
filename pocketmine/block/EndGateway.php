@@ -43,8 +43,8 @@ class EndGateway extends Solid implements SolidLight {
 		return 5;
 	}
 
-	public function canPassThrough(){
-		return true;
+	public function canPassThrough(): bool{
+		return false;
 	}
 
 	/**
@@ -64,7 +64,7 @@ class EndGateway extends Solid implements SolidLight {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -80,7 +80,7 @@ class EndGateway extends Solid implements SolidLight {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 }

@@ -46,7 +46,7 @@ class Pumpkin extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1;
 	}
 
@@ -60,7 +60,7 @@ class Pumpkin extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_AXE;
 	}
 

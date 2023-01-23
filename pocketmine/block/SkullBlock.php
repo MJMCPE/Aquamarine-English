@@ -51,7 +51,7 @@ class SkullBlock extends Flowable {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1;
 	}
 
@@ -115,38 +115,106 @@ class SkullBlock extends Flowable {
 			}
 			Tile::createTile("Skull", $this->getLevel(), $nbt);
 
-			if($item->getDamage() === 1){ // Wither Skull
-				$level = $this->getLevel();
-				if($level->getBlock($target->asVector3())->getId() === 88){
-					if($level->getBlock($target->asVector3()->add(1, 0, 0)) and $level->getBlock($target->asVector3()->subtract(1, 0, 0))->getId() === 88 and $level->getBlock($target->asVector3()->subtract(0, 1, 0))->getId() === 88 and $level->getTile($target->asVector3()->add(1, 1, 0)) instanceof SkullTile and $level->getTile($target->asVector3()->add(0, 1, 0)->subtract(1, 0, 0)) instanceof SkullTile){
-						//    spawn wither
-						$level->spawnWither($target->asVector3());
-						//    delete soulsand
-						$level->setBlock($target->asVector3(), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->subtract(0, 1, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->subtract(1, 0, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(1, 0, 0), Block::get(0, 0));
-						//    delete wither skull
-						$level->setBlock($target->asVector3()->add(0, 1, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(1, 1, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(0, 1, 0)->subtract(1, 0, 0), Block::get(0, 0));
-						return true;
+			if($item->getDamage() === 1 and $player instanceof Player){
+					$level = $player->getLevel();
+
+					//CENTER 1
+
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 88 && $level->getBlock($target->asVector3()->add(1,0,0))->getId() == 88 && $level->getBlock($target->asVector3()->add(-1,0,0))->getId() == 88){
+							if($level->getBlock($target->asVector3()->add(0, 1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(1,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(-1,1,0))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,-1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(1,0), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-1,0), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(1,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-1,1), Block::get(0));
+
+							}
 					}
-					if($level->getBlock($target->asVector3()->add(0, 0, 1)) and $level->getBlock($target->asVector3()->subtract(0, 0, 1))->getId() === 88 and $level->getBlock($target->asVector3()->subtract(0, 1, 0))->getId() === 88 and $level->getTile($target->asVector3()->add(0, 1, 1)) instanceof SkullTile and $level->getTile($target->asVector3()->add(0, 1, 0)->subtract(0, 0, 1)) instanceof SkullTile){
-						//    spawn wither
-						$level->spawnWither($target->asVector3());
-						//    delete soulsand
-						$level->setBlock($target->asVector3(), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->subtract(0, 1, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->subtract(0, 0, 1), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(0, 0, 1), Block::get(0, 0));
-						//    delete wither skull
-						$level->setBlock($target->asVector3()->add(0, 1, 0), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(0, 1, 1), Block::get(0, 0));
-						$level->setBlock($target->asVector3()->add(0, 1, 0)->subtract(0, 0, 1), Block::get(0, 0));
-						return true;
+
+					//CENTER 2
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 88 && $level->getBlock($target->asVector3()->add(0,0,1))->getId() == 88 && $level->getBlock($target->asVector3()->add(0,0,-1))->getId() == 88){
+							if($level->getBlock($target->asVector3()->add(0, 1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,1))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,-1))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,-1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, 1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, -1), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1, 1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1, -1), Block::get(0));
+
+							}
 					}
-				}
+
+
+
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 0 && $level->getBlock($target->asVector3()->add(1,-1,0))->getId() == 88 && $level->getBlock($target->asVector3()->add(2,-1,0))->getId() == 0){
+							if($level->getBlock($target->asVector3()->add(0,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(1,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(2,1,0))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(1,-1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(1,0), Block::get(0));
+									$level->setBlock($target->asVector3()->add(2,0), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(1,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(2,1), Block::get(0));
+
+
+									return true;
+							}
+					}
+
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 0 && $level->getBlock($target->asVector3()->add(-1,-1,0))->getId() == 88 && $level->getBlock($target->asVector3()->add(-2,-1,0))->getId() == 0){
+							if($level->getBlock($target->asVector3()->add(0,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(-1,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(-2,1,0))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-1,-1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-1,0), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-2,0), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-1,1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(-2,1), Block::get(0));
+									return true;
+							}
+					}
+
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 0 && $level->getBlock($target->asVector3()->add(0,-1,1))->getId() == 88 && $level->getBlock($target->asVector3()->add(0,-1,2))->getId() == 0){
+							if($level->getBlock($target->asVector3()->add(0,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,1))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,2))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,-1, 1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, 1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, 2), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1, 0), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1, 1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1,2), Block::get(0));
+									return true;
+							}
+					}
+
+					if($level->getBlock($target->asVector3()->add(0,-1,0))->getId() == 0 && $level->getBlock($target->asVector3()->add(0,-1,-1))->getId() == 88 && $level->getBlock($target->asVector3()->add(0,-1,-2))->getId() == 0){
+							if($level->getBlock($target->asVector3()->add(0,1,0))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,-1))->getId() == BlockIds::SKULL_BLOCK && $level->getBlock($target->asVector3()->add(0,1,-2))->getId() == BlockIds::SKULL_BLOCK){
+									$level->spawnWither($target->asVector3());
+									$level->setBlock($target->asVector3(), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,-1, -1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, -1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,0, -2), Block::get(0));
+
+									$level->setBlock($target->asVector3()->add(0,1, 0), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1, -1), Block::get(0));
+									$level->setBlock($target->asVector3()->add(0,1,-2), Block::get(0));
+									return true;
+							}
+					}
+
 			}
 
 			return true;
@@ -164,7 +232,7 @@ class SkullBlock extends Flowable {
 		$tile = $this->level->getTile($this);
 		if($tile instanceof SkullTile){
 			return [
-				[Item::MOB_HEAD, $tile->getType(), 1]
+				Item::get(Item::MOB_HEAD, $tile->getType(), 1)
 			];
 		}
 		return [];

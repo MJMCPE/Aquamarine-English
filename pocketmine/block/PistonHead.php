@@ -12,7 +12,7 @@ class PistonHead extends Transparent {
 		parent::__construct($this->id, $meta);
 	}
 
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return false;
 	}
 

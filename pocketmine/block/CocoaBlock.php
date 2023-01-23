@@ -50,7 +50,7 @@ class CocoaBlock extends Transparent{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.2;
 	}
 
@@ -152,9 +152,9 @@ class CocoaBlock extends Transparent{
 	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($this->meta >= 8){
-			$drops[] = [Item::DYE, 3, 3];
+			$drops[] = Item::get(Item::DYE, 3, 3);
 		}else{
-			$drops[] = [Item::DYE, 3, 1];
+			$drops[] = Item::get(Item::DYE, 3, 1);
 		}
 		return $drops;
 	}

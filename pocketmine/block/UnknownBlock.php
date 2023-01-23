@@ -28,7 +28,7 @@ class UnknownBlock extends Transparent{
 		return false;
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0;
 	}
 

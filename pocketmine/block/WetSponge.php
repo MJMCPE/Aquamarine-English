@@ -42,7 +42,7 @@ class WetSponge extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.6;
 	}
 

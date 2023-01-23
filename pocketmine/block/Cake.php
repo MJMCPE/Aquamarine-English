@@ -45,7 +45,7 @@ class Cake extends Transparent implements FoodSource {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 

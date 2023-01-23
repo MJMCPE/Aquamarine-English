@@ -46,14 +46,14 @@ class LitPumpkin extends Solid implements SolidLight {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_AXE;
 	}
 

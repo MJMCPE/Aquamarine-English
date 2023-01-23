@@ -50,14 +50,14 @@ class PackedIce extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -69,7 +69,7 @@ class PackedIce extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 			return [
-				[Item::PACKED_ICE, 0, 1],
+				Item::get(Item::PACKED_ICE, 0, 1),
 			];
 		}else{
 			return [];

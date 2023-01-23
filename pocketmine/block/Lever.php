@@ -103,7 +103,9 @@ class Lever extends RedstoneSource {
 		$this->meta ^= 0x08;
 		$this->getLevel()->setBlock($this, $this, true, false);
 		$this->getLevel()->addSound(new ButtonClickSound($this));
-		$this->getLevel()->redstoneTask->pushMainToThread($this);
+		if($this->canCalc()){
+			$this->getLevel()->redstoneTask->pushMainToThread($this);
+		}
 		return true;
 	}
 
@@ -128,7 +130,7 @@ class Lever extends RedstoneSource {
 
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->id, 0, 1],
+			Item::get(Item::LEVER, 0, 1),
 		];
 	}
 }

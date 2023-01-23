@@ -59,7 +59,7 @@ class Cauldron extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 2;
 	}
 
@@ -73,7 +73,7 @@ class Cauldron extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -130,7 +130,7 @@ class Cauldron extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 1){
 			return [
-				[Item::CAULDRON, 0, 1]
+				Item::get(Item::CAULDRON, 0, 1)
 			];
 		}
 		return [];

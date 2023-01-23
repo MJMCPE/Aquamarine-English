@@ -51,7 +51,7 @@ class EndPortalFrame extends Solid implements SolidLight {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -67,7 +67,7 @@ class EndPortalFrame extends Solid implements SolidLight {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 

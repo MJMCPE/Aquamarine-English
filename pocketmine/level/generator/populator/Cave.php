@@ -37,7 +37,7 @@ class Cave extends Populator {
 	 *
 	 * @return mixed|void
 	 */
-	public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
 		$overLap = 8;
 		$firstSeed = $random->nextInt();
 		$secondSeed = $random->nextInt();

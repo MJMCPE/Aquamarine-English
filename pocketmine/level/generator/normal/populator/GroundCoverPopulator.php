@@ -29,7 +29,7 @@ class GroundCoverPopulator extends Populator {
 
    const STONE = Block::STONE << 4;
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         $realX = $chunkX << 4;
         $realZ = $chunkZ << 4;
         $chunk = $level->getChunk($chunkX, $chunkZ);

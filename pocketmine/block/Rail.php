@@ -250,7 +250,7 @@ class Rail extends Flowable {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.7;
 	}
 
@@ -264,7 +264,7 @@ class Rail extends Flowable {
 	/**
 	 * @return bool
 	 */
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return true;
 	}
 }

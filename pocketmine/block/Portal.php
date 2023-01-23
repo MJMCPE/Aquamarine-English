@@ -53,7 +53,7 @@ class Portal extends Transparent {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -67,14 +67,14 @@ class Portal extends Transparent {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return true;
 	}
 

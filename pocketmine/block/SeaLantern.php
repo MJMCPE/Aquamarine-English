@@ -47,7 +47,7 @@ class SeaLantern extends Transparent{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.3;
 	}
 
@@ -66,11 +66,11 @@ class SeaLantern extends Transparent{
 	public function getDrops(Item $item = null) : array{
 		if($item->hasEnchantment(Enchantment::TYPE_MINING_SILK_TOUCH)){
 			return [
-				[$this->id, 0, 1],
+				Item::get($this->id, 0, 1),
 			];
 		}
 		return [
-			[Item::PRISMARINE_CRYSTALS, 0, 3],
+			Item::get(Item::PRISMARINE_CRYSTALS, 0, 3),
 		];
 	}
 

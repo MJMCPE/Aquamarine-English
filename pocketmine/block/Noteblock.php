@@ -42,7 +42,7 @@ class Noteblock extends Solid implements ElectricalAppliance {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.8;
 	}
 
@@ -56,7 +56,7 @@ class Noteblock extends Solid implements ElectricalAppliance {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_AXE;
 	}
 

@@ -40,6 +40,9 @@ class Dungeon{
 
 	public function placeObject(): void{
 		$chunk = $this->level->getChunk($this->chunkX, $this->chunkZ);
+		if($chunk === null) {
+			return;
+		}
     $x = 0;
     $z = 0;
     $y = mt_rand(4, $this->getHighestWorkableBlock($chunk, $x, $z) - 15);

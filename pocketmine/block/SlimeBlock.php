@@ -45,7 +45,7 @@ class SlimeBlock extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0;
 	}
 

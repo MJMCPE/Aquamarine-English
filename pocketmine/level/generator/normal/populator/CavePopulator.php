@@ -42,7 +42,7 @@ class CavePopulator extends Populator{
   protected $worldLong1, $worldLong2;
   private $random;
 
-  public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
     $this->random = new CustomRandom($level->getSeed());
     $this->worldLong1 = $this->random->nextLong();
     $this->worldLong2 = $this->random->nextLong();

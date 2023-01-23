@@ -48,7 +48,7 @@ class Dispenser extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 3.5;
 	}
 
@@ -62,7 +62,7 @@ class Dispenser extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -173,7 +173,7 @@ class Dispenser extends Solid {
 	 */
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->id, 0, 1],
+			Item::get(Item::DISPENSER, 0, 1),
 		];
 	}
 }

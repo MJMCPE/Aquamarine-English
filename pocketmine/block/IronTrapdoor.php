@@ -34,7 +34,7 @@ class IronTrapdoor extends Trapdoor {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 5;
 	}
 

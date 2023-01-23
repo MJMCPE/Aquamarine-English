@@ -49,7 +49,7 @@ class MobHead extends Flowable {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1;
 	}
 
@@ -123,7 +123,7 @@ class MobHead extends Flowable {
 		$tile = $this->level->getTile($this);
 		if($tile instanceof SkullTile){
 			return [
-				[Item::MOB_HEAD, $tile->getType(), 1]
+				Item::get(Item::MOB_HEAD, $tile->getType(), 1)
 			];
 		}
 

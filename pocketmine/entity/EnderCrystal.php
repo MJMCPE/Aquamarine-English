@@ -25,7 +25,7 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\ExplosionPrimeEvent;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
-class EnderCrystal extends Vehicle{
+class EnderCrystal extends Entity{
 
 	const NETWORK_ID = 71;
 
@@ -34,7 +34,7 @@ class EnderCrystal extends Vehicle{
   public float $gravity = 0.5;
   public float $drag = 0.1;
 	private $dropItem = true;
-	public $blown = false;
+	private int $chain = 0;
 
   public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
@@ -47,29 +47,32 @@ class EnderCrystal extends Vehicle{
 		return "Ender Crystal";
 	}
 
+	public function onUpdate(int $currentTick): bool{
+		return false;
+	}
+
 	public function attack($damage, EntityDamageEvent $source){
 		if($source->isCancelled()){
 			return false;
 		}
-		if($source->getCause() == EntityDamageEvent::CAUSE_ENTITY_EXPLOSION and $source->getDamager() instanceof EnderCrystal and $source->getDamager()->blown){
+
+		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION and $source->getDamager() instanceof EnderCrystal){
 			return false;
 		}
-		$this->blown = true;
-		$this->kill();
+
 		$count = 0;
 		foreach($this->getLevel()->getChunk($this->x >> 4, $this->z >> 4)->getEntities() as $entity){
 			if($entity instanceof EnderCrystal){
 				$count++;
 				if($count < 15){
-					$entity->blown = true;
-					$entity->kill();
 					$entity->explode();
 				}
-				$entity->blown = true;
-				$entity->kill();
+				$entity->close();
 			}
 		}
 		$this->explode();
+		$this->close();
+
 		parent::attack($damage, $source);
 	}
 

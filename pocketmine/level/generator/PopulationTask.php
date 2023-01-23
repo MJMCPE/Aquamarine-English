@@ -30,32 +30,19 @@ use pocketmine\Server;
 
 class PopulationTask extends AsyncTask{
 
-	/** @var bool */
-	public $state;
-	/** @var int */
-	public $levelId;
-	/** @var string */
-	public $chunk;
+	public bool $state;
+	public int $levelId;
+	public $onCompletionClosures;
 
-	/** @var string */
-	public $chunk0;
-	/** @var string */
-	public $chunk1;
-	/** @var string */
-	public $chunk2;
-	/** @var string */
-	public $chunk3;
-
-	//center chunk
-
-	/** @var string */
-	public $chunk5;
-	/** @var string */
-	public $chunk6;
-	/** @var string */
-	public $chunk7;
-	/** @var string */
-	public $chunk8;
+	public string $chunk;
+	public string $chunk0;
+	public string $chunk1;
+	public string $chunk2;
+	public string $chunk3;
+	public string $chunk5;
+	public string $chunk6;
+	public string $chunk7;
+	public string $chunk8;
 
 	public function __construct(Level $level, Chunk $chunk){
 		$this->state = true;
@@ -94,11 +81,11 @@ class PopulationTask extends AsyncTask{
 			}
 		}
 
-		$tiles = [];
+		//$tiles = [];
 		$manager->setChunk($chunk->getX(), $chunk->getZ(), $chunk);
 		if(!$chunk->isGenerated()){
 			$generator->generateChunk($chunk->getX(), $chunk->getZ());
-			$tiles = (array) $chunk->placeTiles;
+			//$tiles = (array) $chunk->placeTiles;
 			$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
 			$chunk->setGenerated();
 		}
@@ -107,13 +94,14 @@ class PopulationTask extends AsyncTask{
 			$manager->setChunk($c->getX(), $c->getZ(), $c);
 			if(!$c->isGenerated()){
 				$generator->generateChunk($c->getX(), $c->getZ());
-				$tiles = array_merge($tiles, (array) $c->placeTiles);
+				//$tiles = array_merge($tiles, (array) $c->placeTiles);
 				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
 				$chunks[$i]->setGenerated();
 			}
 		}
-		$this->tiles = (array) $tiles;
+		//$this->tiles = (array) $tiles;
 		$generator->populateChunk($chunk->getX(), $chunk->getZ());
+		$this->onCompletionClosures = $generator->getClosures();
 		$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
 		$chunk->setPopulated();
 
@@ -150,7 +138,12 @@ class PopulationTask extends AsyncTask{
 				}
 			}
 
-			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null, $this->tiles);
+			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
+			if($this->onCompletionClosures !== null){
+				while(($closure = $this->onCompletionClosures->shift()) !== null){
+					($closure)($level);
+				}
+			}
 		}
 	}
 }

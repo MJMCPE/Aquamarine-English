@@ -33,7 +33,7 @@ class DungeonPopulator extends Populator{
 
   private $random;
 
-  public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
 		if($random->nextRange(0, 10) === 1){
 			$dungeon = new Dungeon($level, $chunkX, $chunkZ, $random);
 			$dungeon->placeObject();

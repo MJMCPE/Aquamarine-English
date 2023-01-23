@@ -68,7 +68,7 @@ class EnderCrystal extends Item {
 	 * @return bool
 	 */
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-		if($target->getId() == self::OBSIDIAN or $target->getId() == self::BEDROCK){
+		if(in_array($target->getId(), [Block::OBSIDIAN, Block::BEDROCK])){
 			$nbt = new CompoundTag();
 			$nbt->Pos = new ListTag("Pos", [
 				new DoubleTag("", $target->getX() + 0.5),
@@ -85,10 +85,12 @@ class EnderCrystal extends Item {
 				new FloatTag("", 0)
 			]);
 			$entity = new EnderCrystalEntity($level, $nbt);
-			if(!$entity->isInsideOfSolid()){
-				$entity->spawnToAll();
-			}else{
+			if(count($level->getCollidingEntities($entity->getBoundingBox())) > 1){
 				$entity->close();
+			}elseif($entity->isInsideOfSolid()){
+				$entity->close();
+			}else{
+				$entity->spawnToAll();
 			}
 			return true;
 		}

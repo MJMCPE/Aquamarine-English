@@ -42,6 +42,7 @@ use pocketmine\event\Timings;
 use pocketmine\event\TimingsHandler;
 use pocketmine\item\Elytra;
 use pocketmine\level\format\Chunk;
+use pocketmine\level\generator\ender\Ender;
 use pocketmine\level\Level;
 use pocketmine\level\Location;
 use pocketmine\level\particle\DestroyBlockParticle;
@@ -337,8 +338,8 @@ abstract class Entity extends Location implements Metadatable {
 	protected ?int $linkedType = null; /** 0  - no linked. 1 - linked other. 2 - was linked */
 	protected float $baseOffset = 0.0;
 	protected float $stepHeight = 0;
-	protected float $gravity;
-	protected float $drag;
+	protected float $gravity = 0.04;
+	protected float $drag = 0.02;
 	protected array $hasSpawned = [];
 	protected array $effects = [];
 	protected array $changedDataProperties = [];
@@ -1164,14 +1165,16 @@ abstract class Entity extends Location implements Metadatable {
 		}
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
 			$damager = $source->getDamager();
-			if($this->distance($source->getDamager()) >= 5){
-				$source->setCancelled();
-			}elseif($damager->attackingTick > 0){
-				$source->setCancelled();
-			}elseif($damager instanceof Player){
-				$damager->attackingTick = 10;
-			}else{
-				$damager->attackingTick = 15;
+			if($damager instanceof Living){
+				if($this->distance($source->getDamager()) >= 5){
+					$source->setCancelled();
+				}elseif($damager->attackingTick > 0){
+					$source->setCancelled();
+				}elseif($damager instanceof Player){
+					$damager->attackingTick = 6;
+				}else{
+					$damager->attackingTick = 15;
+				}
 			}
 		}elseif(!$source->isCancelled()){
 			if($this->cooldown > 0){
@@ -1929,6 +1932,10 @@ abstract class Entity extends Location implements Metadatable {
 		}
 
 		$this->setLevel($targetLevel);
+		if($targetLevel->getDimension() === Level::DIMENSION_END){
+			Ender::spawnPlatform($targetLevel);
+			$this->teleport($targetLevel->getSafeSpawn());
+		}
 		$this->getLevel()->addEntity($this);
 		$this->chunk = null;
 
@@ -1957,6 +1964,18 @@ abstract class Entity extends Location implements Metadatable {
 
 		foreach($blocks as $block){
 			if($block instanceof Portal){
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public function isInsideOfEndGateway(){
+		$blocks = $this->getBlocksAround();
+
+		foreach($blocks as $block){
+			if($block->getId() === Block::END_GATEWAY){
 				return true;
 			}
 		}
@@ -2749,6 +2768,7 @@ abstract class Entity extends Location implements Metadatable {
 		Entity::registerEntity(Endermite::class);
 		Entity::registerEntity(EnderDragon::class);
 		Entity::registerEntity(EnderPearl::class);
+		Entity::registerEntity(EnderCrystal::class);
 		Entity::registerEntity(Evoker::class);
 		Entity::registerEntity(FallingSand::class);
 		Entity::registerEntity(FishingHook::class);

@@ -75,7 +75,7 @@ namespace pocketmine {
 	const CODENAME = "vk.com/aquamarine.team";
 	const GENISYS_API_VERSION = "2.0.0";
 
-	const MIN_PHP_VERSION = "7.4.0";
+	const MIN_PHP_VERSION = "8.0.0";
 
 	/**
 	 * @param string $message

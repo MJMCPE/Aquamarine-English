@@ -566,7 +566,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
     /**
      * @return OffhandInventory
      */
-    public function getOffhandInventory() : OffhandInventory{
+    public function getOffhandInventory() : ?OffhandInventory{
         return $this->offhandInventory;
     }
 

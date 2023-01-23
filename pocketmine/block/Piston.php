@@ -50,11 +50,11 @@ class Piston extends RedstoneSource{
 	 return false;
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1;
 	}
 
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_AXE;
 	}
 
@@ -120,8 +120,7 @@ class Piston extends RedstoneSource{
 			if(in_array($nextBlock->getId(), $this->noMoveBlocks) or !$nextBlock->isSolid()){
 				if(!$nextBlock->isSolid() and !$nextBlock->isTransparent()){
 					$drops = $nextBlock->getDrops(); //Fixes tile entities being deleted before getting drops
-          foreach($drops as $i){
-						$item = Item::get($i[0], $i[1], $i[2]);
+          foreach($drops as $item){
 						if($item->getCount() > 0) {
 							$this->getLevel()->dropItem($nextBlock->add(0.5, 0.5, 0.5), $item);
 						}
@@ -213,7 +212,7 @@ class Piston extends RedstoneSource{
 
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->getId(), 0, 1]
+			Item::get($this->getId(), 0, 1)
 		];
 	}
 }

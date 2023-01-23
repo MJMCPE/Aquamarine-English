@@ -41,7 +41,7 @@ use pocketmine\level\generator\populator\GroundCover;
 use pocketmine\level\generator\populator\Ore;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\level\Level;
-use pocketmine\math\Vector3 as Vector3;
+use pocketmine\math\Vector3;
 use pocketmine\utils\Random;
 
 class Normal extends Generator{
@@ -177,8 +177,7 @@ class Normal extends Generator{
 		$caves = new CavePopulator();
 		$this->generationPopulators[] = $caves;
 
-		$dange = new DungeonPopulator();
-    $this->generationPopulators[] = $dange;
+    //$this->populators[] = new DungeonPopulator();
 
 		$ores = new Ore();
 		$ores->setOreTypes([
@@ -404,8 +403,8 @@ class Normal extends Generator{
 		$biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random);
 	}
 
-	public function getSpawn(){
-		return new Vector3(127.5, $this->level->getMaxY(), 127.5);
+	public static function getSpawn(): Vector3{
+		return new Vector3(127, 90, 127);
 	}
 
 }

@@ -89,7 +89,7 @@ class BrewingStand extends Transparent {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
@@ -154,7 +154,7 @@ class BrewingStand extends Transparent {
 	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
-			$drops[] = [Item::BREWING_STAND, 0, 1];
+			$drops[] = Item::get(Item::BREWING_STAND, 0, 1);
 		}
 		return $drops;
 	}

@@ -51,7 +51,7 @@ class RedMushroomBlock extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.2;
 	}
 
@@ -70,11 +70,11 @@ class RedMushroomBlock extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 			return [
-				[Item::RED_MUSHROOM_BLOCK, self::RED, 1],
+				Item::get(Item::RED_MUSHROOM_BLOCK, self::RED, 1),
 			];
 		}else{
 			return [
-				[Item::RED_MUSHROOM, 0, mt_rand(0, 2)],
+				Item::get(Item::RED_MUSHROOM, 0, mt_rand(0, 2)),
 			];
 		}
 	}

@@ -26,14 +26,14 @@ abstract class Flowable extends Transparent {
 	/**
 	 * @return bool
 	 */
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return true;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0;
 	}
 

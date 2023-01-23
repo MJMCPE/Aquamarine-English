@@ -28,6 +28,7 @@ use pocketmine\Player;
 
 class DoublePlant extends Flowable{
 	const BITFLAG_TOP = 0x08;
+	const BITFLAG_BOTTOM = 0x07;
 
 	protected int $id = self::DOUBLE_PLANT;
 
@@ -50,7 +51,7 @@ class DoublePlant extends Flowable{
 	/**
 	 * @return bool
 	 */
-	public function canBeReplaced(){
+	public function canBeReplaced(): bool{
 		return $this->meta === 2 or $this->meta === 3; //grass or fern
 	}
 
@@ -58,7 +59,7 @@ class DoublePlant extends Flowable{
 	 * @return string
 	 */
 	public function getName() : string{
-		static $names = [
+		$names = [
 			0 => "Sunflower",
 			1 => "Lilac",
 			2 => "Double Tallgrass",
@@ -66,78 +67,75 @@ class DoublePlant extends Flowable{
 			4 => "Rose Bush",
 			5 => "Peony"
 		];
-		return $names[$this->meta & 0x07] ?? "";
+		return $names[$this->meta & self::BITFLAG_BOTTOM] ?? "";
 	}
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		$id = $block->getSide(Vector3::SIDE_DOWN)->getId();
 		if(($id === Block::GRASS or $id === Block::DIRT) and $block->getSide(Vector3::SIDE_UP)->canBeReplaced()){
-			$this->getLevel()->setBlock($block, $this, false, false);
-			$this->getLevel()->setBlock($block->getSide(Vector3::SIDE_UP), Block::get($this->id, $this->meta | self::BITFLAG_TOP), false, false);
-
+			$this->getLevel()->setBlock($block, Block::get($this->id, $this->meta & self::BITFLAG_BOTTOM), false, false);
+			$this->getLevel()->setBlock($block->getSide(Vector3::SIDE_UP), Block::get($this->id, $this->meta | self::BITFLAG_TOP));
 			return true;
 		}
-
 		return false;
 	}
 
-	/**
-	 * Returns whether this double-plant has a corresponding other half.
-	 * @return bool
-	 */
-	public function isValidHalfPlant() : bool{
-		if($this->meta & self::BITFLAG_TOP){
+	public function isValidHalfPlant(): bool{
+		if($this->isTop()){
 			$other = $this->getSide(Vector3::SIDE_DOWN);
 		}else{
 			$other = $this->getSide(Vector3::SIDE_UP);
 		}
-
-		return (
-			$other->getId() === $this->getId() and
-			($other->getDamage() & 0x07) === ($this->getDamage() & 0x07) and
-			($other->getDamage() & self::BITFLAG_TOP) !== ($this->getDamage() & self::BITFLAG_TOP)
-		);
+		if($this->getId() !== $other->getId()){
+			return false;
+		}
+		return (($this->isTop() and !$other->isTop()) or (!$this->isTop() and $other->isTop()));
 	}
 
 	public function onUpdate($type){
 		if($type === Level::BLOCK_UPDATE_NORMAL){
 			$down = $this->getSide(Vector3::SIDE_DOWN);
-			if(!$this->isValidHalfPlant() or (($this->meta & self::BITFLAG_TOP) === 0 and $down->isTransparent())){
+			if(!$this->isValidHalfPlant() or (!$this->isTop() and $down->isTransparent())){
 				$this->getLevel()->useBreakOn($this);
-
 				return Level::BLOCK_UPDATE_NORMAL;
 			}
 		}
-
 		return false;
+	}
+
+	public function isTop(): bool{
+		if(($this->meta & self::BITFLAG_TOP) === 0){
+			return false;
+		}
+		return true;
 	}
 
 	public function onBreak(Item $item = null){
-		if(parent::onBreak() and $this->isValidHalfPlant()){
-			return $this->getLevel()->setBlock($this->getSide(($this->meta & self::BITFLAG_TOP) !== 0 ? Vector3::SIDE_DOWN : Vector3::SIDE_UP), Block::get(Block::AIR));
+		parent::onBreak($item);
+		if($this->isTop()){
+			$this->getLevel()->setBlock($this->getSide(Vector3::SIDE_DOWN), Block::get(Block::AIR));
+		}else{
+			$this->getLevel()->setBlock($this->getSide(Vector3::SIDE_UP), Block::get(Block::AIR));
 		}
-
-		return false;
+		return true;
 	}
 
-	public function getDrops(Item $item = null) : array{
-		if($this->meta & self::BITFLAG_TOP){
-			if($item !== null){
-				if(!$item->isShears() and ($this->meta === 2 or $this->meta === 3)){ //grass or fern
-					if(mt_rand(0, 24) === 0){
-						return [
-							Item::get(Item::SEEDS, 0, 1)
-						];
-					}
-
-					return [];
+	public function getDrops(Item $item = null): array{
+		$actualMeta = $this->meta & self::BITFLAG_BOTTOM;
+		if($actualMeta === 2){
+			if($item === null or !$item->isShears()){
+				if(mt_rand(0, 24) === 0){
+					return [Item::get(Item::SEEDS, 0, 1)];
 				}
+				return [];
 			}
-
-			return parent::getDrops($item);
+		}elseif($actualMeta === 3){
+			if($item === null or !$item->isShears()){
+				return [];
+			}
 		}
 
-		return [];
+		return [Item::get($this->getId(), $actualMeta, 1)];
 	}
 
 	public function getAffectedBlocks() : array{

@@ -121,7 +121,7 @@ class VoidGenerator extends Generator {
 	/**
 	 * @return Vector3
 	 */
-	public function getSpawn(){
+	public static function getSpawn(): Vector3{
 		return new Vector3(128, 72, 128);
 	}
 

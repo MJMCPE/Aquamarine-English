@@ -53,7 +53,7 @@ class TNT extends RedstoneSource{
 		return "TNT";
 	}
 
-	public function getHardness(): int{
+	public function getHardness(): float{
 		return 0;
 	}
 

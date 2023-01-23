@@ -46,14 +46,14 @@ class Gravel extends Fallable {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.6;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_SHOVEL;
 	}
 
@@ -64,19 +64,22 @@ class Gravel extends Fallable {
 	 */
 	public function getDrops(Item $item = null) : array{
 		$drops = [];
-		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
-			$drops[] = [Item::GRAVEL, 0, 1];
-			return $drops;
+		$fortunel = 0;
+		if($item !== null){
+			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 3){
+				$drops[] = Item::get(Item::FLINT, 0, 1);
+				return $drops;
+			}
+			$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);
+			$fortunel = $fortunel > 3 ? 3 : $fortunel;
 		}
-		$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);
-		$fortunel = $fortunel > 3 ? 3 : $fortunel;
 		$rates = [10, 7, 4, 1];
 		if(mt_rand(1, $rates[$fortunel]) === 1){//10% 14% 25% 100%
-			$drops[] = [Item::FLINT, 0, 1];
+			$drops[] = Item::get(Item::FLINT, 0, 1);
 			return $drops;
 		}
 		if(mt_rand(1, 10) !== 1){//90%
-			$drops[] = [Item::GRAVEL, 0, 1];
+			$drops[] = Item::get(Item::GRAVEL, 0, 1);
 			return $drops;
 		}
 		return $drops;

@@ -40,14 +40,14 @@ class MagmaBlock extends Solid implements SolidLight{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.5;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -73,7 +73,7 @@ class MagmaBlock extends Solid implements SolidLight{
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
-				[Item::MAGMA_BLOCK, 0, 1],
+				Item::get(Item::MAGMA_BLOCK, 0, 1),
 			];
 		}else{
 			return [];

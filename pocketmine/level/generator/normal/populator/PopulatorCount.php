@@ -48,8 +48,7 @@ abstract class PopulatorCount extends Populator
       return $this->baseAmount + $random->nextRange(0, $this->randomAmount + 1);
     }
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random)
-    {
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         $count = $this->baseAmount + $random->nextBoundedInt($this->randomAmount);
         for ($i = 0; $i < $count; $i++) {
             $this->populateCount($level, $chunkX, $chunkZ, $random);

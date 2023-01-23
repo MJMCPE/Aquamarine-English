@@ -43,7 +43,7 @@ abstract class WalkingAnimal extends WalkingEntity implements Animal{
 		$entities = [];
 		foreach($this->getLevel()->getPlayers() as $entity){
 			if($this->distance($entity) <= $this->getAgrDistance()){
-				if($this->canDoAgr($entity)){
+				if($entity->getInventory() !== null and $this->canDoAgr($entity)){
 					$entities[$this->distance($entity)] = $entity;
 				}
 			}

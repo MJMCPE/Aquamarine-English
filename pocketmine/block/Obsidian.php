@@ -52,14 +52,14 @@ class Obsidian extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 35; //50 in PC
 	}
 
@@ -78,7 +78,7 @@ class Obsidian extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= 5){
 			return [
-				[Item::OBSIDIAN, 0, 1],
+				Item::get(Item::OBSIDIAN, 0, 1),
 			];
 		}else{
 			return [];

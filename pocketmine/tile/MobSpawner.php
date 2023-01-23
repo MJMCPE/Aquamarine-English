@@ -55,10 +55,10 @@ class MobSpawner extends Spawnable {
 			$nbt->SpawnRange = new IntTag("SpawnRange", 4);
 		}
 		if(!isset($nbt->MinSpawnDelay) or !($nbt->MinSpawnDelay instanceof IntTag)){
-			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 200);
+			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 10);
 		}
 		if(!isset($nbt->MaxSpawnDelay) or !($nbt->MaxSpawnDelay instanceof IntTag)){
-			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 799);
+			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 100);
 		}
 		if(!isset($nbt->Delay) or !($nbt->Delay instanceof IntTag)){
 			$nbt->Delay = new IntTag("Delay", mt_rand($nbt->MinSpawnDelay->getValue(), $nbt->MaxSpawnDelay->getValue()));

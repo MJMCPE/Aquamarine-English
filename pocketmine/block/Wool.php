@@ -48,11 +48,11 @@ class Wool extends Solid{
 		$this->meta = $meta;
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.8;
 	}
 
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_SHEARS;
 	}
 

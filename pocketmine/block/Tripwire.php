@@ -46,14 +46,14 @@ class Tripwire extends Transparent {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_SHEARS;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0;
 	}
 

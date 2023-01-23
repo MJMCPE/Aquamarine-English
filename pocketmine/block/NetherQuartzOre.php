@@ -46,14 +46,14 @@ class NetherQuartzOre extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 3;
 	}
 
@@ -73,7 +73,7 @@ class NetherQuartzOre extends Solid {
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 				return [
-					[Item::NETHER_QUARTZ_ORE, 0, 1],
+					Item::get(Item::NETHER_QUARTZ_ORE, 0, 1),
 				];
 			}else{
 				$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);
@@ -81,7 +81,7 @@ class NetherQuartzOre extends Solid {
 				$times = [1, 1, 2, 3, 4];
 				$time = $times[mt_rand(0, $fortunel + 1)];
 				return [
-					[Item::NETHER_QUARTZ, 0, $time],
+					Item::get(Item::NETHER_QUARTZ, 0, $time),
 				];
 			}
 		}else{

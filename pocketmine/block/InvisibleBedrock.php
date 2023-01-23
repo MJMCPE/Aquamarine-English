@@ -44,7 +44,7 @@ class InvisibleBedrock extends Transparent {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -60,7 +60,7 @@ class InvisibleBedrock extends Transparent {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 

@@ -48,7 +48,7 @@ class Dropper extends Solid implements ElectricalAppliance {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 3.5;
 	}
 
@@ -62,7 +62,7 @@ class Dropper extends Solid implements ElectricalAppliance {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -172,7 +172,7 @@ class Dropper extends Solid implements ElectricalAppliance {
 	 */
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->id, 0, 1],
+			Item::get(Item::DROPPER, 0, 1),
 		];
 	}
 }

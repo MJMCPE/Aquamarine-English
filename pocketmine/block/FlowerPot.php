@@ -153,11 +153,11 @@ class FlowerPot extends Flowable {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		$items = [[Item::FLOWER_POT, 0, 1]];
+		$items = [Item::get(Item::FLOWER_POT, 0, 1)];
 		$tile = $this->getLevel()->getTile($this);
 		if($tile instanceof TileFlowerPot){
 			if(($item = $tile->getItem())->getId() !== Item::AIR){
-				$items[] = [$item->getId(), $item->getDamage(), 1];
+				$items[] = Item::get($item->getId(), $item->getDamage(), 1);
 			}
 		}
 		return $items;

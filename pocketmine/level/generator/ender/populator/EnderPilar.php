@@ -3,60 +3,83 @@
 namespace pocketmine\level\generator\ender\populator;
 
 use pocketmine\block\Block;
+use pocketmine\entity\Entity;
+use pocketmine\math\Vector3;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\ender\Ender;
 
-class EnderPilar extends Populator
-{
-    /** @var ChunkManager */
-    private $level;
-    private $randomAmount;
-    private $baseAmount;
+class EnderPilar extends Populator{
 
-    public function setRandomAmount($amount)
-    {
-        $this->randomAmount = $amount;
-    }
+	private Ender $end;
 
-    public function setBaseAmount($amount)
-    {
-        $this->baseAmount = $amount;
-    }
+	public function __construct(Ender $end, int $centerX, int $centerZ, int $radius, int $height, bool $guarded){
+		$this->end = $end;
+		$this->centerX = $centerX;
+		$this->centerZ = $centerZ;
+		$this->radius = $radius;
+		$this->height = $height + 15;
+		$this->guarded = $guarded;
+	}
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random)
-    {
-        if (mt_rand(0, 100) < 10) {
-            $this->level = $level;
-            $amount = $random->nextRange(0, $this->randomAmount + 1) + $this->baseAmount;
-            for ($i = 0; $i < $amount; ++$i) {
-                $x = $random->nextRange($chunkX * 16, $chunkX * 16 + 15);
-                $z = $random->nextRange($chunkZ * 16, $chunkZ * 16 + 15);
-                $y = $this->getHighestWorkableBlock($x, $z);
-                if ($this->level->getBlockIdAt($x, $y, $z) == Block::END_STONE) {
-                    $height = mt_rand(28, 50);
-                    for ($ny = $y; $ny < $y + $height; $ny++) {
-                        for ($r = 0.5; $r < 5; $r += 0.5) {
-                            $nd = 360 / (2 * pi() * $r);
-                            for ($d = 0; $d < 360; $d += $nd) {
-                                $level->setBlockIdAt($x + (cos(deg2rad($d)) * $r), $ny, $z + (sin(deg2rad($d)) * $r), Block::OBSIDIAN);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+		if($this->centerX >> 4 !== $chunkX or $this->centerZ >> 4 !== $chunkZ){
+			return;
+		}
+		$this->place($level);
 
+		$centerX = $this->centerX;
+		$height = $this->height;
+		$centerZ = $this->centerZ;
+		$this->end->addClosure(function($level) use ($centerX, $height, $centerZ){
+			$nbt = Entity::createBaseNBT(new Vector3($centerX + 0.5, $height + 1, $centerZ + 0.5), new Vector3(0, 0, 0), 0, 0);
+			$crystal = Entity::createEntity("EnderCrystal", $level, $nbt);
+			if($crystal instanceof Entity){
+				$crystal->spawnToAll();
+			}
+		});
+	}
 
-    private function getHighestWorkableBlock($x, $z)
-    {
-        for ($y = 127; $y >= 0; --$y) {
-            $b = $this->level->getBlockIdAt($x, $y, $z);
-            if ($b == Block::END_STONE) {
-                break;
-            }
-        }
-        return $y === 0 ? -1 : $y;
-    }
+	public function place(ChunkManager $level): void{
+		$x = $this->centerX;
+		$z = $this->centerZ;
+		$height = $this->height;
+		$radius = $this->radius;
+
+		for($i = 0; $i < $height; $i++){
+			for($j = -$radius; $j <= $radius; $j++){
+				for($k = -$radius; $k <= $radius; $k++){
+					if($j * $j + $k * $k <= $radius * $radius + 1){
+						$level->setBlockIdAt($x + $j, $i, $z + $k, Block::OBSIDIAN);
+					}
+				}
+			}
+		}
+
+		if($this->guarded){
+			for($i = -2; $i <= 2; ++$i){
+				for($j = -2; $j <= 2; ++$j){
+					if(abs($i) === 2 or abs($j) === 2){
+						for($k = 0; $k < 3; ++$k){
+							$level->setBlockIdAt($x + $i, $height + $k, $z + $j, Block::IRON_BARS);
+						}
+					}
+					$level->setBlockIdAt($x + $i, $height + 3, $z + $j, Block::IRON_BARS);
+				}
+			}
+		}
+
+		$level->setBlockIdAt($x, $height, $z, Block::BEDROCK);
+		$level->setBlockIdAt($x, $height + 1, $z, Block::FIRE);
+	}
+
+	private function getWorkableBlockAt(ChunkManager $level, int $x, int $z): int{
+		for($y = 40, $maxY = 128; $y <= $maxY; ++$y){
+			if($level->getBlockIdAt($x, $y, $z) === Block::AIR){
+				return $y;
+			}
+		}
+		return $y;
+	}
 }

@@ -57,14 +57,14 @@ class BurningFurnace extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 3.5;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -164,7 +164,7 @@ class BurningFurnace extends Solid {
 	public function getDrops(Item $item = null) : array{
 		$drops = [];
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
-			$drops[] = [Item::FURNACE, 0, 1];
+			$drops[] = Item::get(Item::FURNACE, 0, 1);
 		}
 
 		return $drops;

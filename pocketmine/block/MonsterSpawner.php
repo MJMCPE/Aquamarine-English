@@ -2,7 +2,7 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____ 
+ *  ____            _        _   __  __ _                  __  __ ____
  * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
  * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
@@ -46,14 +46,14 @@ class MonsterSpawner extends Transparent{
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 5;
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -71,16 +71,14 @@ class MonsterSpawner extends Transparent{
 	 * @return bool
 	 */
 	public function onActivate(Item $item, Player $player = null){
-		if($this->getDamage() == 0){
-			if($item->getId() == Item::SPAWN_EGG){
-				$tile = $this->getLevel()->getTile($this);
-				if($tile instanceof MobSpawner){
-					$this->meta = $item->getDamage();
-					//$this->getLevel()->setBlock($this, $this, true, false);
-					$tile->setEntityId($this->meta);
-				}
-				return true;
+		if($item->getId() === Item::SPAWN_EGG){
+			$tile = $this->getLevel()->getTile($this);
+			if($tile instanceof MobSpawner){
+				$this->meta = $item->getDamage();
+				$tile->setEntityId($this->meta);
+				$item->pop();
 			}
+			return true;
 		}
 		return false;
 	}

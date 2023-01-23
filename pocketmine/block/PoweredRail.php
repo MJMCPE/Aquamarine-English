@@ -216,14 +216,14 @@ class PoweredRail extends Rail {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.7;
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return true;
 	}
 }

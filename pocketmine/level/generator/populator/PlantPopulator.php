@@ -70,7 +70,7 @@ class PlantPopulator extends Populator {
      * @param Random $random
      * @return mixed|void
      */
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random) {
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         if(count($this->plants) === 0) {
             return;
         }

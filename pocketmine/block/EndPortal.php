@@ -43,7 +43,7 @@ class EndPortal extends Solid implements SolidLight {
 		return 1;
 	}
 
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return true;
 	}
 
@@ -64,7 +64,7 @@ class EndPortal extends Solid implements SolidLight {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -80,7 +80,7 @@ class EndPortal extends Solid implements SolidLight {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 }

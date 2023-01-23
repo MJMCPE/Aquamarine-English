@@ -46,7 +46,7 @@ class DragonEgg extends Fallable {
 	/**
 	 * @return int
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return -1;
 	}
 
@@ -62,7 +62,7 @@ class DragonEgg extends Fallable {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 }

@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -40,7 +40,7 @@ abstract class Door extends Transparent implements ElectricalAppliance{
 	/**
 	 * @return bool
 	 */
-	public function canPassThrough(){
+	public function canPassThrough(): bool{
 		return true;
 	}
 
@@ -228,7 +228,7 @@ abstract class Door extends Transparent implements ElectricalAppliance{
 				$this->getLevel()->setBlock($this->getSide(Vector3::SIDE_UP), new Air(), false);
 
 				foreach($this->getDrops(Item::get(Item::DIAMOND_PICKAXE)) as $drop){
-					$this->getLevel()->dropItem($this, Item::get($drop[0], $drop[1], $drop[2]));
+					$this->getLevel()->dropItem($this, $drop);
 				}
 
 				return Level::BLOCK_UPDATE_NORMAL;

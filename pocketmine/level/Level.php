@@ -348,8 +348,9 @@ class Level implements ChunkManager, Metadatable{
 
         if ($this->server->netherEnabled and $this->server->netherName === $this->folderName)
             $this->setDimension(self::DIMENSION_NETHER);
-        elseif ($this->server->enderEnabled and $this->server->enderName === $this->folderName)
-            $this->setDimension(self::DIMENSION_END);
+        elseif ($this->server->enderEnabled and $this->server->enderName === $this->folderName){
+					$this->setDimension(self::DIMENSION_END);
+				}
 
         if ($this->server->weatherEnabled and $this->getDimension() == self::DIMENSION_NORMAL) {
             $this->weather->setCanCalculate(true);
@@ -713,9 +714,8 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function spawnWither(Vector3 $pos){
-      $nbt = Entity::createBaseNBT(new Vector3(0, 0, 0), new Vector3(0, 0, 0), 0, 0);
+      $nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
       $wither = Entity::createEntity("Wither", $this, $nbt);
-
       $wither->spawnToAll();
       $wither->setImmobile();
       $this->broadcastLevelSoundEvent($wither, LevelSoundEventPacket::SOUND_SPAWN, 68404);
@@ -728,7 +728,7 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->mobSpawn->startTiming();
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
-        $this->spawnTicks = 20 * 60 * 2;
+        $this->spawnTicks = 20 * 60;
         foreach($this->getPlayers() as $player){
           $entities = 0;
           $mobs = [];
@@ -2135,132 +2135,119 @@ class Level implements ChunkManager, Metadatable{
      * @return bool
      */
     public function useBreakOn(Vector3 $vector, Item &$item = null, Player $player = null, bool $createParticles = false) : bool{
-        $target = $this->getBlock($vector);
+      $target = $this->getBlock($vector);
 
-        if ($item === null) {
-            $item = Item::get(Item::AIR, 0, 0);
+      if($item === null){
+        $item = Item::get(Item::AIR, 0, 0);
+      }
+
+      if($player !== null){
+        $ev = new BlockBreakEvent($player, $target, $item, ($player->isCreative()));
+
+				if(!$this->canBeBrokenBy($target, $item, $player)){
+					$ev->setCancelled();
+				}
+
+        if($player->isAdventure(true) and !$ev->isCancelled()){
+          $tag = $item->getNamedTagEntry("CanDestroy");
+          $canBreak = false;
+          if($tag instanceof ListTag){
+            foreach($tag as $v){
+              if($v instanceof StringTag){
+                $entry = Item::fromString($v->getValue());
+                if($entry->getId() > 0 and $entry->getBlock() !== null and $entry->getBlock()->getId() === $target->getId()){
+                  $canBreak = true;
+                  break;
+                }
+              }
+            }
+          }
+          $ev->setCancelled(!$canBreak);
         }
 
-        if ($player !== null) {
-            $ev = new BlockBreakEvent($player, $target, $item, ($player->isCreative()));
+        $this->server->getPluginManager()->callEvent($ev);
+        if($ev->isCancelled()){
+          return false;
+        }
 
-            if($target instanceof Air or ($player->isSurvival() and !$target->isBreakable($item)) or $player->isSpectator()){
-                $ev->setCancelled();
-            }elseif($this->checkSpawnProtection($player, $target)){
-                $ev->setCancelled(); //set it to cancelled so plugins can bypass this
-            }
-
-            if($player->isAdventure(true) and !$ev->isCancelled()){
-                $tag = $item->getNamedTagEntry("CanDestroy");
-                $canBreak = false;
-                if($tag instanceof ListTag){
-                    foreach($tag as $v){
-                        if($v instanceof StringTag){
-                            $entry = Item::fromString($v->getValue());
-                            if($entry->getId() > 0 and $entry->getBlock() !== null and $entry->getBlock()->getId() === $target->getId()){
-                                $canBreak = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                $ev->setCancelled(!$canBreak);
-            }
-
-            $this->server->getPluginManager()->callEvent($ev);
-            if($ev->isCancelled()){
-                return false;
-            }
-
-            if($player->isSurvival()){
-              if((microtime(true) - $player->breakcooldown) <= 0.1){
-                return false;
-    	        }
-    	        $player->breakcooldown = microtime(true);
-            }
-
-            $drops = $ev->getDrops($item);
-
-            if ($player->isSurvival() and $this->getServer()->expEnabled) {
-                $exp = 0;
-                if ($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0) {
-                    switch ($target->getId()) {
-                        case Block::COAL_ORE:
-                            $exp = mt_rand(0, 2);
-                            break;
-                        case Block::DIAMOND_ORE:
-                        case Block::EMERALD_ORE:
-                            $exp = mt_rand(3, 7);
-                            break;
-                        case Block::NETHER_QUARTZ_ORE:
-                        case Block::LAPIS_ORE:
-                            $exp = mt_rand(2, 5);
-                            break;
-                        case Block::REDSTONE_ORE:
-                        case Block::GLOWING_REDSTONE_ORE:
-                            $exp = mt_rand(1, 5);
-                            break;
-                    }
-                }
-                switch ($target->getId()) {
-                    case Block::MONSTER_SPAWNER:
-                        $exp = mt_rand(15, 43);
-                        break;
-                }
-                if ($exp > 0) {
-                    $this->spawnXPOrb($vector->add(0, 1, 0), $exp);
-                }
-            }
-
-        } elseif (!$target->isBreakable($item)) {
+        if($player->isSurvival()){
+          if((microtime(true) - $player->breakcooldown) <= 0.1){
             return false;
-        }else{
-            $drops = $target->getDrops($item); //Fixes tile entities being deleted before getting drops
-            foreach ($drops as $k => $i) {
-                if ((isset ($i[0])) && (isset ($i[1])) && (isset ($i[2]))) $drops[$k] = Item::get($i[0], $i[1], $i[2]);
-            }
+	        }
+	        $player->breakcooldown = microtime(true);
         }
 
-        if ($createParticles) {
-            $this->addParticle(new DestroyBlockParticle($target, $target));
+        $drops = $ev->getDrops($item);
+
+        if($player->isSurvival() and $this->getServer()->expEnabled){
+					$exp = match($target->getId()){
+						Block::COAL_ORE => mt_rand(0, 2),
+						Block::DIAMOND_ORE, Block::EMERALD_ORE => mt_rand(3, 7),
+						Block::LAPIS_ORE, Block::NETHER_QUARTZ_ORE => mt_rand(2, 5),
+						Block::REDSTONE_ORE, Block::GLOWING_REDSTONE_ORE => mt_rand(1, 5),
+						Block::MONSTER_SPAWNER => mt_rand(15, 43),
+						default => 0,
+					};
+          if($exp > 0){
+            $this->spawnXPOrb($vector->add(0, 1, 0), $exp);
+          }
         }
+      }
 
-        $target->onBreak($item);
+      if($createParticles){
+        $this->addParticle(new DestroyBlockParticle($target, $target));
+      }
+      $target->onBreak($item);
+			$this->breakTileAt($target, $player);
 
-        $tile = $this->getTile($target);
-        if ($tile !== null) {
-            if ($tile instanceof Container) {
-                if ($tile instanceof Chest) {
-                    $tile->unpair();
-                }
+      $item->useOn($target);
+      if($item->isTool() and $item->getDamage() >= $item->getMaxDurability()){
+        $item = Item::get(Item::AIR, 0, 0);
+      }
 
-                // Обработка очереди происходит не сразу, оттуда мы и получаем задержку предмета в FloatingInventory
-                // Удаление только последней транзакции не прокатит, т.к игрок может сделать несколько транзакций
-                if($player !== null && $player->getTransactionQueue() !== null){
-                    $player->getTransactionQueue()->execute();
-                }
-                $tile->getInventory()->dropContents($this, $target);
-            }
-
-            $tile->close();
+      if($player === null or $player->isSurvival()){
+        foreach($drops as $drop){
+          if($drop->getCount() > 0){
+            $this->dropItem($vector->add(0.5, 0.5, 0.5), $drop);
+          }
         }
-
-        $item->useOn($target);
-        if ($item->isTool() and $item->getDamage() >= $item->getMaxDurability()) {
-            $item = Item::get(Item::AIR, 0, 0);
-        }
-
-        if ($player === null or $player->isSurvival()) {
-            foreach ($drops as $drop) {
-                if ($drop->getCount() > 0) {
-                    $this->dropItem($vector->add(0.5, 0.5, 0.5), $drop);
-                }
-            }
-        }
-
-        return true;
+      }
+    	return true;
     }
+
+		public function canBeBrokenBy(Block $block, Item $item, Player $player): bool{
+			if($block instanceof Air){
+				return false;
+			}
+			if($player->isSurvival() and !$block->isBreakable($item)){
+				return false;
+			}
+			if($player->isSpectator()){
+				return false;
+			}
+			if($this->checkSpawnProtection($player, $block)){
+				return false;
+			}
+			return true;
+		}
+
+		public function breakTileAt(Vector3 $pos, ?Player $player): void{
+			if(($tile = $this->getTile($pos)) !== null){
+				if($tile instanceof Container){
+					if($tile instanceof Chest){
+						$tile->unpair();
+					}
+
+					// Обработка очереди происходит не сразу, оттуда мы и получаем задержку предмета в FloatingInventory
+					// Удаление только последней транзакции не прокатит, т.к игрок может сделать несколько транзакций
+					if($player !== null and $player->getTransactionQueue() !== null){
+						$player->getTransactionQueue()->execute();
+					}
+					$tile->getInventory()->dropContents($this, $pos);
+				}
+				$tile->close();
+			}
+		}
 
     /**
      * Uses a item on a position and face, placing it or activating the block
@@ -3117,7 +3104,7 @@ class Level implements ChunkManager, Metadatable{
      * Returns a Position pointing to the spawn
      */
     public function getSpawnLocation() : Position{
-        return Position::fromObject($this->provider->getSpawn(), $this);
+      return Position::fromObject($this->provider->getSpawn(), $this);
     }
 
     /**
@@ -3454,8 +3441,8 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function getSafeSpawn(?Vector3 $spawn = null) : Position{
-        if (!($spawn instanceof Vector3) or $spawn->y < 1) {
-            $spawn = $this->getSpawnLocation();
+				if(!$spawn instanceof Vector3 or $spawn->y < 1){
+          $spawn = $this->getSpawnLocation();
         }
 
         $max = $this->worldHeight;

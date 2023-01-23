@@ -79,6 +79,7 @@ use pocketmine\event\{
   TranslationContainer,
 };
 use pocketmine\inventory\{
+  Transaction,
   AnvilInventory,
   BaseTransaction,
   BigShapedRecipe,
@@ -1728,21 +1729,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				return;
 			}
 
-			/*if($this->server->enderEnabled){
-				if($this->isInsideOfEndPortal()){
-					if($this->server->isLevelLoaded($this->server->enderName) or $this->server->loadLevel($this->server->enderName)){
-						$enderLevel = $this->server->getLevelByName($this->server->enderName);
-					}
-					if($enderLevel instanceof Level){
-						if($this->getLevel() !== $enderLevel){
-							$this->teleport($enderLevel->getSafeSpawn());
-						}else{
-							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
-						}
-					}
-				}
-			}*/
-
 			if($this->server->netherEnabled){
 				if($this->isInsideOfPortal()){
 					if($this->portalTime == 0){
@@ -1938,43 +1924,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($enderLevel instanceof Level){
 						if($this->getLevel() !== $enderLevel){
-							$this->fromPos = $this->getPosition();
-							$this->fromPos->x = ((int) $this->fromPos->x) + 0.5;
-							$this->fromPos->z = ((int) $this->fromPos->z) + 0.5;
               Ender::spawnPlatform($enderLevel);
 							$this->teleport($enderLevel->getSafeSpawn());
-						}elseif($this->fromPos instanceof Position){
-							if(!($this->getLevel()->isChunkLoaded($this->fromPos->x, $this->fromPos->z))){
-								$this->getLevel()->loadChunk($this->fromPos->x, $this->fromPos->z);
-							}
-							$add = [1, 0, -1, 0, 0, 1, 0, -1];
-							$tempos = null;
-							for($j = 2; $j < 5; $j++){
-								for($i = 0; $i < 4; $i++){
-									if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 0, $add[$i + 4] * $j))->getId() === Block::AIR){
-										if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 1, $add[$i + 4] * $j))->getId() === Block::AIR){
-											$tempos = $this->fromPos->add($add[$i] * $j, 0, $add[$i + 4] * $j);
-											//$this->getLevel()->getServer()->getLogger()->debug($tempos);
-											break;
-										}
-									}
-								}
-								if($tempos !== null){
-									break;
-								}
-							}
-							if($tempos === null){
-								$tempos = $this->fromPos->add(mt_rand(-2, 2), 0, mt_rand(-2, 2));
-							}
-							$this->teleport($tempos);
-							$add = null;
-							$tempos = null;
-							$this->fromPos = null;
 						}else{
 							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
 						}
 					}
-				}
+				}elseif($this->isInsideOfEndGateway()){
+          if($this->getLevel()->getDimension() === Level::DIMENSION_END){
+            Ender::spawnPlatform($this->getLevel());
+            $this->teleport($this->getLevel()->getSafeSpawn());
+          }
+        }
 			}
 
 			$this->processMostRecentMovements();
@@ -2669,7 +2630,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				/** @var MobEquipmentPacket $packet */
 				if($packet->windowId === 119){ // Offhand
 					if($this->offhandInventory !== null){
-						$transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item);
+						$transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item, [], Transaction::TYPE_NORMAL, true);
 						$this->getTransactionQueue()->addTransaction($transaction);
 					}
 					break;
@@ -3143,23 +3104,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				break;
 			case ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET:
-        if($this->spawned === false or !$this->isAlive()){
-          break;
-        }
-        if(!is_array($packet->slots)){
-          break;
-        }
-        if(count($packet->slots) > 4){
-          break;
-        }
-        foreach($packet->slots as $slot => $item){
-          if($item instanceof Item){
-            if($item->getId() !== 0 and $this->getInventory()->contains($item)){
-              $this->getInventory()->setItem($this->getInventory()->getSize() + $slot, $item);
-              $this->getInventory()->removeItem($item);
-            }
-          }
-        }
 				break;
       case ProtocolInfo::PLAYER_INPUT_PACKET:
         //TODO
@@ -3790,11 +3734,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if($packet->slot >= 4){
 						break;
 					}
-          if(!$packet->item instanceof Item or $packet->item->getId() !== 0){
-            break;
-          }
 
-					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item);
+					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item, false);
 				}elseif(isset($this->windowIndex[$packet->windowid])){
 					//Transaction for non-player-inventory window, such as anvil, chest, etc.
 

@@ -40,7 +40,7 @@ class NetherGlowStone extends Populator {
 	 *
 	 * @return mixed|void
 	 */
-	public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
 		$this->level = $level;
 		$type = new OreType(new Glowstone(), 1, 20, 128, 10);
 		$ore = new ObjectOre($random, $type);

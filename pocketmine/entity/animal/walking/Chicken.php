@@ -56,7 +56,7 @@ class Chicken extends WalkingAnimal{
 	}
 
 	public function canDoAgr(Entity $entity, bool $force = false): bool{
-		return $entity instanceof Player and $entity->getInventory()->getItemInHand()->getId() === ItemItem::SEEDS;
+		return $entity instanceof Player and $entity->getInventory() !== null and $entity->getInventory()->getItemInHand()->getId() === ItemItem::SEEDS;
 	}
 
 	public function getDrops(){

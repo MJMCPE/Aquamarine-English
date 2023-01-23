@@ -54,8 +54,7 @@ class IcePlainsSpikesBiome extends IcePlainsBiome
 class IceSpikesPopulator extends Populator
 {
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random)
-    {
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         for ($i = 0; $i < 8; $i++) {
             $x = ($chunkX << 4) + $random->nextBoundedInt(16);
             $z = ($chunkZ << 4) + $random->nextBoundedInt(16);

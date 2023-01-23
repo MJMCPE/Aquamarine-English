@@ -44,7 +44,7 @@ class Prismarine extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1.5;
 	}
 
@@ -63,7 +63,7 @@ class Prismarine extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
@@ -75,7 +75,7 @@ class Prismarine extends Solid {
 	public function getDrops(Item $item = null) : array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
-				[$this->id, $this->meta & 0x03, 1],
+				Item::get(Item::PRISMARINE, $this->meta & 0x03, 1),
 			];
 		}else{
 			return [];

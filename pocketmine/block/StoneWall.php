@@ -36,11 +36,11 @@ class StoneWall extends Transparent{
 		$this->meta = $meta;
 	}
 
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 2;
 	}
 

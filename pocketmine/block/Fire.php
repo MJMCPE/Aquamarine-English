@@ -78,14 +78,14 @@ class Fire extends Flowable {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function canBeReplaced(){
+	public function canBeReplaced(): bool{
 		return true;
 	}
 

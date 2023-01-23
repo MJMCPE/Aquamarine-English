@@ -61,18 +61,18 @@ abstract class Liquid extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item $item){
+	public function isBreakable(Item  $item): bool{
 		return false;
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function canBeReplaced(){
+	public function canBeReplaced(): bool{
 		return true;
 	}
 
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return true;
 	}
 
@@ -83,7 +83,7 @@ abstract class Liquid extends Transparent{
 		return false;
 	}
 
-	public function getHardness(){
+	public function getHardness(): float{
 		return 100;
 	}
 

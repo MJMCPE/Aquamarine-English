@@ -42,7 +42,7 @@ class LimeGlazedTerracotta extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 1.4;
 	}
 
@@ -56,7 +56,7 @@ class LimeGlazedTerracotta extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 

@@ -33,6 +33,8 @@ use pocketmine\utils\Random;
 abstract class Generator {
 	private static $list = [];
 
+	public $closures = null;
+
 	/**
 	 * @param $object
 	 * @param $name
@@ -116,6 +118,17 @@ abstract class Generator {
 		}
 
 		return $noiseArray;
+	}
+
+	public function getClosures(){
+		return $this->closures;
+	}
+
+	public function addClosure(\Closure $closure): void{
+		if($this->closures === null){
+			$this->closures = new \Threaded;
+		}
+		$this->closures[] = $closure;
 	}
 
 	/**
@@ -294,5 +307,5 @@ abstract class Generator {
 
 	public abstract function getName();
 
-	public abstract function getSpawn();
+	public abstract static function getSpawn();
 }

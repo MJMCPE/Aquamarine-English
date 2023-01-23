@@ -57,7 +57,7 @@ class Bed extends Transparent{
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.2;
 	}
 
@@ -265,11 +265,11 @@ class Bed extends Transparent{
 			$tile = $this->getLevel()->getTile($this);
 			if($tile instanceof TileBed){
 				return [
-					[Item::BED, $tile->getColor(), 1]
+					Item::get(Item::BED, $tile->getColor(), 1)
 				];
 			}else{
 				return [
-					[Item::BED, 14, 1] //Red
+					Item::get(Item::BED, 14, 1) //Red
 				];
 			}
 		}else{

@@ -89,6 +89,7 @@ class Wither extends FlyingMonster {
 		$pk->metadata = $this->dataProperties;
 		$player->dataPacket($pk);
 		$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 0);
+		$this->setDataProperty(self::DATA_WITHER_DONE, self::DATA_TYPE_SHORT, 1);
 	}
 
 	public function targetOption(Creature $creature, float $distance){
@@ -173,8 +174,6 @@ class Wither extends FlyingMonster {
 			$this->attackTicks--;
 		}
 
-		$this->setDataProperty(self::DATA_WITHER_DONE, self::DATA_TYPE_SHORT, 1);
-
 		$this->age++;
 		if($this->dead){
 			$this->deadTick++;
@@ -211,6 +210,7 @@ class Wither extends FlyingMonster {
 				$explosion->explodeB();
 				$explosion->explodeA();
 				$this->getLevel()->addParticle(new HugeExplodeSeedParticle($this));
+				$this->setDataProperty(self::DATA_WITHER_INVULNERABLE_TICKS, self::DATA_TYPE_INT, 0);
 			}
 		}else{
 			$this->setImmobile(false);

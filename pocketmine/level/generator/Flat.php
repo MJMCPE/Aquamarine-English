@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -82,14 +82,14 @@ class Flat extends Generator {
 		if(isset($this->options["decoration"])){
 			$ores = new Ore();
 			$ores->setOreTypes([
-				new object\OreType(new CoalOre(), 20, 16, 0, 128),
-				new object\OreType(New IronOre(), 20, 8, 0, 64),
-				new object\OreType(new RedstoneOre(), 8, 7, 0, 16),
-				new object\OreType(new LapisOre(), 1, 6, 0, 32),
-				new object\OreType(new GoldOre(), 2, 8, 0, 32),
-				new object\OreType(new DiamondOre(), 1, 7, 0, 16),
-				new object\OreType(new Dirt(), 20, 32, 0, 128),
-				new object\OreType(new Gravel(), 10, 16, 0, 128),
+				new GeneratorObject\OreType(new CoalOre(), 20, 16, 0, 128),
+				new GeneratorObject\OreType(New IronOre(), 20, 8, 0, 64),
+				new GeneratorObject\OreType(new RedstoneOre(), 8, 7, 0, 16),
+				new GeneratorObject\OreType(new LapisOre(), 1, 6, 0, 32),
+				new GeneratorObject\OreType(new GoldOre(), 2, 8, 0, 32),
+				new GeneratorObject\OreType(new DiamondOre(), 1, 7, 0, 16),
+				new GeneratorObject\OreType(new Dirt(), 20, 32, 0, 128),
+				new GeneratorObject\OreType(new Gravel(), 10, 16, 0, 128),
 			]);
 			$this->populators[] = $ores;
 		}
@@ -203,7 +203,7 @@ class Flat extends Generator {
 
 	}
 
-	public function getSpawn(){
-		return new Vector3(128, $this->floorLevel, 128);
+	public static function getSpawn(): Vector3{
+		return new Vector3(128, 90, 128);
 	}
 }

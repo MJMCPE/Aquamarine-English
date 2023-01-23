@@ -40,7 +40,7 @@ class LitRedstoneLamp extends RedstoneLamp {
 
 	public function getDrops(Item $item = null) : array{
 		return [
-			[Item::REDSTONE_LAMP, 0, 1],
+			Item::get(Item::REDSTONE_LAMP, 0, 1),
 		];
 	}
 }

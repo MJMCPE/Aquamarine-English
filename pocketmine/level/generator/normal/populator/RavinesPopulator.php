@@ -56,7 +56,7 @@ class RavinesPopulator extends Populator {
 
     protected $a = []; // 1024
 
-    public function populate(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
         $this->random = new CustomRandom();
         $this->random->setSeed($level->getSeed());
         $worldLong1 = $this->random->nextLong();

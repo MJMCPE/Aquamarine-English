@@ -55,14 +55,14 @@ class TrappedChest extends Solid {
 	/**
 	 * @return bool
 	 */
-	public function canBeFlowedInto(){
+	public function canBeFlowedInto(): bool{
 		return false;
 	}
 
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 2.5;
 	}
 
@@ -83,7 +83,7 @@ class TrappedChest extends Solid {
 	/**
 	 * @return int
 	 */
-	public function getToolType(){
+	public function getToolType(): int{
 		return Tool::TYPE_AXE;
 	}
 
@@ -236,7 +236,7 @@ class TrappedChest extends Solid {
 	 */
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->id, 0, 1],
+			Item::get($this->id, 0, 1),
 		];
 	}
 }

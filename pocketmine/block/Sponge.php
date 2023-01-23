@@ -47,7 +47,7 @@ class Sponge extends Solid {
 	/**
 	 * @return float
 	 */
-	public function getHardness(){
+	public function getHardness(): float{
 		return 0.6;
 	}
 
@@ -127,7 +127,7 @@ class Sponge extends Solid {
 	 */
 	public function getDrops(Item $item = null) : array{
 		return [
-			[$this->id, $this->meta & 0x0f, 1],
+			Item::get($this->id, $this->meta & 0x0f, 1),
 		];
 	}
 }
