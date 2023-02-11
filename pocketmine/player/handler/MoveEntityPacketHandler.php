@@ -18,6 +18,7 @@ class MoveEntityPacketHandler extends PacketHandler{
 		if($target instanceof Horse && $target->getLinkedEntity() !== null){
 			if($target->setPositionTo($packet->x, $packet->y, $packet->z)){
 				$target->setRotation($packet->yaw, $packet->pitch);
+				$target->setForceMovementUpdate();
 				return true;
 			}
 		}

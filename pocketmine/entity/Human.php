@@ -612,11 +612,8 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 		$this->initHumanData();
 
 		if(isset($this->namedtag->OffHandItem) && $this->namedtag->OffHandItem instanceof CompoundTag){
-		    if($this->offhandInventory === null)
-		        $this->offhandInventory = new OffhandInventory($this);
-
-		    $this->offhandInventory->setItemInOffhand(ItemItem::nbtDeserialize($this->namedtag->OffHandItem));
-        }
+		  $this->offhandInventory->setItemInOffhand(ItemItem::nbtDeserialize($this->namedtag->OffHandItem));
+    }
 
 		parent::initEntity();
 

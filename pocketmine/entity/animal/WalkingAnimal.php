@@ -62,7 +62,7 @@ abstract class WalkingAnimal extends WalkingEntity implements Animal{
 
 	public function tryFollowTarget(){
 		$target = $this->getTarget();
-		if($target instanceof Player and $this->canDoAgr($target)){
+		if($target instanceof Player and $target->getInventory() !== null and $this->canDoAgr($target)){
 			$this->setMoveState(WalkingEntity::MOVE_STATE_FOLLOW_TARGET);
 			if($target->getHealth() <= 0){
 				$this->setTarget(null);
