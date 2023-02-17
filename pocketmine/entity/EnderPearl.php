@@ -60,7 +60,7 @@ class EnderPearl extends Projectile {
 				$this->getLevel()->addSound(new EndermanTeleportSound($this->getPosition()), array($this->getOwningEntity()));
 				$this->getOwningEntity()->teleport($this->getPosition());
 				$ev = new EntityDamageByEntityEvent($this, $this->getOwningEntity(), EntityDamageEvent::CAUSE_ENTITY_ATTACK, 4);
-				$this->getOwningEntity()->attack(4, $ev);
+				$this->getOwningEntity()->attack($ev);
 			}
 
 			$this->close();

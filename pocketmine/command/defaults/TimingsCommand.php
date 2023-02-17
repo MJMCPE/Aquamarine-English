@@ -114,7 +114,7 @@ class TimingsCommand extends VanillaCommand {
 					"data" => stream_get_contents($fileTimings)
 				];
 
-				$ch = curl_init("https://timings.pmmp.io?upload=true");
+				$ch = curl_init("https://timings.marusel.site?upload=true");
 				curl_setopt($ch, CURLOPT_POST, 1);
 				curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 				curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -141,14 +141,15 @@ class TimingsCommand extends VanillaCommand {
 				$data = substr($data, curl_getinfo($ch, CURLINFO_HEADER_SIZE));
 				curl_close($ch);
 				if(!is_array($response = json_decode($data, true)) or !isset($response["id"])){
+					print_r($response);
 					$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.pasteError"));
 
 					return true;
 				}
 
 
-				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsUpload", ["https://timings.pmmp.io/?id=" . $response["id"]]));
-				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsRead", ["https://timings.pmmp.io/?id=" . $response["id"]]));
+				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsUpload", ["https://timings.marusel.site/?id=" . $response["id"]]));
+				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsRead", ["https://timings.marusel.site/?id=" . $response["id"]]));
 				fclose($fileTimings);
 			}else{
 				fclose($fileTimings);

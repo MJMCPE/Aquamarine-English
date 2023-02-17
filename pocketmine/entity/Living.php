@@ -38,10 +38,6 @@ abstract class Living extends Entity implements Damageable {
 	protected float $gravity = 0.08;
 	protected float $drag = 0.02;
 
-	protected $attackTime = 0;
-
-	protected int $maxDeadTicks = 20;
-
 	protected $invisible = false;
 
 	protected $jumpVelocity = 0.4;
@@ -86,11 +82,6 @@ abstract class Living extends Entity implements Damageable {
 	}
 
 	/**
-	 * @return mixed
-	 */
-	public abstract function getName();
-
-	/**
 	 * @param Entity $entity
 	 *
 	 * @return bool
@@ -121,11 +112,11 @@ abstract class Living extends Entity implements Damageable {
 	 *
 	 * @return bool|void
 	 */
-	public function attack($damage, EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source){
 		if($this->noDamageTicks > 0){
 			$source->setCancelled();
 		}
-		parent::attack($damage, $source);
+		parent::attack($source);
 
 		if($source->isCancelled()){
 			return;
@@ -136,14 +127,16 @@ abstract class Living extends Entity implements Damageable {
 			if($e !== null){
 				$deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
-				$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
+				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
+				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
 			}
 		}elseif($source instanceof EntityDamageByEntityEvent and $source->getKnockBack() > 0){
 			$e = $source->getDamager();
 			if($e !== null){
 			  $deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
-				$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
+				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
+				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
 			}
 		}
 
@@ -171,8 +164,6 @@ abstract class Living extends Entity implements Damageable {
 	}
 
 	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
-    //$base =  0.117;
-    //$baseY = 0.386;
 		$f = sqrt($x * $x + $z * $z);
 		if($f <= 0){
 			return;
@@ -226,15 +217,28 @@ abstract class Living extends Entity implements Damageable {
 	 */
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
 		Timings::$timerLivingEntityBaseTick->startTiming();
-		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_BREATHING, !$this->isInsideOfWater());
 
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
+		if(count($this->effects) > 0){
+			foreach($this->effects as $effect){
+				if($effect->canTick()){
+					$effect->applyEffect($this);
+				}
+				$effect->setDuration(max(0, $effect->getDuration() - $tickDiff));
+			  if($effect->getDuration() <= 0){
+					$this->removeEffect($effect->getId());
+				}
+			}
+		}
+
+
+		/*$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_BREATHING, !$this->isInsideOfWater());
 		if($this->isAlive()){
 			if($this->isInsideOfSolid()){
 				$hasUpdate = true;
 				$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_SUFFOCATION, 1);
-				$this->attack($ev->getFinalDamage(), $ev);
+				$this->attack($ev);
 			}
 			$maxAir = 400 + $EnchantL * 300;
 			$this->setDataProperty(self::DATA_MAX_AIR, self::DATA_TYPE_SHORT, $maxAir);
@@ -248,7 +252,7 @@ abstract class Living extends Entity implements Damageable {
 						$airTicks = 0;
 
 						$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 2);
-						$this->attack($ev->getFinalDamage(), $ev);
+						$this->attack($ev);
 					}
 					$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, min($airTicks, $maxAir));
 				}
@@ -260,14 +264,14 @@ abstract class Living extends Entity implements Damageable {
 						$airTicks = 0;
 
 						$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_SUFFOCATION, 2);
-						$this->attack($ev->getFinalDamage(), $ev);
+						$this->attack($ev);
 					}
 					$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $airTicks);
 				}else{
 					$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $maxAir);
 				}
 			}
-		}
+		}*/
 
 		Timings::$timerLivingEntityBaseTick->stopTiming();
 

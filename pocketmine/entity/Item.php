@@ -1,23 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://github.com/MaruselPlay/Aquamarine-Private
+ * VK - https://vk.com/maruselplay
  *
  *
-*/
+ */
 
 namespace pocketmine\entity;
 
@@ -34,17 +31,16 @@ use pocketmine\Player;
 class Item extends Entity {
 	const NETWORK_ID = 64;
 
-	protected $owner = null;
-	protected $thrower = null;
-	protected $pickupDelay = 0;
-	/** @var ItemItem */
-	protected $item;
+	protected ?string $owner = null;
+	protected ?string $thrower = null;
+	protected int $pickupDelay = 0;
+	protected ItemItem $item;
 
 	public float $width = 0.25;
 	public float $length = 0.25;
 	public float $height = 0.25;
-	protected float $baseOffset = 0.125;
 
+	protected float $baseOffset = 0.125;
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;
 
@@ -82,13 +78,11 @@ class Item extends Entity {
 		$this->server->getPluginManager()->callEvent(new ItemSpawnEvent($this));
 	}
 
-	/**
-	 * @param float             $damage
-	 * @param EntityDamageEvent $source
-	 *
-	 * @return bool|void
-	 */
-	public function attack($damage, EntityDamageEvent $source){
+	public function getName() : string{
+		return "Item";
+	}
+
+	public function attack(EntityDamageEvent $source){
 		if(
 			$source->getCause() === EntityDamageEvent::CAUSE_VOID or
 			$source->getCause() === EntityDamageEvent::CAUSE_FIRE_TICK or
@@ -96,19 +90,10 @@ class Item extends Entity {
 			$source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION or
 			$source->getCause() === EntityDamageEvent::CAUSE_BLOCK_EXPLOSION
 		){
-			parent::attack($damage, $source);
+			parent::attack($source);
 		}
 	}
 
-	protected function applyDragBeforeGravity() : bool{
-		return true;
-	}
-
-	/**
-	 * @param $currentTick
-	 *
-	 * @return bool
-	 */
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
  		if($this->closed){
  			return false;
@@ -124,13 +109,13 @@ class Item extends Entity {
  				}
  			}
 
- 			if($this->age > 2000){
+ 			if($this->age > 6000){
  				$this->server->getPluginManager()->callEvent($ev = new ItemDespawnEvent($this));
  				if($ev->isCancelled()){
  					$this->age = 0;
  				}else{
- 					$this->kill();
- 					$hasUpdate = true;
+					$this->close();
+          return false;
  				}
  			}
 
@@ -143,6 +128,10 @@ class Item extends Entity {
  		$this->checkObstruction($this->x, $this->y, $this->z);
  		parent::tryChangeMovement();
  	}
+
+	protected function applyDragBeforeGravity() : bool{
+    return true;
+  }
 
 	public function saveNBT(){
 		parent::saveNBT();
@@ -158,19 +147,11 @@ class Item extends Entity {
 		}
 	}
 
-	/**
-	 * @return ItemItem
-	 */
-	public function getItem(){
+	public function getItem(): ItemItem{
 		return $this->item;
 	}
 
-	/**
-	 * @param Entity $entity
-	 *
-	 * @return bool
-	 */
-	public function canCollideWith(Entity $entity){
+	public function canCollideWith(Entity $entity): bool{
 		return false;
 	}
 
@@ -178,51 +159,30 @@ class Item extends Entity {
 		return false;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getPickupDelay(){
+	public function getPickupDelay(): int{
 		return $this->pickupDelay;
 	}
 
-	/**
-	 * @param int $delay
-	 */
-	public function setPickupDelay($delay){
+	public function setPickupDelay(int $delay){
 		$this->pickupDelay = $delay;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getOwner(){
+	public function getOwner(): string{
 		return $this->owner;
 	}
 
-	/**
-	 * @param string $owner
-	 */
-	public function setOwner($owner){
+	public function setOwner(string $owner){
 		$this->owner = $owner;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getThrower(){
+	public function getThrower(): string{
 		return $this->thrower;
 	}
 
-	/**
-	 * @param string $thrower
-	 */
-	public function setThrower($thrower){
+	public function setThrower(string $thrower){
 		$this->thrower = $thrower;
 	}
 
-	/**
-	 * @param Player $player
-	 */
 	public function spawnTo(Player $player){
 		$pk = new AddItemEntityPacket();
 		$pk->eid = $this->getId();

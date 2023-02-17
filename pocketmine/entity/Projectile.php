@@ -59,9 +59,9 @@ abstract class Projectile extends Entity{
 	 *
 	 * @return bool|void
 	 */
-	public function attack($damage, EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source){
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
-			parent::attack($damage, $source);
+			parent::attack($source);
 		}
 	}
 
@@ -107,7 +107,7 @@ abstract class Projectile extends Entity{
 			$ev = new EntityDamageByChildEntityEvent($this->getOwningEntity(), $this, $entity, EntityDamageEvent::CAUSE_PROJECTILE, $damage);
 		}
 
-		if($entity->attack($ev->getFinalDamage(), $ev)){
+		if($entity->attack($ev)){
 			if($this instanceof Arrow and $this->getPotionId() != 0){
 				foreach(Potion::getEffectsById($this->getPotionId() - 1) as $effect){
 					$entity->addEffect($effect->setDuration($effect->getDuration()));
@@ -200,7 +200,7 @@ abstract class Projectile extends Entity{
 
 			foreach($list as $entity){
 				if(/*!$entity->canCollideWith($this) or */
-				($entity->getId() === $this->getOwningEntityId() and $this->ticksLived < 5)
+				($entity->getId() === $this->getOwningEntityId() and $this->age < 10)
 				){
 					continue;
 				}

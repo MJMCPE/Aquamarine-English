@@ -1629,7 +1629,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						if($add){
 							$this->getFloatingInventory()->addItem(clone $item);
 						}
-						$entity->kill();
+						$entity->close();
 					}
 				}
 			}
@@ -3161,7 +3161,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   						$ev->setCancelled();
   					}
 
-  					if($target->attack($ev->getFinalDamage(), $ev)){
+  					if($target->attack($ev)){
   						$fireAspectL = $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT);
   						if($fireAspectL > 0){
   							$fireEv = new EntityCombustByEntityEvent($this, $target, $fireAspectL * 4, $ev->getFireProtectL());
@@ -3176,7 +3176,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   							if($ev->getThornsDamage() > 0){
   								$thornsEvent = new EntityDamageByEntityEvent($target, $this, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $ev->getThornsDamage(), 0);
   								if(!$thornsEvent->isCancelled()){
-  									if($this->attack($thornsEvent->getFinalDamage(), $thornsEvent)){
+  									if($this->attack($thornsEvent)){
   										$thornsEvent->useArmors();
   										$ev->setThornsArmorUse();
   									}
@@ -4517,7 +4517,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return $this->username;
 	}
 
@@ -4694,7 +4694,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return bool
 	 */
-	public function attack($damage, EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source){
 		if(!$this->isAlive()){
 			return false;
 		}
@@ -4708,7 +4708,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$source->setCancelled();
 		}
 
-		parent::attack($damage, $source);
+		parent::attack($source);
 
 		if($source->isCancelled()){
 			return false;

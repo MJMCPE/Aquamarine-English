@@ -61,7 +61,7 @@ use function min;
 use function mt_rand;
 use function strlen;
 
-class Human extends Creature implements ProjectileSource, InventoryHolder {
+class Human extends Living implements ProjectileSource, InventoryHolder {
 
 	const DATA_PLAYER_FLAG_SLEEP = 1;
 	const DATA_PLAYER_FLAG_DEAD = 2; //TODO: CHECK
@@ -706,7 +706,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 		return $hasUpdate;
 	}
 
-	public function attack($damage, EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source){
 		if($source->getCause() !== EntityDamageEvent::CAUSE_VOID){
 			$damage = round($source->getFinalDamage());
 			if($this->getAbsorption() > 0){
@@ -719,7 +719,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 			}
 		}
 
-		parent::attack($damage, $source);
+		parent::attack($source);
 	}
 
 	private function tryUseTotem() : bool{
@@ -789,7 +789,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 					}
 				}elseif($food <= 0){
 					if(($difficulty === 1 and $health > 10) or ($difficulty === 2 and $health > 1) or $difficulty === 3){
-						$this->attack(1, new EntityDamageEvent($this, EntityDamageEvent::CAUSE_STARVATION, 1));
+						$this->attack(new EntityDamageEvent($this, EntityDamageEvent::CAUSE_STARVATION, 1));
 					}
 				}
 			}
@@ -803,7 +803,7 @@ class Human extends Creature implements ProjectileSource, InventoryHolder {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return $this->getNameTag();
 	}
 

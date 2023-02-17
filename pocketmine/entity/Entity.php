@@ -21,14 +21,14 @@
 
 namespace pocketmine\entity;
 
+use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\block\Fire;
 use pocketmine\block\Portal;
 use pocketmine\block\EndPortal;
-use pocketmine\block\PressurePlate;
 use pocketmine\block\SlimeBlock;
 use pocketmine\block\Water;
-use pocketmine\entity\Item as DroppedItem;
+use pocketmine\item\Item;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityDespawnEvent;
 use pocketmine\event\entity\EntityEffectAddEvent;
@@ -73,50 +73,11 @@ use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
-use pocketmine\entity\animal\{
-	flying\Bat,
-	walking\Chicken,
-	walking\Cow,
-	walking\Donkey,
-	walking\Horse,
-	walking\Llama,
-	walking\Mooshroom,
-	walking\Mule,
-	walking\Ocelot,
-	walking\Pig,
-	walking\PolarBear,
-	walking\Rabbit,
-	walking\Sheep,
-	walking\Villager,
-};
-use pocketmine\entity\monster\{
-  jumping\MagmaCube,
-  flying\Blaze,
-  flying\Ghast,
-  flying\Vex,
-  flying\Wither,
-	walking\Evoker,
-	walking\CaveSpider,
-	walking\Creeper,
-	walking\Enderman,
-	walking\Endermite,
-	walking\Husk,
-	walking\IronGolem,
-	walking\PigZombie,
-	walking\Silverfish,
-	walking\Skeleton,
-	walking\SnowGolem,
-	walking\Spider,
-	walking\Stray,
-	walking\Wolf,
-	walking\Vindicator,
-	walking\Witch,
-	walking\WitherSkeleton,
-	walking\Zombie,
-	walking\ZombieVillager,
-};
+use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
+use pocketmine\entity\passive\{Villager, Cow};
+use pocketmine\entity\Item as DroppedItem;
 
-abstract class Entity extends Location implements Metadatable {
+abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public const MOTION_THRESHOLD = 0.00001;
 
@@ -294,6 +255,7 @@ abstract class Entity extends Location implements Metadatable {
 	public int $deadTicks = 0;
 	public int $lastUpdate;
 	public int $fireTicks = 0;
+	public int $swimmingTicks = 0;
 	public float $lastX = 0;
 	public float $lastY = 0;
 	public float $lastZ = 0;
@@ -329,8 +291,7 @@ abstract class Entity extends Location implements Metadatable {
 	protected bool $justCreated = true;
 	protected bool $constructed = false;
 	protected bool $isPlayer = false;
-	protected int $cooldown = 0;
-	protected int $maxDeadTicks = 0;
+	protected int $maxDeadTicks = 30;
 	protected int $age = 0;
 	protected int $id;
 	protected int $dataFlags = 0;
@@ -496,7 +457,7 @@ abstract class Entity extends Location implements Metadatable {
 	 */
 	public function setScale(float $value) : void{
 		if($value <= 0){
-			throw new \InvalidArgumentException("Scale must be greater than 0");
+			throw new InvalidArgumentException("Scale must be greater than 0");
 		}
 		$multiplier = $value / $this->getScale();
 
@@ -513,7 +474,7 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return mixed
 	 */
 	public function getScale(){
-		return $this->getDataProperty(self::DATA_SCALE, self::DATA_TYPE_FLOAT);
+		return $this->getDataProperty(self::DATA_SCALE);
 	}
 
 	public function setMoving(bool $value = true): void{
@@ -620,13 +581,6 @@ abstract class Entity extends Location implements Metadatable {
 	}
 
 	/**
-	 * @return bool
-	 */
-	public function isSheared(){
-		return $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SHEARED);
-	}
-
-	/**
 	 * @param bool $value
 	 */
 	public function setGliding($value = true){
@@ -718,12 +672,11 @@ abstract class Entity extends Location implements Metadatable {
 	 *
 	 * @param Entity $owner
 	 *
-	 * @throws \InvalidArgumentException if the supplied entity is not valid
+	 * @throws InvalidArgumentException if the supplied entity is not valid
 	 */
 	public function setOwningEntity(Entity $owner){
 		if($owner->closed){
-			throw new \InvalidArgumentException("Supplied owning entity is garbage and cannot be used");
-			return false;
+			throw new InvalidArgumentException("Supplied owning entity is garbage and cannot be used");
 		}
 
 		$this->setDataProperty(self::DATA_OWNER_EID, self::DATA_TYPE_LONG, $owner->getId());
@@ -758,14 +711,18 @@ abstract class Entity extends Location implements Metadatable {
 	 *
 	 * @param Entity $target
 	 *
-	 * @throws \InvalidArgumentException if the target entity is not valid
+	 * @throws InvalidArgumentException if the target entity is not valid
 	 */
 	public function setTargetEntity(Entity $target){
 		if($target->closed){
-			throw new \InvalidArgumentException("Supplied target entity is garbage and cannot be used");
+			throw new InvalidArgumentException("Supplied target entity is garbage and cannot be used");
 		}
 
 		$this->setDataProperty(self::DATA_TARGET_EID, self::DATA_TYPE_LONG, $target->getId());
+	}
+
+	public function onInteract(Player $player, Item $item): void{
+
 	}
 
 	/**
@@ -1024,7 +981,7 @@ abstract class Entity extends Location implements Metadatable {
 
 	protected function initEntity(){
 		if(!($this->namedtag instanceof CompoundTag)){
-			throw new \InvalidArgumentException("Expecting CompoundTag, received " . get_class($this->namedtag));
+			throw new InvalidArgumentException("Expecting CompoundTag, received " . get_class($this->namedtag));
 		}
 
 		if(isset($this->namedtag->CustomName)){
@@ -1155,7 +1112,8 @@ abstract class Entity extends Location implements Metadatable {
 	 *
 	 * @return bool
 	 */
-	public function attack($damage, EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source){
+		$damage = $source->getFinalDamage();
 		if($this->hasEffect(Effect::FIRE_RESISTANCE)
 			and ($source->getCause() === EntityDamageEvent::CAUSE_FIRE
 				or $source->getCause() === EntityDamageEvent::CAUSE_FIRE_TICK
@@ -1175,12 +1133,6 @@ abstract class Entity extends Location implements Metadatable {
 				}else{
 					$damager->attackingTick = 15;
 				}
-			}
-		}elseif(!$source->isCancelled()){
-			if($this->cooldown > 0){
-				$source->setCancelled();
-			}else{
-				$this->cooldown = 10;
 			}
 		}
 		$this->server->getPluginManager()->callEvent($source);
@@ -1273,7 +1225,7 @@ abstract class Entity extends Location implements Metadatable {
 	/**
 	 * @param EntityDamageEvent $type
 	 */
-	public function setLastDamageCause(EntityDamageEvent $type){
+	public function setLastDamageCause(?EntityDamageEvent $type){
 		$this->lastDamageCause = $type;
 	}
 
@@ -1423,46 +1375,27 @@ abstract class Entity extends Location implements Metadatable {
 	 * @return bool
 	 */
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
-		$this->justCreated = false;
 		if(!$this->isAlive()){
 			$this->removeAllEffects();
-			$this->despawnFromAll();
-			if(!$this->isPlayer){
-				$this->close();
-			}
 			return false;
 		}
 
-		if(count($this->changedDataProperties) > 0){
-			$this->sendData($this->hasSpawned, $this->changedDataProperties);
-			$this->changedDataProperties = [];
+		if($this->justCreated){
+			$this->justCreated = false;
 		}
 
 		$this->age += $tickDiff;
-		$this->ticksLived += $tickDiff;
 
-		if ($this->noDamageTicks > 0) {
+		if($this->noDamageTicks > 0) {
 			$this->noDamageTicks -= $tickDiff;
 		}
 
-		if($this->cooldown >= 0){
-			$this->cooldown -= $tickDiff;
-		}
-
-		if($this->attackingTick >= 0){
+		if($this->attackingTick > 0){
 			$this->attackingTick -= $tickDiff;
 		}
 
-		if(count($this->effects) > 0){
-			foreach($this->effects as $effect){
-				if($effect->canTick()){
-					$effect->applyEffect($this);
-				}
-				$effect->setDuration(max(0, $effect->getDuration() - $tickDiff));
-			  if($effect->getDuration() <= 0){
-					$this->removeEffect($effect->getId());
-				}
-			}
+		if($this->swimmingTicks > 0){
+			$this->swimmingTicks -= $tickDiff;
 		}
 
 		$hasUpdate = false;
@@ -1471,35 +1404,38 @@ abstract class Entity extends Location implements Metadatable {
 
 		if($this->y <= -16 and $this->isAlive()){
 			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_VOID, 10);
-			$this->attack($ev->getFinalDamage(), $ev);
+			$this->attack($ev);
 			$hasUpdate = true;
 		}
 
-		if($this->fireTicks > 0){
-			if($this->isFireProof()){
-				if($this->fireTicks > 1){
-					$this->fireTicks = 1;
-				}else{
-					$this->fireTicks -= 1;
-				}
-			}else{
-				if(!$this->hasEffect(Effect::FIRE_RESISTANCE) and (($this->fireTicks % 20) === 0 or $tickDiff > 20)){
-					$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FIRE_TICK, 1);
-					$this->attack($ev->getFinalDamage(), $ev);
-				}
-				$this->fireTicks -= $tickDiff;
-			}
-
-			if($this->fireTicks <= 0 && $this->fireTicks > -10){
-				$this->extinguish();
-			}else{
-				$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ONFIRE, true);
-				$hasUpdate = true;
-			}
+		if($this->isOnFire() and $this->doOnFireTick($tickDiff)){
+			$hasUpdate = true;
 		}
 
 		return $hasUpdate;
 	}
+
+	protected function doOnFireTick(int $tickDiff = 1) : bool{
+		if($this->isFireProof() and $this->fireTicks > 1){
+			$this->fireTicks = 1;
+		}else{
+			$this->fireTicks -= $tickDiff;
+		}
+
+		if(($this->fireTicks % 20 === 0) or $tickDiff > 20){
+			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FIRE_TICK, 1);
+			$this->attack($ev);
+		}
+
+		if(!$this->isOnFire()){
+			$this->extinguish();
+		}else{
+			return true;
+		}
+
+		return false;
+	}
+
 
 	public function collisionKnockback($entity, $base = 0.4){
 		$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
@@ -1632,19 +1568,25 @@ abstract class Entity extends Location implements Metadatable {
 			$this->server->getLogger()->debug("Expected tick difference of at least 1, got $tickDiff for " . get_class($this));
 			return false;
 		}
+		$this->lastUpdate = $currentTick;
+
+		if(count($this->changedDataProperties) > 0){
+			$this->sendData($this->hasSpawned, $this->changedDataProperties);
+			$this->changedDataProperties = [];
+		}
 
 		if(!$this->isAlive()){
 			$this->deadTicks += $tickDiff;
-			if($this->deadTicks >= 20){
+			$this->onDeathUpdate($tickDiff);
+			if($this->deadTicks >= $this->maxDeadTicks){
+				$this->dropExp();
 				$this->despawnFromAll();
 				if(!$this->isPlayer){
 					$this->close();
 				}
 			}
-			return $this->deadTicks < 20;
+			return $this->deadTicks < $this->maxDeadTicks;
 		}
-
-		$this->lastUpdate = $currentTick;
 
 		$this->timings->startTiming();
 
@@ -1673,21 +1615,29 @@ abstract class Entity extends Location implements Metadatable {
 		$hasUpdate = $this->entityBaseTick($tickDiff);
 		Timings::$timerEntityBaseTick->stopTiming();
 
-
-
 		$this->timings->stopTiming();
 
-		//if($this->isStatic())
 		return ($hasUpdate or $this->hasMovementUpdate());
-		//return !($this instanceof Player);
 	}
 
-	protected function applyDragBeforeGravity() : bool{
+	protected function onDeathUpdate(int $tickDiff): bool{
+		return true;
+	}
+
+	public function isSwimming(): bool{
+		return $this->swimmingTicks > 0;
+	}
+
+	protected function applyDragBeforeGravity(): bool{
 		return false;
 	}
 
 	protected function applyGravity(){
 		$this->motionY -= $this->gravity;
+	}
+
+	protected function doSwim(){
+		$this->motionY = 0.084;
 	}
 
 	protected function tryChangeMovement(){
@@ -1697,7 +1647,15 @@ abstract class Entity extends Location implements Metadatable {
 			$this->motionY *= $friction;
 		}
 
-		$this->applyGravity();
+		if($this instanceof Creature and $this->isInsideOfWater()){
+			$this->swimmingTicks = 10;
+		}
+
+		if($this->isSwimming()){
+			$this->doSwim();
+		}else{
+			$this->applyGravity();
+		}
 
 		if(!$this->applyDragBeforeGravity()){
 			$this->motionY *= $friction;
@@ -1888,7 +1846,7 @@ abstract class Entity extends Location implements Metadatable {
 		}
 		if($damage > 0){
 			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FALL, $damage);
-			$this->attack($ev->getFinalDamage(), $ev);
+			$this->attack($ev);
 		}
 	}
 
@@ -2271,6 +2229,10 @@ abstract class Entity extends Location implements Metadatable {
 		return true;
 	}
 
+	public function getName(): string{
+		return (new \ReflectionObject($this))->getShortName();
+	}
+
 	protected function checkBlockCollision(){
 		$vector = $this->temporalVector->setComponents(0, 0, 0);
 
@@ -2434,7 +2396,9 @@ abstract class Entity extends Location implements Metadatable {
 		$this->health = 0;
 		$this->removeAllEffects();
 		$this->scheduleUpdate();
+	}
 
+	public function dropExp(): void{
 		if($this->getLevel()->getServer()->expEnabled){
 			$exp = mt_rand($this->getDropExpMin(), $this->getDropExpMax());
 			if($exp > 0) $this->getLevel()->spawnXPOrb($this, $exp);
@@ -2750,74 +2714,30 @@ abstract class Entity extends Location implements Metadatable {
 
 	public static function init(){
 		Entity::registerEntity(Arrow::class);
-		Entity::registerEntity(Bat::class);
-		//Entity::registerEntity(Blaze::class);
 		Entity::registerEntity(Boat::class);
 		Entity::registerEntity(BlueWitherSkull::class);
 		Entity::registerEntity(BlackWitherSkull::class);
-		Entity::registerEntity(Boat::class);
-		Entity::registerEntity(CaveSpider::class);
-		Entity::registerEntity(Chicken::class);
-		Entity::registerEntity(Cow::class);
-		Entity::registerEntity(Creeper::class);
-		Entity::registerEntity(Donkey::class);
 		Entity::registerEntity(DroppedItem::class);
 		Entity::registerEntity(Egg::class);
-		Entity::registerEntity(ElderGuardian::class);
-		Entity::registerEntity(Enderman::class);
-		Entity::registerEntity(Endermite::class);
-		Entity::registerEntity(EnderDragon::class);
+		Entity::registerEntity(Cow::class);
 		Entity::registerEntity(EnderPearl::class);
 		Entity::registerEntity(EnderCrystal::class);
-		Entity::registerEntity(Evoker::class);
 		Entity::registerEntity(FallingSand::class);
 		Entity::registerEntity(FishingHook::class);
-		//Entity::registerEntity(Ghast::class);
-		Entity::registerEntity(Guardian::class);
-		Entity::registerEntity(Horse::class);
-		Entity::registerEntity(Husk::class);
-		Entity::registerEntity(IronGolem::class);
-		Entity::registerEntity(LavaSlime::class); //Magma Cube
 		Entity::registerEntity(Lightning::class);
-		Entity::registerEntity(Llama::class);
 		Entity::registerEntity(Minecart::class);
 		Entity::registerEntity(MinecartChest::class);
 		Entity::registerEntity(MinecartHopper::class);
 		Entity::registerEntity(MinecartTNT::class);
-		Entity::registerEntity(Mooshroom::class);
-		Entity::registerEntity(Mule::class);
-		Entity::registerEntity(Ocelot::class);
 		Entity::registerEntity(Painting::class);
-		Entity::registerEntity(Pig::class);
-		Entity::registerEntity(PigZombie::class);
-		Entity::registerEntity(PolarBear::class);
 		Entity::registerEntity(PrimedTNT::class);
-		Entity::registerEntity(Rabbit::class);
-		Entity::registerEntity(Sheep::class);
-		Entity::registerEntity(Shulker::class);
-		Entity::registerEntity(Silverfish::class);
-		Entity::registerEntity(Skeleton::class);
-		Entity::registerEntity(SkeletonHorse::class);
-		Entity::registerEntity(Slime::class);
 		Entity::registerEntity(Snowball::class);
-		Entity::registerEntity(SnowGolem::class);
-		Entity::registerEntity(Spider::class);
-		Entity::registerEntity(Squid::class);
-		Entity::registerEntity(Stray::class);
 		Entity::registerEntity(ThrownExpBottle::class);
 		Entity::registerEntity(ThrownPotion::class);
-		//Entity::registerEntity(Vex::class);
-		Entity::registerEntity(Villager::class);
-		Entity::registerEntity(Vindicator::class);
-		Entity::registerEntity(Witch::class);
-		Entity::registerEntity(Wither::class);
-		Entity::registerEntity(WitherSkeleton::class);
-		Entity::registerEntity(Wolf::class);
-		Entity::registerEntity(XPOrb::class);
+		//Entity::registerEntity(XPOrb::class);
+		Entity::registerEntity(ExperienceOrb::class);
 		Entity::registerEntity(Zombie::class);
-		Entity::registerEntity(ZombieHorse::class);
-		Entity::registerEntity(ZombieVillager::class);
-
+		Entity::registerEntity(Villager::class);
 		Entity::registerEntity(Human::class, true);
 
 		Attribute::init();

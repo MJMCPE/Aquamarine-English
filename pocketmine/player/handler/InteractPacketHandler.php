@@ -87,15 +87,12 @@ class InteractPacketHandler extends PacketHandler{
 		}
 
 		if($target instanceof Sheep and $this->player->getInventory()->getItemInHand()->getId() == 359){
-			if($target->shear()){
-				$item = $this->player->getInventory()->getItemInHand();
-				if($item->getDamage() >= 238){
-					$this->player->getInventory()->setItemInHand(Item::get(0, 0, 0));
-				}else{
-					$item->setDamage($item->getDamage() + 1);
-					$this->player->getInventory()->setItemInHand($item);
-				}
-			}
+			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
+			return true;
+		}
+
+		if($target instanceof \pocketmine\entity\passive\Villager){
+			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
 			return true;
 		}
 

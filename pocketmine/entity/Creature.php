@@ -16,21 +16,131 @@
 
 namespace pocketmine\entity;
 
+use pocketmine\Player;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
+use pocketmine\entity\behavior\Behavior;
+use pocketmine\utils\Random;
+use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 abstract class Creature extends Living {
-	public int $attackingTick = 0;
 
-	/**
-	 * @param float             $damage
-	 * @param EntityDamageEvent $source
-	 *
-	 * @return bool|void
-	 */
-	public function attack($damage, EntityDamageEvent $source){
-		parent::attack($damage, $source);
+	protected int $knockbackTicks = 0;
+	protected array $behaviors = [];
+	protected ?Behavior $currentBehavior = null;
+	public Random $random;
+	protected bool $behaviorsEnabled = false;
+
+	public function initEntity(){
+		parent::initEntity();
+
+		$this->random = new Random();
+		$this->behaviorsEnabled = true;//(bool) $this->level->getServer()->getAdvancedProperty("mob-ai.enable", false);
+	}
+
+	public function getHorizDir(){
+			$vec = new Vector3;
+
+			$pitch = 0;
+			$yaw = $this->yaw;
+			$vec->x = -sin($yaw) * cos($pitch);
+			$vec->y = -sin($pitch);
+			$vec->z = sin($yaw) * cos($pitch);
+
+			return $vec->normalize();
+	}
+
+	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
+		parent::knockBack($attacker, $damage, $x, $z, $base);
+		$this->knockbackTicks = 10;
+	}
+
+	public function onUpdate(int $currentTick): bool{
+			if($this->closed or !$this->isAlive()) return false;
+
+			if($this->knockbackTicks > 0){
+				$tickDiff = $currentTick - $this->lastUpdate;
+				$this->knockbackTicks -= $tickDiff;
+			}else{
+				if($this->behaviorsEnabled){
+					$this->currentBehavior = $this->checkBehavior();
+					if($this->currentBehavior != null){
+						$this->currentBehavior->onTick();
+					}
+				}
+			}
+
+			return parent::onUpdate($currentTick);
+	}
+
+	private function checkBehavior(){
+			foreach($this->behaviors as $index => $behavior){
+					if($behavior == $this->currentBehavior){
+							if($behavior->canContinue()){
+									return $behavior;
+							}
+
+							$behavior->onEnd();
+							$this->currentBehavior = null;
+					}
+
+					if($behavior->shouldStart()){
+							if($this->currentBehavior == null or (array_search($this->currentBehavior, $this->behaviors)) > $index){
+									if($this->currentBehavior != null){
+											$this->currentBehavior->onEnd();
+									}
+									return $behavior;
+							}
+					}
+			}
+			return null;
+	}
+
+	public function getCurrentBehavior(): Behavior{
+		return $this->currentBehavior;
+	}
+
+	public function setCurrentBehavior(Behavior $behavior){
+		$this->currentBehavior = $behavior;
+	}
+
+	public function addBehavior(Behavior $behavior){
+		$this->behaviors[] = $behavior;
+	}
+
+	public function setBehavior(int $index, Behavior $b){
+		$this->behaviors[$index] = $b;
+	}
+
+	public function removeBehavior(int $key){
+		unset($this->behaviors[$key]);
+	}
+
+	public function isBehaviorsEnabled() : bool{
+		return $this->behaviorsEnabled;
+	}
+
+	public function setBehaviorsEnabled(bool $value = true){
+		$this->behaviorsEnabled = $value;
+	}
+
+	public function spawnTo(Player $player){
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->type = static::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = $this->motionX;
+		$pk->speedY = $this->motionY;
+		$pk->speedZ = $this->motionZ;
+		$pk->yaw = $this->yaw;
+		$pk->pitch = $this->pitch;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
+
+		parent::spawnTo($player);
 	}
 	/**
 	 * @param $mx
@@ -47,23 +157,21 @@ abstract class Creature extends Living {
 			}else{
 				$yaw = 90;
 			}
-		}else{  //存在斜率
-			if($mx >= 0 and $mz > 0){  //第一象限
-				$atan = atan($mx / $mz);
-				$yaw = rad2deg($atan);
-			}elseif($mx >= 0 and $mz < 0){  //第二象限
-				$atan = atan($mx / abs($mz));
-				$yaw = 180 - rad2deg($atan);
-			}elseif($mx < 0 and $mz < 0){  //第三象限
-				$atan = atan($mx / $mz);
-				$yaw = -(180 - rad2deg($atan));
-			}elseif($mx < 0 and $mz > 0){  //第四象限
-				$atan = atan(abs($mx) / $mz);
-				$yaw = -(rad2deg($atan));
-			}else{
-				$yaw = 0;
-			}
-		}
+		}elseif($mx >= 0 and $mz > 0){  //第一象限
+            $atan = atan($mx / $mz);
+            $yaw = rad2deg($atan);
+        }elseif($mx >= 0 and $mz < 0){  //第二象限
+            $atan = atan($mx / abs($mz));
+            $yaw = 180 - rad2deg($atan);
+        }elseif($mx < 0 and $mz < 0){  //第三象限
+            $atan = atan($mx / $mz);
+            $yaw = -(180 - rad2deg($atan));
+        }elseif($mx < 0 and $mz > 0){  //第四象限
+            $atan = atan(abs($mx) / $mz);
+            $yaw = -(rad2deg($atan));
+        }else{
+            $yaw = 0;
+        }
 
 		$yaw = -$yaw;
 		return $yaw;

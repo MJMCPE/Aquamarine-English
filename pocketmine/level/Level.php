@@ -37,9 +37,10 @@ use pocketmine\block\{
 };
 use pocketmine\entity\{
 	Entity,
+	Creature,
 	Item as DroppedItem,
 	Lightning,
-	XPOrb,
+	ExperienceOrb,
 };
 use pocketmine\event\{
 	block\BlockBreakEvent,
@@ -2199,6 +2200,7 @@ class Level implements ChunkManager, Metadatable{
       }
       $target->onBreak($item);
 			$this->breakTileAt($target, $player);
+			$this->updateEntitiesAround($target);
 
       $item->useOn($target);
       if($item->isTool() and $item->getDamage() >= $item->getMaxDurability()){
@@ -2214,6 +2216,20 @@ class Level implements ChunkManager, Metadatable{
       }
     	return true;
     }
+
+		public function updateEntitiesAround(Vector3 $pos){
+			/* For optimization mobs do not update every tick,
+				 therefore we need to update them when block underneath broken.
+				 Otherwise mobs will fly in air until next movement update */
+			foreach($this->getChunkEntities($pos->x >> 4, $pos->z >> 4) as $entity){
+				if(!$entity instanceof Creature){
+					continue;
+				}
+				if($entity->distance($pos) < 2){
+					$entity->setForceMovementUpdate();
+				}
+			}
+		}
 
 		public function canBeBrokenBy(Block $block, Item $item, Player $player): bool{
 			if($block instanceof Air){
@@ -2502,7 +2518,7 @@ class Level implements ChunkManager, Metadatable{
         $nearby = [];
 
         foreach ($this->getNearbyEntities($bb) as $entity) {
-            if ($entity instanceof XPOrb) {
+            if ($entity instanceof ExperienceOrb) {
                 $nearby[] = $entity;
             }
         }
@@ -3036,7 +3052,7 @@ class Level implements ChunkManager, Metadatable{
      *
      * @param Vector3 $pos
      * @param int $exp
-     * @return bool|XPOrb
+     * @return bool|ExperienceOrb
      */
     public function spawnXPOrb(Vector3 $pos, int $exp = 1) {
         if ($exp > 0) {
@@ -3058,10 +3074,11 @@ class Level implements ChunkManager, Metadatable{
                 "Experience" => new LongTag("Experience", $exp),
             ]);
 
-            $expOrb = new XPOrb($this, $nbt);
-            $expOrb->spawnToAll();
-
-            return $expOrb;
+            $expOrb = Entity::createEntity("ExperienceOrb", $this, $nbt);
+						if($expOrb instanceof Entity){
+							$expOrb->spawnToAll();
+	            return $expOrb;
+						}
         }
         return false;
     }
