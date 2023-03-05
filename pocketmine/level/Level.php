@@ -43,6 +43,7 @@ use pocketmine\entity\{
 	ExperienceOrb,
 };
 use pocketmine\event\{
+	entity\EntityGenerateEvent,
 	block\BlockBreakEvent,
 	block\BlockPlaceEvent,
 	block\BlockUpdateEvent,
@@ -761,32 +762,32 @@ class Level implements ChunkManager, Metadatable{
                 if(mt_rand(0, 20) === 1){
                   $mobs[] = "Enderman";
                 }
-                $mobs[] = "PigZombie";
+                //$mobs[] = "PigZombie";
               }
             }elseif(in_array($this->getName(), $this->getServer()->getWorldsForMobsSpawn())){
               if($this->getServer()->spawnMobsWorld()){
                 $time = $this->getTime() % Level::TIME_FULL;
                 if($time > Level::TIME_NIGHT and $time < Level::TIME_SUNRISE){
                   $mobs[] = "Zombie";
-                  $mobs[] = "ZombieVillager";
+                  //$mobs[] = "ZombieVillager";
                   $mobs[] = "Creeper";
                   $mobs[] = "Spider";
                   $mobs[] = "Skeleton";
-                  $mobs[] = "Witch";
+                  //$mobs[] = "Witch";
                   $mobs[] = "Enderman";
                 }elseif($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE){
-                  $mobs[] = "Pig";
-                  $mobs[] = "Sheep";
+                  //$mobs[] = "Pig";
+                  //$mobs[] = "Sheep";
                   $mobs[] = "Cow";
-                  $mobs[] = "Chicken";
+                  //$mobs[] = "Chicken";
                   if(mt_rand(0, 100) < 30){
-                    $mobs[] = "Horse";
+                    //$mobs[] = "Horse";
                   }
                   if(mt_rand(0, 100) < 5){
-                    $mobs[] = "Mule";
+                    //$mobs[] = "Mule";
                   }
                   if(mt_rand(0, 100) < 5){
-                    $mobs[] = "Donkey";
+                    //$mobs[] = "Donkey";
                   }
                 }
               }
@@ -795,12 +796,14 @@ class Level implements ChunkManager, Metadatable{
           if(count($mobs) > 0){
             if($this->getChunk($pos->x >> 4, $pos->z >> 4) === null) return;
             $id = array_rand($mobs);
-            $nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
-            $mob = Entity::createEntity($mobs[$id], $this, $nbt);
-            if($mob instanceof Entity){
-              $mob->setMoving();
-              $mob->spawnToAll();
-            }
+						Server::getInstance()->getPluginManager()->callEvent($event = new EntityGenerateEvent($pos, $id, EntityGenerateEvent::CAUSE_AI_HOLDER));
+						if(!$event->isCancelled()){
+							$nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
+	            $mob = Entity::createEntity($mobs[$id], $this, $nbt);
+	            if($mob instanceof Entity){
+	              $mob->spawnToAll();
+	            }
+						}
           }
         }
       }
@@ -2180,7 +2183,7 @@ class Level implements ChunkManager, Metadatable{
 
         $drops = $ev->getDrops($item);
 
-        if($player->isSurvival() and $this->getServer()->expEnabled){
+        if($player->isSurvival() and $this->getServer()->expEnabled and $item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0){
 					$exp = match($target->getId()){
 						Block::COAL_ORE => mt_rand(0, 2),
 						Block::DIAMOND_ORE, Block::EMERALD_ORE => mt_rand(3, 7),
