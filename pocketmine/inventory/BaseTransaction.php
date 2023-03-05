@@ -268,6 +268,10 @@ class BaseTransaction implements Transaction {
  			$source->awardAchievement($achievement);
  		}
 
+		if($this->getInventory() instanceof ShulkerBoxInventory){
+			$this->getInventory()->getHolder()->saveNBT();
+		}
+
  		return true;
  	}
 }
