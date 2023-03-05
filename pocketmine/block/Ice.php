@@ -74,8 +74,9 @@ class Ice extends Transparent{
 	public function onBreak(Item $item = null){
 		if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0){
 			$this->getLevel()->setBlock($this, new Water(), true);
+		}else{
+			parent::onBreak($item);
 		}
-		return true;
 	}
 
 	public function onUpdate($type){
