@@ -73,14 +73,14 @@ class GroundCoverPopulator extends Populator {
                                         $y--; goto COVER;
                                     }
                                 }
-                                    //don't take all of groundDepth away because we do y-- in the loop
-                                    $y -= $groundDepth - 1;
-                                }
-                                $hasCovered = true;
+                                //don't take all of groundDepth away because we do y-- in the loop
+                                $y -= $groundDepth - 1;
+                              }
+                              $hasCovered = true;
                             } else {
-                            if ($hasCovered) {
-                                //reset it if this isn't a valid stone block (allows us to place ground cover on top and below overhangs)
-                                $hasCovered = false;
+                            if ($hasCovered and $biome->getGroundDepth($y) !== 0) {
+                              //reset it if this isn't a valid stone block (allows us to place ground cover on top and below overhangs)
+                              $hasCovered = false;
                             }
                         }
                     }
