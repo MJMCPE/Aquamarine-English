@@ -25,22 +25,34 @@ use pocketmine\entity\projectile\ProjectileSource;
 use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Skeleton extends Hostile implements ProjectileSource {
 	const NETWORK_ID = self::SKELETON;
 
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
+	public float $width = 0.6;
+	public float $height = 1.9;
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
     $this->setMaxHealth(20);
 		parent::initEntity();
 	}
+
+  public function getDamage(): int{
+    return 0;
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.5;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 20;
+  }
 
 	public function getName(): string{
 		return "Skeleton";

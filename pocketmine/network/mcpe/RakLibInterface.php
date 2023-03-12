@@ -187,7 +187,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 						$packet->buffer = $cipher->decrypt($packet->buffer);
 						$packet->buffer = self::MCPE_RAKNET_PACKET_ID . $packet->buffer;
 					}
-					
+
 			    $pk = $this->getPacket($packet->buffer);
 					if($this->packetLogger !== null){
 						$this->packetLogger->putPacket($address, $packet->buffer);
@@ -239,7 +239,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 				$info->getPlayerCount(),
 				$info->getMaxPlayerCount(),
 				$this->rakLib->getServerId(),
-				$this->server->getName(),
+				$this->server->getSoftwareName(),
 				Server::getGamemodeName($this->server->getGamemode())
 			]) . ";"
 		);

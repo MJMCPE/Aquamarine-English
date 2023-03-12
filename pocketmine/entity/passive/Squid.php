@@ -51,7 +51,7 @@ class Squid extends WaterAnimal implements Ageable {
 		return "Squid";
 	}
 
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		parent::attack($source);
 		if($source->isCancelled()){
 			return;

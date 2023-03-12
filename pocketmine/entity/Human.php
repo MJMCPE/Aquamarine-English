@@ -706,7 +706,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		return $hasUpdate;
 	}
 
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() !== EntityDamageEvent::CAUSE_VOID){
 			$damage = round($source->getFinalDamage());
 			if($this->getAbsorption() > 0){
@@ -714,12 +714,11 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 			}
 
 			if(!$source->isCancelled() && $damage > 0 && ($this->getHealth() - $damage) <= 0){
-				$canUse = $this->tryUseTotem();
-				if($canUse) return;
+				if($this->tryUseTotem()) return false;
 			}
 		}
 
-		parent::attack($source);
+		return parent::attack($source);
 	}
 
 	private function tryUseTotem() : bool{
@@ -741,11 +740,10 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 
 				$this->level->broadcastLevelEvent($this, LevelEventPacket::EVENT_SOUND_TOTEM);
 
-				$this->setHealth($this->getHealth() + 4);
-
-				$this->addEffect(Effect::getEffect(Effect::REGENERATION)->setDuration(20 * 45)->setAmplifier(1));
-				$this->addEffect(Effect::getEffect(Effect::ABSORPTION)->setDuration(20 * 5)->setAmplifier(1));
-				$this->addEffect(Effect::getEffect(Effect::FIRE_RESISTANCE)->setDuration(20 * 40));
+				$this->removeAllEffects();
+				$this->setHealth($this->getHealth() + 2);
+				$this->addEffect(Effect::getEffect(Effect::REGENERATION)->setDuration(20 * 40)->setAmplifier(1));
+				$this->addEffect(Effect::getEffect(Effect::FIRE_RESISTANCE)->setDuration(20 * 40)->setAmplifier(1));
 
 				if($isInOffhand){
 					$this->getOffhandInventory()->setItemInOffhand(ItemItem::get(ItemIds::AIR));

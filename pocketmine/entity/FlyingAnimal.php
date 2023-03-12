@@ -141,15 +141,15 @@ abstract class FlyingAnimal extends Creature implements Ageable {
 	 *
 	 * @return bool|void
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if($source->isCancelled()){
-			return;
+			return false;
 		}
 		if($source->getCause() == EntityDamageEvent::CAUSE_FALL){
 			$source->setCancelled();
-			return;
+			return false;
 		}
-		parent::attack($source);
+		return parent::attack($source);
 	}
 
 }

@@ -72,6 +72,7 @@ use pocketmine\event\{
   player\PlayerToggleSprintEvent,
   player\PlayerTransferEvent,
   player\PlayerUseFishingRodEvent,
+  player\PlayerUsePortalEvent,
   server\DataPacketReceiveEvent,
   server\DataPacketSendEvent,
   TextContainer,
@@ -247,6 +248,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected bool $flying = false;
 	protected bool $allowMovementCheats = false;
 	protected bool $shouldSendStatus = false;
+	protected int $portalDelay = 0;
 	protected int $windowCnt = 2;
 	protected int $messageCounter = 2;
 	protected int $protocol = -1;
@@ -765,16 +767,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->getLevel()->sendTime($this);
 
 			if($targetLevel->getDimension() != $oldLevel->getDimension()){
-				$pk = new ChangeDimensionPacket();
-				$pk->dimension = $targetLevel->getDimension();
-				$pk->x = $this->x;
-				$pk->y = $this->y;
-				$pk->z = $this->z;
-				$this->dataPacket($pk);
-				//$this->shouldSendStatus = true;
-				$pk1 = new PlayStatusPacket();
-				$pk1->status = PlayStatusPacket::PLAYER_SPAWN;
-				$this->dataPacket($pk1);
+        $pk = new ChangeDimensionPacket();
+  			$pk->dimension = $targetLevel->getDimension();
+  			$pk->x = $this->x;
+  			$pk->y = $this->y;
+  			$pk->z = $this->z;
+  			$this->dataPacket($pk);
 			}
 			$targetLevel->getWeather()->sendWeather($this);
 
@@ -807,7 +805,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return Position
 	 */
 	public function getSpawn(){
-    if($this->getLevel() instanceof Level and $this->getLevel()->getDimension() === Level::DIMENSION_END){
+    if($this->getLevel() instanceof Level and $this->getLevel()->getDimension() !== Level::DIMENSION_NORMAL){
       return $this->getServer()->getDefaultLevel()->getSafeSpawn();
     }elseif($this->hasValidSpawnPosition()){
 			return $this->spawnPosition;
@@ -948,7 +946,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
-		$this->checkSkin();
+		if(!$this->checkSkin()){
+      $this->close("", "На нашем сервере нельзя использовать невидимые скины");
+      return;
+    }
 
 		$this->sendSettings();
 
@@ -1000,7 +1001,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 			}
 		}
-		$this->close("", "На нашем сервере нельзя использовать невидимые скины");
 		return false;
 	}
 
@@ -1730,11 +1730,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			}
 
 			if($this->server->netherEnabled){
-				if($this->isInsideOfPortal()){
+				if($this->isInsideOfPortal() and $this->server->getTick() >= $this->portalDelay){
 					if($this->portalTime == 0){
 						$this->portalTime = $this->server->getTick();
 					}
-				}else{
+				}elseif(!$this->isInsideOfPortal()){
+          $this->portalDelay = 0;
 					$this->portalTime = 0;
 				}
 			}
@@ -1876,39 +1877,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($netherLevel instanceof Level){
 						if($this->getLevel() !== $netherLevel){
-							$this->fromPos = $this->getPosition();
-							$this->fromPos->x = ((int) $this->fromPos->x) + 0.5;
-							$this->fromPos->z = ((int) $this->fromPos->z) + 0.5;
-							$this->teleport($netherLevel->getSafeSpawn());
-						}elseif($this->fromPos instanceof Position){
-							if(!($this->getLevel()->isChunkLoaded($this->fromPos->x, $this->fromPos->z))){
-								$this->getLevel()->loadChunk($this->fromPos->x, $this->fromPos->z);
-							}
-							$add = [1, 0, -1, 0, 0, 1, 0, -1];
-							$tempos = null;
-							for($j = 2; $j < 5; $j++){
-								for($i = 0; $i < 4; $i++){
-									if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 0, $add[$i + 4] * $j))->getId() === Block::AIR){
-										if($this->fromPos->getLevel()->getBlock($this->temporalVector->fromObjectAdd($this->fromPos, $add[$i] * $j, 1, $add[$i + 4] * $j))->getId() === Block::AIR){
-											$tempos = $this->fromPos->add($add[$i] * $j, 0, $add[$i + 4] * $j);
-											//$this->getLevel()->getServer()->getLogger()->debug($tempos);
-											break;
-										}
-									}
-								}
-								if($tempos != null){
-									break;
-								}
-							}
-							if($tempos === null){
-								$tempos = $this->fromPos->add(mt_rand(-2, 2), 0, mt_rand(-2, 2));
-							}
-							$this->teleport($tempos);
-							$add = null;
-							$tempos = null;
-							$this->fromPos = null;
+              $this->teleportToNether($netherLevel);
 						}else{
-							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
+              $this->teleportToOverworld($this->server->getDefaultLevel());
 						}
 						$this->portalTime = 0;
 					}
@@ -1924,11 +1895,17 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($enderLevel instanceof Level){
 						if($this->getLevel() !== $enderLevel){
-              Ender::spawnPlatform($enderLevel);
-							$this->teleport($enderLevel->getSafeSpawn());
+              $event = new PlayerUsePortalEvent($this, $this->getLevel(), $enderLevel);
 						}else{
-							$this->teleport($this->server->getDefaultLevel()->getSafeSpawn());
+              $event = new PlayerUsePortalEvent($this, $this->getLevel(), $this->server->getDefaultLevel());
 						}
+            $this->server->getPluginManager()->callEvent($event);
+            if(!$event->isCancelled()){
+              if($event->getTargetLevel() === $enderLevel){
+                Ender::spawnPlatform($enderLevel);
+              }
+              $this->teleport($event->getTargetLevel()->getSafeSpawn());
+            }
 					}
 				}elseif($this->isInsideOfEndGateway()){
           if($this->getLevel()->getDimension() === Level::DIMENSION_END){
@@ -1966,8 +1943,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 			}
 
-			if($this->getTransactionQueue() !== null){
-				$this->getTransactionQueue()->execute();
+      if($this->getTransactionQueue() !== null){
+        try{
+          $this->getTransactionQueue()->execute();
+        }catch(\Throwable $e){
+          $this->server->getLogger()->critical("TransactionQueue of player ".$this->getName()."cannot be executed: ".$e->getMessage());
+  				$this->server->getLogger()->logException($e);
+        }
 			}
 		}
 
@@ -1982,6 +1964,112 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		return true;
+	}
+
+  public function setLastPortalOverworld(Position $location){
+    $netherLevel = $this->server->getLevelByName($this->server->netherName);
+    $this->namedtag->LastPortalOverworld = new ListTag("LastPortalOverworld", [
+      "PortalX" => new IntTag("PortalX", $location->x),
+      "PortalY" => new IntTag("PortalY", $location->y),
+      "PortalZ" => new IntTag("PortalZ", $location->z)
+    ]);
+  }
+
+  public function setLastPortalNether(Vector3 $location){
+    $netherLevel = $this->server->getLevelByName($this->server->netherName);
+    $this->namedtag->LastPortalNether = new ListTag("LastPortalNether", [
+      "PortalX" => new IntTag("PortalX", $location->x),
+      "PortalY" => new IntTag("PortalY", $location->y),
+      "PortalZ" => new IntTag("PortalZ", $location->z)
+    ]);
+  }
+
+  public function getLastPortalNether(): ?Vector3{
+    if(!isset($this->namedtag->LastPortalNether)){
+      return null;
+    }
+    $pos = new Vector3($this->namedtag->LastPortalNether["PortalX"], $this->namedtag->LastPortalNether["PortalY"], $this->namedtag->LastPortalNether["PortalZ"]);
+    if($pos->x > 0 and $pos->y > 0 and $pos->z > 0){
+      return $pos;
+    }
+    return null;
+  }
+
+  public function getLastPortalOverworld(): ?Vector3{
+    if(!isset($this->namedtag->LastPortalOverworld)){
+      return null;
+    }
+    $pos = new Vector3($this->namedtag->LastPortalOverworld["PortalX"], $this->namedtag->LastPortalOverworld["PortalY"], $this->namedtag->LastPortalOverworld["PortalZ"]);
+    if($pos->x > 0 and $pos->y > 0 and $pos->z > 0){
+      return $pos;
+    }
+    return null;
+  }
+
+  public function teleportToNether(Level $netherLevel){
+		$floorPos = $this->floor();
+    $this->setLastPortalOverworld($this);
+		$finalPos = new Location($floorPos->x / 8, 1000, $floorPos->z / 8, $this->yaw, $this->pitch, $netherLevel);
+    $this->teleport($finalPos);
+    $this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+	}
+
+  public function teleportToOverworld(Level $overworld){
+		$floorPos = $this->floor();
+    $this->setLastPortalNether($this);
+		$finalPos = new Location($floorPos->x * 8, 1000, $floorPos->z * 8, $this->yaw, $this->pitch, $overworld);
+    $this->teleport($finalPos);
+    $this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+	}
+
+	public function buildPortal(Location $location){
+		$level = $this->getLevel();
+		$rotation = fmod($location->yaw - 90, 360);
+		if($rotation < 0){
+			$rotation += 360.0;
+		}
+		if(((0 <= $rotation and $rotation < 45) or (315 <= $rotation and $rotation < 360)) or (135 <= $rotation and $rotation < 225)){
+			$direction = 0; //North South
+			for($xx = -2; $xx < 2; $xx++){
+				for($yy = 0; $yy < 5; $yy++){
+					if($yy === 0 or $yy === 4){
+						$level->setBlock(new Vector3($location->x - $xx, $location->y + $yy, $location->z), Block::get(Block::OBSIDIAN));
+					}elseif($xx === -2 or $xx === 1){
+						$level->setBlock(new Vector3($location->x - $xx, $location->y + $yy, $location->z), Block::get(Block::OBSIDIAN));
+					}else{
+            $level->setBlock(new Vector3($location->x - $xx, $location->y + $yy, $location->z), Block::get(Block::PORTAL));
+          }
+				}
+			}
+		}elseif((45 <= $rotation and $rotation < 135) or (225 <= $rotation and $rotation < 315)){
+			$direction = 1; //East West
+			for($zz = -2; $zz < 2; $zz++){
+				for($yy = 0; $yy < 5; $yy++){
+					if($yy === 0 or $yy === 4){
+						$level->setBlock(new Vector3($location->x, $location->y + $yy, $location->z - $zz), Block::get(Block::OBSIDIAN));
+					}elseif($zz === -2 or $zz === 1){
+						$level->setBlock(new Vector3($location->x, $location->y + $yy, $location->z - $zz), Block::get(Block::OBSIDIAN));
+					}else{
+            $level->setBlock(new Vector3($location->x, $location->y + $yy, $location->z - $zz), Block::get(Block::PORTAL));
+          }
+				}
+			}
+		}
+	}
+
+  protected function doAirSupplyTick(int $tickDiff){
+		if(($respirationLevel = $this->getInventory()->getHelmet()->getEnchantmentLevel(Enchantment::TYPE_WATER_BREATHING)) <= 0 or
+			lcg_value() <= (1 / ($respirationLevel + 1))
+		){
+			$ticks = $this->getAirSupplyTicks() - $tickDiff;
+
+			if($ticks <= -20){
+				$this->setAirSupplyTicks(0);
+				$this->onAirExpired();
+			}else{
+				$this->setAirSupplyTicks($ticks);
+			}
+		}
 	}
 
 	public function doFoodTick($tickDiff = 1){
@@ -2984,6 +3072,28 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->stopSleep();
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_NETHER:
+            if($this->portalDelay <= 0){
+              break;
+            }
+            if($this->getLevel()->getId() === $this->getServer()->getDefaultLevel()->getId()){
+              $pos = $this->getLastPortalOverworld();
+            }else{
+              $pos = $this->getLastPortalNether();
+            }
+            if($pos !== null and sqrt((($this->x - $pos->x) ** 2) + (($this->z - $pos->z) ** 2)) < 100){
+              $this->teleport($pos);
+            }else{
+              $floorPos = $this->floor();
+              for($y = 0; $y < 256; $y++){
+                $id = $this->getLevel()->getBlockAt($floorPos->x, $y, $floorPos->z)->getId();
+                if(in_array($id, [Block::PORTAL, Block::AIR, Block::OBSIDIAN])){
+                  $finalPos = new Location($floorPos->x, $y, $floorPos->z, $this->yaw, $this->pitch);
+                  $this->buildPortal($finalPos);
+                  $this->teleport($finalPos);
+                  break;
+                }
+              }
+            }
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_SAME_DIMENSION:
 					case PlayerActionPacket::ACTION_SPAWN_OVERWORLD:
@@ -3910,12 +4020,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
    $time = time();
    if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
-     var_dump([$claims["nbf"], $time + self::CLOCK_DRIFT_MAX, $time]);
-     throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
+     throw new VerifyLoginException("Убедитесь что на вашем устройстве время и часовой пояс выставленны автоматически.");
    }
 
    if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
-     throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.\nУбедитесь, что на вашем устройстве время выставленно автоматически.");
+     throw new VerifyLoginException("Убедитесь что на вашем устройстве время и часовой пояс выставленны автоматически.");
    }
 
    $currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
@@ -4188,6 +4297,24 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->spawnToAll();
 		$this->scheduleUpdate();
 	}
+
+  public function findNearPortal(int $x, int $y, int $z): ?Vector3{
+    for($xx = -16; $xx < 16; $xx++){
+      for($zz = -4; $zz < 4; $zz++){
+        if($this->level->getBlockAt($x + $xx, $y, $z + $zz)->getId() === Block::PORTAL){
+          return new Vector3($x + $xx, $y, $z + $zz);
+        }
+      }
+    }
+    for($zz = -16; $zz < 16; $zz++){
+      for($xx = -4; $xx < 4; $xx++){
+        if($this->level->getBlockAt($x + $xx, $y, $z + $zz)->getId() === Block::PORTAL){
+          return new Vector3($x + $xx, $y, $z + $zz);
+        }
+      }
+    }
+    return null;
+  }
 
 	/**
 	 * Transfers a player to another server.
@@ -4694,7 +4821,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 *
 	 * @return bool
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if(!$this->isAlive()){
 			return false;
 		}

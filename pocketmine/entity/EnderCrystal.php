@@ -51,7 +51,7 @@ class EnderCrystal extends Entity{
 		return false;
 	}
 
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if($source->isCancelled()){
 			return false;
 		}
@@ -73,7 +73,7 @@ class EnderCrystal extends Entity{
 		$this->explode();
 		$this->close();
 
-		parent::attack($source);
+		return parent::attack($source);
 	}
 
 	public function explode(){

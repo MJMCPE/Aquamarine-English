@@ -30,21 +30,30 @@ class Guardian extends Animal {
 	public float $width = 0.95;
 	public float $height = 0;
 
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
+	public float $gravity = 0;
 
 	public function getName(): string{
 		return "Guardian";
 	}
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
 		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-		$this->setMaxHealth(30);
+    $this->setMaxHealth(30);
 		parent::initEntity();
 	}
+
+  public function getDamage(): int{
+    return 0;
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 0;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 0;
+  }
 
   public function getDrops(){
 		return [

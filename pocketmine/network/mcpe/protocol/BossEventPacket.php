@@ -17,7 +17,7 @@
  *
  * @author Tessetact Team
  * @link http://www.github.com/TesseractTeam/Tesseract
- * 
+ *
  *
  */
 

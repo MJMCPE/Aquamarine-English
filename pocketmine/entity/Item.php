@@ -82,7 +82,7 @@ class Item extends Entity {
 		return "Item";
 	}
 
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if(
 			$source->getCause() === EntityDamageEvent::CAUSE_VOID or
 			$source->getCause() === EntityDamageEvent::CAUSE_FIRE_TICK or
@@ -90,8 +90,9 @@ class Item extends Entity {
 			$source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION or
 			$source->getCause() === EntityDamageEvent::CAUSE_BLOCK_EXPLOSION
 		){
-			parent::attack($source);
+			return parent::attack($source);
 		}
+		return false;
 	}
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){

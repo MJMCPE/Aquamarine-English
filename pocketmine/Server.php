@@ -330,6 +330,10 @@ class Server{
     return \pocketmine\NAME;
 	}
 
+	public function getSoftwareName(): string{
+		return "{$this->getName()} {$this->getPocketMineVersion()} ({$this->getCodename()})";
+	}
+
 	/**
 	 * @return bool
 	 */
@@ -644,7 +648,7 @@ class Server{
 	/**
 	 * @return int
 	 */
-	public function getDifficulty(){
+	public function getDifficulty(): int{
 		return $this->getConfigInt("difficulty", 1);
 	}
 

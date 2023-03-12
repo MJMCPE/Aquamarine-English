@@ -21,21 +21,39 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\FlyingAnimal;
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
-class Ghast extends FlyingAnimal {
+class Ghast extends Hostile {
 	const NETWORK_ID = self::GHAST;
 
-	public float $width = 6;
-	public float $height = 6;
+	public float $width = 4;
+	public float $height = 4;
+
+	public float $gravity = 0;
+	public float $drag = 0.15;
 
 	public function getName(): string{
 		return "Ghast";
 	}
 
 	public function initEntity(){
-		$this->setMaxHealth(10);
+		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
+    $this->setMaxHealth(10);
 		parent::initEntity();
 	}
+
+  public function getDamage(): int{
+    return 0;
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 0;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 0;
+  }
 
   public function getXpDropAmount(): int{
     return 5;

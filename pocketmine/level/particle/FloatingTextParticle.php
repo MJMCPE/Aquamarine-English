@@ -1,23 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://github.com/MaruselPlay/Aquamarine-Private
+ * VK - https://vk.com/maruselplay
  *
  *
-*/
+ */
 
 namespace pocketmine\level\particle;
 
@@ -41,60 +38,38 @@ use pocketmine\Player;
 
 class FloatingTextParticle extends Entity{
 
-	private $text;
-	private $title;
+	private string $text;
+	private string $title;
 
 	public function __construct(Position $position, string $text = "", string $title = ""){
-		if(!$position->level instanceof Level){
-			throw new \InvalidArgumentException("Invalid level given");
+		if(!$position->getLevel() instanceof Level){
+			throw new \InvalidArgumentException("No level given");
 		}
-		$nbt = new CompoundTag("", [
-			"Pos" => new ListTag("Pos", [
-				new DoubleTag("", $position->x),
-        new DoubleTag("", $position->y),
-        new DoubleTag("", $position->z)
-			]),
-			"Motion" => new ListTag("Motion", [
-				new DoubleTag("", 0),
-        new DoubleTag("", 0),
-        new DoubleTag("", 0)
-			]),
-			"Rotation" => new ListTag("Rotation", [
-				new FloatTag("", 0),
-        new FloatTag("", 0),
-			]),
-		]);
-
-		parent::__construct($position->level, $nbt);
 		$this->text = $text;
 		$this->title = $title;
+		$this->id = Entity::$entityCount++;
+		$this->setLevel($position->getLevel());
+		$this->x = $position->x;
+		$this->y = $position->y;
+		$this->z = $position->z;
+		$this->scheduleUpdate();
 	}
 
-	/**
-	 * @return string
-	 */
+	public function initEntity(){}
+
 	public function getText(): string{
 		return $this->text;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getTitle(): string{
 		return $this->title;
 	}
 
-	/**
-	 * @param $text
-	 */
 	public function setText(string $text){
 		$this->text = $text;
 		$this->update();
 	}
 
-	/**
-	 * @param $title
-	 */
 	public function setTitle(string $title){
 		$this->title = $title;
 		$this->update();
@@ -114,7 +89,7 @@ class FloatingTextParticle extends Entity{
 			Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
 		];
 
-		foreach($this->getViewers() as $player){
+		foreach($this->currentViewers as $player){
 			$player->dataPacket($pk);
 		}
 	}
@@ -124,17 +99,20 @@ class FloatingTextParticle extends Entity{
 			return false;
 		}
 
-		$viewersForPosition = $this->level->getViewersForPosition($this);
-		foreach($this->hasSpawned as $player){
-			if(!isset($viewersForPosition[$player->getLoaderId()])){
-				$this->despawnFrom($player, false);
-			}else{
-				unset($viewersForPosition[$player->getLoaderId()]);
+		if($currentTick % 10 === 0){
+			$viewersForPosition = $this->level->getViewersForPosition($this);
+			foreach($this->currentViewers as $player){
+				if(!isset($viewersForPosition[$player->getLoaderId()])){
+					$this->despawnFrom($player, false);
+				}
 			}
-		}
-		foreach($viewersForPosition as $player){
-			if(isset($this->hasSpawned[$player->getLoaderId()])){
-				$this->spawnTo($player);
+
+			foreach($viewersForPosition as $player){
+				if(isset($this->hasSpawned[$player->getLoaderId()])){
+					if(!isset($this->currentViewers[$player->getLoaderId()])){
+						$this->spawnTo($player);
+					}
+				}
 			}
 		}
 
@@ -142,7 +120,8 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function spawnTo(Player $player){
-		parent::spawnTo($player);
+		$this->hasSpawned[$player->getLoaderId()] = $player;
+		$this->currentViewers[$player->getLoaderId()] = $player;
 		$pk = new AddPlayerPacket();
 		$pk->uuid = UUID::fromRandom();
 		$pk->username = $this->title;
@@ -165,12 +144,24 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function despawnFrom(Player $player, bool $fully = true){
+		$pk = new RemoveEntityPacket();
+		$pk->eid = $this->getId();
+		$player->dataPacket($pk);
+		unset($this->currentViewers[$player->getLoaderId()]);
 		if($fully){
-			parent::despawnFrom($player, $fully);
-		}else{
-			$pk = new RemoveEntityPacket();
-			$pk->eid = $this->getId();
-			$player->dataPacket($pk);
+			unset($this->hasSpawned[$player->getLoaderId()]);
+		}
+	}
+
+	public function spawnToAll(){
+		foreach($this->getLevel()->getPlayers() as $player){
+			$this->spawnTo($player);
+		}
+	}
+
+	public function despawnFromAll(){
+		foreach($this->getLevel()->getPlayers() as $player){
+			$this->despawnFrom($player);
 		}
 	}
 

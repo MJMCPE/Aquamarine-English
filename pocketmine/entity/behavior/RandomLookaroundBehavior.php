@@ -36,7 +36,7 @@ class RandomLookaroundBehavior extends Behavior{
   }
 
   public function shouldStart() : bool{
-    return rand(0, 30) == 0;
+    return rand(0, 20) == 0;
   }
 
   public function canContinue() : bool{

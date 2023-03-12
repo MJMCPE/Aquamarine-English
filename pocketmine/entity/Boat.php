@@ -69,12 +69,13 @@ class Boat extends Vehicle {
 	 *
 	 * @return bool|void
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		parent::attack($source);
 
 		if(!$source->isCancelled()){
 			$this->performHurtAnimation();
 		}
+		return true;
 	}
 
 	/**

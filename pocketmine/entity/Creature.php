@@ -17,6 +17,7 @@
 namespace pocketmine\entity;
 
 use pocketmine\Player;
+use pocketmine\block\Water;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
@@ -31,12 +32,17 @@ abstract class Creature extends Living {
 	protected ?Behavior $currentBehavior = null;
 	public Random $random;
 	protected bool $behaviorsEnabled = false;
+	protected int $behaviorCheckTime = 15;
 
 	public function initEntity(){
 		parent::initEntity();
 
 		$this->random = new Random();
 		$this->behaviorsEnabled = true;//(bool) $this->level->getServer()->getAdvancedProperty("mob-ai.enable", false);
+	}
+
+	public function onAttack(EntityDamageEvent $source): bool{
+		return false;
 	}
 
 	public function getHorizDir(){
@@ -51,50 +57,83 @@ abstract class Creature extends Living {
 			return $vec->normalize();
 	}
 
+	public function getMaxArgDistance(): int{
+		return 0;
+	}
+
+	public function getDamage(): int{
+		return 0;
+	}
+
+	public function getMaxAttackDistance(): float{
+    return 0;
+  }
+
+	public function isShooting(): bool{
+		return false;
+	}
+
 	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
 		parent::knockBack($attacker, $damage, $x, $z, $base);
 		$this->knockbackTicks = 10;
 	}
 
-	public function onUpdate(int $currentTick): bool{
-			if($this->closed or !$this->isAlive()) return false;
+	public function insideOfWater() : bool{
+    if($this->height > 1 || $this->isBaby()) return $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.85), (int) floor($this->z)) instanceof Water;
+		$block = $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.7), (int) floor($this->z));
 
-			if($this->knockbackTicks > 0){
-				$tickDiff = $currentTick - $this->lastUpdate;
-				$this->knockbackTicks -= $tickDiff;
-			}else{
-				if($this->behaviorsEnabled){
-					$this->currentBehavior = $this->checkBehavior();
-					if($this->currentBehavior != null){
-						$this->currentBehavior->onTick();
-					}
-				}
-			}
-
-			return parent::onUpdate($currentTick);
+		return $block instanceof Water;
 	}
 
-	private function checkBehavior(){
-			foreach($this->behaviors as $index => $behavior){
-					if($behavior == $this->currentBehavior){
-							if($behavior->canContinue()){
-									return $behavior;
-							}
+	public function onUpdate(int $currentTick): bool{
+		if($this->closed) return false;
 
-							$behavior->onEnd();
-							$this->currentBehavior = null;
-					}
+		$tickDiff = $currentTick - $this->lastUpdate;
 
-					if($behavior->shouldStart()){
-							if($this->currentBehavior == null or (array_search($this->currentBehavior, $this->behaviors)) > $index){
-									if($this->currentBehavior != null){
-											$this->currentBehavior->onEnd();
-									}
-									return $behavior;
-							}
-					}
+		if($this->isInsideOfWater()){
+	   	$this->swimmingTicks = 20;
+		}
+
+		if($this->knockbackTicks > 0){
+			$this->knockbackTicks -= $tickDiff;
+		}else{
+			if($this->behaviorsEnabled){
+				$this->currentBehavior = $this->checkBehavior($tickDiff);
+				if($this->currentBehavior != null){
+					$this->currentBehavior->onTick();
+				}
 			}
-			return null;
+		}
+
+		return parent::onUpdate($currentTick);
+	}
+
+	private function checkBehavior(int $tickDiff){
+		foreach($this->behaviors as $index => $behavior){
+			if($behavior == $this->currentBehavior){
+				if($behavior->canContinue()){
+					return $behavior;
+				}
+
+				$behavior->onEnd();
+				$this->currentBehavior = null;
+			}
+
+			if($this->behaviorCheckTime <= 0){
+				$this->behaviorCheckTime = 10;
+				if($behavior->shouldStart()){
+					if($this->currentBehavior == null or (array_search($this->currentBehavior, $this->behaviors)) > $index){
+						if($this->currentBehavior != null){
+							$this->currentBehavior->onEnd();
+						}
+						return $behavior;
+					}
+				}
+			}else{
+				$this->behaviorCheckTime -= $tickDiff;
+			}
+		}
+		return null;
 	}
 
 	public function getCurrentBehavior(): Behavior{

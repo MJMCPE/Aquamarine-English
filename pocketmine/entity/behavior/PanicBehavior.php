@@ -22,8 +22,8 @@ use pocketmine\entity\Creature;
 
 class PanicBehavior extends StrollBehavior{
 
-  public function __construct(Creature $entity, $speed = 0.25, $speedMultiplier = 0.75){
-    parent::__construct($entity, 60, $speed, $speedMultiplier);
+  public function __construct(Creature $entity, $speed = 1.5){
+    parent::__construct($entity, 60, $speed);
   }
 
   public function shouldStart() : bool{

@@ -69,7 +69,7 @@ class PrimedTNT extends Entity implements Explosive {
 	 *
 	 * @return bool|void
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			parent::attack($source);
 		}

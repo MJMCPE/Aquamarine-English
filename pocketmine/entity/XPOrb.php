@@ -100,7 +100,7 @@ class XPOrb extends Entity {
 				if($this->getLevel()->getServer()->expEnabled and $target->canPickupXp()){
 					$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerPickupExpOrbEvent($target, $this->getExperience()));
 					if(!$ev->isCancelled()){
-						$this->kill();
+						$this->close();
 						//$this->despawnFromAll();
 						if($this->getExperience() > 0){
 							$target->level->addSound(new ExpPickupSound($target, mt_rand(0, 1000)));

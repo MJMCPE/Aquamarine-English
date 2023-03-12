@@ -36,11 +36,11 @@ class Cow extends Passive {
 	public float $drag = 0.01;
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+		$this->addBehavior(new PanicBehavior($this, 3));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-
+		$this->setHealth(10);
 		parent::initEntity();
 	}
 

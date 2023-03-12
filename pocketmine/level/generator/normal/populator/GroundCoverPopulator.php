@@ -78,7 +78,7 @@ class GroundCoverPopulator extends Populator {
                               }
                               $hasCovered = true;
                             } else {
-                            if ($hasCovered and $biome->getGroundDepth($y) !== 0) {
+                            if ($hasCovered and $biome->getGroundDepth($y) !== 0) { //Otherwise loop is created if GroundDepth of biome, likr messa, is 0
                               //reset it if this isn't a valid stone block (allows us to place ground cover on top and below overhangs)
                               $hasCovered = false;
                             }

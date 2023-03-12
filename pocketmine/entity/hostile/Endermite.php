@@ -21,21 +21,42 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\Monster;
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Endermite extends Hostile {
 	const NETWORK_ID = self::ENDERMITE;
 
-	public float $width = 0.3;
-	public float $height = 0;
+	public float $width = 0.4;
+	public float $height = 0.3;
 
 	public function getName(): string{
 		return "Endermite";
 	}
 
 	public function initEntity(){
-		$this->setMaxHealth(8);
+		$this->addBehavior(new AngerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
+    $this->setMaxHealth(8);
 		parent::initEntity();
 	}
+
+  public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => 2,
+      2 => 2,
+      3 => 3,
+      default => 0
+    };
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.5;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 16;
+  }
 
   public function getXpDropAmount(): int{
     return 3;

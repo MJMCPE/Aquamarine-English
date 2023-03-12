@@ -21,16 +21,43 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\Monster;
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class CaveSpider extends Hostile {
 	const NETWORK_ID = self::CAVE_SPIDER;
 
-	public float $width = 1;
+	public float $width = 0.7;
 	public float $height = 0.5;
 
 	public function getName(): string{
 		return "Cave Spider";
 	}
+
+	public function initEntity(){
+		$this->addBehavior(new AngerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
+    $this->setMaxHealth(12);
+		parent::initEntity();
+	}
+
+  public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => 2,
+      2 => 2,
+      3 => 3,
+      default => 0
+    };
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.5;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 15;
+  }
 
   public function getXpDropAmount(): int{
     return 5;

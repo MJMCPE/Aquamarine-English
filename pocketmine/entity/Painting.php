@@ -34,7 +34,7 @@ class Painting extends Hanging {
 	 *
 	 * @return bool
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		parent::attack($source);
 		if($source->isCancelled()) return false;
 		$this->level->addParticle(new DestroyBlockParticle($this->add(0.5), Block::get(Block::LADDER)));

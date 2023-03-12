@@ -75,6 +75,11 @@ use pocketmine\Server;
 use pocketmine\utils\Binary;
 use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
 use pocketmine\entity\passive\{Villager, Cow};
+use pocketmine\entity\neutral\{Enderman};
+use pocketmine\entity\hostile\{
+	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
+	Skeleton, Zombie,
+};
 use pocketmine\entity\Item as DroppedItem;
 
 abstract class Entity extends Location implements Metadatable, EntityIds {
@@ -256,9 +261,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public int $lastUpdate;
 	public int $fireTicks = 0;
 	public int $swimmingTicks = 0;
-	public float $lastX = 0;
-	public float $lastY = 0;
-	public float $lastZ = 0;
+	public ?float $lastX = 0;
+	public ?float $lastY = 0;
+	public ?float $lastZ = 0;
 	public float $motionX = 0;
 	public float $motionY = 0;
 	public float $motionZ = 0;
@@ -272,7 +277,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public float $length = 0;
 	public float $fallDistance = 0.0;
 	public ?float $eyeHeight = null;
-	public array $dropExp = [0, 0];
 	public Vector3 $temporalVector;
 	public AxisAlignedBB $boundingBox;
 	public ?CompoundTag $namedtag;
@@ -303,7 +307,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	protected float $drag = 0.02;
 	protected array $hasSpawned = [];
 	protected array $effects = [];
-	protected array $changedDataProperties = [];
 	protected array $dataProperties = [
 		self::DATA_FLAGS => [self::DATA_TYPE_LONG, 0],
 		self::DATA_AIR => [self::DATA_TYPE_SHORT, 400],
@@ -483,20 +486,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public function isMoving(): bool{
 		return $this->moving;
-	}
-
-	/**
-	 * @return int
-	 */
-	public function getDropExpMin() : int{
-		return $this->dropExp[0];
-	}
-
-	/**
-	 * @return int
-	 */
-	public function getDropExpMax() : int{
-		return $this->dropExp[1];
 	}
 
 	/**
@@ -1112,13 +1101,19 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 *
 	 * @return bool
 	 */
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
+		if($this->isClosed()){
+			return false;
+		}
 		$damage = $source->getFinalDamage();
 		if($this->hasEffect(Effect::FIRE_RESISTANCE)
 			and ($source->getCause() === EntityDamageEvent::CAUSE_FIRE
 				or $source->getCause() === EntityDamageEvent::CAUSE_FIRE_TICK
 				or $source->getCause() === EntityDamageEvent::CAUSE_LAVA)
 		){
+			$source->setCancelled();
+		}
+		if(($source->getCause() === EntityDamageEvent::CAUSE_LAVA or $source->getCause() === EntityDamageEvent::CAUSE_FIRE) and $this->server->getTick() % 10 !== 0){
 			$source->setCancelled();
 		}
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
@@ -1131,7 +1126,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				}elseif($damager instanceof Player){
 					$damager->attackingTick = 6;
 				}else{
-					$damager->attackingTick = 15;
+					$damager->attackingTick = 20;
 				}
 			}
 		}
@@ -1436,7 +1431,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return false;
 	}
 
-
 	public function collisionKnockback($entity, $base = 0.4){
 		$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
 		$this->motionX = $motion->x * $base;
@@ -1570,16 +1564,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 		$this->lastUpdate = $currentTick;
 
-		if(count($this->changedDataProperties) > 0){
-			$this->sendData($this->hasSpawned, $this->changedDataProperties);
-			$this->changedDataProperties = [];
-		}
-
 		if(!$this->isAlive()){
 			$this->deadTicks += $tickDiff;
 			$this->onDeathUpdate($tickDiff);
 			if($this->deadTicks >= $this->maxDeadTicks){
-				$this->dropExp();
+				if($this instanceof Creature){
+					$this->dropExp();
+				}
 				$this->despawnFromAll();
 				if(!$this->isPlayer){
 					$this->close();
@@ -1625,6 +1616,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public function isSwimming(): bool{
+		return $this->swimmingTicks > 10;
+	}
+
+	public function wasSwimming(): bool{
 		return $this->swimmingTicks > 0;
 	}
 
@@ -1645,10 +1640,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		if($this->applyDragBeforeGravity()){
 			$this->motionY *= $friction;
-		}
-
-		if($this instanceof Creature and $this->isInsideOfWater()){
-			$this->swimmingTicks = 10;
 		}
 
 		if($this->isSwimming()){
@@ -1722,6 +1713,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($ticks > $this->fireTicks){
 			$this->fireTicks = $ticks;
 		}
+		$this->setGenericFlag(self::DATA_FLAG_ONFIRE);
 	}
 
 	/**
@@ -1768,7 +1760,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public function extinguish(){
 		$this->fireTicks = 0;
-		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ONFIRE, false);
+		$this->setGenericFlag(self::DATA_FLAG_ONFIRE, false);
 	}
 
 	/**
@@ -2400,9 +2392,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public function dropExp(): void{
 		if($this->getLevel()->getServer()->expEnabled){
-			$exp = mt_rand($this->getDropExpMin(), $this->getDropExpMax());
+			$exp = $this->getXpDropAmount();
 			if($exp > 0) $this->getLevel()->spawnXPOrb($this, $exp);
 		}
+	}
+
+	public function getXpDropAmount(){
+		return 0;
 	}
 
 	/**
@@ -2520,7 +2516,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public function setDataProperty($id, $type, $value){
 		if($this->getDataProperty($id) !== $value){
 			$this->dataProperties[$id] = [$type, $value];
-			$this->changedDataProperties[$id] = $this->dataProperties[$id]; //This will be sent on the next tick
+			$this->sendData($this->hasSpawned, [$id => $this->dataProperties[$id]]);
 			return true;
 		}
 
@@ -2736,9 +2732,21 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(ThrownPotion::class);
 		//Entity::registerEntity(XPOrb::class);
 		Entity::registerEntity(ExperienceOrb::class);
-		Entity::registerEntity(Zombie::class);
 		Entity::registerEntity(Villager::class);
 		Entity::registerEntity(Human::class, true);
+
+
+		Entity::registerEntity(Blaze::class);
+		Entity::registerEntity(CaveSpider::class);
+		Entity::registerEntity(Creeper::class);
+		Entity::registerEntity(Endermite::class);
+		Entity::registerEntity(Evoker::class);
+		Entity::registerEntity(Ghast::class);
+		Entity::registerEntity(Guardian::class);
+		Entity::registerEntity(Husk::class);
+		Entity::registerEntity(Skeleton::class);
+		Entity::registerEntity(Zombie::class);
+		Entity::registerEntity(Enderman::class);
 
 		Attribute::init();
 		Effect::init();

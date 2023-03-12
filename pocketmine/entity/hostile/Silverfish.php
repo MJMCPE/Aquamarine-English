@@ -21,12 +21,40 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\Monster;
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Silverfish extends Hostile {
 	const NETWORK_ID = self::SILVERFISH;
 
+	public float $width = 0.4;
+	public float $height = 0.3;
+
 	public function getName(): string{
 		return "Silverfish";
+	}
+
+	public function initEntity(){
+		$this->addBehavior(new AngerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
+    $this->setMaxHealth(8);
+		parent::initEntity();
+	}
+
+  public function getDamage(): int{
+    return 1;
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.5;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 25;
+  }
+
+  public function getDrops(): array{
+		return [];
 	}
 
   public function getXpDropAmount(): int{

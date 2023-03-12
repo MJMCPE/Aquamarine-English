@@ -36,7 +36,7 @@ class LookAtPlayerBehavior extends Behavior{
   }
 
   public function shouldStart() : bool{
-    $shouldStart = rand(0,50) == 0;
+    $shouldStart = rand(0, 35) == 0;
     if(!$shouldStart) return false;
 
     $players = $this->entity->level->getPlayers();
@@ -60,6 +60,9 @@ class LookAtPlayerBehavior extends Behavior{
   public function onTick(){
     $dx = $this->player->x - $this->entity->x;
     $dz = $this->player->z - $this->entity->z;
+    if($dz === 0 or $dx === 0){
+      return;
+    }
 
     $tanOutput = 90 - $this->toDegree(atan($dx/$dz));
     $thetaOffset = 270;

@@ -25,17 +25,15 @@ use pocketmine\block\Water;
 
 class StrollBehavior extends Behavior{
 
-  public $duration;
-  public $timeLeft;
-  public $speed;
-  public $speedMultiplier;
+  public int $duration;
+  public int $timeLeft;
+  public float $speed;
 
-  public function __construct(Creature $entity, int $duration = 60, float $speed = 0.25, float $speedMultiplier = 0.75){
+  public function __construct(Creature $entity, int $duration = 60, float $speed = 1.5){
     parent::__construct($entity);
 
     $this->duration = $duration;
-    $this->speed = $speed;
-    $this->speedMultiplier = $speedMultiplier;
+    $this->speed = $speed / 10;
     $this->timeLeft = $duration;
   }
 
@@ -44,7 +42,7 @@ class StrollBehavior extends Behavior{
   }
 
   public function shouldStart(): bool{
-    return rand(0, 120) == 0;
+    return rand(0, 60) == 0;
   }
 
   public function canContinue(): bool{
@@ -52,7 +50,7 @@ class StrollBehavior extends Behavior{
   }
 
   public function onTick(){
-    $speedFactor = (float) ($this->speed * $this->speedMultiplier * 0.7 * ($this->entity->isSwimming() ? 0.5 : 1.0));
+    $speedFactor = (float) ($this->speed * 0.7 * ($this->entity->isSwimming() ? 0.5 : 1.0));
   	$level = $this->entity->getLevel();
   	$coordinates = $this->entity->getPosition();
   	$direction = $this->entity->getDirectionVector();
@@ -64,23 +62,26 @@ class StrollBehavior extends Behavior{
   		$this->timeLeft = 0;
   		return;
   	}elseif($blockDown instanceof Water){
-      $speedFactor = (float) ($this->speed * $this->speedMultiplier * 0.7 * 0.5);
+      $speedFactor = (float) ($this->speed * 0.7 * 0.5);
     }
 
     $coord = ($coordinates->add($direction->multiply($speedFactor))->add($direction->multiply(0.8)));
 
   	$block = $level->getBlock($coord);
-  	$blockUp = $level->getBlock($coord->add(0, 1, 0));
+  	$blockUp = $block->up(1);
+  	$blockUpUp = $blockUp->up(1);
 
-  	$colliding = $block->isSolid() and ($blockUp->isSolid() and $entity->getHeight() > 1);
+  	$colliding = $block->isSolid() and $blockUp->isSolid();
   	if(!$colliding){
   		$motion = $direction->multiply($speedFactor);
   		$pm = $entity->getMotion();
 
   		$entity->setMotion($pm->add($motion->x - $pm->x, 0, $motion->z - $pm->z));
   	}else{
-  		if($block->isSolid() and !$blockUp->isSolid()){
-  			$entity->jump();
+  		if(($block->isSolid() and !in_array($block->getId(), [85, 183, 184, 185, 186, 187])) and !$blockUp->isSolid() and ($entity->getHeight() <= 1 or !$blockUpUp->isSolid())){
+        if($entity->motionY <= 0){
+          $entity->jump();
+        }
   		}else{
         $this->onEnd();
         $entity->setCurrentBehavior(new RandomLookaroundBehavior($entity));
@@ -90,6 +91,7 @@ class StrollBehavior extends Behavior{
 
   public function onEnd(){
     $this->timeLeft = $this->duration;
-    $this->entity->setMotion(new Vector3(0, 0, 0));
+    $this->entity->motionX = 0;
+    $this->entity->motionZ = 0;
   }
 }

@@ -74,10 +74,11 @@ class FallingSand extends Entity {
 		return false;
 	}
 
-	public function attack(EntityDamageEvent $source){
+	public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
-			parent::attack($source);
+			return parent::attack($source);
 		}
+		return false;
 	}
 
   //public function entityBaseTick(int $tickDiff = 1) : bool{

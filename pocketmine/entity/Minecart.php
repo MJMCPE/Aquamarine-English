@@ -572,12 +572,13 @@ class Minecart extends Vehicle {
       return $nearestRail;
   }
 
-  public function attack(EntityDamageEvent $source){
+  public function attack(EntityDamageEvent $source): bool{
     parent::attack($source);
 
     if(!$source->isCancelled()){
       $this->performHurtAnimation();
     }
+    return true;
   }
 
   public function getDrops(){

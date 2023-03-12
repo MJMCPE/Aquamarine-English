@@ -25,27 +25,39 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
-use pocketmine\entity\behavior\{
-    PanicBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior
-};
+use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Zombie extends Hostile {
 	const NETWORK_ID = self::ZOMBIE;
 
 	public float $width = 0.6;
-	public float $height = 0;
-
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
+	public float $height = 1.95;
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
     $this->setMaxHealth(20);
 		parent::initEntity();
 	}
+
+  public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => mt_rand(2, 3),
+      2 => 3,
+      3 => mt_rand(4, 5),
+      default => 0
+    };
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.5;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 40;
+  }
 
 	public function getName(): string{
 		return "Zombie";
@@ -54,34 +66,27 @@ class Zombie extends Hostile {
   public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$drops = [];
-		if($cause instanceof EntityDamageByEntityEvent){
-			$damager = $cause->getDamager();
-			if($damager instanceof Player){
+    $lootingL = 0;
+    if($cause instanceof EntityDamageByEntityEvent){
+      if($damager instanceof Player){
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-				if(mt_rand(0, 199) < (5 + 2 * $lootingL)){
-					switch(mt_rand(0, 3)){
-						case 0:
-							$drops[] = ItemItem::get(ItemItem::IRON_INGOT, 0, 1);
-							break;
-						case 1:
-							$drops[] = ItemItem::get(ItemItem::CARROT, 0, 1);
-							break;
-						case 2:
-							$drops[] = ItemItem::get(ItemItem::POTATO, 0, 1);
-							break;
-					}
-				}
-				$count = mt_rand(0, 2 + $lootingL);
-				if($count > 0){
-					$drops[] = ItemItem::get(ItemItem::ROTTEN_FLESH, 0, $count);
-				}
 			}
-		}
+    }
+    if(mt_rand(0, 199) < (5 + 2 * $lootingL)){
+      match(mt_rand(0, 2)){
+        0 => $drops[] = ItemItem::get(ItemItem::IRON_INGOT, 0, 1),
+        1 => $drops[] = ItemItem::get(ItemItem::CARROT, 0, 1),
+        2 => $drops[] = ItemItem::get(ItemItem::POTATO, 0, 1),
+      };
+    }else{
+      //TODO: сделать выпадание мечей и лопат
+    }
+    $drops[] = ItemItem::get(ItemItem::ROTTEN_FLESH, 0, mt_rand(1, 2 + $lootingL));
 
 		return $drops;
 	}
 
   public function getXpDropAmount(): int{
-    return !$this->isBaby() ? 5 : 12;
+    return 5;
   }
 }
