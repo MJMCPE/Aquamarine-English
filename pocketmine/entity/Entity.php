@@ -1113,7 +1113,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		){
 			$source->setCancelled();
 		}
-		if(($source->getCause() === EntityDamageEvent::CAUSE_LAVA or $source->getCause() === EntityDamageEvent::CAUSE_FIRE) and $this->server->getTick() % 10 !== 0){
+		if(in_array($source->getCause(), [EntityDamageEvent::CAUSE_CONTACT, EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE]) and $this->server->getTick() % 10 !== 0){
 			$source->setCancelled();
 		}
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
