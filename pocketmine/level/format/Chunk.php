@@ -753,7 +753,12 @@ class Chunk{
                         continue; //Fixes tiles allocated in wrong chunks.
                     }
 
-                    if(Tile::createTile($nbt["id"], $level, $nbt) === null){
+                    try{
+                      $tile = Tile::createTile($nbt["id"], $level, $nbt);
+                    }catch(\Throwable $e){
+                      $tile = null;
+                    }
+                    if($tile === null){
                         $changed = true;
                         continue;
                     }
@@ -900,9 +905,11 @@ class Chunk{
         $result .= $extraData->getBuffer();
 
         foreach($this->tiles as $tile){
-			if($tile instanceof Spawnable){
-				$result .= $tile->getSerializedSpawnCompound();
-            }
+    			if($tile instanceof Spawnable){
+            try{
+              $result .= $tile->getSerializedSpawnCompound();
+            }catch(\Throwable $e){}
+          }
         }
 
         return $result;
