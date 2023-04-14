@@ -33,10 +33,11 @@ class LookAtPlayerBehavior extends Behavior{
   public function __construct(Creature $entity, float $lookDistance = 6.0){
     parent::__construct($entity);
     $this->lookDistance = $lookDistance;
+    $this->duration = 200 + mt_rand(0, 200);
   }
 
   public function shouldStart() : bool{
-    $shouldStart = rand(0, 35) == 0;
+    $shouldStart = mt_rand(0, 50) === 0 and $this->entity->currentBehavior === null;
     if(!$shouldStart) return false;
 
     $players = $this->entity->level->getPlayers();
@@ -49,7 +50,6 @@ class LookAtPlayerBehavior extends Behavior{
     }
 
     if($this->player == null) return false;
-    $this->duration = 40 + rand(0,40);
     return true;
   }
 
@@ -64,7 +64,7 @@ class LookAtPlayerBehavior extends Behavior{
       return;
     }
 
-    $tanOutput = 90 - $this->toDegree(atan($dx/$dz));
+    $tanOutput = 90 - $this->toDegree(atan($dx / $dz));
     $thetaOffset = 270;
 
     if($dz < 0){
@@ -78,11 +78,14 @@ class LookAtPlayerBehavior extends Behavior{
 
     $this->entity->yaw = $yaw;
     $this->entity->pitch = $pitch;
+    $this->entity->updateMovement();
   }
 
   public function onEnd(){
     $this->player = null;
     $this->entity->pitch = 0;
+    $this->entity->updateMovement();
+    $this->duration = 200 + mt_rand(0, 200);
   }
 
   public function toDegree($angle){

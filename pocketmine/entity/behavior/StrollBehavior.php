@@ -42,7 +42,7 @@ class StrollBehavior extends Behavior{
   }
 
   public function shouldStart(): bool{
-    return rand(0, 60) == 0;
+    return mt_rand(0, 90) === 0 and $this->entity->currentBehavior === null;
   }
 
   public function canContinue(): bool{
@@ -58,10 +58,7 @@ class StrollBehavior extends Behavior{
   	$entity = $this->entity;
 
   	$blockDown = $level->getBlock($coordinates->add(0, -1, 0));
-  	if($entity->getMotion()->y < 0 and $blockDown instanceof Air){
-  		$this->timeLeft = 0;
-  		return;
-  	}elseif($blockDown instanceof Water){
+  	if($blockDown instanceof Water){
       $speedFactor = (float) ($this->speed * 0.7 * 0.5);
     }
 

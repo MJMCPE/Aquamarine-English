@@ -140,8 +140,8 @@ class AngerBehavior extends Behavior{
     }else{
       $diff = abs($finalX) + abs($finalZ);
       if($entity->wasSwimming()){
-  			$entity->motionX = $this->speed / 3 * 0.15 * ($finalX / $diff);
-  		  $entity->motionZ = $this->speed / 3 * 0.15 * ($finalZ / $diff);
+  			$entity->motionX = $this->speed / 2 * 0.15 * ($finalX / $diff);
+  		  $entity->motionZ = $this->speed / 2 * 0.15 * ($finalZ / $diff);
   		}else{
   			$entity->motionX = $this->speed * 0.15 * ($finalX / $diff);
   			$entity->motionZ = $this->speed * 0.15 * ($finalZ / $diff);
