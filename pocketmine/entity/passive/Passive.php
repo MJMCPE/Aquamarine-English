@@ -19,7 +19,14 @@
 namespace pocketmine\entity\passive;
 
 use pocketmine\entity\Animal;
+use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Passive extends Animal{
 
+  public function initEntity(){
+    $this->addBehavior(new PanicBehavior($this, 4));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
+		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
+  }
 }

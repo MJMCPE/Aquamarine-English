@@ -21,9 +21,8 @@ declare(strict_types=1);
 namespace pocketmine\entity\passive;
 
 use pocketmine\block\Wool;
-use pocketmine\entity\Animal;
 use pocketmine\entity\Colorable;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\level\Level;
@@ -31,7 +30,6 @@ use pocketmine\nbt\tag\{CompoundTag, IntTag, ByteTag};
 use pocketmine\Player;
 use pocketmine\math\Vector3;
 use pocketmine\level\sound\ShearSound;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Sheep extends Passive implements Colorable {
 
@@ -39,14 +37,10 @@ class Sheep extends Passive implements Colorable {
 
   const DATA_COLOR_INFO = 16;
 
-  public float $width = 1.45;
-	public float $height = 1.12;
+  public float $width = 0.9;
+	public float $height = 1.3;
 
   public function initEntity(){
-    $this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-    $this->addBehavior(new StrollBehavior($this));
-    $this->addBehavior(new LookAtPlayerBehavior($this));
-    $this->addBehavior(new RandomLookaroundBehavior($this));
     $this->setMaxHealth(8);
     parent::initEntity();
 
@@ -138,20 +132,27 @@ class Sheep extends Passive implements Colorable {
   }
 
   public function getDrops(): array{
-  	$cause = $this->lastDamageCause;
-  	if($cause instanceof EntityDamageByEntityEvent){
-  		$damager = $cause->getDamager();
-  		if($damager instanceof Player){
-  			$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-  			$drops = [ItemItem::get(ItemItem::WOOL, $this->getColor(), 1)];
-                $drops[] = ItemItem::get(ItemItem::RAW_MUTTON, 0, mt_rand(1, 2 + $lootingL));
-  			return $drops;
-  		}
-  	}
-  	return [];
-  }
+		$cause = $this->lastDamageCause;
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+			}
+		}
+
+		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+			$drops[] = ItemItem::get(ItemItem::COOKED_MUTTON, 0, mt_rand(1, 2 + $lootingL));
+		}else{
+			$drops[] = ItemItem::get(ItemItem::RAW_MUTTON, 0, mt_rand(1, 2 + $lootingL));
+		}
+
+    $drops[] = ItemItem::get(ItemItem::WOOL, $this->getColor(), 1);
+
+		return $drops;
+	}
 
   public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
+    return mt_rand(1, 3);
   }
 }

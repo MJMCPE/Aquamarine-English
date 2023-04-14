@@ -20,27 +20,19 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\passive;
 
-use pocketmine\entity\Animal;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Cow extends Passive {
 	const NETWORK_ID = self::COW;
 
-	public float $width = 1.1;
+	public float $width = 0.9;
 	public float $height = 1.12;
 
-	public float $drag = 0.01;
-
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 3));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
-		$this->addBehavior(new RandomLookaroundBehavior($this));
-		$this->setHealth(10);
+		$this->setMaxHealth(10);
 		parent::initEntity();
 	}
 
@@ -50,21 +42,25 @@ class Cow extends Passive {
 
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
+		$lootingL = 0;
 		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
 			if($damager instanceof Player){
 				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-				$drops = [ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL))];
-				$drops[] = ItemItem::get(ItemItem::LEATHER, 0, mt_rand(0, 2 + $lootingL));
-
-				return $drops;
 			}
 		}
 
-		return [];
+		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+			$drops[] = ItemItem::get(ItemItem::STEAK, 0, mt_rand(1, 3 + $lootingL));
+		}else{
+			$drops[] = ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL));
+		}
+		$drops[] = ItemItem::get(ItemItem::LEATHER, 0, mt_rand(0, 2 + $lootingL));
+
+		return $drops;
 	}
 
   public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
+    return mt_rand(1, 3);
   }
 }

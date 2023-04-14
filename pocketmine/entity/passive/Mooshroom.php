@@ -20,8 +20,7 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\passive;
 
-use pocketmine\entity\Animal;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
@@ -29,27 +28,39 @@ use pocketmine\Player;
 class Mooshroom extends Passive {
 	const NETWORK_ID = self::MOOSHROOM;
 
-	public float $width = 0.3;
-	public float $height = 1.8;
+	public float $width = 0.9;
+	public float $height = 1.3;
+
+	public function initEntity(){
+		$this->setMaxHealth(10);
+		parent::initEntity();
+	}
 
 	public function getName() : string{
 		return "Mooshroom";
 	}
 
 	public function getDrops(): array{
-		$lootingL = 0;
-		/** @var EntityDamageByEntityEvent $cause */
 		$cause = $this->lastDamageCause;
-		$damager = $cause->getDamager();
-		if($cause instanceof EntityDamageByEntityEvent and $damager instanceof Player){
-			$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+			}
 		}
-		$drops = [ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL))];
+
+		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+			$drops[] = ItemItem::get(ItemItem::STEAK, 0, mt_rand(1, 3 + $lootingL));
+		}else{
+			$drops[] = ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL));
+		}
 		$drops[] = ItemItem::get(ItemItem::LEATHER, 0, mt_rand(0, 2 + $lootingL));
+
 		return $drops;
 	}
 
 	public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
+    return mt_rand(1, 3);
   }
 }

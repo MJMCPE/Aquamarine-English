@@ -20,22 +20,21 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\passive;
 
-use pocketmine\entity\Animal;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
+use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\Player;
 
 class Chicken extends Passive {
 	const NETWORK_ID = self::CHICKEN;
 
 	public float $width = 0.6;
-	public float $height = 0;
+	public float $height = 0.8;
+
+	public float $gravity = 0.04;
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
-		$this->addBehavior(new RandomLookaroundBehavior($this));
-
+		$this->setMaxHealth(4);
 		parent::initEntity();
 	}
 
@@ -48,9 +47,26 @@ class Chicken extends Passive {
 			ItemItem::get(ItemItem::FEATHER, 0, mt_rand(0, 2)),
 			ItemItem::get(ItemItem::RAW_CHICKEN, 0, 1)
 		];;
+		$cause = $this->lastDamageCause;
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+			}
+		}
+
+		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+			$drops[] = ItemItem::get(ItemItem::COOKED_CHICKEN, 0, mt_rand(1, 2 + $lootingL));
+		}else{
+			$drops[] = ItemItem::get(ItemItem::RAW_CHICKEN, 0, mt_rand(1, 2 + $lootingL));
+		}
+		$drops[] = ItemItem::get(ItemItem::FEATHER, 0, mt_rand(0, 2 + $lootingL));
+
+		return $drops;
 	}
 
 	public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
+    return mt_rand(1, 3);
   }
 }
