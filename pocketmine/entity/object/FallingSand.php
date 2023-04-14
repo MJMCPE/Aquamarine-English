@@ -20,9 +20,7 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\object;
 
-use pocketmine\block\Block;
-use pocketmine\block\BlockFactory;
-use pocketmine\block\Fallable;
+use pocketmine\block\{Block, Anvil};
 use pocketmine\entity\Entity;
 use pocketmine\entity\Living;
 use pocketmine\event\entity\EntityBlockChangeEvent;
@@ -39,8 +37,12 @@ use pocketmine\Player;
 class FallingSand extends Entity {
 	const NETWORK_ID = self::FALLING_BLOCK;
 
+	public bool $canCollide = false;
 	public float $width = 0.98;
 	public float $height = 0.98;
+
+	protected float $baseOffset = 0.49;
+	protected float $anvilDamage = 0;
 
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;
@@ -74,6 +76,10 @@ class FallingSand extends Entity {
 		return false;
 	}
 
+	public function canBeMovedByCurrents() : bool{
+		return false;
+	}
+
 	public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			return parent::attack($source);
@@ -87,14 +93,15 @@ class FallingSand extends Entity {
       return false;
     }
 
-    $hasUpdate = parent::entityBaseTick($tickDiff);
-
-    $pos = Position::fromObject($this->add(-$this->width / 2, $this->height, -$this->width / 2)->floor(), $this->getLevel());
+    $pos = Position::fromObject($this->add(-$this->width / 2, $this->height - 0.5, -$this->width / 2)->floor(), $this->getLevel());
 
     $this->block->position($pos);
 
+		$this->anvilDamage = $this->fallDistance > $this->anvilDamage ? $this->fallDistance : $this->anvilDamage;
+
     if($this->onGround){
       $block = $this->level->getBlock($pos);
+
       if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced()){
         //FIXME: anvils are supposed to destroy torches
         $this->getLevel()->dropItem($this, ItemItem::get($this->getBlock(), $this->getDamage()));
@@ -110,7 +117,7 @@ class FallingSand extends Entity {
 								continue;
 							}
 							if($entity instanceof Living){
-								$damage = ($height - 1) * 2;
+								$damage = ($this->anvilDamage - 1) * 2;
 								if($damage > 40) $damage = 40;
 								$ev = new EntityDamageByEntityEvent($this, $entity, EntityDamageByEntityEvent::CAUSE_FALL, $damage, 0.1);
 								$entity->attack($ev);
@@ -123,7 +130,7 @@ class FallingSand extends Entity {
 			return false;
     }
 
-    return $hasUpdate;
+    return !$this->onGround;
   }
 
   public function getBlock(){

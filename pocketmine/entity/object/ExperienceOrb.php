@@ -220,20 +220,6 @@ class ExperienceOrb extends Entity {
 	}
 }*/
 
-/*
- *      ___                                          _
- *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
- *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
- *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
- * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
- *          /_/
- *
- * Author - MaruselPlay
- * VK - https://vk.com/maruselplay
- *
- *
- */
-
 namespace pocketmine\entity\object;
 
 use pocketmine\event\player\PlayerPickupExpOrbEvent;
@@ -243,7 +229,7 @@ use pocketmine\Player;
 use pocketmine\entity\Entity;
 
 class ExperienceOrb extends Entity {
-	const NETWORK_ID = 69;
+	const NETWORK_ID = self::XP_ORB;
 
 	public float $width = 0.25;
 	public float $length = 0.25;
@@ -315,8 +301,6 @@ class ExperienceOrb extends Entity {
 			if($this->isInsideOfSolid()){
 				$this->setPosition($target);
 			}
-			$this->move($this->motionX, $this->motionY, $this->motionZ);
-			$this->updateMovement();
 			if($minDistance <= 1.3){
 				if($this->getLevel()->getServer()->expEnabled and $target->canPickupXp()){
 					$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerPickupExpOrbEvent($target, $this->getExperience()));
@@ -369,7 +353,6 @@ class ExperienceOrb extends Entity {
 	 * @param Player $player
 	 */
 	public function spawnTo(Player $player){
-		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_NO_AI, true);
 		$pk = new AddEntityPacket();
 		$pk->type = self::NETWORK_ID;
 		$pk->eid = $this->getId();
