@@ -308,6 +308,12 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		$this->server->getPluginManager()->callEvent($ev = new PlayerExperienceChangeEvent($this, $level, $this->getXpProgress()));
 		if(!$ev->isCancelled()){
 			$this->attributeMap->getAttribute(Attribute::EXPERIENCE_LEVEL)->setValue($level);
+			$pk = new EntityEventPacket();
+			$pk->eid = $this->getId();
+			$pk->event = EntityEventPacket::PLAYER_ADD_XP_LEVELS;
+			$level = $level - $this->getXpLevel();
+			$pk->data = $level;
+			$this->dataPacket($pk); //не протестированно полностью
 			return true;
 		}
 		return false;
