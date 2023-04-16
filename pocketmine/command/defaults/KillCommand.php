@@ -43,12 +43,12 @@ class KillCommand extends VanillaCommand {
 			["suicide"]
 		);
 		$this->setPermission("pocketmine.command.kill.self;pocketmine.command.kill.other");
-		/*  
+		/*
 		fix in Player.php
 		/kill    is everybody can use
-		
+
 		*/
-		
+
 	}
 
 	/**
@@ -67,6 +67,19 @@ class KillCommand extends VanillaCommand {
 			$sender->sendMessage($sender->getServer()->getLanguage()->translateString("commands.generic.usage", [$this->usageMessage]));
 
 			return false;
+		}
+
+		if(isset($args[0])){
+			if($args[0] === "@e"){
+				if($sender->isOp()){
+					foreach($sender->getLevel()->getEntities() as $entity){
+						if(!$entity instanceof Player or $entity->isSurvival()){
+							$entity->kill();
+						}
+					}
+					return true;
+				}
+			}
 		}
 
 		if(count($args) === 1){
