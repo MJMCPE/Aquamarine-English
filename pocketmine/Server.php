@@ -1921,7 +1921,16 @@ class Server{
 			$this->getLogger()->debug("Server unique id: " . $this->getServerUniqueId());
 			$this->getLogger()->debug("Machine unique id: " . Utils::getMachineUniqueId());
 
-			$this->network = new Network($this);
+			$this->iptables = (bool) $this->getProperty("secure.use-iptables", false);
+
+			if(Utils::getOS() === "linux" and $this->iptables){ //TODO: проверять если ли пакет iptables, иначе просить установить
+				$this->getLogger()->warning("Blocking with IPTABLES has been successfully enabled");
+			}else{
+				$this->iptables = false;
+				$this->getLogger()->warning("Blocking with using IPTABLES is not available because you do not have a linux operating system or it is not enabled");
+			}
+
+			$this->network = new Network($this, $this->iptables);
 			$this->network->setName($this->getMotd());
 
 			$this->logger->info($this->getLanguage()->translateString("pocketmine.server.license", [$this->getName()]));

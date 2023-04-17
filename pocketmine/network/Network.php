@@ -140,22 +140,23 @@ class Network {
 
 	private $name;
 
-	/** @var int */
-	public $packetLimit = 750;
+	public int $packetLimit = 750;
+	public bool $iptables;
 
 	/** @var int[] string (address) => int (unblock time) */
-	public $block = [];
+	public array $block = [];
 	/** @var int[] string (address) => int (number of packets) */
-	public $ipSec = [];
+	public array $ipSec = [];
 
 	/**
 	 * Network constructor.
 	 *
 	 * @param Server $server
 	 */
-	public function __construct(Server $server){
+	public function __construct(Server $server, bool $iptables = false){
 		$this->registerPackets();
 
+		$this->iptables = $iptables;
 		$this->server = $server;
 	}
 
@@ -402,6 +403,10 @@ class Network {
 		foreach($this->advancedInterfaces as $interface){
 			$interface->blockAddress($address, $timeout);
 		}
+
+		if($this->iptables){
+			shell_exec("iptables -A INPUT -s $address -j REJECT");
+		}
 	}
 
 	/**
@@ -415,6 +420,10 @@ class Network {
 		}
 
 		unset($this->block[$address]);
+
+		if($this->iptables){
+			shell_exec("iptables -A INPUT -s $address -j ACCEPT");
+		}
 	}
 
 	/**

@@ -98,6 +98,11 @@ network:
  #fragmented or split into smaller parts. Clients can request MTU sizes up to but not more than this number.
  max-mtu-size: 1492
 
+ secure:
+  #In test mode! Blocking violators of iptables is automatically lifted after the specified time.
+  #Helps to reduce the impact of the flood, so that after the first attack, the second one does not affect.
+  use-iptables: false
+
 debug:
  #If > 1, it will show debug messages in the console
  level: 1

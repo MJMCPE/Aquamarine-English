@@ -55,6 +55,7 @@ class OfflineMessageHandler{
 					$pk->serverId = $this->sessionManager->getID();
 					$this->sessionManager->sendPacket($pk, $address);
 					$this->sessionManager->getLogger()->notice("Refused connection from $address due to incompatible RakNet protocol version (expected $serverProtocol, got $packet->protocol)");
+					$this->sessionManager->blockAddress($address->getIp(), 302);
 				}else{
 					$pk = new OpenConnectionReply1();
 					$pk->mtuSize = $packet->mtuSize + 28; //IP header size (20 bytes) + UDP header size (8 bytes)
