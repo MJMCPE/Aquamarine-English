@@ -114,7 +114,9 @@ class TimingsCommand extends VanillaCommand {
 					"data" => stream_get_contents($fileTimings)
 				];
 
-				$ch = curl_init("https://timings.marusel.site?upload=true");
+				$host = $sender->getServer()->getAdvancedProperty("timings.host", "timings.pmmp.io");
+
+				$ch = curl_init("https://{$host}?upload=true");
 				curl_setopt($ch, CURLOPT_POST, 1);
 				curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 				curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -148,8 +150,8 @@ class TimingsCommand extends VanillaCommand {
 				}
 
 
-				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsUpload", ["https://timings.marusel.site/?id=" . $response["id"]]));
-				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsRead", ["https://timings.marusel.site/?id=" . $response["id"]]));
+				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsUpload", ["https://{$host}/?id=" . $response["id"]]));
+				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsRead", ["https://{$host}/?id=" . $response["id"]]));
 				fclose($fileTimings);
 			}else{
 				fclose($fileTimings);
