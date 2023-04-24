@@ -76,7 +76,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		if($this->closed === false){
 			$this->inventory->removeAllViewers(true);
 			$this->inventory = null;
-			
+
 			parent::close();
 		}
 	}
@@ -142,16 +142,18 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		//Suck items from above tile inventories
 		$source = $this->getLevel()->getTile($this->getBlock()->getSide(Vector3::SIDE_UP));
 		if($source instanceof Tile and $source instanceof InventoryHolder){
-			$inventory = $source->getInventory();
-			$item = clone $inventory->getItem($inventory->firstOccupied());
-			$item->setCount(1);
-			if($this->inventory->canAddItem($item)){
-				$this->inventory->addItem($item);
-				$inventory->removeItem($item);
-				$source->getInventory()->getHolder()->saveNBT();
-				$this->resetCooldownTicks();
-				if($source instanceof Hopper){
-					$source->resetCooldownTicks();
+			if($source instanceof Hopper or $source instanceof ShulkerBox or $source instanceof Furnace or $source instanceof Dropper or $source instanceof Dispenser or $source instanceof Chest or $source instanceof BrewingStand){
+				$inventory = $source->getInventory();
+				$item = clone $inventory->getItem($inventory->firstOccupied());
+				$item->setCount(1);
+				if($this->inventory->canAddItem($item)){
+					$this->inventory->addItem($item);
+					$inventory->removeItem($item);
+					$source->getInventory()->getHolder()->saveNBT();
+					$this->resetCooldownTicks();
+					if($source instanceof Hopper){
+						$source->resetCooldownTicks();
+					}
 				}
 			}
 		}

@@ -319,7 +319,13 @@ class Server{
 	public $enderName = "ender";
 	public $enderLevel = null;
 	public $absorbWater = false;
-	public $mobConfig = null;
+	public bool $enableMobsBehavior = true;
+	public bool $spawnMobsEnder = true;
+	public bool $spawnMobsNether = true;
+	public bool $spawnMobsWorld = true;
+	public array $worldsForMobsSpawn = [];
+	public int $mobsNotSpawnRadius = 0;
+
     /** @var SleeperHandler */
     private $tickSleeper;
 
@@ -1420,30 +1426,6 @@ class Server{
 		return $this->banByCID;
 	}
 
-	public function isMobsEnabled(){
-		return (bool) $this->mobConfig->get("enable-mobs");
-	}
-
-	public function getMobsNotSpawnRadius(){
-		return (int) $this->mobConfig->get("mobs-not-spawn-radius-from-spawn");
-	}
-
-	public function spawnMobsWorld(){
-		return (bool) $this->mobConfig->get("spawn-mobs-in-world");
-	}
-
-	public function getWorldsForMobsSpawn(){
-		return (array) $this->mobConfig->get("default-worlds-for-mob-spawn");
-	}
-
-	public function spawnMobsNether(){
-		return (bool) $this->mobConfig->get("spawn-mobs-in-nether");
-	}
-
-	public function spawnMobsEnder(){
-		return (bool) $this->mobConfig->get("spawn-mobs-in-ender");
-	}
-
 	/**
 	 * @param string $name
 	 */
@@ -1624,6 +1606,12 @@ class Server{
 		$this->folderpluginloader = $this->getAdvancedProperty("developer.folder-plugin-loader", true);
 		$this->absorbWater = $this->getAdvancedProperty("server.absorb-water", false);
 
+		$this->enableMobsBehavior = $this->getAdvancedProperty("enable-mobs-behavior", true);
+		$this->mobsNotSpawnRadius = $this->getAdvancedProperty("mobs-not-spawn-radius-from-spawn", 0);
+		$this->spawnMobsWorld = $this->getAdvancedProperty("spawn-mobs-in-world", true);
+		$this->worldsForMobsSpawn = $this->getAdvancedProperty("default-worlds-for-mob-spawn", []);
+		$this->spawnMobsNether = $this->getAdvancedProperty("spawn-mobs-in-nether", true);
+		$this->spawnMobsEnder = $this->getAdvancedProperty("spawn-mobs-in-ender", true);
 	}
 
 	/**
@@ -1794,17 +1782,6 @@ class Server{
 				"online-mode" => false,
 				"view-distance" => 8
 			]);
-
-			$this->mobConfig = new Config($this->dataPath . "mobs_config.yml", Config::YAML, [
-				"enable-mobs" => true,
-				"mobs-not-spawn-radius-from-spawn" => 16,
-				"spawn-mobs-in-world" => true,
-				"default-worlds-for-mob-spawn" => ["world"],
-				"spawn-mobs-in-nether" => true,
-				"spawn-mobs-in-ender" => true,
-
-			]);
-			$this->mobConfig->save();
 
 			$onlineMode = $this->getConfigBoolean("online-mode", false);
 			if(!extension_loaded("openssl")){
@@ -2090,8 +2067,8 @@ class Server{
 			]), $this->dserverConfig["timer"]);
 
 			if($cfgVer > $advVer){
-				$this->logger->notice("Your aquamarine.yml needs update");
-				$this->logger->notice("Current Version: $advVer   Latest Version: $cfgVer");
+				$this->logger->notice("Ваш aquamarine.yml нуждается в обновлении. Удалите aquamarine.yml, чтобы он сгенерировался заного.");
+				$this->logger->notice("Ваша версия: $advVer, Последняя версия: $cfgVer");
 			}
 
 			$this->start();

@@ -14,7 +14,7 @@
 
 #Version of this file
 config:
- version: 28
+ version: 29
 
 level:
  #Set if weather is enabled (rain may cause lag to older devices)
@@ -28,6 +28,15 @@ level:
  lightning-fire: false
  #Set if fire should spread (trees, etc.)
  fire-spread: false
+
+ mobs:
+   enable-mobs-behavior: true
+   mobs-not-spawn-radius-from-spawn: 0
+   spawn-mobs-in-world: true
+   default-worlds-for-mob-spawn:
+   - world
+   spawn-mobs-in-nether: true
+   spawn-mobs-in-ender: true
 
 player:
  #Set if hunger is enabled
@@ -84,7 +93,7 @@ server:
  #Set if enable ResourcePackManager
  enable-resource: false
  #This parameter turns on or off the absorption of water by a sponge
- absorb-water: false
+ absorb-water: true
 
 enchantment:
  #Choose if anvils are enabled
