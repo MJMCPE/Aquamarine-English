@@ -1,7 +1,7 @@
 __Aquamarine - это многофункциональное програмное обеспечение, для работы Minecraft:PE серверов.__
 
 ---------
-> В данный момент, актульной версией *Aquamarine Private* является: *v1.0.7 pre-release*.
+> В данный момент, актульной версией *Aquamarine Private* является: *v1.0.8 release*.
 
 ---------
 *Поддерживаемые версии*:
@@ -13,11 +13,6 @@ __Aquamarine - это многофункциональное програмно�
 Наше сообщество ВКонтакте:<br/>
 – <a href="https://vk.com/aquamarine.team">
 Aquamarine Team
-</a>
-
-__Наши партнёры__<br/>
-— <a href="https://vk.com/litecore_team">
-LiteCore Team
 </a>
 
 ---------
