@@ -127,166 +127,166 @@ class Server{
 	const PLAYER_MSG_TYPE_POPUP = 2;
 
 	/** @var Server */
-	private static $instance = null;
+	private static ?Server $instance = null;
 
     /** @var \Threaded|null */
-	private static $sleeper = null;
+	private static Threaded $sleeper;
 
-	public $loginPlayers = [];
-
-	/** @var BanList */
-	private $banByName = null;
+	public array $loginPlayers = [];
 
 	/** @var BanList */
-	private $banByIP = null;
+	private BanList $banByName;
 
 	/** @var BanList */
-	private $banByCID = \null;
+	private BanList $banByIP;
+
+	/** @var BanList */
+	private BanList $banByCID;
 
 	/** @var Config */
-	private $operators = null;
+	private Config $operators;
 
 	/** @var Config */
-	private $whitelist = null;
+	private Config $whitelist;
 
 	/** @var bool */
-	private $isRunning = true;
+	private bool $isRunning = true;
 
-	private $hasStopped = false;
+	private bool $hasStopped = false;
 
 	/** @var PluginManager */
-	private $pluginManager = null;
+	private PluginManager $pluginManager;
 
-	private $profilingTickRate = 20;
+	private int $profilingTickRate = 20;
 
 	/** @var ServerScheduler */
-	private $scheduler = null;
+	private ServerScheduler $scheduler;
 
 	/** @var Config */
-	public $commandList = null;
+	public Config $commandList;
 
 	/**
 	 * Counts the ticks since the server start
 	 *
 	 * @var int
 	 */
-	private $tickCounter = 0;
-	private $nextTick = 0;
-	private $tickAverage = [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20];
-	private $useAverage = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-	private $currentTPS = 20;
-	private $currentUse = 0;
+	private int $tickCounter = 0;
+	private int $nextTick = 0;
+	private array $tickAverage = [];
+	private array $useAverage = [];
+	private int $currentTPS = 20;
+	private int $currentUse = 0;
 
 	/** @var bool */
-	private $doTitleTick = true;
+	private bool $doTitleTick = true;
 
-	private $dispatchSignals = false;
+	private bool $dispatchSignals = false;
 
 	/** @var MainLogger */
-	private $logger;
+	private MainLogger $logger;
 
 	/** @var MemoryManager */
-	private $memoryManager;
+	private MemoryManager $memoryManager;
 
 	/** @var CommandReader */
-	private $console = null;
+	private CommandReader $console;
 	//private $consoleThreaded;
 
 	/** @var SimpleCommandMap */
-	private $commandMap = null;
+	private SimpleCommandMap $commandMap;
 
 	/** @var CraftingManager */
-	private $craftingManager;
+	private CraftingManager $craftingManager;
 
-	private $resourceManager;
+	private ResourcePackManager $resourceManager;
 
 	/** @var ConsoleCommandSender */
-	private $consoleSender;
+	private ConsoleCommandSender $consoleSender;
 
 	/** @var int */
-	private $maxPlayers;
+	private int $maxPlayers;
 
 	/** @var bool */
-	private $autoSave;
+	private bool $autoSave;
 
 	/** @var RCON|null */
-	private $rcon = null;
+	private ?RCON $rcon = null;
 
 	/** @var EntityMetadataStore */
-	private $entityMetadata;
+	private EntityMetadataStore $entityMetadata;
 
-	private $expCache;
+	private array $expCache = [];
 
 	/** @var PlayerMetadataStore */
-	private $playerMetadata;
+	private PlayerMetadataStore $playerMetadata;
 
 	/** @var LevelMetadataStore */
-	private $levelMetadata;
+	private LevelMetadataStore $levelMetadata;
 
 	/** @var Network */
-	private $network;
+	private Network $network;
 
-	private $networkCompressionAsync = true;
-	public $networkCompressionLevel = 7;
+	private bool $networkCompressionAsync = true;
+	public int $networkCompressionLevel = 6;
 
-	private $autoSaveTicker = 0;
-	private $autoSaveTicks = 6000;
+	private int $autoSaveTicker = 0;
+	private int $autoSaveTicks = 6000;
 
 	/** @var BaseLang */
-	private $baseLang;
+	private BaseLang $baseLang;
 
-	private $forceLanguage = false;
+	private bool $forceLanguage = false;
 
-	private $serverID;
+	private int $serverID;
 
 	private $autoloader;
-	private $dataPath;
-	private $pluginPath;
+	private string $dataPath;
+	private string $pluginPath;
 
 	/** @var QueryHandler */
-	private $queryHandler;
+	private QueryHandler $queryHandler;
 
 	/** @var QueryRegenerateEvent */
-	private $queryRegenerateTask = null;
+	private QueryRegenerateEvent $queryRegenerateTask = null;
 
 	/** @var Config */
-	private $properties;
+	private Config $properties;
 
-	private $propertyCache = [];
+	private array $propertyCache = [];
 
 	/** @var Config */
-	private $config;
+	private Config $config;
 
 	/** @var Player[] */
-	private $players = [];
+	private array $players = [];
 
 	/** @var Player[] */
-	private $playerList = [];
+	private array $playerList = [];
 
 	/** @var Level[] */
-	private $levels = [];
+	private array $levels = [];
 
 	/** @var Level */
-	private $levelDefault = null;
+	private ?Level $levelDefault;
 
-	public $needCheck = true;
+	public bool $needCheck = true;
 
 	//private $aboutContent = "";
 
 	/** Advanced Config */
-	public $advancedConfig = null;
+	public Config $advancedConfig = null;
 
-	public $weatherEnabled = true;
-	public $foodEnabled = true;
-	public $expEnabled = true;
-	public $keepInventory = false;
-	public $netherEnabled = false;
-	public $netherName = "nether";
-	public $netherLevel = null;
-	public $weatherRandomDurationMin = 6000;
-	public $weatherRandomDurationMax = 12000;
-	public $lightningTime = 200;
-	public $lightningFire = false;
+	public bool $weatherEnabled = true;
+	public bool $foodEnabled = true;
+	public bool $expEnabled = true;
+	public bool $keepInventory = false;
+	public bool $netherEnabled = false;
+	public string $netherName = "nether";
+	public ?string $netherLevel = null;
+	public int $weatherRandomDurationMin = 6000;
+	public int $weatherRandomDurationMax = 12000;
+	public int $lightningTime = 200;
+	public bool $lightningFire = false;
 	public $version;
 	public $allowSnowGolem;
 	public $allowIronGolem;
