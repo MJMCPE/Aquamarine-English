@@ -170,12 +170,12 @@ class Server{
 	 *
 	 * @var int
 	 */
-	private int $tickCounter = 0;
-	private int $nextTick = 0;
-	private array $tickAverage = [];
-	private array $useAverage = [];
-	private int $currentTPS = 20;
-	private int $currentUse = 0;
+	private float $tickCounter = 0;
+	private float $nextTick = 0;
+	private array $tickAverage = [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20];
+	private array $useAverage = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+	private float $currentTPS = 20;
+	private float $currentUse = 0;
 
 	/** @var bool */
 	private bool $doTitleTick = true;
@@ -237,7 +237,7 @@ class Server{
 
 	private bool $forceLanguage = false;
 
-	private int $serverID;
+	private UUID $serverID;
 
 	private $autoloader;
 	private string $dataPath;
@@ -247,7 +247,7 @@ class Server{
 	private QueryHandler $queryHandler;
 
 	/** @var QueryRegenerateEvent */
-	private QueryRegenerateEvent $queryRegenerateTask = null;
+	private QueryRegenerateEvent $queryRegenerateTask;
 
 	/** @var Config */
 	private Config $properties;
@@ -267,14 +267,14 @@ class Server{
 	private array $levels = [];
 
 	/** @var Level */
-	private ?Level $levelDefault;
+	private ?Level $levelDefault = null;
 
 	public bool $needCheck = true;
 
 	//private $aboutContent = "";
 
 	/** Advanced Config */
-	public Config $advancedConfig = null;
+	public Config $advancedConfig;
 
 	public bool $weatherEnabled = true;
 	public bool $foodEnabled = true;
@@ -282,7 +282,7 @@ class Server{
 	public bool $keepInventory = false;
 	public bool $netherEnabled = false;
 	public string $netherName = "nether";
-	public ?string $netherLevel = null;
+	public ?Level $netherLevel = null;
 	public int $weatherRandomDurationMin = 6000;
 	public int $weatherRandomDurationMax = 12000;
 	public int $lightningTime = 200;
@@ -2414,6 +2414,10 @@ class Server{
 			$this->shutdown();
 			if($this->rcon instanceof RCON){
 				$this->rcon->stop();
+			}
+
+			foreach($this->getNetwork()->block as $address => $time){
+				$this->getNetwork()->unblockAddress($address);
 			}
 
 			if($this->getProperty("network.upnp-forwarding", false)){
