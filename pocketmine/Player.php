@@ -229,7 +229,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public ?Vector3 $fromPos = null;
 
 	private int $portalTime = 0;
-	private ?int $enchantedLevels = null;
 	private ?int $loaderId = null;
 	private float $ping = 0;
 	private array $batchedPackets = [];
@@ -2435,6 +2434,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
+    /* TODO: need checks
     if(isset($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()])){
 			if(($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()][0] - time()) <= 0){
 				$this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()] = [time() + 1, 1];
@@ -2446,7 +2446,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			}
 		}else{
 			$this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()] = [time() + 1, 1];
-		}
+		}*/
 
 		if($packet::NETWORK_ID === 0xfe){
 			/** @var BatchPacket $packet */
@@ -3421,17 +3421,35 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             if($this->spawned === false or !$this->isAlive()){
     					break;
     				}
-            if(!is_int($packet->data) or $packet->data > 50){
+            if(!is_int($packet->data) or $packet->data > 100 or $packet->data === 0){
               break;
             }
-            $inventory = null;
-            foreach($this->windowIndex as $window){
-              if($window instanceof AnvilInventory or $window instanceof EnchantInventory){
-                $inventory = $window;
+            if($this->craftingType === self::CRAFTING_ANVIL){
+              $inventory = null;
+              foreach($this->windowIndex as $window){
+                if($window instanceof AnvilInventory){
+                  $inventory = $window;
+                  break;
+                }
               }
-            }
-            if($inventory !== null){
-              $this->setEnchantedData($packet->data);
+              if($inventory === null){
+                $this->craftingType = 0;
+                break;
+              }
+              $inventory->onResolve($this, abs($packet->data));
+            }elseif($this->craftingType === self::CRAFTING_ENCHANT){
+              $inventory = null;
+              foreach($this->windowIndex as $window){
+                if($window instanceof EnchantInventory){
+                  $inventory = $window;
+                  break;
+                }
+              }
+              if($inventory === null){
+                $this->craftingType = 0;
+                break;
+              }
+              $inventory->onResolve($this, abs($packet->data));
             }
             break;
 				}
@@ -3574,31 +3592,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$recipe = $this->server->getCraftingManager()->getRecipe($packet->id);
 
-				if($this->craftingType === self::CRAFTING_ANVIL){
-					$anvilInventory = $this->windowIndex[$packet->windowId] ?? null;
-					if($anvilInventory === null){
-						foreach($this->windowIndex as $window){
-							if($window instanceof AnvilInventory){
-								$anvilInventory = $window;
-								break;
-							}
-						}
-						if($anvilInventory === null){ //If it's _still_ null, then the player doesn't have a valid anvil window, cannot proceed.
-							$this->getServer()->getLogger()->debug("Couldn't find an anvil window for " . $this->getName() . ", exiting");
-							$this->inventory->sendContents($this);
-							break;
-						}
-					}
-
-					if($recipe === null){
-						if($packet->output[0]->getId() > 0 && $packet->output[1] === 0){ //物品重命名
-							$anvilInventory->onRename($this, $packet->output[0]);
-						}elseif($packet->output[0]->getId() > 0 && $packet->output[1] > 0){ //附魔书
-							$anvilInventory->process($this, $packet->output[0], $packet->output[1]);
-						}
-					}
-					break;
-				}elseif(($recipe instanceof BigShapelessRecipe or $recipe instanceof BigShapedRecipe) and $this->craftingType === 0){
+				if(($recipe instanceof BigShapelessRecipe or $recipe instanceof BigShapedRecipe) and $this->craftingType === 0){
 					$this->server->getLogger()->debug("Received big crafting recipe from " . $this->getName() . " with no crafting table open");
 					$this->inventory->sendContents($this);
 					break;
@@ -3836,20 +3830,38 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
+        if($this->craftingType === self::CRAFTING_ANVIL){
+          $inventory = null;
+          foreach($this->windowIndex as $window){
+            if($window instanceof AnvilInventory){
+              $inventory = $window;
+              break;
+            }
+          }
+          if($inventory === null){
+            $this->craftingType = 0;
+            break;
+          }
+          $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+        }elseif($this->craftingType === self::CRAFTING_ENCHANT){
+          $inventory = null;
+          foreach($this->windowIndex as $window){
+            if($window instanceof EnchantInventory){
+              $inventory = $window;
+              break;
+            }
+          }
+          if($inventory === null){
+            $this->craftingType = 0;
+            break;
+          }
+          $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+        }
+
         if($packet->windowid === 0){ //Our inventory
 					if($packet->slot >= $this->inventory->getSize()){
 						break;
 					}
-
-          $inventory = null;
-   				foreach($this->windowIndex as $window){
-   					if($window instanceof AnvilInventory or $window instanceof EnchantInventory){
-   						$inventory = $window;
-            }
-   				}
-          if($inventory !== null){
-            $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
-          }
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot, $packet->item);
 				}elseif($packet->windowid === ContainerSetContentPacket::SPECIAL_ARMOR){ //Our armor
@@ -4425,14 +4437,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 		return false;
 	}
-
-  public function setEnchantedData(?int $count): void{
-    $this->enchantedLevels = $count;
-  }
-
-  public function getEnchantedData(): ?int{
-    return $this->enchantedLevels;
-  }
 
 	/**
 	 * @param        $message

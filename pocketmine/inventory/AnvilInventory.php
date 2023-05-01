@@ -30,76 +30,83 @@ use pocketmine\Server;
 
 class AnvilInventory extends TemporaryInventory {
 
-	const TARGET = 0;
-	const SACRIFICE = 1;
-	const RESULT = 2;
+	private array $players = [];
 
-
-	/**
-	 * AnvilInventory constructor.
-	 *
-	 * @param Position $pos
-	 */
 	public function __construct(Position $pos){
 		parent::__construct(new FakeBlockMenu($this, $pos), InventoryType::get(InventoryType::ANVIL));
 	}
 
-	/**
-	 * @return FakeBlockMenu|InventoryHolder
-	 */
 	public function getHolder(){
 		return $this->holder;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getResultSlotIndex(){
-		return self::RESULT;
+	public function onClose(Player $who){
+		parent::onClose($who);
+		if(isset($this->players[$who->getName()])){
+			unset($this->players[$who->getName()]);
+		}
 	}
 
-	public function handleChange(Player $player, Item $real, Item $item, int $slot): void{
-		if($player->getEnchantedData() === null){
+	public function onResolve(Player $player, int $takeOffLevel){
+		if($player->getXpLevel() < $takeOffLevel){
 			return;
 		}
 
-		if($player->getXpLevel() < abs($player->getEnchantedData())){
-			$player->setEnchantedData(null);
+		$this->players[$player->getName()] = $takeOffLevel;
+	}
+
+	public function onRename(Player $player, Item $before, Item $after, int $slot): bool{
+		if(!$this->equals($before, $after)){
+			return false;
+		}
+		Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
+		if($ev->isCancelled()){
+			return false;
+		}
+		$player->getInventory()->setItem($slot, $after);
+		return true;
+	}
+
+	public function onRepair(Player $player, Item $before, Item $before1, Item $after, int $slot): bool{
+		$result = $this->pairItems($before, $before1);
+		if($result === null){
+			return false;
+		}
+		if(!$this->equals($result, $after)){
+			return false;
+		}
+		Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
+		if($ev->isCancelled()){
+			return false;
+		}
+		$player->getInventory()->setItem($slot, $after);
+		return true;
+	}
+
+	public function handleChange(Player $player, Item $real, Item $item, int $slot){
+		if(!isset($this->players[$player->getName()])){
 			return;
 		}
 
-		if(count($player->getFloatingInventory()->getContents()) === 1){
-			$item1 = $player->getFloatingInventory()->getItem(0);
-			if(!$this->equals($item1, $item)){
-				return;
+		$floatingContents = $player->getFloatingInventory()->getContents();
+		if(count($floatingContents) === 1){
+			if($this->onRename($player, $floatingContents[0], $item, $slot)){
+				$player->takeXpLevel($this->players[$player->getName()]);
+				$player->getFloatingInventory()->clearAll();
+				if($real->getId() !== Item::AIR){
+					$player->getFloatingInventory()->addItem($real);
+				}
 			}
-			$player->takeXpLevel(abs($player->getEnchantedData()));
-			$player->setEnchantedData(null);
-			$player->getInventory()->setItem($slot, $item);
-			$player->getFloatingInventory()->remove($item1);
-			return;
-		}
-
-		foreach($player->getFloatingInventory()->getContents() as $item1){
-			foreach($player->getFloatingInventory()->getContents() as $item2){
-				$result = $this->pairItems($item1, $item2);
-				if($result !== null){
-					if($this->equals($result, $item)){
-						Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
-						if($ev->isCancelled()){
-							return;
-						}
-						$player->takeXpLevel(abs($player->getEnchantedData()));
-						$player->setEnchantedData(null);
-						$player->getInventory()->setItem($slot, $item);
-						$player->getFloatingInventory()->remove($item1);
-						$player->getFloatingInventory()->remove($item2);
-						return;
-					}
+		}elseif(count($floatingContents) === 2){
+			if($this->onRepair($player, $floatingContents[0], $floatingContents[1], $item, $slot)){
+				$player->takeXpLevel($this->players[$player->getName()]);
+				$player->getFloatingInventory()->clearAll();
+				if($real->getId() !== Item::AIR){
+					$player->getFloatingInventory()->addItem($real);
 				}
 			}
 		}
-		$player->setEnchantedData(null);
+		unset($this->players[$player->getName()]);
 	}
 
 	public function equals(Item $item1, Item $item2): bool{
@@ -107,9 +114,6 @@ class AnvilInventory extends TemporaryInventory {
 			return false;
 		}
 		if($item1->getDamage() !== $item2->getDamage()){
-			return false;
-		}
-		if(!($item1->hasEnchantments() and $item2->hasEnchantments())){
 			return false;
 		}
 		$enchantments1 = $item1->getEnchantments();
@@ -129,7 +133,7 @@ class AnvilInventory extends TemporaryInventory {
 		if($item1->getId() === 0 or $item2->getId() === 0){
 			return null;
 		}
-		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2 === Item::ENCHANTED_BOOK)){
+		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2->getId() === Item::ENCHANTED_BOOK)){
 			if($item1->getId() !== Item::ENCHANTED_BOOK){
 				$result = clone $item1;
 				foreach($item2->getEnchantments() as $ench){

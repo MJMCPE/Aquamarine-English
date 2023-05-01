@@ -39,37 +39,18 @@ use pocketmine\tile\EnchantTable;
 class EnchantInventory extends TemporaryInventory {
 	private $bookshelfAmount = 0;
 
-	private $levels = [];
-	/** @var EnchantmentEntry[] */
-	private $entries = null;
-	private $temporalSlots = [];
+	private array $levels = [];
+	private int $bookshelfAmount = 0;
+	private array $players = [];
 
-	/**
-	 * EnchantInventory constructor.
-	 *
-	 * @param Position $pos
-	 */
 	public function __construct(Position $pos){
 		parent::__construct(new FakeBlockMenu($this, $pos), InventoryType::get(InventoryType::ENCHANT_TABLE));
 	}
 
-	/**
-	 * @return EnchantTable
-	 */
 	public function getHolder(){
 		return $this->holder;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getResultSlotIndex(){
-		return -1; //enchanting tables don't have result slots, they modify the item in the target slot instead
-	}
-
-	/**
-	 * @param Player $who
-	 */
 	public function onOpen(Player $who){
 		parent::onOpen($who);
 		if($this->levels === null){
@@ -92,170 +73,69 @@ class EnchantInventory extends TemporaryInventory {
 		}
 	}
 
-	private function randomFloat($min = 0, $max = 1) {
-		return $min + mt_rand() / mt_getrandmax() * ($max - $min);
+	public function onResolve(Player $player, int $takeOffLevel){
+		if($player->getXpLevel() < $takeOffLevel){
+			return;
+		}
+
+		$this->players[$player->getName()] = $takeOffLevel;
 	}
 
-
-	public function onSlotChange($index, $before, $send){
-		parent::onSlotChange($index, $before, $send);
-	}
-
-	public function sendEnchantmentList(){
-
-	//	Server::getInstance()->broadcastPacket($this->getViewers(), $pk);
-	}
-
-
-	/**
-	 * @param Player $who
-	 */
 	public function onClose(Player $who){
 		parent::onClose($who);
 
-		$level = $this->getHolder()->getLevel();
-		for($i = 0; $i < 2; ++$i){
-			if($level instanceof Level) $level->dropItem($this->getHolder()->add(0.5, 0.5, 0.5), $this->getItem($i));
-			$this->clear($i);
+		if(isset($this->players[$who->getName()])){
+			unset($this->players[$who->getName()]);
 		}
 
 		if(count($this->getViewers()) === 0){
 			$this->levels = null;
-			$this->entries = null;
 			$this->bookshelfAmount = 0;
 		}
 	}
 
-	/**
-	 * @param Enchantment[] $ent1
-	 * @param Enchantment[] $ent2
-	 *
-	 * @return bool
-	 */
-	public function checkEnts(array $ent1, array $ent2){
-		foreach($ent1 as $enchantment){
-			$hasResult = false;
-			foreach($ent2 as $enchantment1){
-				if($enchantment->equals($enchantment1)){
-					$hasResult = true;
-					continue;
-				}
-			}
-			if(!$hasResult){
-				return false;
-			}
+	public function handleChange(Player $player, Item $real, Item $item, int $slot){
+		if(!isset($this->players[$player->getName()])){
+			return;
 		}
-		return true;
-	}
 
-	public function getTemporalSlot(int $index): ?Item{
-		if(isset($this->temporalSlots[$index])){
-			return $this->temporalSlots[$index];
-		}
-		return null;
-	}
-
-	public function setTemporalSlot(int $index, Item $item): void{
-		$this->temporalSlots[$index] = $item;
-	}
-
-	public function handleChange(Player $player, Item $real, Item $item, int $slot): void{
-		if($item->getId() === Item::AIR){
-			if($real->getId() === Item::DYE and $real->getDamage() === 4){
-				$this->handleLapisSlotPut($player, $real, $item, $slot);
+		$floatingContents = $player->getFloatingInventory()->getContents();
+		if(count($floatingContents) === 2){
+			if($floatingContents[0]->getId() === Item::DYE and $floatingContents[0]->getDamage() === 4){ //slot 0 is lapis
+				$before = $floatingContents[1];
+				$lapis = $floatingContents[0];
 			}else{
-				$this->handleEnchantingSlotPut($player, $real, $item, $slot);
+				$before = $floatingContents[0];
+				$lapis = $floatingContents[1];
 			}
-		}elseif($real->getId() === Item::DYE and $real->getDamage() === 4 and $real->equals($item)){
-			//нам никак не надо обрабатывать это действие, пк клиент даун
-		}elseif($real->getId() !== Item::AIR){
-			$this->swapSlot($player, $real, $item, $slot);
-		}else{
-			if($item->hasEnchantments() and (!$player->getInventory()->contains($item) or $real->getId() === 0)){
-				$this->onEnchant($player, $this->getItem(0), $item, $slot);
-			}else{
-				if($item->getId() === Item::DYE and $item->getDamage() === 4){
-					$this->handleLapisSlotTake($player, $real, $item, $slot);
-				}else{
-					$this->handleEnchantingSlotTake($player, $real, $item, $slot);
-				}
-			}
-		}
-	}
-
-	public function swapSlot(Player $player, Item $real, Item $item, int $slot): void{
-		//TODO сделать чтобы пока ты в чарке, можно было менять ресы местами
-	}
-
-	public function handleLapisSlotPut(Player $player, Item $real, Item $item, int $slot): void{
-		if($this->getItem(1)->getId() === Item::AIR){
-			$this->setItem(1, $real, false);
-			$player->getInventory()->setItem($slot, Item::get(0, 0, 0), false);
-		}else{
-			if($this->getItem(1)->getCount() + $real->getCount() > 64){
-				$new = clone $real;
-				$new->setCount(64);
-				$this->setItem(1, $new, false);
-				$new->setCount($this->getItem(1)->getCount() + $real->getCount() - 64);
-				$player->getInventory()->setItem($slot, $new, false);
-			}else{
-				$real->setCount($this->getItem(1)->getCount() + $real->getCount());
-				$this->setItem(1, $real, false);
-				$player->getInventory()->setItem($slot, Item::get(0, 0, 0), false);
-			}
-		}
-	}
-
-	public function handleLapisSlotTake(Player $player, Item $real, Item $item, int $slot): void{
-		if($this->getItem(1)->equals($item)){
-			$player->getInventory()->setItem($slot, $item, false);
-			$this->setItem(1, Item::get(Item::AIR, 0, 0), false);
-		}elseif($this->getTemporalSlot(-2) !== null and $this->getTemporalSlot(-2)->equals($item)){
-			$player->getInventory()->setItem($slot, $item, false);
-			$this->setItem(1, Item::get(Item::AIR, 0, 0), false);
-		}
-	}
-
-	public function handleEnchantingSlotPut(Player $player, Item $real, Item $item, int $slot): void{
-		if($this->getItem(0)->getId() === Item::AIR){
-			$this->setItem(0, $real, false);
-			$player->getInventory()->setItem($slot, Item::get(0, 0, 0), false);
-		}
-	}
-
-	public function handleEnchantingSlotTake(Player $player, Item $real, Item $item, int $slot): void{
-		if($this->getItem(0)->equals($item)){
-			$player->getInventory()->setItem($slot, $item, false);
-			$this->setItem(0, Item::get(Item::AIR, 0, 0), false);
-		}elseif($this->getTemporalSlot(-1) !== null and $this->getTemporalSlot(-1)->equals($item)){
-			$player->getInventory()->setItem($slot, $item, false);
-			$this->setItem(0, Item::get(Item::AIR, 0, 0), false);
-		}
-	}
-
-	public function onEnchant(Player $who, Item $before, Item $after, $slot){
-		if($who->getEnchantedData() === null) return;
-		$result = ($before->getId() === Item::BOOK) ? new EnchantedBook() : $before;
-		if(!$before->hasEnchantments() and $after->hasEnchantments() and $after->getId() == $result->getId() and
-			$this->levels !== null
-		){
-				$enchantments = $after->getEnchantments();
-				if($this->checkEnchantments($after)){
-					$lapis = $this->getItem(1);
-					$level = $who->getXpLevel();
-				if($lapis->getId() === Item::DYE and $lapis->getDamage() === Dye::BLUE and $level >= abs($who->takeLevel)){
-					foreach($enchantments as $enchantment){
-						$result->addEnchantment($enchantment);
+			if($before->isTool() or $before->isArmor() or $before->getId() === Item::BOOK){
+				if($this->onEnchant($player, $before, $item, $slot)){
+					$player->takeXpLevel($this->players[$player->getName()]);
+					$player->getFloatingInventory()->clearAll();
+					$lapis->setCount($lapis->getCount() - $this->players[$player->getName()]);
+					$player->getFloatingInventory()->addItem($lapis);
+					if($real->getId() !== Item::AIR){
+						$player->getFloatingInventory()->addItem($real);
 					}
-					$who->getInventory()->setItem($slot, $result);
-					$lapis->setCount($lapis->getCount() - abs($who->getEnchantedData()));
-					$this->setItem(1, $lapis);
-					$this->setItem(0, Item::get(0, 0, 9));
-					$who->takeXpLevel(abs($who->getEnchantedData()));
 				}
 			}
 		}
-		$who->setEnchantedData(null);
+		unset($this->players[$player->getName()]);
+	}
+
+	public function onEnchant(Player $who, Item $before, Item $after, $slot): bool{
+		$result = ($before->getId() === Item::BOOK) ? new EnchantedBook() : $before;
+		if(!$before->hasEnchantments() and $after->hasEnchantments() and $after->getId() === $result->getId() and $this->levels !== null){
+			$enchantments = $after->getEnchantments();
+			if($this->checkEnchantments($after)){
+				foreach($enchantments as $enchantment){
+					$result->addEnchantment($enchantment);
+				}
+				$who->getInventory()->setItem($slot, $result);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function checkEnchantments(Item $item): bool{
@@ -281,10 +161,7 @@ class EnchantInventory extends TemporaryInventory {
 		return $old === $possible;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function countBookshelf() : int{
+	public function countBookshelf(): int{
 		if($this->getHolder()->getLevel()->getServer()->countBookshelf){
 			$count = 0;
 			$pos = $this->getHolder();
@@ -305,13 +182,7 @@ class EnchantInventory extends TemporaryInventory {
 		}
 	}
 
-	/**
-	 * @param Enchantment   $enchantment
-	 * @param Enchantment[] $enchantments
-	 *
-	 * @return Enchantment[]
-	 */
-	public function removeConflictEnchantment(Enchantment $enchantment, array $enchantments){
+	public function removeConflictEnchantment(Enchantment $enchantment, array $enchantments): array{
 		if(count($enchantments) > 0){
 			foreach($enchantments as $id){
 				if($id == $enchantment->getId()){
