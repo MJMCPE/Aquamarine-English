@@ -112,7 +112,10 @@ class SimpleTransactionQueue implements TransactionQueue{
 		while(!$this->transactionQueue->isEmpty()){
 			$transaction = $this->transactionQueue->dequeue();
 
-			if($transaction->getInventory() instanceof ContainerInventory || $transaction->getInventory() instanceof PlayerInventory){
+			if($transaction->getInventory() instanceof ContainerInventory or $transaction->getInventory() instanceof PlayerInventory){
+				if($transaction->getInventory() instanceof DoubleChestInventory and ($transaction->getInventory()->getRightSide() === null or $transaction->getInventory()->getLeftSide() === null)){
+					continue;
+				}
 				$this->player->getServer()->getPluginManager()->callEvent($event = new InventoryClickEvent($transaction->getInventory(), $this->player, $transaction->getSlot(), $transaction->getInventory()->getItem($transaction->getSlot())));
 
 				if($event->isCancelled()){
