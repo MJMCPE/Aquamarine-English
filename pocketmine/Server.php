@@ -2067,7 +2067,7 @@ class Server{
 			]), $this->dserverConfig["timer"]);
 
 			if($cfgVer > $advVer){
-				$this->logger->notice("Ваш aquamarine.yml нуждается в обновлении. Удалите aquamarine.yml, чтобы он сгенерировался заного.");
+				$this->logger->notice("Ваш aquamarine.yml нуждается в обновлении. Удалите aquamarine.yml, чтобы он сгенерировался занова.");
 				$this->logger->notice("Ваша версия: $advVer, Последняя версия: $cfgVer");
 			}
 
