@@ -1014,7 +1014,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/**
 	 * @return bool
 	 */
-	protected function orderChunks(){
+	public function orderChunks(?Vector3 $pos = null){
 		if(!$this->isConnected() or $this->viewDistance === -1){
 			return;
 		}
@@ -1027,8 +1027,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$newOrder = [];
 		$unloadChunks = $this->usedChunks;
 
-        $centerX = $this->getFloorX() >> 4;
-        $centerZ = $this->getFloorZ() >> 4;
+    if($pos === null){
+      $centerX = $this->getFloorX() >> 4;
+      $centerZ = $this->getFloorZ() >> 4;
+    }else{
+      $centerX = $pos->getFloorX() >> 4;
+      $centerZ = $pos->getFloorZ() >> 4;
+    }
 
 		for($x = 0; $x < $radius; ++$x){
 			for($z = 0; $z <= $x; ++$z){
