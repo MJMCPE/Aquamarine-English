@@ -45,7 +45,7 @@ class IronGolem extends Animal {
 	 * @return string
 	 */
 	public function getName(): string{
-		return "Iron Golem";
+		return "IronGolem";
 	}
 
 	/**

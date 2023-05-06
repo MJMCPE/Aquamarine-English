@@ -20,7 +20,9 @@ namespace pocketmine\entity\behavior;
 
 use pocketmine\Player;
 use pocketmine\entity\Creature;
+use pocketmine\entity\Entity;
 use pocketmine\entity\Living;
+use pocketmine\entity\hostile\Creeper;
 use pocketmine\entity\hostile\Hostile;
 use pocketmine\entity\neutral\Neutral;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -87,18 +89,24 @@ class AngerBehavior extends Behavior{
   }
 
   public function tryToAttack(Living $entity){
-    if($entity->distance($this->entity) > $this->entity->getMaxAttackDistance()) return;
-    $event = new EntityDamageByEntityEvent($this->entity, $entity, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->entity->getDamage());
-    $entity->attack($event);
-    $this->entity->onAttack($event);
+    if($this->entity->attackCooldown <= 0){
+      $this->entity->attackCooldown = 20;
+      if($this->entity instanceof Creeper){
+        $this->entity->ignite();
+      }
+      $event = new EntityDamageByEntityEvent($this->entity, $entity, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->entity->getDamage());
+      if($entity->attack($event)){
+        $this->entity->onAttack($event);
+      }
+    }
   }
 
   public function tryToShoot(Living $entity){
-
+    $this->entity->shoot($entity);
   }
 
   public function canContinue(): bool{
-    return $this->target != null and (!$this->target instanceof Player or ($this->target->isSurvival() or $this->target->isAdventure()));
+    return $this->target != null and $this->target->isAlive() and $this->target->distance($this->entity) <= $this->entity->getMaxArgDistance() and (!$this->target instanceof Player or ($this->target->isSurvival() or $this->target->isAdventure()));
   }
 
   public function onTick(){
@@ -116,16 +124,20 @@ class AngerBehavior extends Behavior{
     $entity = $this->entity;
     $finalX = $this->target->x - $entity->x;
 	  $finalZ = $this->target->z - $entity->z;
-	  if($finalX ** 2 + $finalZ ** 2 <= $this->entity->getMaxAttackDistance()){
+	  if(sqrt($finalX ** 2 + $finalZ ** 2) <= $this->entity->getMaxAttackDistance()){
       $entity->motionX = 0;
       $entity->motionZ = 0;
+      $entity->lookAt($this->target);
+      $entity->updateMovement();
       if($entity->isShooting()){
         $this->tryToShoot($this->target);
       }else{
         $this->tryToAttack($this->target);
       }
 			return;
-		}
+		}elseif($entity instanceof Creeper){
+      $entity->deIgnite();
+    }
     $direction = $entity->getDirectionVector();
     $direction->y = 0;
 		$position = $entity->getPosition()->add($direction->multiply(0.9));

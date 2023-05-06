@@ -88,7 +88,7 @@ class FallingSand extends Entity {
 	}
 
   //public function entityBaseTick(int $tickDiff = 1) : bool{
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
     if($this->closed){
       return false;
     }

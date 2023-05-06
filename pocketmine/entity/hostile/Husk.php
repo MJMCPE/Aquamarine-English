@@ -20,72 +20,22 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
-use pocketmine\event\entity\EntityDamageByEntityEvent;
-use pocketmine\item\enchantment\Enchantment;
-use pocketmine\item\Item as ItemItem;
+use pocketmine\entity\Effect;
 use pocketmine\Player;
+use pocketmine\event\entity\EntityDamageEvent;
 
 class Husk extends Zombie {
 	const NETWORK_ID = self::HUSK;
 
-	public float $width = 0.6;
 	public float $height = 1.9;
-
-	public function initEntity(){
-		$this->addBehavior(new AngerBehavior($this));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
-		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(20);
-		parent::initEntity();
-	}
-
-  public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => mt_rand(2, 3),
-      2 => 3,
-      3 => mt_rand(4, 5),
-      default => 0
-    };
-  }
-
-  public function getMaxAttackDistance(): float{
-    return 1.5;
-  }
-
-  public function getMaxArgDistance(): int{
-    return 40;
-  }
 
 	public function getName(): string{
 		return "Husk";
 	}
 
-	public function getDrops(): array{
-		$cause = $this->lastDamageCause;
-		$drops = [];
-    $lootingL = 0;
-    if($cause instanceof EntityDamageByEntityEvent){
-      if($damager instanceof Player){
-				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-			}
-    }
-    if(mt_rand(0, 199) < (5 + 2 * $lootingL)){
-      match(mt_rand(0, 3)){
-        0 => $drops[] = ItemItem::get(ItemItem::IRON_INGOT, 0, 1),
-        1 => $drops[] = ItemItem::get(ItemItem::CARROT, 0, 1),
-        2 => $drops[] = ItemItem::get(ItemItem::POTATO, 0, 1),
-      };
-    }else{
-      //TODO: сделать выпадание мечей и лопат
-    }
-    $drops[] = ItemItem::get(ItemItem::ROTTEN_FLESH, 0, mt_rand(1, 2 + $lootingL));
-
-		return $drops;
+	public function onAttack(EntityDamageEvent $source){
+		if(($player = $event->getDamager()) instanceof Player){
+			$player->addEffect(Effect::getEffect(Effect::HUNGER)->setDuration(7 * 20 * $this->server->getDifficulty()));
+		}
 	}
-
-  public function getXpDropAmount(): int{
-    return 5;
-  }
 }

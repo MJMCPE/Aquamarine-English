@@ -31,8 +31,6 @@ class Chicken extends Passive {
 	public float $width = 0.6;
 	public float $height = 0.8;
 
-	public float $gravity = 0.04;
-
 	public function initEntity(){
 		$this->setMaxHealth(4);
 		parent::initEntity();
@@ -52,7 +50,7 @@ class Chicken extends Passive {
 		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
 			if($damager instanceof Player){
-				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 			}
 		}
 

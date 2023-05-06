@@ -21,25 +21,34 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\behavior\{
-    AngerBehavior, LookAtPlayerBehavior, PanicBehavior, RandomLookaroundBehavior, StrollBehavior
+    AngerBehavior, LookAtPlayerBehavior, RandomLookaroundBehavior, StrollBehavior
 };
 use pocketmine\entity\Monster;
 use pocketmine\entity\object\Lightning;
 use pocketmine\event\entity\CreeperPowerEvent;
+use pocketmine\event\entity\ExplosionPrimeEvent;
+use pocketmine\level\Explosion;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\enchantment\Enchantment;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
+use pocketmine\network\mcpe\protocol\SetEntityDataPacket;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
-class Creeper extends Hostile {
+class Creeper extends Hostile{
+
 	const NETWORK_ID = self::CREEPER;
+
 	const DATA_SWELL = 19;
 	const DATA_SWELL_OLD = 20;
 	const DATA_SWELL_DIRECTION = 21;
 
   public float $width = 0.6;
 	public float $height = 1.8;
+
+	public int $bombTime = 30;
+	public bool $startExplosion = false;
 
 	public function initEntity(){
     $this->addBehavior(new AngerBehavior($this));
@@ -59,17 +68,69 @@ class Creeper extends Hostile {
 		return "Creeper";
 	}
 
+  public function onInteract(Player $player, ItemItem $item): void{
+    if($item->getId() === ItemItem::FLINT_AND_STEEL){
+
+    }
+  }
+
   public function getDamage(): int{
     return 0;
   }
 
   public function getMaxAttackDistance(): float{
-    return 0;
+    return 2.5;
   }
 
   public function getMaxArgDistance(): int{
     return 15;
   }
+
+  public function ignite(){
+    $pk = new SetEntityDataPacket();
+		$pk->eid = $this->getId();
+		$pk->metadata = [
+			0 => [7, 8590459904],
+			56 => [2, 29]
+		];
+		foreach($this->getViewers() as $player){
+			$player->dataPacket($pk);
+		}
+    $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
+    $this->startExplosion = true;
+  }
+
+  public function deIgnite(){
+    $this->startExplosion = false;
+    $this->bombTime = 30;
+  }
+
+  public function explode(){
+		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, $this->isPowered() ? 5 : 3, true));
+		if(!$ev->isCancelled()){
+			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
+			if($ev->isBlockBreaking()){
+				$explosion->explodeA();
+			}
+			$explosion->explodeB();
+		}
+	}
+
+  public function entityBaseTick(int $tickDiff = 1): bool{
+		$hasUpdate = parent::entityBaseTick($tickDiff);
+
+		if($this->startExplosion){
+			if($this->bombTime > 0){
+				$this->bombTime--;
+			}else{
+				$this->explode();
+				$this->startExplosion = false;
+				$this->close();
+			}
+		}
+
+		return $hasUpdate;
+	}
 
 	public function setPowered(bool $powered, Lightning $lightning = null): void{
 		if($lightning != null){
@@ -100,10 +161,12 @@ class Creeper extends Hostile {
     if($cause instanceof EntityDamageByEntityEvent){
       $damager = $cause->getDamager();
       if($damager instanceof Player){
-        $lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+        if($damager->isAlive()){
+					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				}
       }
     }
-    $drops[] = ItemItem::get(ItemItem::GUNPOWDER, 0, mt_rand(1, 3 + $lootingL));
+    $drops[] = ItemItem::get(ItemItem::GUNPOWDER, 0, mt_rand(1, 2 + $lootingL));
     return $drops;
   }
 }

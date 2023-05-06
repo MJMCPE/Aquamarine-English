@@ -24,43 +24,59 @@ use pocketmine\entity\Monster;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, AngerBehavior};
 
 class Spider extends Neutral {
 	const NETWORK_ID = self::SPIDER;
 
-	public float $width = 0.3;
-	public float $height = 0;
+	public float $width = 1.4;
+	public float $height = 0.9;
 
 	public function getName(): string{
 		return "Spider";
 	}
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
+		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
+    $this->setMaxHealth(16);
 		parent::initEntity();
 	}
 
-  public function getDrops(): array{
-		$drops = [ItemItem::get(ItemItem::STRING, 0, 1)];
-		if($this->lastDamageCause instanceof EntityDamageByEntityEvent and $this->lastDamageCause->getEntity() instanceof Player){
-			if(mt_rand(0, 199) < 5){
-				switch(mt_rand(0, 2)){
-					case 0:
-						$drops[] = ItemItem::get(ItemItem::IRON_INGOT, 0, 1);
-						break;
-					case 1:
-						$drops[] = ItemItem::get(ItemItem::CARROT, 0, 1);
-						break;
-					case 2:
-						$drops[] = ItemItem::get(ItemItem::POTATO, 0, 1);
-						break;
-				}
+	public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => 2,
+      2 => 2,
+      3 => 3,
+      default => 0
+    };
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1.4;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 15;
+  }
+
+	public function getDrops(): array{
+		$cause = $this->lastDamageCause;
+		$drops = [];
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 			}
 		}
+
+		$drops[] = ItemItem::get(ItemItem::SPIDER_EYE, 0, mt_rand(0, 2 + $lootingL));
+		$drops[] = ItemItem::get(ItemItem::FERMENTED_SPIDER_EYE, 0, mt_rand(0, 1 + $lootingL));
+		$drops[] = ItemItem::get(ItemItem::STRING, 0, mt_rand(1, 2 + $lootingL));
+
 		return $drops;
 	}
 

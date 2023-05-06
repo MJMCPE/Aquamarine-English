@@ -69,9 +69,8 @@ class Sheep extends Passive implements Colorable {
       if(!$this->isSheared()){
         $this->setSheared();
         $unbreaking = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_DURABILITY);
-    		$unbreaking = $unbreaking > 3 ? 3 : $unbreaking;
     		if(mt_rand(1, $unbreaking + 1) !== 1){
-    			return true;
+    			return;
     		}
         $item->setDamage($item->getDamage() + 1);
         if($item->getDamage() >= $item->getMaxDurability()){
@@ -104,14 +103,14 @@ class Sheep extends Passive implements Colorable {
 
   public function setColor(int $color){
     $this->namedtag->Color = new ByteTag("Color", $color);
-    $this->setDataProperty(self::DATA_COLOR_INFO, self::DATA_TYPE_BYTE, $this->getColor());
+    $this->setDataProperty(self::DATA_COLOR_INFO, self::DATA_TYPE_BYTE, $color);
   }
 
   public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($tickDiff);
 
     if($currentTick % 10 == 0){
-      if($this->isSheared()){
+      if($this->isSheared() and $this->isAlive()){
   			$this->shearTicks--;
   			if($this->shearTicks <= 0){
   				$this->setSheared(false);
@@ -137,7 +136,7 @@ class Sheep extends Passive implements Colorable {
 		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
 			if($damager instanceof Player){
-				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 			}
 		}
 
@@ -147,7 +146,7 @@ class Sheep extends Passive implements Colorable {
 			$drops[] = ItemItem::get(ItemItem::RAW_MUTTON, 0, mt_rand(1, 2 + $lootingL));
 		}
 
-    $drops[] = ItemItem::get(ItemItem::WOOL, $this->getColor(), 1);
+    $drops[] = ItemItem::get(ItemItem::WOOL, $this->getColor(), mt_rand(0, 2 + $lootingL));
 
 		return $drops;
 	}

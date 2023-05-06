@@ -59,7 +59,7 @@ abstract class Projectile extends Entity{
 	 *
 	 * @return bool|void
 	 */
-	public function attack(EntityDamageEvent $source): bool{
+	 public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			return parent::attack($source);
 		}

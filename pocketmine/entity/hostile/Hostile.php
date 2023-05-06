@@ -22,4 +22,10 @@ use pocketmine\entity\Monster;
 
 class Hostile extends Monster{
 
+  public function hasHeadBlock(): bool{
+    $x = $this->getFloorX();
+    $z = $this->getFloorZ();
+    $y = $this->getLevel()->getHighestBlockAt($x, $z);
+    return $y > $this->y;
+  }
 }

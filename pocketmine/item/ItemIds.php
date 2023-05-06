@@ -172,6 +172,7 @@ interface ItemIds extends BlockIds {
 	const GLISTERING_MELON = 382;
 	const SPAWN_EGG = 383;
 	const BOTTLE_O_ENCHANTING = 384;
+	const XP_BOTTLE = 384;
 	const ENCHANTING_BOTTLE = 384;
 	const FIRE_CHARGE = 385;
 	//const BOOK_AND_QUILL = 386;

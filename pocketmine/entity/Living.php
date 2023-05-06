@@ -35,9 +35,6 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 
 abstract class Living extends Entity implements Damageable {
 
-	protected float $gravity = 0.08;
-	protected float $drag = 0.02;
-
 	protected $invisible = false;
 
 	protected $jumpVelocity = 0.4;
@@ -206,11 +203,13 @@ abstract class Living extends Entity implements Damageable {
 	protected function callDeathEvent(){
 		$this->server->getPluginManager()->callEvent($ev = new EntityDeathEvent($this, $this->getDrops()));
 		foreach($ev->getDrops() as $item){
-			$this->getLevel()->dropItem($this, $item);
+			if($item->getCount() > 0){
+				$this->getLevel()->dropItem($this, $item);
+			}
 		}
 	}
 
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
 		Timings::$timerLivingEntityBaseTick->startTiming();
 
 		$hasUpdate = parent::entityBaseTick($tickDiff);
@@ -383,20 +382,20 @@ abstract class Living extends Entity implements Damageable {
 		return null;
 	}
 
-	public function lookAt(Living $entity, Vector3 $target) : void{
-		$horizontal = sqrt(($target->x - $entity->x) ** 2 + ($target->z - $entity->z) ** 2);
-		if($target instanceof Living and $entity->canBeBaby() and $entity->isBaby()){
-			$vertical = $target->getEyeHeight() - $entity->getEyeHeight();
+	public function lookAt(Vector3 $target) : void{
+		$horizontal = sqrt(($target->x - $this->x) ** 2 + ($target->z - $this->z) ** 2);
+		if($target instanceof Living and $this->canBeBaby() and $this->isBaby()){
+			$vertical = $target->getEyeHeight() - $this->getEyeHeight();
 		}else{
-			$vertical = $target->y - $entity->y;
+			$vertical = $target->y - $this->y;
 		}
-		$entity->pitch = -atan2($vertical, $horizontal) / M_PI * 180; //negative is up, positive is down
+		$this->pitch = -atan2($vertical, $horizontal) / M_PI * 180; //negative is up, positive is down
 
-		$xDist = $target->x - $entity->x;
-		$zDist = $target->z - $entity->z;
-		$entity->yaw = atan2($zDist, $xDist) / M_PI * 180 - 90;
-		if($entity->yaw < 0){
-			$entity->yaw += 360.0;
+		$xDist = $target->x - $this->x;
+		$zDist = $target->z - $this->z;
+		$this->yaw = atan2($zDist, $xDist) / M_PI * 180 - 90;
+		if($this->yaw < 0){
+			$this->yaw += 360.0;
 		}
 	}
 }

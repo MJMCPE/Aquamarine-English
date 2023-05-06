@@ -20,11 +20,12 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\Monster;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
+use pocketmine\level\Level;
+use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Zombie extends Hostile {
@@ -52,8 +53,15 @@ class Zombie extends Hostile {
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.5;
+    return 1;
   }
+
+	public function onAttack(EntityDamageEvent $source){
+		$pk = new EntityEventPacket();
+		$pk->eid = $this->getId();
+		$pk->event = EntityEventPacket::ARM_SWING;
+		$this->server->broadcastPacket($this->hasSpawned, $pk);
+	}
 
   public function getMaxArgDistance(): int{
     return 40;
@@ -63,13 +71,26 @@ class Zombie extends Hostile {
 		return "Zombie";
 	}
 
+	public function entityBaseTick(int $tickDiff = 1): bool{
+		$hasUpdate = parent::entityBaseTick($tickDiff);
+		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
+		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
+			if(!$this->isOnFire()){
+				$this->setOnFire(1);
+			}
+		}
+		return $hasUpdate;
+	}
+
   public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$drops = [];
     $lootingL = 0;
     if($cause instanceof EntityDamageByEntityEvent){
       if($damager instanceof Player){
-				$lootingL = $damager->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				if($damager->isAlive()){
+					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				}
 			}
     }
     if(mt_rand(0, 199) < (5 + 2 * $lootingL)){

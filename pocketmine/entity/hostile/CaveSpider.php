@@ -20,8 +20,11 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\Monster;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
+use pocketmine\item\enchantment\Enchantment;
+use pocketmine\item\Item as ItemItem;
+use pocketmine\Player;
 
 class CaveSpider extends Hostile {
 	const NETWORK_ID = self::CAVE_SPIDER;
@@ -35,9 +38,9 @@ class CaveSpider extends Hostile {
 
 	public function initEntity(){
 		$this->addBehavior(new AngerBehavior($this));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
+		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
     $this->setMaxHealth(12);
 		parent::initEntity();
 	}
@@ -52,7 +55,7 @@ class CaveSpider extends Hostile {
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.5;
+    return 1.1;
   }
 
   public function getMaxArgDistance(): int{

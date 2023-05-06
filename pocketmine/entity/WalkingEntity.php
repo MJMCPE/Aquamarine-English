@@ -59,7 +59,7 @@ abstract class WalkingEntity extends BaseEntity{
 	const MOVE_STATE_LOOK_AT_PLAYER = 3;
 
 	public function entityBaseTick($tickDiff = 1, $EnchantL = 0) {
-		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
+		$hasUpdate = parent::entityBaseTick($tickDiff);
 		if(!$this->isClosed() and $this->isAlive()){
 
 			if($this->insideOfWater()){

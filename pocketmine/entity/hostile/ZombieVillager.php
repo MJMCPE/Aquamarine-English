@@ -20,26 +20,8 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
-
 class ZombieVillager extends Zombie {
 	const NETWORK_ID = self::ZOMBIE_VILLAGER;
-
-	public float $width = 1.031;
-	public float $height = 0;
-
-	public array $dropExp = [5, 5];
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
-
-	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
-		$this->addBehavior(new RandomLookaroundBehavior($this));
-		$this->setMaxHealth(20);
-		parent::initEntity();
-	}
 
 	public function getName(): string{
 		return "Zombie Villager";

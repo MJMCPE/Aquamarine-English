@@ -20,10 +20,20 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\Monster;
 use pocketmine\entity\projectile\ProjectileSource;
+use pocketmine\entity\Entity;
+use pocketmine\level\Level;
 use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityShootBowEvent;
+use pocketmine\event\entity\ProjectileLaunchEvent;
+use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
+use pocketmine\item\Potion;
+use pocketmine\item\Projectile;
+use pocketmine\math\Vector3;
+use pocketmine\nbt\tag\ShortTag;
 use pocketmine\Player;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
@@ -32,6 +42,8 @@ class Skeleton extends Hostile implements ProjectileSource {
 
 	public float $width = 0.6;
 	public float $height = 1.9;
+	public int $shootDelay = 20;
+	public ItemItem $bow;
 
 	public function initEntity(){
 		$this->addBehavior(new AngerBehavior($this));
@@ -40,6 +52,9 @@ class Skeleton extends Hostile implements ProjectileSource {
 		$this->addBehavior(new RandomLookaroundBehavior($this));
     $this->setMaxHealth(20);
 		parent::initEntity();
+
+		$this->bow = ItemItem::get(ItemItem::BOW, 0, 1);
+		$this->bow->addEnchantment(Enchantment::getEnchantment(Enchantment::TYPE_BOW_INFINITY));
 	}
 
   public function getDamage(): int{
@@ -47,7 +62,7 @@ class Skeleton extends Hostile implements ProjectileSource {
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.5;
+    return 10;
   }
 
   public function getMaxArgDistance(): int{
@@ -56,6 +71,54 @@ class Skeleton extends Hostile implements ProjectileSource {
 
 	public function getName(): string{
 		return "Skeleton";
+	}
+
+	public function entityBaseTick(int $tickDiff = 1): bool{
+		$hasUpdate = parent::entityBaseTick($tickDiff);
+		$time = $this->getLevel() !== null ? $this->getLevel()->getTime() % Level::TIME_FULL : Level::TIME_NIGHT;
+		if((!$this->isInsideOfWater()) and ($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE) and (!$this->hasHeadBlock())){
+			if(!$this->isOnFire()){
+				$this->setOnFire(1);
+			}
+		}
+		if($this->shootDelay < 20){
+			$this->shootDelay++;
+		}
+		return $hasUpdate;
+	}
+
+	public function isShooting(): bool{
+		return true;
+	}
+
+	public function shoot(Entity $entity){
+		if($this->shootDelay < 20){
+			return;
+		}
+		$this->shootDelay = 0;
+		$nbt = $this->nbtShoot();
+
+		$nbt->Fire = new ShortTag("Fire", $this->isOnFire() ? 45 * 60 : 0);
+		$nbt->Potion = new ShortTag("Potion", $this instanceof Stray ? Potion::SLOWNESS : 0);
+
+		$arrowEntity = Entity::createEntity("Arrow", $this->getLevel(), $nbt, $this, false, $this->bow);
+
+		$ev = new EntityShootBowEvent($this, $this->bow, $arrowEntity, 0);
+
+		$this->getLevel()->getServer()->getPluginManager()->callEvent($ev);
+
+		$projectile = $ev->getProjectile();
+		if($ev->isCancelled()){
+			$projectile->close();
+		}elseif($projectile instanceof Projectile){
+			$this->getLevel()->getServer()->getPluginManager()->callEvent($launch = new ProjectileLaunchEvent($projectile));
+			if($launch->isCancelled()){
+				$projectile->close();
+			}else{
+				$projectile->spawnToAll();
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW, 2849);
+			}
+		}
 	}
 
 	public function spawnTo(Player $player): void{
@@ -71,10 +134,23 @@ class Skeleton extends Hostile implements ProjectileSource {
 	}
 
 	public function getDrops(): array{
-		return [
-			ItemItem::get(ItemItem::ARROW, 0, mt_rand(0, 2)),
-			ItemItem::get(ItemItem::BONE, 0, mt_rand(0, 2))
-		];
+		$cause = $this->lastDamageCause;
+		$drops = [];
+    $lootingL = 0;
+    if($cause instanceof EntityDamageByEntityEvent){
+      if($damager instanceof Player){
+				if($damager->isAlive()){
+					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				}
+			}
+    }
+		if(mt_rand(-2, 1 + $lootingL) > 0){
+			$drops[] = ItemItem::get(ItemItem::BOW, 0, 1);
+		}
+    $drops[] = ItemItem::get(ItemItem::ARROW, 0, mt_rand(0, 2 + $lootingL));
+    $drops[] = ItemItem::get(ItemItem::BONE, 0, mt_rand(1, 2 + $lootingL));
+
+		return $drops;
 	}
 
   public function getXpDropAmount(): int{

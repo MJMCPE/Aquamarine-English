@@ -37,8 +37,9 @@ class Ghast extends Hostile {
 	}
 
 	public function initEntity(){
-		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
+		$this->addBehavior(new StrollBehavior($this));
     $this->setMaxHealth(10);
 		parent::initEntity();
 	}

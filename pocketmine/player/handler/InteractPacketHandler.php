@@ -91,6 +91,11 @@ class InteractPacketHandler extends PacketHandler{
 			return true;
 		}
 
+		if($target instanceof \pocketmine\entity\hostile\Creeper){
+			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
+			return true;
+		}
+
 		if($target instanceof \pocketmine\entity\passive\Villager){
 			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
 			return true;

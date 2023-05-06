@@ -151,7 +151,7 @@ class ExperienceOrb extends Entity {
   }
 
   //public function entityBaseTick(int $tickDiff = 1) : bool{
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
     $hasUpdate = parent::entityBaseTick($tickDiff);
 
     if($this->age > 6000){
@@ -247,6 +247,10 @@ class ExperienceOrb extends Entity {
 		if(isset($this->namedtag->Experience)){
 			$this->experience = $this->namedtag["Experience"];
 		}else $this->close();
+
+		if($this->experience <= 0){
+			$this->close();
+		}
 	}
 
 	/**
@@ -254,23 +258,17 @@ class ExperienceOrb extends Entity {
 	 *
 	 * @return bool
 	 */
-	public function onUpdate(int $currentTick): bool{
+	public function entityBaseTick(int $tickDiff = 1): bool{
 		if($this->closed){
 			return false;
 		}
 
-		if ($this->level === null) {
-			return false;
-		}
+		$hasUpdate = parent::entityBaseTick($tickDiff);
 
-		$tickDiff = $currentTick - $this->lastUpdate;
-		$this->lastUpdate = $currentTick;
-		$this->timings->startTiming();
-		$hasUpdate = $this->entityBaseTick($tickDiff);
 		$this->age++;
-		if($this->age > 1200){
-			$this->kill();
-			$hasUpdate = true;
+		if($this->age > 6000){
+			$this->close();
+			return false;
 		}
 
 		$minDistance = PHP_INT_MAX;
@@ -297,7 +295,6 @@ class ExperienceOrb extends Entity {
 				$this->motionY = $motY / $motSqrt * $motC * $moveSpeed;
 				$this->motionZ = $motZ / $motSqrt * $motC * $moveSpeed;
 			}
-			$this->motionY -= $this->gravity;
 			if($this->isInsideOfSolid()){
 				$this->setPosition($target);
 			}
@@ -305,19 +302,16 @@ class ExperienceOrb extends Entity {
 				if($this->getLevel()->getServer()->expEnabled and $target->canPickupXp()){
 					$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerPickupExpOrbEvent($target, $this->getExperience()));
 					if(!$ev->isCancelled()){
-						$this->close();
-						//$this->despawnFromAll();
 						if($this->getExperience() > 0){
 							$target->level->addSound(new ExpPickupSound($target, mt_rand(0, 1000)));
 							$target->addXp($this->getExperience());
-							//$target->resetXpCooldown();
+							$target->resetXpCooldown();
 						}
+						$this->close();
 					}
 				}
 			}
 		}
-
-		$this->timings->stopTiming();
 
 		return $hasUpdate;
 	}
@@ -353,6 +347,7 @@ class ExperienceOrb extends Entity {
 	 * @param Player $player
 	 */
 	public function spawnTo(Player $player){
+		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_NO_AI, true);
 		$pk = new AddEntityPacket();
 		$pk->type = self::NETWORK_ID;
 		$pk->eid = $this->getId();

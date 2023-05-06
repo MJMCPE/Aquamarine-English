@@ -70,7 +70,7 @@ class Evoker extends Hostile {
 		return true;
 	}
 
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 		$this->attackDelay--;
 		$this->fangs--;

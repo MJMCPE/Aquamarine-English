@@ -742,60 +742,70 @@ class Level implements ChunkManager, Metadatable{
           if($entities < 10){
             $x = mt_rand($player->getX() - 20, $player->getX() + 20);
   					$z = mt_rand($player->getZ() - 20, $player->getZ() + 20);
-  					$pos = new Vector3($x, $player->getY(), $z);
-  					$pos = $this->getSafeSpawn($pos);
-            $t = new Vector2($pos->x, $pos->z);
+						if($this->getChunk($x >> 4, $z >> 4) === null){
+							$this->timings->mobSpawn->stopTiming();
+							return;
+						}
+
+            $t = new Vector2($x, $z);
             $spawnLocation = $this->getSpawnLocation();
             $s = new Vector2($spawnLocation->x, $spawnLocation->z);
-            if($t->distance($s) <= $this->getServer()->getMobsNotSpawnRadius()){
+
+            if($t->distance($s) <= $this->getServer()->mobsNotSpawnRadius){
 							$this->timings->mobSpawn->stopTiming();
-              return false;
+              return;
             }
-  					$pos = new Position($pos->x, $pos->y, $pos->z, $this);
+
+						$y = $this->getHighestBlockAt($x, $z);
+
+						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::WATER, Block::WATER_LILY, Block::LAVA, Block::AIR])){
+							$this->timings->mobSpawn->stopTiming();
+							return;
+						}
 
             if($this->getName() === $this->getServer()->enderName){
-              if($this->getServer()->spawnMobsEnder()){
+              if($this->getServer()->spawnMobsEnder){
                 $mobs[] = "Enderman";
               }
             }elseif($this->getName() === $this->getServer()->netherName){
-              if($this->getServer()->spawnMobsEnder()){
-                if(mt_rand(0, 20) === 1){
+              if($this->getServer()->spawnMobsNether){
+                if(mt_rand(0, 10) === 0){
                   $mobs[] = "Enderman";
                 }
-                //$mobs[] = "PigZombie";
+                $mobs[] = "PigZombie";
               }
-            }elseif(in_array($this->getName(), $this->getServer()->getWorldsForMobsSpawn())){
-              if($this->getServer()->spawnMobsWorld()){
+            }elseif(in_array($this->getName(), $this->getServer()->worldsForMobsSpawn)){
+              if($this->getServer()->spawnMobsWorld){
                 $time = $this->getTime() % Level::TIME_FULL;
                 if($time > Level::TIME_NIGHT and $time < Level::TIME_SUNRISE){
                   $mobs[] = "Zombie";
-                  //$mobs[] = "ZombieVillager";
+                  $mobs[] = "ZombieVillager";
                   $mobs[] = "Creeper";
                   $mobs[] = "Spider";
                   $mobs[] = "Skeleton";
-                  //$mobs[] = "Witch";
+                  $mobs[] = "Witch";
                   $mobs[] = "Enderman";
                 }elseif($time < Level::TIME_NIGHT or $time > Level::TIME_SUNRISE){
-                  //$mobs[] = "Pig";
-                  //$mobs[] = "Sheep";
+                  $mobs[] = "Pig";
+                  $mobs[] = "Sheep";
                   $mobs[] = "Cow";
-                  //$mobs[] = "Chicken";
+                  $mobs[] = "Chicken";
                   if(mt_rand(0, 100) < 30){
-                    //$mobs[] = "Horse";
+                    $mobs[] = "Horse";
                   }
                   if(mt_rand(0, 100) < 5){
-                    //$mobs[] = "Mule";
+                    $mobs[] = "Mule";
                   }
                   if(mt_rand(0, 100) < 5){
-                    //$mobs[] = "Donkey";
+                    $mobs[] = "Donkey";
                   }
                 }
               }
             }
           }
           if(count($mobs) > 0){
-            if($this->getChunk($pos->x >> 4, $pos->z >> 4) === null) return;
             $id = array_rand($mobs);
+						$pos = new Position($x, $y, $z, $this);
 						Server::getInstance()->getPluginManager()->callEvent($event = new EntityGenerateEvent($pos, $id, EntityGenerateEvent::CAUSE_AI_HOLDER));
 						if(!$event->isCancelled()){
 							$nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);

@@ -21,6 +21,7 @@ use pocketmine\block\Water;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
+use pocketmine\nbt\tag\{FloatTag, DoubleTag, ListTag, CompoundTag, ByteTag};
 use pocketmine\entity\behavior\Behavior;
 use pocketmine\utils\Random;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
@@ -29,19 +30,42 @@ abstract class Creature extends Living {
 
 	protected int $knockbackTicks = 0;
 	protected array $behaviors = [];
-	protected ?Behavior $currentBehavior = null;
+	public ?Behavior $currentBehavior = null;
 	public Random $random;
-	protected bool $behaviorsEnabled = false;
-	protected int $behaviorCheckTime = 15;
+	protected bool $behaviorEnabled = false;
 
 	public function initEntity(){
 		parent::initEntity();
 
 		$this->random = new Random();
-		$this->behaviorsEnabled = true;//(bool) $this->level->getServer()->getAdvancedProperty("mob-ai.enable", false);
+		$this->setMoving($this->getLevel()->getServer()->enableMobsBehavior);
+
+		if(isset($this->namedtag->Mooving)){
+			$this->namedtag->Moving = new ByteTag("Moving", (int) $this->namedtag["Mooving"]);
+			unset($this->namedtag->Mooving);
+		}
+		if(isset($this->namedtag->Moving)){
+			$this->setMoving($this->namedtag["Moving"]);
+		}
 	}
 
-	public function onAttack(EntityDamageEvent $source): bool{
+	public function setMoving(bool $moving = true){
+		$this->behaviorEnabled = $moving;
+	}
+
+	public function isMoving(): bool{
+		return $this->behaviorEnabled;
+	}
+
+	public function saveNBT(){
+		parent::saveNBT();
+		$this->namedtag->Moving = new ByteTag("Moving", $this->isMoving() ? 1 : 0);
+	}
+
+	public function onAttack(EntityDamageEvent $source){}
+	public function shoot(Entity $entity){}
+
+	public function canBeBaby(): bool{
 		return false;
 	}
 
@@ -87,25 +111,41 @@ abstract class Creature extends Living {
 
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed) return false;
+		if($this->isAlive()){
+			$tickDiff = $currentTick - $this->lastUpdate;
 
-		$tickDiff = $currentTick - $this->lastUpdate;
+			if($this->isInsideOfWater()){
+		   	$this->swimmingTicks = 20;
+			}
 
-		if($this->isInsideOfWater()){
-	   	$this->swimmingTicks = 20;
-		}
-
-		if($this->knockbackTicks > 0){
-			$this->knockbackTicks -= $tickDiff;
-		}else{
-			if($this->behaviorsEnabled){
-				$this->currentBehavior = $this->checkBehavior($tickDiff);
-				if($this->currentBehavior != null){
-					$this->currentBehavior->onTick();
+			if($this->knockbackTicks > 0){
+				$this->knockbackTicks -= $tickDiff;
+			}else{
+				if($this->behaviorEnabled){
+					$this->currentBehavior = $this->checkBehavior($tickDiff);
+					if($this->currentBehavior != null){
+						$this->currentBehavior->onTick();
+					}
+					$this->checkCollision();
 				}
 			}
 		}
 
 		return parent::onUpdate($currentTick);
+	}
+
+	public function checkCollision(){
+		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
+			if($entity instanceof Creature){
+				$this->collisionKnockback($entity, 0.2);
+				if(mt_rand(0, 20) == 1){
+					if($this->currentBehavior !== null){
+						$this->currentBehavior->onEnd();
+						$this->currentBehavior = null;
+					}
+				}
+			}
+		}
 	}
 
 	private function checkBehavior(int $tickDiff){
@@ -119,18 +159,11 @@ abstract class Creature extends Living {
 				$this->currentBehavior = null;
 			}
 
-			if($this->behaviorCheckTime <= 0){
-				$this->behaviorCheckTime = 10;
-				if($behavior->shouldStart()){
-					if($this->currentBehavior == null or (array_search($this->currentBehavior, $this->behaviors)) > $index){
-						if($this->currentBehavior != null){
-							$this->currentBehavior->onEnd();
-						}
-						return $behavior;
-					}
+			if($behavior->shouldStart()){
+				if($this->currentBehavior !== null){
+					$this->currentBehavior->onEnd();
 				}
-			}else{
-				$this->behaviorCheckTime -= $tickDiff;
+				return $behavior;
 			}
 		}
 		return null;
@@ -156,12 +189,12 @@ abstract class Creature extends Living {
 		unset($this->behaviors[$key]);
 	}
 
-	public function isBehaviorsEnabled() : bool{
-		return $this->behaviorsEnabled;
+	public function isbehaviorEnabled() : bool{
+		return $this->behaviorEnabled;
 	}
 
-	public function setBehaviorsEnabled(bool $value = true){
-		$this->behaviorsEnabled = $value;
+	public function setbehaviorEnabled(bool $value = true){
+		$this->behaviorEnabled = $value;
 	}
 
 	public function spawnTo(Player $player){
@@ -181,6 +214,25 @@ abstract class Creature extends Living {
 
 		parent::spawnTo($player);
 	}
+
+	public function nbtShoot(){
+		return new CompoundTag("", [
+			"Pos" => new ListTag("Pos", [
+				new DoubleTag("", $this->x + (-sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5)),
+        new DoubleTag("", $this->y + 1.62),
+        new DoubleTag("", $this->z +(cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5))
+      ]),
+      "Motion" => new ListTag("Motion", [
+        new DoubleTag("", -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2),
+        new DoubleTag("", -sin($this->pitch / 180 * M_PI) * 1.2),
+        new DoubleTag("", cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2)
+      ]),
+      "Rotation" => new ListTag("Rotation", [
+        new FloatTag("", $this->yaw),
+        new FloatTag("", $this->pitch)
+      ]),
+    ]);
+  }
 	/**
 	 * @param $mx
 	 * @param $mz

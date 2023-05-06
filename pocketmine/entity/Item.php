@@ -95,12 +95,12 @@ class Item extends Entity {
 		return false;
 	}
 
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
  		if($this->closed){
  			return false;
  		}
 
- 		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
+ 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
  		if($this->isAlive()){
  			if($this->pickupDelay > 0 and $this->pickupDelay < 32767){ //Infinite delay

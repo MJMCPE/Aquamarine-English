@@ -28,5 +28,6 @@ class Passive extends Animal{
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
+    parent::initEntity();
   }
 }

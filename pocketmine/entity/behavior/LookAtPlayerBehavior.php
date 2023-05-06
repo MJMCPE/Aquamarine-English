@@ -58,26 +58,7 @@ class LookAtPlayerBehavior extends Behavior{
   }
 
   public function onTick(){
-    $dx = $this->player->x - $this->entity->x;
-    $dz = $this->player->z - $this->entity->z;
-    if($dz === 0 or $dx === 0){
-      return;
-    }
-
-    $tanOutput = 90 - $this->toDegree(atan($dx / $dz));
-    $thetaOffset = 270;
-
-    if($dz < 0){
-        $thetaOffset = 90;
-    }
-
-    $dDiff = sqrt(($dx * $dx) + ($dz * $dz));
-    $yaw = $thetaOffset + $tanOutput;
-    $dy = ($this->entity->y + $this->entity->getEyeHeight()) - ($this->player->y + $this->player->getEyeHeight());
-    $pitch = $this->toDegree(atan($dy/$dDiff));
-
-    $this->entity->yaw = $yaw;
-    $this->entity->pitch = $pitch;
+    $this->entity->lookAt($this->player);
     $this->entity->updateMovement();
   }
 
@@ -86,9 +67,5 @@ class LookAtPlayerBehavior extends Behavior{
     $this->entity->pitch = 0;
     $this->entity->updateMovement();
     $this->duration = 200 + mt_rand(0, 200);
-  }
-
-  public function toDegree($angle){
-    return $angle * (180 / pi());
   }
 }

@@ -474,7 +474,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	 * @return bool
 	 */
 	public function canPickupXp() : bool{
-		return microtime(true) - $this->xpCooldown > 0.5;
+		return microtime(true) - $this->xpCooldown > 0.05;
 	}
 
 	/**
@@ -701,11 +701,11 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	 *
 	 * @return bool
 	 */
-	public function entityBaseTick($tickDiff = 1, $EnchantL = 0){
+	public function entityBaseTick(int $tickDiff = 1): bool{
 		if($this->getInventory() instanceof PlayerInventory){
 			$EnchantL = $this->getInventory()->getHelmet()->getEnchantmentLevel(Enchantment::TYPE_WATER_BREATHING);
 		}
-		$hasUpdate = parent::entityBaseTick($tickDiff, $EnchantL);
+		$hasUpdate = parent::entityBaseTick($tickDiff);
 
 		$this->doFoodTick($tickDiff);
 
