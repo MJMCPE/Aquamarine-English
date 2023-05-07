@@ -135,8 +135,8 @@ abstract class Creature extends Living {
 	}
 
 	public function checkCollision(){
-		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
-			if($entity instanceof Creature){
+		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
+			if($entity instanceof Living){
 				$this->collisionKnockback($entity, 0.2);
 				if(mt_rand(0, 20) == 1){
 					if($this->currentBehavior !== null){

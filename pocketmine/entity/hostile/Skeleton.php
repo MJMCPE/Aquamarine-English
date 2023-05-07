@@ -96,12 +96,14 @@ class Skeleton extends Hostile implements ProjectileSource {
 			return;
 		}
 		$this->shootDelay = 0;
+
 		$nbt = $this->nbtShoot();
 
 		$nbt->Fire = new ShortTag("Fire", $this->isOnFire() ? 45 * 60 : 0);
 		$nbt->Potion = new ShortTag("Potion", $this instanceof Stray ? Potion::SLOWNESS : 0);
 
 		$arrowEntity = Entity::createEntity("Arrow", $this->getLevel(), $nbt, $this, false, $this->bow);
+		$arrowEntity->spawnToAll();
 
 		$ev = new EntityShootBowEvent($this, $this->bow, $arrowEntity, 0);
 
@@ -115,7 +117,6 @@ class Skeleton extends Hostile implements ProjectileSource {
 			if($launch->isCancelled()){
 				$projectile->close();
 			}else{
-				$projectile->spawnToAll();
 				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW, 2849);
 			}
 		}

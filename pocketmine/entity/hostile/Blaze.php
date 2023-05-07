@@ -21,12 +21,14 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\entity\Entity;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
-class Blaze extends Hostile {
+class Blaze extends Hostile{
 	const NETWORK_ID = self::BLAZE;
 
 	public float $width = 0.5;
@@ -64,6 +66,21 @@ class Blaze extends Hostile {
   public function getMaxArgDistance(): int{
     return 48;
   }
+
+	public function isShooting(): bool{
+		return true;
+	}
+
+	public function shoot(Entity $entity){
+
+	}
+
+	public function attack(EntityDamageEvent $source): bool{
+		if($source->getCause() === EntityDamageEvent::CAUSE_FALL){
+			return false;
+		}
+		return parent::attack($source);
+	}
 
   public function getDrops(): array{
 		$cause = $this->lastDamageCause;

@@ -25,7 +25,9 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\ProjectileHitEvent;
 use pocketmine\item\Potion;
 use pocketmine\level\Level;
+use pocketmine\level\MovingObjectPosition;
 use pocketmine\math\Vector3;
+use pocketmine\Player;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\DoubleTag;
 use pocketmine\nbt\tag\ShortTag;
@@ -184,45 +186,16 @@ abstract class Projectile extends Entity{
 
 		$hasUpdate = parent::onUpdate($currentTick);
 
-		if(!$this->isClosed()){
-			$movingObjectPosition = null;
-
-			if(!$this->isCollided){
-				$this->motionY -= $this->gravity;
-			}
+		if($this->isAlive()){
 			$this->checkBlockCollision();
 
-			$moveVector = new Vector3($this->x + $this->motionX, $this->y + $this->motionY, $this->z + $this->motionZ);
-
-			$list = $this->getLevel()->getCollidingEntities($this->boundingBox->addCoord($this->motionX, $this->motionY, $this->motionZ)->expand(1, 1, 1), $this);
-
-			$nearDistance = PHP_INT_MAX;
-			$nearEntity = null;
-
+			$list = $this->getLevel()->getCollidingEntities($this->boundingBox->expandedCopy(0.07, 0.07, 0.07), $this);
 			foreach($list as $entity){
-				if(/*!$entity->canCollideWith($this) or */
-				($entity->getId() === $this->getOwningEntityId() and $this->age < 10)
-				){
+				if($entity->getId() === $this->getOwningEntityId() and $this->age < 10){
 					continue;
 				}
 
-				$axisalignedbb = $entity->boundingBox->expandedCopy(0.3, 0.3, 0.3);
-				$rayTraceResult = $axisalignedbb->calculateIntercept($this, $moveVector);
-
-				if($rayTraceResult === null){
-					continue;
-				}
-
-				$distance = $this->distanceSquared($rayTraceResult->hitVector);
-
-				if($distance < $nearDistance){
-					$nearDistance = $distance;
-					$nearEntity = $entity;
-				}
-			}
-
-			if($nearEntity !== null){
-				$this->onCollideWithEntity($nearEntity);
+				$this->onCollideWithEntity($entity);
 				return false;
 			}
 
@@ -243,9 +216,6 @@ abstract class Projectile extends Entity{
 				$this->yaw = (atan2($this->motionX, $this->motionZ) * 180 / M_PI);
 				$this->pitch = (atan2($this->motionY, $f) * 180 / M_PI);
 				$hasUpdate = true;
-			}
-			if(!$this->isCollided){
-				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 		}
 
