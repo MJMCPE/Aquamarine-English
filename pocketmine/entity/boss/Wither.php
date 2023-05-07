@@ -69,7 +69,7 @@ class Wither extends Boss{
 			$this->setDataProperty(self::DATA_WITHER_DONE, self::DATA_TYPE_SHORT, 0);
 		}
 
-		if(0 === 0){
+		if(mt_rand(0, 1) === 0){
 			$this->breakBlocksAround();
 		}
 		return parent::attack($source);
