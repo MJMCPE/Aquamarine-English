@@ -25,6 +25,7 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
+use pocketmine\level\sound\MinecraftSound;
 use pocketmine\Player;
 
 class Wither extends Boss{
@@ -93,8 +94,15 @@ class Wither extends Boss{
 			}
 		}
 		$item = ItemItem::get(ItemItem::DIAMOND_PICKAXE);
+		$count = 0;
 		foreach($blocksAround as $block){
-			$this->getLevel()->useBreakOn($block, $item, null, true);
+			if($block->getId() !== 0){
+				$this->getLevel()->useBreakOn($block, $item, null, true);
+				$count++;
+			}
+		}
+		if($count > 0){
+			$this->getLevel()->addSound(new MinecraftSound($this, "mob.wither.break_block"));
 		}
 	}
 
