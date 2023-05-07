@@ -76,6 +76,7 @@ use pocketmine\utils\Binary;
 use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
 use pocketmine\entity\passive\{Villager, Cow, Pig, Mooshroom, Chicken, Sheep};
 use pocketmine\entity\neutral\{Enderman, Spider};
+use pocketmine\entity\boss\{Wither};
 use pocketmine\entity\hostile\{
 	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
 	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish,
@@ -2740,6 +2741,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(WitherSkeleton::class);
 		Entity::registerEntity(ZombieVillager::class);
 
+		Entity::registerEntity(Wither::class);
 		Entity::registerEntity(Cow::class);
 		Entity::registerEntity(Pig::class);
 		Entity::registerEntity(Mooshroom::class);

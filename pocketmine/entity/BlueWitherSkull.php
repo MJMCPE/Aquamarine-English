@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,7 +9,8 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
+ * @author - MaruselPlay
+ * @link https://github.com/MaruselPlay/Aquamarine-Private
  * VK - https://vk.com/maruselplay
  *
  *
@@ -16,14 +18,9 @@
 
 namespace pocketmine\entity;
 
-use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
-use pocketmine\level\Level;
 use pocketmine\level\Explosion;
-use pocketmine\level\Position;
-use pocketmine\entity\Projectile;
-use pocketmine\entity\Entity;
 use pocketmine\event\entity\ExplosionPrimeEvent;
 
 class BlueWitherSkull extends Projectile{
@@ -35,7 +32,6 @@ class BlueWitherSkull extends Projectile{
 
   protected float $gravity = 0;
   protected float $drag = 0;
-  private $near = null;
 
   public function getName() : string{
     return "BlueWitherSkull";
@@ -50,38 +46,32 @@ class BlueWitherSkull extends Projectile{
   }
 
   public function onUpdate(int $currentTick): bool{
-    $hasUpdate = parent::onUpdate($currentTick);
     if($this->closed){
       return false;
     }
 
-    foreach($this->getLevel()->getPlayers() as $player){
-      if($this->distance($player) < 50){
-        $this->near = $player;
-      }
+    $hasUpdate = parent::onUpdate($currentTick);
+
+    if($this->age > 1200){
+      $this->close();
+      return false;
     }
 
-    if($this->near === null){
-      $this->kill();
-      return true;
-    }
-
-    if($this->age > 1200 or $this->isCollided){
+    if($this->isCollided){
       $this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 2, true));
       if(!$ev->isCancelled()){
         $explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
         $explosion->explodeA();
         $explosion->explodeB();
       }
-      $this->kill();
-      $hasUpdate = true;
+      $this->close();
     }
     return $hasUpdate;
   }
 
   public function spawnTo(Player $player){
     $pk = new AddEntityPacket();
-    $pk->type = BlueWitherSkull::NETWORK_ID;
+    $pk->type = self::NETWORK_ID;
     $pk->eid = $this->getId();
     $pk->x = $this->x;
     $pk->y = $this->y;
