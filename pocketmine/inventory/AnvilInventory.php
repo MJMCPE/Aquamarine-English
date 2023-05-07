@@ -151,16 +151,83 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 			if($item1->getId() === $item2->getId()){
-				if($result->getDamage() < $result->getMaxDurability()){
-					if(($damage = $item1->getDamage() + $item2->getDamage()) >= $result->getMaxDurability()){
-						$result->setDamage($result->getMaxDurability());
-					}else{
-						$result->setDamage($damage);
-					}
+				if($item1->getDamage() > 0){
+					$damage = $item2->getDamage() - $item1->getDamage();
+					$damage = $damage < 0 ? 0 : $damage;
+					$result->setDamage($damage);
+				}elseif($item2->getDamage() > 0){
+					$damage = $item1->getDamage() - $item2->getDamage();
+					$damage = $damage < 0 ? 0 : $damage;
+					$result->setDamage($damage);
 				}
 			}
 			return $result;
+		}elseif($item1->isTool() or $item1->isArmor()){
+			if(($repairItem = $this->getRepairItemId($item1)) !== null){
+				if($item2->getId() === $repairItem){
+					$damage = $item1->getDamage() - (8 * $item2->getCount());
+					$damage = $damage < 0 ? 0 : $damage;
+					$result = clone $item1;
+					$result->setDamage($damage);
+					return $result;
+				}
+			}
+		}elseif($item2->isTool() or $item2->isArmor()){
+			if(($repairItem = $this->getRepairItemId($item2)) !== null){
+				if($item1->getId() === $repairItem){
+					$damage = $item2->getDamage() - (8 * $item1->getCount());
+					$damage = $damage < 0 ? 0 : $damage;
+					$result = clone $item2;
+					$result->setDamage($damage);
+					return $result;
+				}
+			}
 		}
 		return null;
+	}
+
+	public function getRepairItemId(Item $item): ?int{
+		return match($item->getId()){
+			Item::DIAMOND_AXE => Item::DIAMOND,
+			Item::DIAMOND_BOOTS => Item::DIAMOND,
+			Item::DIAMOND_CHESTPLATE => Item::DIAMOND,
+			Item::DIAMOND_HELMET => Item::DIAMOND,
+			Item::DIAMOND_HOE => Item::DIAMOND,
+			Item::DIAMOND_HORSE_ARMOR => Item::DIAMOND,
+			Item::DIAMOND_LEGGINGS => Item::DIAMOND,
+			Item::DIAMOND_PICKAXE => Item::DIAMOND,
+			Item::DIAMOND_SHOVEL => Item::DIAMOND,
+			Item::DIAMOND_SWORD => Item::DIAMOND,
+
+			Item::GOLD_AXE => Item::GOLD_INGOT,
+			Item::GOLD_BOOTS => Item::GOLD_INGOT,
+			Item::GOLD_CHESTPLATE => Item::GOLD_INGOT,
+			Item::GOLD_HELMET => Item::GOLD_INGOT,
+			Item::GOLD_HOE => Item::GOLD_INGOT,
+			Item::GOLD_HORSE_ARMOR => Item::GOLD_INGOT,
+			Item::GOLD_LEGGINGS => Item::GOLD_INGOT,
+			Item::GOLD_PICKAXE => Item::GOLD_INGOT,
+			Item::GOLD_SHOVEL => Item::GOLD_INGOT,
+			Item::GOLD_SWORD => Item::GOLD_INGOT,
+
+			Item::IRON_AXE => Item::IRON_INGOT,
+			Item::IRON_BOOTS => Item::IRON_INGOT,
+			Item::IRON_CHESTPLATE => Item::IRON_INGOT,
+			Item::IRON_HELMET => Item::IRON_INGOT,
+			Item::IRON_HOE => Item::IRON_INGOT,
+			Item::IRON_HORSE_ARMOR => Item::IRON_INGOT,
+			Item::IRON_LEGGINGS => Item::IRON_INGOT,
+			Item::IRON_PICKAXE => Item::IRON_INGOT,
+			Item::IRON_SHOVEL => Item::IRON_INGOT,
+			Item::IRON_SWORD => Item::IRON_INGOT,
+
+			Item::LEATHER_BOOTS => Item::LEATHER,
+			Item::LEATHER_CAP => Item::LEATHER,
+			Item::LEATHER_HORSE_ARMOR => Item::LEATHER,
+			Item::LEATHER_PANTS => Item::LEATHER,
+			Item::LEATHER_TUNIC => Item::LEATHER,
+
+			default => null
+		};
 	}
 }
