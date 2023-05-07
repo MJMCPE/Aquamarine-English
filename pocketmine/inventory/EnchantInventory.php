@@ -38,7 +38,7 @@ use pocketmine\tile\EnchantTable;
 
 class EnchantInventory extends TemporaryInventory{
 
-	private array $levels = [];
+	private ?array $levels = null;
 	private int $bookshelfAmount = 0;
 	private array $players = [];
 
