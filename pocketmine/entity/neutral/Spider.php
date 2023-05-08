@@ -25,6 +25,7 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, AngerBehavior};
+use pocketmine\item\enchantment\Enchantment;
 
 class Spider extends Neutral {
 	const NETWORK_ID = self::SPIDER;
