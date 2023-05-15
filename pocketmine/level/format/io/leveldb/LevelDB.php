@@ -178,6 +178,7 @@ class LevelDB extends BaseLevelProvider {
 			//TODO: add support for limited worlds
 		}
 
+		$spawn = $generator::getSpawn();
 		$levelData = new CompoundTag("", [
 			//Vanilla fields
 			"DayCycleStopTime" => new IntTag("DayCycleStopTime", -1),
@@ -190,9 +191,9 @@ class LevelDB extends BaseLevelProvider {
 			"NetworkVersion" => new IntTag("NetworkVersion", ProtocolInfo::CURRENT_PROTOCOL),
 			//"Platform" => new IntTag("Platform", 2), //TODO: find out what the possible values are for
 			"RandomSeed" => new LongTag("RandomSeed", $seed),
-			"SpawnX" => new IntTag("SpawnX", 0),
-			"SpawnY" => new IntTag("SpawnY", 32767),
-			"SpawnZ" => new IntTag("SpawnZ", 0),
+			"SpawnX" => new IntTag("SpawnX", $spawn->x),
+			"SpawnY" => new IntTag("SpawnY", $spawn->y),
+			"SpawnZ" => new IntTag("SpawnZ", $spawn->z),
 			"StorageVersion" => new IntTag("StorageVersion", self::CURRENT_STORAGE_VERSION),
 			"Time" => new LongTag("Time", 0),
 			"eduLevel" => new ByteTag("eduLevel", 0),
