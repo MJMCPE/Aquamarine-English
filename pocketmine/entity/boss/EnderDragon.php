@@ -26,6 +26,12 @@ class EnderDragon extends Monster {
 
 	const NETWORK_ID = self::ENDER_DRAGON;
 
+	public float $width = 16;
+	public float $height = 8;
+
+	public float $gravity = 0;
+	public float $drag = 0;
+
 	public function initEntity(){
 		$this->setMaxHealth(200);
 		parent::initEntity();

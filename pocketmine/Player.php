@@ -4221,6 +4221,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ACTION, false);
 	}
 
+  public function setXpLevel(int $level) : bool{
+		if(parent::setXpLevel($level)){
+      $pk = new EntityEventPacket();
+			$pk->eid = $this->getId();
+			$pk->event = EntityEventPacket::PLAYER_ADD_XP_LEVELS;
+			$pk->data = $level - $this->getXpLevel();
+			$this->dataPacket($pk); //не протестированно полностью
+      return true;
+    }
+    return false;
+	}
+
 	/**
 	 * Adds a title text to the user's screen, with an optional subtitle.
 	 *
