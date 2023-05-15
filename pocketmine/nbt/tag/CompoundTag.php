@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -222,6 +222,10 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 		return isset($this->{$name}) && $this->{$name} instanceof FloatTag ? $this->{$name}->value : null;
 	}
 
+	public function getString(string $name) :?string {
+		return isset($this->{$name}) && $this->{$name} instanceof StringTag ? $this->{$name}->value : null;
+	}
+
 	public function putBoolean(string $name, bool $value) : void{
 		$this->{$name} = new ByteTag($name, $value ? 1 : 0);
 	}
@@ -232,5 +236,14 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 
 	public function putFloat(string $name, float $value) : void {
 		$this->{$name} = new FloatTag($name, $value);
+	}
+
+	public function putString(string $name, float $value) : void {
+		$this->{$name} = new StringTag($name, $value);
+	}
+
+	public function hasTag(string $name, string $expectedClass = NamedTag::class) : bool{
+		assert(is_a($expectedClass, NamedTag::class, true));
+		return ($this->{$name} ?? null) instanceof $expectedClass;
 	}
 }

@@ -25,6 +25,7 @@ use pocketmine\level\particle\MobSpellParticle;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
+use pocketmine\event\entity\ProjectileHitEvent;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 use pocketmine\item\Bow;
@@ -34,27 +35,18 @@ class Arrow extends Projectile {
 	const NETWORK_ID = 80;
 
 	public float $width = 0.25;
-	public float $length = 0.25;
 	public float $height = 0.25;
 
 	protected float $gravity = 0.02;
 	protected float $drag = 0.01;
-	protected $sound = true;
+	protected bool $collided = true;
 
-	protected $damage = 2.0;
+	protected float $damage = 2.0;
 
-	protected $potionId;
+	protected int $potionId;
 
-	protected $bow;
+	protected ?Bow $bow;
 
-	/**
-	 * Arrow constructor.
-	 *
-	 * @param Level       $level
-	 * @param CompoundTag $nbt
-	 * @param Entity|null $shootingEntity
-	 * @param bool        $critical
-	 */
 	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null, bool $critical = false, Bow $bow = null){
 		if(!isset($nbt->Potion)){
 			$nbt->Potion = new ShortTag("Potion", 0);
@@ -65,7 +57,7 @@ class Arrow extends Projectile {
 		$this->bow = $bow;
 	}
 
-	public function getBow() : ?Bow{
+	public function getBow(): ?Bow{
 		return $this->bow;
 	}
 
@@ -106,27 +98,20 @@ class Arrow extends Projectile {
 		return $this->potionId;
 	}
 
-	/**
-	 * @param $currentTick
-	 *
-	 * @return bool
-	 */
+	protected function onHit(ProjectileHitEvent $event): void{
+		if($this->isCritical()){
+			$this->setCritical(false);
+		}
+		$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW_HIT);
+	}
+
 	public function onUpdate(int $currentTick): bool{
-		if($this->closed){
+		$hasUpdate = parent::onUpdate($currentTick);
+		if(!$this->isAlive() or !$hasUpdate){
 			return false;
 		}
 
-		$hasUpdate = parent::onUpdate($currentTick);
-
-		if($this->onGround or $this->hadCollision){
-			$this->setCritical(false);
-			if($this->sound == true and $this->level !== null){ //Prevents error of $this->level returning null
-				$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW_HIT);
-				$this->sound = false;
-			}
-		}
-
-		if($this->potionId != 0){
+		if($this->potionId !== 0){
 			if(!$this->onGround or ($this->onGround and ($currentTick % 4) == 0)){
 				if($this->level !== null){
 					$color = Potion::getColor($this->potionId - 1);
@@ -142,7 +127,7 @@ class Arrow extends Projectile {
 
 		if($this->age > 1200){
 			$this->close();
-			$hasUpdate = true;
+			$hasUpdate = false;
 		}
 
 		return $hasUpdate;

@@ -36,18 +36,10 @@ abstract class Projectile extends Entity{
 
 	const DATA_SHOOTER_ID = 17;
 
-	/** @var float */
-	protected $damage = 0.0;
+	protected float $damage = 0.0;
 
-	public $hadCollision = false;
+	public bool $hadCollision = false;
 
-	/**
-	 * Projectile constructor.
-	 *
-	 * @param Level       $level
-	 * @param CompoundTag $nbt
-	 * @param Entity|null $shootingEntity
-	 */
 	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
 		parent::__construct($level, $nbt);
 		if($shootingEntity !== null){
@@ -55,12 +47,6 @@ abstract class Projectile extends Entity{
 		}
 	}
 
-	/**
-	 * @param float             $damage
-	 * @param EntityDamageEvent $source
-	 *
-	 * @return bool|void
-	 */
 	 public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_VOID){
 			return parent::attack($source);
@@ -82,20 +68,11 @@ abstract class Projectile extends Entity{
 		}
 	}
 
-	/**
-	 * @param Entity $entity
-	 *
-	 * @return bool
-	 */
 	public function canCollideWith(Entity $entity){
 		return ($entity instanceof Living and !$this->onGround) or ($entity instanceof Minecart);
 	}
 
-	/**
-	 * Returns the amount of damage this projectile will deal to the entity it hits.
-	 * @return int
-	 */
-	public function getResultDamage() : int{
+	public function getResultDamage(): int{
 		return (int) ceil(sqrt($this->motionX ** 2 + $this->motionY ** 2 + $this->motionZ ** 2) * $this->damage);
 	}
 
@@ -132,33 +109,18 @@ abstract class Projectile extends Entity{
 		$this->close();
 	}
 
-	public function canBeCollidedWith() : bool{
+	public function canBeCollidedWith(): bool{
 		return false;
 	}
 
-	/**
-	 * Returns the base damage applied on collision. This is multiplied by the projectile's speed to give a result
-	 * damage.
-	 *
-	 * @return float
-	 */
-	public function getBaseDamage() : float{
+	public function getBaseDamage(): float{
 		return $this->damage;
 	}
 
-	/**
-	 * Sets the base amount of damage applied by the projectile.
-	 *
-	 * @param float $damage
-	 */
-	public function setBaseDamage(float $damage) : void{
+	public function setBaseDamage(float $damage): void{
 		$this->damage = $damage;
 	}
 
-	/**
-	 * Called when the projectile hits something. Override this to perform non-target-specific effects when the
-	 * projectile hits something.
-	 */
 	protected function onHit(ProjectileHitEvent $event) : void{
 
 	}
@@ -174,19 +136,12 @@ abstract class Projectile extends Entity{
 		return true;
 	}
 
-	/**
-	 * @param $tickDiff
-	 *
-	 * @return bool
-	 */
 	public function onUpdate(int $currentTick): bool{
-		if($this->closed){
+		if(!$this->isAlive() or $this->closed){
 			return false;
 		}
 
-		$hasUpdate = parent::onUpdate($currentTick);
-
-		if($this->isAlive()){
+		if($this->hasMovementUpdate() or !$this->hadCollision){
 			$this->checkBlockCollision();
 
 			$list = $this->getLevel()->getCollidingEntities($this->boundingBox->expandedCopy(0.07, 0.07, 0.07), $this);
@@ -219,7 +174,6 @@ abstract class Projectile extends Entity{
 			}
 		}
 
-		return true;
+		return parent::onUpdate($currentTick);
 	}
-
 }
