@@ -71,7 +71,6 @@ class ChorusPlant extends Transparent{
 	public function onUpdate($type){
 		if($type === Level::BLOCK_UPDATE_NORMAL){
 			$sides = [
-				Vector3::SIDE_DOWN,
 				Vector3::SIDE_EAST,
 				Vector3::SIDE_WEST,
 				Vector3::SIDE_SOUTH,
@@ -84,8 +83,9 @@ class ChorusPlant extends Transparent{
 					break;
 				}
 			}
-			if(!in_array($this->getSide(Vector3::SIDE_DOWN)->getId(), [Block::END_STONE, Block::CHORUS_PLANT]) and !$found){
-				$this->getLevel()->useBreakOn($this);
+			if((!$found and !in_array($this->getSide(Vector3::SIDE_DOWN)->getId(), [Block::END_STONE, Block::CHORUS_PLANT])) or ($found and $this->getSide(Vector3::SIDE_DOWN)->getId() !== Block::CHORUS_PLANT)){
+				$item = Item::get(Item::AIR);
+				$this->getLevel()->useBreakOn($this, $item, null, true);
 			}
 
 			return Level::BLOCK_UPDATE_NORMAL;
@@ -94,17 +94,7 @@ class ChorusPlant extends Transparent{
 		return false;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
 	public function getDrops(Item $item = null) : array{
-		$drops = [];
-		if($this->meta >= 0x07){
-			$drops[] = Item::get(Item::CHORUS_FRUIT, 0, 1);
-		}
-		return $drops;
+		return [];
 	}
-
 }

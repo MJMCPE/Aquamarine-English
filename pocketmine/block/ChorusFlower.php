@@ -83,9 +83,28 @@ class ChorusFlower extends Transparent{
 	}
 
 	public function onUpdate($type){
-		if($type === Level::BLOCK_UPDATE_RANDOM){
+		if($type === Level::BLOCK_UPDATE_NORMAL){
+			$sides = [
+				Vector3::SIDE_EAST,
+				Vector3::SIDE_WEST,
+				Vector3::SIDE_SOUTH,
+				Vector3::SIDE_NORTH
+			];
+			$found = false;
+			foreach($sides as $side){
+				if($this->getSide($side)->getId() === Block::CHORUS_PLANT){
+					$found = true;
+					break;
+				}
+			}
+			if((!$found and !in_array($this->getSide(Vector3::SIDE_DOWN)->getId(), [Block::END_STONE, Block::CHORUS_PLANT])) or ($found and $this->getSide(Vector3::SIDE_DOWN)->getId() !== Block::CHORUS_PLANT)){
+				$item = Item::get(Item::AIR);
+				$this->getLevel()->useBreakOn($this, $item, null, true);
+				return Level::BLOCK_UPDATE_NORMAL;
+			}
+		}elseif($type === Level::BLOCK_UPDATE_RANDOM){
 			if(mt_rand(1, 2) == 2){
-			    return;
+				return false;
 			}
 
 			$count = 0;
@@ -98,25 +117,21 @@ class ChorusFlower extends Transparent{
 				return;
 			}
 
-			if($this->getSide(Vector3::SIDE_DOWN)->getId() == 121 or $this->getSide(Vector3::SIDE_DOWN)->getId() == 240){
-				Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this->getLevel()->getBlock($this), new ChorusFlower()));
-				if($ev->isCancelled()){
-				    return;
-				}
-
-				$rand = mt_rand(1, 3);
-				for($i = 0; $i <= $rand; $i++){
-					if($this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 0 and $this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 200 and $this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 240){
-						return;
-				    }
-
-					$this->getLevel()->setBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()), Block::get(240, 0));
-				}
-
-				$this->getLevel()->setBlock(new Vector3($this->getX(), $this->getY() + $rand, $this->getZ()), Block::get(200, 0));
-			}else{
-				$this->getLevel()->useBreakOn($this);
+			Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this->getLevel()->getBlock($this), new ChorusFlower()));
+			if($ev->isCancelled()){
+			   return false;
 			}
+
+			$rand = mt_rand(1, 3);
+			for($i = 0; $i <= $rand; $i++){
+				if($this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 0 and $this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 200 and $this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()))->getId() !== 240){
+					return;
+				}
+
+				$this->getLevel()->setBlock(new Vector3($this->getX(), $this->getY() + $i, $this->getZ()), Block::get(240, 0));
+			}
+
+			$this->getLevel()->setBlock(new Vector3($this->getX(), $this->getY() + $rand, $this->getZ()), Block::get(200, 0));
 
 			return Level::BLOCK_UPDATE_RANDOM;
 		}
@@ -124,17 +139,7 @@ class ChorusFlower extends Transparent{
 		return false;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function getDrops(Item $item = null) : array{
-		$drops = [];
-		if($this->meta >= 0x07){
-			$drops[] = Item::get(Item::CHORUS_FRUIT, 0, 1);
-		}
-		return $drops;
+	public function getDrops(Item $item = null): array{
+		return [Item::get(Item::CHORUS_FRUIT, 0, mt_rand(1, 4))];
 	}
-
 }
