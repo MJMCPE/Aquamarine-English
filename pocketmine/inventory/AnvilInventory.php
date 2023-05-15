@@ -68,6 +68,23 @@ class AnvilInventory extends TemporaryInventory {
 	}
 
 	public function onRepair(Player $player, Item $before, Item $before1, Item $after, int $slot): bool{
+		$result = $this->tryRepair($before, $before1);
+		if($result !== null){
+			if(!$this->equals($result["result"], $after)){
+				return false;
+			}
+
+			Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
+			if($ev->isCancelled()){
+				return false;
+			}
+
+			$player->getInventory()->setItem($slot, $after);
+			$player->getFloatingInventory()->clearAll();
+			$player->getFloatingInventory()->addItem($result["left"]);
+			return true;
+		}
+
 		$result = $this->pairItems($before, $before1);
 		if($result === null){
 			return false;
@@ -80,6 +97,7 @@ class AnvilInventory extends TemporaryInventory {
 			return false;
 		}
 		$player->getInventory()->setItem($slot, $after);
+		$player->getFloatingInventory()->clearAll();
 		return true;
 	}
 
@@ -100,7 +118,6 @@ class AnvilInventory extends TemporaryInventory {
 		}elseif(count($floatingContents) === 2){
 			if($this->onRepair($player, $floatingContents[0], $floatingContents[1], $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
-				$player->getFloatingInventory()->clearAll();
 				if($real->getId() !== Item::AIR){
 					$player->getFloatingInventory()->addItem($real);
 				}
@@ -129,26 +146,32 @@ class AnvilInventory extends TemporaryInventory {
 		return true;
 	}
 
+	public function addEnchantments(Item $item, Item $result): Item{
+		foreach($item->getEnchantments() as $ench){
+			if(($level = $result->getEnchantmentLevel($ench->getId())) > 0){
+				if($level == $ench->getLevel()){
+					$finalLevel = $level + 1;
+				}else{
+					$finalLevel = max($level, $ench->getLevel());
+				}
+				$ench->setLevel($finalLevel);
+			}
+			$result->addEnchantment($ench);
+		}
+		return $result;
+	}
+
 	public function pairItems(Item $item1, Item $item2): ?Item{
 		if($item1->getId() === 0 or $item2->getId() === 0){
 			return null;
 		}
 		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2->getId() === Item::ENCHANTED_BOOK)){
 			if($item1->getId() !== Item::ENCHANTED_BOOK){
-				$result = clone $item1;
-				foreach($item2->getEnchantments() as $ench){
-					$result->addEnchantment($ench);
-				}
+				$result = $this->addEnchantments($item2, clone $item1);
 			}elseif($item2->getId() !== Item::ENCHANTED_BOOK){
-				$result = clone $item2;
-				foreach($item1->getEnchantments() as $ench){
-					$result->addEnchantment($ench);
-				}
+				$result = $this->addEnchantments($item1, clone $item2);
 			}elseif($item1->getId() === Item::ENCHANTED_BOOK and $item2->getId() === Item::ENCHANTED_BOOK){
-				$result = clone $item1;
-				foreach($item2->getEnchantments() as $ench){
-					$result->addEnchantment($ench);
-				}
+				$result = $this->addEnchantments($item2, clone $item1);
 			}
 			if($item1->getId() === $item2->getId()){
 				if($item1->getDamage() > 0){
@@ -162,28 +185,47 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 			return $result;
-		}elseif($item1->isTool() or $item1->isArmor()){
-			if(($repairItem = $this->getRepairItemId($item1)) !== null){
-				if($item2->getId() === $repairItem){
-					$damage = $item1->getDamage() - (8 * $item2->getCount());
-					$damage = $damage < 0 ? 0 : $damage;
-					$result = clone $item1;
-					$result->setDamage($damage);
-					return $result;
-				}
-			}
-		}elseif($item2->isTool() or $item2->isArmor()){
-			if(($repairItem = $this->getRepairItemId($item2)) !== null){
-				if($item1->getId() === $repairItem){
-					$damage = $item2->getDamage() - (8 * $item1->getCount());
-					$damage = $damage < 0 ? 0 : $damage;
-					$result = clone $item2;
-					$result->setDamage($damage);
-					return $result;
-				}
-			}
 		}
 		return null;
+	}
+
+	public function tryRepair(Item $item1, Item $item2): ?array{
+		if(!($item1->isTool() or $item1->isArmor()) and !($item2->isTool() or $item2->isArmor())){
+			return null;
+		}
+
+		if($item1->isTool() or $item1->isArmor()){
+			$repaired = $item1;
+			$repairItem = $item2;
+		}else{
+			$repaired = $item2;
+			$repairItem = $item1;
+		}
+
+		if(($repairItemId = $this->getRepairItemId($repaired)) === null){
+			return null;
+		}
+		if($repairItemId !== $repairItem->getId()){
+			return null;
+		}
+
+		$damage = $repaired->getDamage();
+		$used = 0;
+		for($i = $repairItem->getCount(); $i > 0; $i--){
+			$damage -= 8 * $i;
+			$used++;
+			if($damage <= 0){
+				break;
+			}
+		}
+		$damage = $damage < 0 ? 0 : $damage;
+		$result = clone $repaired;
+		$result->setDamage($damage);
+
+		$left = clone $repairItem;
+		$left->setCount($repairItem->getCount() - $used);
+
+		return ["result" => $result, "left" => $left];
 	}
 
 	public function getRepairItemId(Item $item): ?int{
