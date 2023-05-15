@@ -148,7 +148,7 @@ class Level implements ChunkManager, Metadatable{
     private bool $doingTick = false;
     private bool $autoSave = true;
     private bool $clearChunksOnTick;
-    private int $spawnTicks = 20 * 60;
+    private int $spawnTicks = 20 * 60 * 2;
     private int $sendTimeTicker = 0;
     private int $levelId;
     private int $providerGarbageCollectionTicker = 0;
@@ -730,16 +730,18 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->mobSpawn->startTiming();
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
-        $this->spawnTicks = 20 * 60;
+        $this->spawnTicks = 20 * 60 * 2;
         foreach($this->getPlayers() as $player){
           $entities = 0;
           $mobs = [];
           foreach($this->getEntities() as $entity){
-            if($player->distance($entity) < 30){
+						$t = new Vector2($entity->x, $entity->z);
+						$s = new Vector2($player->x, $player->z);
+            if($s->distance($t) < 20){
               $entities++;
             }
           }
-          if($entities < 10){
+          if($entities < 20){
             $x = mt_rand($player->getX() - 20, $player->getX() + 20);
   					$z = mt_rand($player->getZ() - 20, $player->getZ() + 20);
 						if($this->getChunk($x >> 4, $z >> 4) === null){
@@ -756,7 +758,7 @@ class Level implements ChunkManager, Metadatable{
               return;
             }
 
-						$y = $this->getHighestBlockAt($x, $z);
+						$y = $this->getHighestBlockAt($x, $z) + 1;
 
 						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::WATER, Block::WATER_LILY, Block::LAVA, Block::AIR])){
 							$this->timings->mobSpawn->stopTiming();
@@ -2047,15 +2049,15 @@ class Level implements ChunkManager, Metadatable{
             }
 
             if ($update) {
-							if($this->getDimension() === self::DIMENSION_END){
-								$this->updateBlockLight($block->x, $block->y, $block->z);
-							}else{
+							if($this->getDimension() === self::DIMENSION_NORMAL){
 								$this->updateAllLight($block);
+							}else{
+								$this->updateBlockLight($block->x, $block->y, $block->z);
 							}
 
                 $this->server->getPluginManager()->callEvent($ev = new BlockUpdateEvent($block));
                 if (!$ev->isCancelled()) {
-                    foreach ($this->getNearbyEntities(new AxisAlignedBB($block->x - 1, $block->y - 1, $block->z - 1, $block->x + 1, $block->y + 1, $block->z + 1)) as $entity) {
+                    foreach ($this->getNearbyEntities(new AxisAlignedBB($block->x - 1.5, $block->y - 1.5, $block->z - 1.5, $block->x + 1.5, $block->y + 1.5, $block->z + 1.5)) as $entity) {
                         $entity->onNearbyBlockChange();
                     }
                     $ev->getBlock()->onUpdate(self::BLOCK_UPDATE_NORMAL);
@@ -2154,6 +2156,7 @@ class Level implements ChunkManager, Metadatable{
       if($item === null){
         $item = Item::get(Item::AIR, 0, 0);
       }
+			$drops = null;
 
       if($player !== null){
         $ev = new BlockBreakEvent($player, $target, $item, ($player->isCreative()));
@@ -2213,7 +2216,6 @@ class Level implements ChunkManager, Metadatable{
       }
       $target->onBreak($item);
 			$this->breakTileAt($target, $player);
-			$this->updateEntitiesAround($target);
 
       $item->useOn($target);
       if($item->isTool() and $item->getDamage() >= $item->getMaxDurability()){
@@ -2221,6 +2223,9 @@ class Level implements ChunkManager, Metadatable{
       }
 
       if($player === null or $player->isSurvival()){
+				if($drops === null){
+					$drops = $target->getDrops($item);
+				}
         foreach($drops as $drop){
           if($drop->getCount() > 0){
             $this->dropItem($vector->add(0.5, 0.5, 0.5), $drop);
@@ -2229,20 +2234,6 @@ class Level implements ChunkManager, Metadatable{
       }
     	return true;
     }
-
-		public function updateEntitiesAround(Vector3 $pos){
-			/* For optimization mobs do not update every tick,
-				 therefore we need to update them when block underneath broken.
-				 Otherwise mobs will fly in air until next movement update */
-			foreach($this->getChunkEntities($pos->x >> 4, $pos->z >> 4) as $entity){
-				if(!$entity instanceof Creature){
-					continue;
-				}
-				if($entity->distance($pos) < 2){
-					$entity->setForceMovementUpdate();
-				}
-			}
-		}
 
 		public function canBeBrokenBy(Block $block, Item $item, Player $player): bool{
 			if($block instanceof Air){

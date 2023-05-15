@@ -1606,12 +1606,12 @@ class Server{
 		$this->folderpluginloader = $this->getAdvancedProperty("developer.folder-plugin-loader", true);
 		$this->absorbWater = $this->getAdvancedProperty("server.absorb-water", false);
 
-		$this->enableMobsBehavior = $this->getAdvancedProperty("enable-mobs-behavior", true);
-		$this->mobsNotSpawnRadius = $this->getAdvancedProperty("mobs-not-spawn-radius-from-spawn", 0);
-		$this->spawnMobsWorld = $this->getAdvancedProperty("spawn-mobs-in-world", true);
-		$this->worldsForMobsSpawn = $this->getAdvancedProperty("default-worlds-for-mob-spawn", []);
-		$this->spawnMobsNether = $this->getAdvancedProperty("spawn-mobs-in-nether", true);
-		$this->spawnMobsEnder = $this->getAdvancedProperty("spawn-mobs-in-ender", true);
+		$this->enableMobsBehavior = $this->getAdvancedProperty("mobs.enable-mobs-behavior", true);
+		$this->mobsNotSpawnRadius = $this->getAdvancedProperty("mobs.mobs-not-spawn-radius-from-spawn", 0);
+		$this->spawnMobsWorld = $this->getAdvancedProperty("mobs.spawn-mobs-in-world", true);
+		$this->worldsForMobsSpawn = $this->getAdvancedProperty("mobs.default-worlds-for-mob-spawn", []);
+		$this->spawnMobsNether = $this->getAdvancedProperty("mobs.spawn-mobs-in-nether", true);
+		$this->spawnMobsEnder = $this->getAdvancedProperty("mobs.spawn-mobs-in-ender", true);
 	}
 
 	/**
