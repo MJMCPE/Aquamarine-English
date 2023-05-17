@@ -96,10 +96,6 @@ class Item extends Entity {
 	}
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
- 		if($this->closed){
- 			return false;
- 		}
-
  		$hasUpdate = parent::entityBaseTick($tickDiff);
 
  		if($this->isAlive()){
@@ -120,6 +116,9 @@ class Item extends Entity {
  				}
  			}
 
+			if($this->age % 200 === 0 and !$this->hasMovementUpdate()){
+				return false;
+			}
  		}
 
  		return $hasUpdate;

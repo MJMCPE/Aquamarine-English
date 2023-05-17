@@ -1444,9 +1444,6 @@ class Level implements ChunkManager, Metadatable{
             }
 
             $chunk = $this->chunks[$index];
-            foreach ($chunk->getEntities() as $entity) {
-              $entity->scheduleUpdate();
-            }
 
             foreach ($chunk->getSubChunks() as $Y => $subChunk) {
                 if(!($subChunk instanceof EmptySubChunk)){
