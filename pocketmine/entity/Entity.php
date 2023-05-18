@@ -1539,7 +1539,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 
 		$tickDiff = $currentTick - $this->lastUpdate;
-		if($tickDiff <= 0){
+		if($tickDiff <= 0 and !$this->justCreated){
 			$this->server->getLogger()->debug("Expected tick difference of at least 1, got $tickDiff for " . get_class($this));
 			return false;
 		}

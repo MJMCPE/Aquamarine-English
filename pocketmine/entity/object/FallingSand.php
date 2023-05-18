@@ -87,9 +87,8 @@ class FallingSand extends Entity {
 		return false;
 	}
 
-  //public function entityBaseTick(int $tickDiff = 1) : bool{
-	public function entityBaseTick(int $tickDiff = 1): bool{
-    if($this->closed){
+	public function onUpdate(int $currentTick): bool{
+    if($this->closed or !parent::onUpdate($currentTick)){
       return false;
     }
 
