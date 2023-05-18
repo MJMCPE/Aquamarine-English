@@ -138,26 +138,19 @@ class EnchantInventory extends TemporaryInventory{
 	}
 
 	public function checkEnchantments(Item $item): bool{
-		$enchantAbility = Enchantment::getEnchantAbility($item);
 		$possible = EnchantmentLevelTable::getPossibleEnchantments($item);
 		foreach($item->getEnchantments() as $enchantment){
-			foreach($possible as $ench){
-				if($enchantment->getId() === $ench){
-					$checked = true;
-					break;
-				}else{
-					$checked = false;
-				}
+			$possible = $this->removeConflictEnchantment($enchantment, $possible);
+			$possible[] = $enchantment->getId();
+		}
+
+		foreach($item->getEnchantments() as $enchantment){
+			if(!in_array($enchantment->getId(), $possible)){
+				return false;
 			}
 		}
-		if(!$checked){
-			return false;
-		}
-		$old = $possible;
-		foreach($item->getEnchantments() as $enchantment){
-			$possible = $this->removeConflictEnchantment($enchantment, $possible);
-		}
-		return $old === $possible;
+
+		return true;
 	}
 
 	public function countBookshelf(): int{
