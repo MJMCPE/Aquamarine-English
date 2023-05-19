@@ -212,6 +212,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private const RESOURCE_PACK_CHUNK_SIZE = 128 * 1024; //128KB
 
 	public bool $playedBefore = false;
+	public bool $awaitingTeleport = false;
 	public bool $spawned = false;
 	public bool $loggedIn = false;
 	public bool $bypassInventoryCheck = false;
@@ -768,9 +769,19 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($targetLevel->getDimension() != $oldLevel->getDimension()){
         $pk = new ChangeDimensionPacket();
   			$pk->dimension = $targetLevel->getDimension();
-  			$pk->x = $this->x;
-  			$pk->y = $this->y;
-  			$pk->z = $this->z;
+        if($oldLevel->getDimension() === Level::DIMENSION_NETHER and $targetLevel->getDimension() === Level::DIMENSION_NORMAL){
+          $pk->x = $this->x * 8;
+          $pk->y = $this->y * 8;
+          $pk->z = $this->z * 8;
+        }elseif($oldLevel->getDimension() === Level::DIMENSION_NORMAL and $targetLevel->getDimension() === Level::DIMENSION_NETHER){
+          $pk->x = $this->x / 8;
+          $pk->y = $this->y / 8;
+          $pk->z = $this->z / 8;
+        }else{
+          $pk->x = $this->x;
+          $pk->y = $this->y;
+          $pk->z = $this->z;
+        }
   			$this->dataPacket($pk);
 			}
 			$targetLevel->getWeather()->sendWeather($this);
@@ -2011,19 +2022,17 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   }
 
   public function teleportToNether(Level $netherLevel){
-		$floorPos = $this->floor();
     $this->setLastPortalOverworld($this);
-		$finalPos = new Location($floorPos->x / 8, 1000, $floorPos->z / 8, $this->yaw, $this->pitch, $netherLevel);
-    $this->teleport($finalPos);
+    $this->teleport(new Location($this->x / 8, 1000, $this->z / 8, $this->yaw, $this->pitch, $netherLevel));
     $this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+    $this->awaitingTeleport = true;
 	}
 
   public function teleportToOverworld(Level $overworld){
-		$floorPos = $this->floor();
     $this->setLastPortalNether($this);
-		$finalPos = new Location($floorPos->x * 8, 1000, $floorPos->z * 8, $this->yaw, $this->pitch, $overworld);
-    $this->teleport($finalPos);
+    $this->teleport(new Location($this->x * 8, 1000, $this->z * 8, $this->yaw, $this->pitch, $overworld));
     $this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+    $this->awaitingTeleport = true;
 	}
 
 	public function buildPortal(Location $location){
@@ -2315,7 +2324,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->rainLevel = 0; //TODO: implement these properly
 		$pk->lightningLevel = 0;
 		$pk->commandsEnabled = true;
-		$pk->levelId = "";
+		$pk->levelId = $this->getLevel()->getId();
 		$pk->worldName = $this->server->getMotd();
 		$this->dataPacket($pk);
 
@@ -3084,21 +3093,22 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->stopSleep();
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_NETHER:
-            if($this->portalDelay <= 0){
+            if(!$this->awaitingTeleport){
               break;
             }
+            $this->awaitingTeleport = false;
             if($this->getLevel()->getId() === $this->getServer()->getDefaultLevel()->getId()){
               $pos = $this->getLastPortalOverworld();
             }else{
               $pos = $this->getLastPortalNether();
             }
-            if($pos !== null and sqrt((($this->x - $pos->x) ** 2) + (($this->z - $pos->z) ** 2)) < 100){
+            if($pos !== null and sqrt((($this->x - $pos->x) ** 2) + (($this->z - $pos->z) ** 2)) < 500 and $this->getLevel()->getBlock($pos)->getId() === Block::PORTAL){
               $this->teleport($pos);
             }else{
               $floorPos = $this->floor();
               for($y = 0; $y < 256; $y++){
                 $id = $this->getLevel()->getBlockAt($floorPos->x, $y, $floorPos->z)->getId();
-                if(in_array($id, [Block::PORTAL, Block::AIR, Block::OBSIDIAN])){
+                if($id === Block::AIR){
                   $finalPos = new Location($floorPos->x, $y, $floorPos->z, $this->yaw, $this->pitch);
                   $this->buildPortal($finalPos);
                   $this->teleport($finalPos);
@@ -4352,6 +4362,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->inventory->sendContents($this);
 		$this->inventory->sendArmorContents($this);
 		$this->offhandInventory->sendContents($this);
+    $this->awaitingTeleport = false;
 
 		$this->spawnToAll();
 		$this->scheduleUpdate();
