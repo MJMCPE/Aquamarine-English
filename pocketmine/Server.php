@@ -48,6 +48,8 @@ use pocketmine\level\{
 	generator\hell\Nether,
 	generator\normal\Normal,
 	generator\VoidGenerator,
+	PacketMakerEntry,
+	PacketMaker,
 	Level,
 	LevelException,
 };
@@ -165,11 +167,6 @@ class Server{
 	/** @var Config */
 	public Config $commandList;
 
-	/**
-	 * Counts the ticks since the server start
-	 *
-	 * @var int
-	 */
 	private float $tickCounter = 0;
 	private float $nextTick = 0;
 	private array $tickAverage = [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20];
@@ -177,53 +174,25 @@ class Server{
 	private float $currentTPS = 20;
 	private float $currentUse = 0;
 
-	/** @var bool */
 	private bool $doTitleTick = true;
 
 	private bool $dispatchSignals = false;
-
-	/** @var MainLogger */
 	private MainLogger $logger;
-
-	/** @var MemoryManager */
 	private MemoryManager $memoryManager;
-
-	/** @var CommandReader */
 	private CommandReader $console;
-	//private $consoleThreaded;
-
-	/** @var SimpleCommandMap */
 	private SimpleCommandMap $commandMap;
-
-	/** @var CraftingManager */
 	private CraftingManager $craftingManager;
 
 	private ResourcePackManager $resourceManager;
-
-	/** @var ConsoleCommandSender */
 	private ConsoleCommandSender $consoleSender;
-
-	/** @var int */
 	private int $maxPlayers;
-
-	/** @var bool */
 	private bool $autoSave;
-
-	/** @var RCON|null */
 	private ?RCON $rcon = null;
-
-	/** @var EntityMetadataStore */
 	private EntityMetadataStore $entityMetadata;
 
 	private array $expCache = [];
-
-	/** @var PlayerMetadataStore */
 	private PlayerMetadataStore $playerMetadata;
-
-	/** @var LevelMetadataStore */
 	private LevelMetadataStore $levelMetadata;
-
-	/** @var Network */
 	private Network $network;
 
 	private bool $networkCompressionAsync = true;
@@ -231,8 +200,6 @@ class Server{
 
 	private int $autoSaveTicker = 0;
 	private int $autoSaveTicks = 6000;
-
-	/** @var BaseLang */
 	private BaseLang $baseLang;
 
 	private bool $forceLanguage = false;
@@ -242,38 +209,20 @@ class Server{
 	private $autoloader;
 	private string $dataPath;
 	private string $pluginPath;
-
-	/** @var QueryHandler */
 	private QueryHandler $queryHandler;
-
-	/** @var QueryRegenerateEvent */
 	private QueryRegenerateEvent $queryRegenerateTask;
-
-	/** @var Config */
 	private Config $properties;
-
 	private array $propertyCache = [];
-
-	/** @var Config */
 	private Config $config;
-
-	/** @var Player[] */
 	private array $players = [];
-
-	/** @var Player[] */
 	private array $playerList = [];
-
-	/** @var Level[] */
 	private array $levels = [];
-
-	/** @var Level */
+	private RakLibInterface $mainInterface;
 	private ?Level $levelDefault = null;
 
 	public bool $needCheck = true;
 
-	//private $aboutContent = "";
-
-	/** Advanced Config */
+	/* Advanced Config */
 	public Config $advancedConfig;
 
 	public bool $weatherEnabled = true;
@@ -326,8 +275,10 @@ class Server{
 	public array $worldsForMobsSpawn = [];
 	public int $mobsNotSpawnRadius = 0;
 
-    /** @var SleeperHandler */
-    private $tickSleeper;
+  /** @var SleeperHandler */
+  private $tickSleeper;
+
+	protected PacketMaker $packetMaker;
 
     /**
 	 * @return string
@@ -658,6 +609,10 @@ class Server{
 		return $this->getConfigInt("difficulty", 1);
 	}
 
+	public function getPacketMaker(): PacketMaker{
+		return $this->packetMaker;
+	}
+
 	/**
 	 * @return bool
 	 */
@@ -820,6 +775,10 @@ class Server{
 	 */
 	public function getOnlinePlayers(){
 		return $this->playerList;
+	}
+
+	public function getAllPlayers(){
+		return $this->players;
 	}
 
 	public function addRecipe(Recipe $recipe){
@@ -1614,6 +1573,10 @@ class Server{
 		$this->spawnMobsEnder = $this->getAdvancedProperty("mobs.spawn-mobs-in-ender", true);
 	}
 
+	public function getMainInterface(): RakLibInterface{
+		return $this->mainInterface;
+	}
+
 	/**
 	 * @return int
 	 *
@@ -1961,6 +1924,8 @@ class Server{
             }
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
+			$this->packetMaker = new PacketMaker($this->getLoader());
+
 			register_shutdown_function([$this, "crashDump"]);
 
 			$this->queryRegenerateTask = new QueryRegenerateEvent($this);
@@ -1969,7 +1934,7 @@ class Server{
 
 			$this->enablePlugins(PluginLoadOrder::STARTUP);
 
-			$this->network->registerInterface(new RakLibInterface($this));
+			$this->network->registerInterface($this->mainInterface = new RakLibInterface($this));
 
 			foreach((array) $this->getProperty("worlds", []) as $name => $options){
 				if($options === null){
@@ -2255,34 +2220,31 @@ class Server{
 				$pk->setCompressionLevel($this->networkCompressionLevel);
 			}else{
 				$pk->setCompressionLevel(0); //Do not compress packets under the threshold
-				$forceSync = true;
 			}
 
-			if(!$forceSync and !$immediate and $this->networkCompressionAsync){
-				$task = new CompressBatchedTask($pk, $targets);
-				$this->getScheduler()->scheduleAsyncTask($task);
+			if($immediate){
+				$pk->encode();
+				$pk->isEncoded = true;
 			}else{
-				$this->broadcastPacketsCallback($pk, $targets, $immediate);
+				$this->compressBatch($pk, $players);
+				return;
+			}
+
+			foreach($players as $i){
+				$i->dataPacket($pk, false, $immediate);
 			}
 		}
 
 		Timings::$playerNetworkTimer->stopTiming();
 	}
 
-	/**
-	 * @param Player[]    $players
-	 *
-	 * @return void
-	 */
-	public function broadcastPacketsCallback(BatchPacket $pk, array $players, bool $immediate = false){
-		if(!$pk->isEncoded){
-			$pk->encode();
-			$pk->isEncoded = true;
+	public function compressBatch(BatchPacket $pk, array $players){
+		$targets = [];
+		foreach($players as $player){
+			$targets[] = spl_object_hash($player);
 		}
-
-		foreach($players as $i){
-			$i->dataPacket($pk, false, $immediate);
-		}
+		$entry = new PacketMakerEntry($pk, $targets);
+		$this->getPacketMaker()->pushMainToThreadPacket(serialize($entry));
 	}
 
 
@@ -2921,6 +2883,16 @@ class Server{
 		Timings::$schedulerTimer->stopTiming();
 
 		$this->checkTickUpdates($this->tickCounter, $tickTime);
+
+		while(($result = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
+			$result = unserialize($result);
+			foreach($result->targets as $hash){
+				if(isset($this->getAllPlayers()[$hash])){
+					$player = $this->getAllPlayers()[$hash];
+					$player->dataPacket($result->packet);
+				}
+			}
+		}
 
 		foreach($this->players as $player){
 			$player->checkNetwork();
