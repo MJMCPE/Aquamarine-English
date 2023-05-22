@@ -268,11 +268,6 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	public function putPacket(Player $player, DataPacket $packet, bool $needACK = false, bool $immediate = true){
 		if(isset($this->identifiers[$h = spl_object_hash($player)])){
 			$identifier = $this->identifiers[$h];
-			if(!$packet->isEncoded){
-				$packet->encode();
-				$packet->isEncoded = true;
-			}
-
 			if($packet instanceof BatchPacket){
 				$buffer = $packet->buffer;
 	    	$cipher = $player->getCipher();
@@ -292,7 +287,6 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 				return $pk->identifierACK;
 			}else{
 				$this->server->batchPackets([$player], [$packet], true, $immediate);
-				return null;
 			}
 		}
 
