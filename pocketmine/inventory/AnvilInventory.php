@@ -89,7 +89,7 @@ class AnvilInventory extends TemporaryInventory {
 		if($result === null){
 			return false;
 		}
-		if(!$this->equals($result, $after)){
+		if(!$this->equals($result, $after, true)){
 			return false;
 		}
 		Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
@@ -126,7 +126,7 @@ class AnvilInventory extends TemporaryInventory {
 		unset($this->players[$player->getName()]);
 	}
 
-	public function equals(Item $item1, Item $item2): bool{
+	public function equals(Item $item1, Item $item2, bool $paired = false): bool{
 		if($item1->getId() !== $item2->getId()){
 			return false;
 		}
@@ -135,13 +135,17 @@ class AnvilInventory extends TemporaryInventory {
 		}
 		$enchantments1 = $item1->getEnchantments();
 		$enchantments2 = $item2->getEnchantments();
-		if(count($enchantments1) !== count($enchantments2)){
+		if(count($enchantments1) !== count($enchantments2) and !$paired){
 			return false;
 		}
+		$count = 0;
 		foreach($enchantments1 as $ench){
 			if(!$item2->hasEnchantment($ench->getId(), $ench->getLevel(), true)){
-				return false;
+				$count++;
 			}
+		}
+		if($count > 0 and !$paired or ($paired and $count > 1)){
+			return false;
 		}
 		return true;
 	}
