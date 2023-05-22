@@ -140,7 +140,7 @@ class Level implements ChunkManager, Metadatable{
     private bool $doingTick = false;
     private bool $autoSave = true;
     private bool $clearChunksOnTick;
-    private int $spawnTicks = 20 * 60 * 2;
+    private int $spawnTicks = 20 * 60;
     private int $sendTimeTicker = 0;
     private int $levelId;
     private int $providerGarbageCollectionTicker = 0;
@@ -724,7 +724,7 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->mobSpawn->startTiming();
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
-        $this->spawnTicks = 20 * 60 * 2;
+        $this->spawnTicks = 20 * 60;
         foreach($this->getPlayers() as $player){
           $entities = 0;
           $mobs = [];
@@ -752,12 +752,14 @@ class Level implements ChunkManager, Metadatable{
               return;
             }
 
-						$y = $this->getHighestBlockAt($x, $z) + 1;
+						$y = $this->getHighestBlockAt($x, $z);
 
-						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::WATER, Block::WATER_LILY, Block::LAVA, Block::AIR])){
+						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::WATER, Block::LAVA, Block::AIR])){
 							$this->timings->mobSpawn->stopTiming();
 							return;
 						}
+
+						$y++;
 
             if($this->getName() === $this->getServer()->enderName){
               if($this->getServer()->spawnMobsEnder){
