@@ -34,7 +34,7 @@ class Husk extends Zombie {
 	}
 
 	public function onAttack(EntityDamageEvent $source){
-		if(($player = $event->getDamager()) instanceof Player){
+		if(($player = $source->getEntity()) instanceof Player){
 			$player->addEffect(Effect::getEffect(Effect::HUNGER)->setDuration(7 * 20 * $this->server->getDifficulty()));
 		}
 	}
