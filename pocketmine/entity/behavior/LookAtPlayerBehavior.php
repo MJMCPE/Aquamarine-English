@@ -43,7 +43,7 @@ class LookAtPlayerBehavior extends Behavior{
     $players = $this->entity->level->getPlayers();
 
     foreach($players as $p){
-      if($this->entity->distance($p) < $this->lookDistance){
+      if($this->entity->distance($p) < $this->lookDistance and !$p->isSpectator()){
         $this->player = $p;
         break;
       }

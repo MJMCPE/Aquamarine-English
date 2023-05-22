@@ -56,7 +56,7 @@ class AngerBehavior extends Behavior{
 
   public function shouldStart(): bool{
     $entity = $this->entity;
-    if(($damager = $this->getLastDamager()) !== null and (!$damager instanceof Player or ($damager->isSurvival() or $damager->isAdventure()))){
+    if(($damager = $this->getLastDamager()) !== null and (!$damager instanceof Player or $damager->isSurvival())){
       $this->target = $damager;
       $this->argTime = $entity instanceof Hostile ? -1 : 20 * 60 * mt_rand(1, 5);
       return true;
@@ -76,7 +76,7 @@ class AngerBehavior extends Behavior{
     $targets = [];
     foreach($entity->getLevel()->getPlayers() as $player){
       if(($distance = $entity->distance($player)) <= $entity->getMaxArgDistance()){
-        if($player->isSurvival() or $player->isAdventure()){
+        if($player->isSurvival()){
           $targets[$distance] = $player;
         }
       }
@@ -106,7 +106,7 @@ class AngerBehavior extends Behavior{
   }
 
   public function canContinue(): bool{
-    return $this->target != null and $this->target->isAlive() and $this->target->distance($this->entity) <= $this->entity->getMaxArgDistance() and (!$this->target instanceof Player or ($this->target->isSurvival() or $this->target->isAdventure()));
+    return $this->target != null and $this->target->isAlive() and $this->target->distance($this->entity) <= $this->entity->getMaxArgDistance() and (!$this->target instanceof Player or $this->target->isSurvival());
   }
 
   public function onTick(){
@@ -168,5 +168,6 @@ class AngerBehavior extends Behavior{
     $this->entity->motionX = 0;
     $this->entity->motionZ = 0;
     $this->entity->pitch = 0;
+    $this->entity->updateMovement();
   }
 }
