@@ -766,7 +766,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 			$this->getLevel()->sendTime($this);
 
-			if($targetLevel->getDimension() != $oldLevel->getDimension()){
+			if($targetLevel->getDimension() !== $oldLevel->getDimension()){
         $pk = new ChangeDimensionPacket();
   			$pk->dimension = $targetLevel->getDimension();
         if($oldLevel->getDimension() === Level::DIMENSION_NETHER and $targetLevel->getDimension() === Level::DIMENSION_NORMAL){
@@ -782,7 +782,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
           $pk->y = $this->y;
           $pk->z = $this->z;
         }
-  			$this->dataPacket($pk);
+  			$this->dataPacket($pk, false, true);
 			}
 			$targetLevel->getWeather()->sendWeather($this);
 
