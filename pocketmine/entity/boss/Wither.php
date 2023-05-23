@@ -96,7 +96,7 @@ class Wither extends Boss{
 		$item = ItemItem::get(ItemItem::DIAMOND_PICKAXE);
 		$count = 0;
 		foreach($blocksAround as $block){
-			if($block->getId() !== 0){
+			if($block->getId() !== 0 and $block->isBreakable($item)){
 				$this->getLevel()->useBreakOn($block, $item, null, true);
 				$count++;
 			}
