@@ -279,7 +279,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	    	$pk->reliability = $immediate ? PacketReliability::RELIABLE : PacketReliability::RELIABLE_ORDERED;
 	    	$pk->orderChannel = 0;
 
-	    	if($needACK === true){
+	    	if($needACK){
 		    	$pk->identifierACK = $this->identifiersACK[$identifier]++;
 	    	}
 
