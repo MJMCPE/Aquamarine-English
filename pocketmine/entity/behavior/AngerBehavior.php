@@ -94,9 +94,11 @@ class AngerBehavior extends Behavior{
       if($this->entity instanceof Creeper){
         $this->entity->ignite();
       }
-      $event = new EntityDamageByEntityEvent($this->entity, $entity, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->entity->getDamage());
-      if($entity->attack($event)){
-        $this->entity->onAttack($event);
+      if($this->entity->getDamage() > 0){
+        $event = new EntityDamageByEntityEvent($this->entity, $entity, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->entity->getDamage());
+        if($entity->attack($event)){
+          $this->entity->onAttack($event);
+        }
       }
     }
   }

@@ -42,7 +42,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 
 	public float $width = 0.6;
 	public float $height = 1.9;
-	public int $shootDelay = 20;
+	public int $shootDelay = 40;
 	public ItemItem $bow;
 
 	public function initEntity(){
@@ -81,7 +81,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 				$this->setOnFire(1);
 			}
 		}
-		if($this->shootDelay < 20){
+		if($this->shootDelay < 40){
 			$this->shootDelay++;
 		}
 		return $hasUpdate;
@@ -92,7 +92,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 	}
 
 	public function shoot(Entity $entity){
-		if($this->shootDelay < 20){
+		if($this->shootDelay < 40){
 			return;
 		}
 		$this->shootDelay = 0;
