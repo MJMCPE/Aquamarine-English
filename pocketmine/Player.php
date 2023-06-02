@@ -3167,7 +3167,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					case PlayerActionPacket::ACTION_START_GLIDE:
 						$ev = new PlayerToggleGlideEvent($this, true);
 						$this->server->getPluginManager()->callEvent($ev);
-						if($ev->isCancelled()){
+						if($ev->isCancelled() or $this->getInventory()->getChestplate()->getId() !== Item::ELYTRA){
 							$this->sendData($this);
 						}else{
 							$this->setGliding(true);
