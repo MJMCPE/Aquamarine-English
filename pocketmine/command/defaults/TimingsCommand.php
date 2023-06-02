@@ -114,7 +114,7 @@ class TimingsCommand extends VanillaCommand {
 					"data" => stream_get_contents($fileTimings)
 				];
 
-				$host = $sender->getServer()->getAdvancedProperty("timings.host", "timings.pmmp.io");
+				$host = $sender->getServer()->getProperty("timings.host", "timings.pmmp.io");
 
 				$ch = curl_init("https://{$host}?upload=true");
 				curl_setopt($ch, CURLOPT_POST, 1);
@@ -143,7 +143,6 @@ class TimingsCommand extends VanillaCommand {
 				$data = substr($data, curl_getinfo($ch, CURLINFO_HEADER_SIZE));
 				curl_close($ch);
 				if(!is_array($response = json_decode($data, true)) or !isset($response["id"])){
-					print_r($response);
 					$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.pasteError"));
 
 					return true;
