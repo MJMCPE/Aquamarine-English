@@ -130,7 +130,7 @@ class Level implements ChunkManager, Metadatable{
     public const DIMENSION_END = 2;
 
     public bool $stopTime = false;
-    public int $tickRateTime = 0;
+    public float $tickRateTime = 0;
     public int $sleepTicks = 0;
     public array $updateEntities = [];
     public array $updateTiles = [];
@@ -1000,6 +1000,22 @@ class Level implements ChunkManager, Metadatable{
 					$this->getServer()->batchPackets($chunkPlayers, $entries);
 				}
 			}
+
+			/*foreach($this->chunkPackets as $index => $entries){
+				Level::getXZ($index, $chunkX, $chunkZ);
+				$chunkPlayers = $this->getChunkPlayers($chunkX, $chunkZ);
+				if(count($chunkPlayers) > 0){
+					$toSend = [];
+					foreach($entries as $key => $entry){
+						$toSend[] = $entry;
+						unset($this->chunkPackets[$index][$key]);
+						if(count($toSend) >= 250){
+							break;
+						}
+					}
+					$this->server->batchPackets($chunkPlayers, $toSend, false, false);
+				}
+			}*/
       $this->chunkPackets = [];
 
       $this->spawnMobs();

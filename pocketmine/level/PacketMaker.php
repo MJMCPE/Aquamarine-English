@@ -25,7 +25,7 @@ class PacketMaker extends Thread{
 
 	protected $classLoader;
 	protected bool $running = true;
-	
+
 	protected Threaded $externalQueue;
 	protected Threaded $internalQueue;
 
@@ -79,11 +79,12 @@ class PacketMaker extends Thread{
 	}
 
 	protected function encodePacket(PacketMakerEntry $entry){
-		$pk = clone $entry->packet;
-		$pk->encode();
-		$pk->isEncoded = true;
-		$result = new PacketMakerEntry($pk, $entry->targets);
-		$this->pushThreadToMainPacket(serialize($result));
+		if(!$entry->packet->isEncoded){
+			$entry->packet->encode();
+			$entry->packet->isEncoded = true;
+			$result = new PacketMakerEntry($entry->packet, $entry->targets);
+			$this->pushThreadToMainPacket(serialize($result));
+		}
 	}
 
 	public function errorHandler($errno, $errstr, $errfile, $errline, $context, $trace = null){
