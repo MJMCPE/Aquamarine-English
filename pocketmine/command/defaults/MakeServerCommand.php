@@ -105,12 +105,12 @@ class MakeServerCommand extends VanillaCommand {
 		$phar->stopBuffering();
 
 		$license = "
- _      _ _        _____
-| |    (_) |      / ____|
-| |     _| |_ ___| |     ___  _ __ ___
-| |    | | __/ _ \ |    / _ \| '__/ _ \
-| |____| | ||  __/ |___| (_) | | |  __/
-|______|_|\__\___|\_____\___/|_|  \___|
+		___                                          _
+   /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+  / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+/_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+         /_/
  ";
 		$sender->sendMessage($license);
 		$sender->sendMessage($server->getName() . " " . $server->getPocketMineVersion() . " Phar file has been created on " . $pharPath);

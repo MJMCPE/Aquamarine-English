@@ -22,13 +22,14 @@
 namespace pocketmine\command;
 
 use pocketmine\permission\Permissible;
+use pocketmine\event\TextContainer;
 
 interface CommandSender extends Permissible {
 
 	/**
 	 * @param string $message
 	 */
-	public function sendMessage($message);
+	public function sendMessage(TextContainer|string $message);
 
 	/**
 	 * @return \pocketmine\Server

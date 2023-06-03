@@ -1661,6 +1661,10 @@ class Server{
 				mkdir($pluginPath, 0777);
 			}
 
+			if(!file_exists($pluginPath . "Aquamarine/")){
+				mkdir($pluginPath . "Aquamarine/", 0777);
+			}
+
 			if(!file_exists($dataPath . "crashdumps/")){
 				mkdir($dataPath . "crashdumps/", 0777);
 			}
@@ -1726,7 +1730,7 @@ class Server{
 				"key-server-id" => 0,
 				"server-port" => 19132,
 				"white-list" => false,
-				"announce-player-achievements" => true,
+				"announce-player-achievements" => false,
 				"spawn-protection" => 16,
 				"max-players" => 20,
 				"gamemode" => 0,
@@ -1736,7 +1740,7 @@ class Server{
 				"difficulty" => 1,
 				"generator-settings" => "",
 				"level-name" => "world",
-				"level-seed" => "defaultCid",
+				"level-seed" => "defaultSeed",
 				"level-type" => "DEFAULT",
 				"enable-query" => true,
 				"enable-rcon" => false,
@@ -2912,7 +2916,7 @@ class Server{
 			Timings::$queryUpdate->stopTiming();
 
 			$this->network->updateName();
-			$this->network->resetStatistics();
+			//$this->network->resetStatistics();
 
             if($this->dserverConfig["enable"] and $this->dserverConfig["motdPlayers"]){
 			    $max = $this->getDServerMaxPlayers();

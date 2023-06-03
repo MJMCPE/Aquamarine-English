@@ -234,6 +234,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private float $ping = 0;
 	private array $batchedPackets = [];
 	private array $needACK = [];
+  private array $messageQueue = [];
 	private ?DataPacketHandler $dataPacketHandler;
 	private ?PermissibleBase $perm = null;
 	private ?Position $spawnPosition = null;
@@ -2483,19 +2484,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		switch($packet::NETWORK_ID){
-            case ProtocolInfo::MAP_INFO_REQUEST_PACKET:
-                foreach($this->getInventory()->getContents() as $content){
-                    if($content instanceof FilledMap){
-                        if($content->getMapId() === $this->uuid){
-                            $this->dataPacket($content->getSavedData());
-
-                            return;
-                        }
-                    }
-                }
-
-                $this->server->getScheduler()->scheduleAsyncTask(new SendMapTask($this, $packet->uuid, get_class($this->getLevel()->getProvider()), $this->getLevel()->getProvider()->getPath()));
-                break;
+      case ProtocolInfo::MAP_INFO_REQUEST_PACKET:
+        foreach($this->getInventory()->getContents() as $content){
+          if($content instanceof FilledMap){
+            if($content->getMapId() === $this->uuid) return $this->dataPacket($content->getSavedData());
+          }
+        }
+        $this->server->getScheduler()->scheduleAsyncTask(new SendMapTask($this, $packet->uuid, get_class($this->level->getProvider()), $this->level->getProvider()->getPath()));
+        break;
 			case ProtocolInfo::LEVEL_SOUND_EVENT_PACKET:
 			    $this->broadcastPacketToViewers($packet);
 			    break;
@@ -4193,9 +4189,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return false;
 	}
 
-	/** @var string[] */
-	private $messageQueue = [];
-
 	/**
 	 * @param Item $item
 	 *
@@ -4410,31 +4403,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return false;
 	}
 
-	/**
-	 * Sends a direct chat message to a player
-	 *
-	 * @param string|TextContainer $message
-	 *
-	 * @return bool
-	 */
-	public function sendMessage($message){
-		if($message instanceof TextContainer){
-			if($message instanceof TranslationContainer){
-				$this->sendTranslation($message->getText(), $message->getParameters());
-				return false;
-			}
-
+	public function sendMessage(TextContainer|string $message){
+    if($message instanceof TranslationContainer) {
+			$this->sendTranslation($message->getText(), $message->getParameters());
+			return;
+		}
+		if($message instanceof TextContainer) {
 			$message = $message->getText();
 		}
-
-		//TODO: Remove this workaround (broken client MCPE 1.0.0)
-		$this->messageQueue[] = $this->server->getLanguage()->translateString($message);
-		/*
-		$pk = new TextPacket();
-		$pk->type = TextPacket::TYPE_RAW;
-		$pk->message = $this->server->getLanguage()->translateString($message);
-		$this->dataPacket($pk);
-		*/
+    $this->messageQueue[] = $this->server->getLanguage()->translateString($message);
 	}
 
 	/**
@@ -4444,7 +4421,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @return bool
 	 */
 	public function sendTranslation($message, array $parameters = []){
-		$pk = new TextPacket();
+    $pk = new TextPacket();
 		if(!$this->server->isLanguageForced()){
 			$pk->type = TextPacket::TYPE_TRANSLATION;
 			$pk->message = $this->server->getLanguage()->translateString($message, $parameters, "pocketmine.");
@@ -4461,9 +4438,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->server->getPluginManager()->callEvent($ev);
 		if(!$ev->isCancelled()){
 			$this->dataPacket($pk);
-			return true;
 		}
-		return false;
 	}
 
 	/**

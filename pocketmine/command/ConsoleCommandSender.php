@@ -98,7 +98,7 @@ class ConsoleCommandSender implements CommandSender {
 	/**
 	 * @param string $message
 	 */
-	public function sendMessage($message){
+	public function sendMessage(TextContainer|string $message){
 		if($message instanceof TextContainer){
 			$message = $this->getServer()->getLanguage()->translate($message);
 		}else{

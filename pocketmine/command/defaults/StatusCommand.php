@@ -80,10 +80,10 @@ class StatusCommand extends VanillaCommand {
 		$uptime = ($minutes !== null ?
 				($hours !== null ?
 					($days !== null ?
-						"$days days "
-					: "") . "$hours hours "
-					: "") . "$minutes minutes "
-			: "") . "$seconds seconds";
+						"$days %pocketmine.command.status.days "
+					: "") . "$hours %pocketmine.command.status.hours "
+					: "") . "$minutes %pocketmine.command.status.minutes "
+			: "") . "$seconds %pocketmine.command.status.seconds";
 
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.uptime " . TextFormat::RED . $uptime);
 
@@ -104,10 +104,35 @@ class StatusCommand extends VanillaCommand {
 			}
 		}
 
+		$upload = $server->getNetwork()->getUpload() / 1024;
+		if($upload / 1024 > 1){
+			$upload = $upload / 1024;
+			if($upload / 1024 > 1){
+				$upload = round($upload / 1024, 2) . "GB";
+			}else{
+				$upload = round($upload, 2) . "MB";
+			}
+		}else{
+			$upload = round($upload, 2) . "KB";
+		}
+
+		$download = $server->getNetwork()->getDownload() / 1024;
+		if($download / 1024 > 1){
+			$download = $download / 1024;
+			if($download / 1024 > 1){
+				$download = round($download / 1024, 2) . "GB";
+			}else{
+				$download = round($download, 2) . "MB";
+			}
+		}else{
+			$download = round($download, 2) . "KB";
+		}
+
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.player" . TextFormat::GREEN . " " . $onlineCount . "/" . $sender->getServer()->getMaxPlayers());
-		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Networkupload " . TextFormat::RED . \round($server->getNetwork()->getUpload() / 1024, 2) . " kB/s");
-		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Networkdownload " . TextFormat::RED . \round($server->getNetwork()->getDownload() / 1024, 2) . " kB/s");
+		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Networkupload " . TextFormat::RED . $upload);
+		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Networkdownload " . TextFormat::RED . $download);
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Threadcount " . TextFormat::RED . Utils::getThreadCount());
+		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Corecount " . TextFormat::RED . Utils::getCoreCount());
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Mainmemory " . TextFormat::RED . number_format(round(($mUsage[0] / 1024) / 1024, 2), 2) . " MB.");
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Totalmemory " . TextFormat::RED . number_format(round(($mUsage[1] / 1024) / 1024, 2), 2) . " MB.");
 		$sender->sendMessage(TextFormat::GOLD . "%pocketmine.command.status.Totalvirtualmemory " . TextFormat::RED . number_format(round(($mUsage[2] / 1024) / 1024, 2), 2) . " MB.");
@@ -124,7 +149,7 @@ class StatusCommand extends VanillaCommand {
 				TextFormat::RED . number_format(count($level->getChunks())) . TextFormat::GREEN . " %pocketmine.command.status.chunks " .
 				TextFormat::RED . number_format(count($level->getEntities())) . TextFormat::GREEN . " %pocketmine.command.status.entities " .
 				TextFormat::RED . number_format(count($level->getTiles())) . TextFormat::GREEN . " %pocketmine.command.status.tiles " .
-				"%pocketmine.command.status.Time " . round($level->getTickRateTime(), 2) . "ms"
+				"%pocketmine.command.status.Time " . round($level->getTickRateTime(), 2) . "%pocketmine.command.status.ms"
 			);
 		}
 
