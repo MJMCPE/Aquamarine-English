@@ -6,17 +6,11 @@ use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
-use pocketmine\level\generator\ender\Ender;
+use pocketmine\level\generator\Generator;
 
 class EndIsland extends Populator {
 
-	private Ender $end;
-
-	public function __construct(Ender $end){
-		$this->end = $end;
-	}
-
-  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
       if (pow($chunkX, 2) + pow($chunkZ, 2) <= 4096) {
         return;
       }

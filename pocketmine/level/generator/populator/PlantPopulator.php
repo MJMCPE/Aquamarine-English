@@ -6,6 +6,7 @@ use pocketmine\level\generator\populator\Plant;
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 class PlantPopulator extends Populator {
     use PopulatorTrait;
@@ -70,7 +71,7 @@ class PlantPopulator extends Populator {
      * @param Random $random
      * @return mixed|void
      */
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         if(count($this->plants) === 0) {
             return;
         }

@@ -26,7 +26,8 @@ namespace pocketmine\level\generator\populator;
 
 use pocketmine\level\ChunkManager;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 abstract class Populator{
-	public abstract function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void;
+	public abstract function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void;
 }

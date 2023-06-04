@@ -19,6 +19,7 @@ namespace pocketmine\level\generator\normal\populator;
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
+use pocketmine\level\generator\Generator;
 use pocketmine\utils\Random;
 
 class BedrockPopulator extends Populator
@@ -30,7 +31,7 @@ class BedrockPopulator extends Populator
      * @param int $chunkZ
      * @param Random $random
      */
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         $chunk = $level->getChunk($chunkX, $chunkZ);
         for ($x = 0; $x < 16; $x++) {
             for ($z = 0; $z < 16; $z++) {

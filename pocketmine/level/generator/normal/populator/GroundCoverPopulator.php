@@ -23,13 +23,14 @@ use pocketmine\level\generator\biome\Biome;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
 use pocketmine\level\format\Chunk;
+use pocketmine\level\generator\Generator;
 
 
 class GroundCoverPopulator extends Populator {
 
    const STONE = Block::STONE << 4;
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         $realX = $chunkX << 4;
         $realZ = $chunkZ << 4;
         $chunk = $level->getChunk($chunkX, $chunkZ);

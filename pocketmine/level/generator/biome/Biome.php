@@ -71,6 +71,7 @@ use pocketmine\level\generator\normal\biome\impl\taiga\MegaTaigaHillsBiome;
 use pocketmine\level\generator\normal\biome\impl\taiga\TaigaBiome;
 use pocketmine\level\generator\normal\biome\impl\taiga\TaigaHillsBiome;
 use pocketmine\level\generator\normal\biome\impl\taiga\TaigaMBiome;
+use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\normal\biome\EmptyBiome;
 use pocketmine\level\generator\ender\biome\EnderBiome;
 use pocketmine\level\generator\hell\HellBiome;
@@ -375,9 +376,9 @@ abstract class Biome{
 		$this->populators[] = $populator;
 	}
 
-	public function populateChunk(ChunkManager $level, $chunkX, $chunkZ, Random $random){
+	public function populateChunk(ChunkManager $level, $chunkX, $chunkZ, Random $random, Generator $generator){
 		foreach($this->populators as $populator){
-			$populator->populate($level, $chunkX, $chunkZ, $random);
+			$populator->populate($level, $chunkX, $chunkZ, $random, $generator);
 		}
 	}
 

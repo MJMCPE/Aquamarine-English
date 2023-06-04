@@ -24,6 +24,7 @@ namespace pocketmine\level\generator\populator;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\object\NetherOre as ObjectOre;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 class NetherOre extends Populator {
 	private $oreTypes = [];
@@ -36,7 +37,7 @@ class NetherOre extends Populator {
 	 *
 	 * @return mixed|void
 	 */
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		foreach($this->oreTypes as $type){
 			$ore = new ObjectOre($random, $type);
 			for($i = 0; $i < $ore->type->clusterCount; ++$i){

@@ -19,6 +19,7 @@ namespace pocketmine\level\generator\normal\biome\impl\iceplains;
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\format\Chunk;
+use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
 
@@ -54,7 +55,7 @@ class IcePlainsSpikesBiome extends IcePlainsBiome
 class IceSpikesPopulator extends Populator
 {
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         for ($i = 0; $i < 8; $i++) {
             $x = ($chunkX << 4) + $random->nextBoundedInt(16);
             $z = ($chunkZ << 4) + $random->nextBoundedInt(16);

@@ -21,6 +21,8 @@ use pocketmine\level\generator\normal\math\CustomRandom;
 use pocketmine\level\generator\normal\populator\TreePopulator;
 use pocketmine\block\Block;
 use pocketmine\level\generator\noise\Simplex;
+use pocketmine\level\generator\object\OreType;
+use pocketmine\level\generator\populator\Ore;
 
 class ExtremeHillsBiome extends SnowyBiome
 {
@@ -28,6 +30,12 @@ class ExtremeHillsBiome extends SnowyBiome
     public function __construct(bool $tree = true)
     {
         parent::__construct();
+
+        $ores = new Ore();
+    		$ores->setOreTypes([
+    				new OreType(Block::get(Block::EMERALD_ORE, 5), 1, 8, 0, 16)
+    		]);
+        $this->addPopulator($ores);
 
         if ($tree) {
             $trees = new TreePopulator(\pocketmine\block\Wood::SPRUCE);

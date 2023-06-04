@@ -32,6 +32,7 @@ use pocketmine\level\generator\normal\populator\BedrockPopulator;
 use pocketmine\level\generator\normal\populator\GroundCoverPopulator;
 use pocketmine\level\generator\normal\populator\CavePopulator;
 use pocketmine\level\generator\normal\populator\DungeonPopulator;
+use pocketmine\level\generator\normal\populator\RavinesPopulator;
 use pocketmine\level\generator\biome\BiomeSelector;
 use pocketmine\level\generator\Generator;
 use pocketmine\level\generator\normal\math\MathHelper;
@@ -163,11 +164,6 @@ class Normal extends Generator{
 
 		$this->localSeed2 = $this->random->nextSignedFloat();
 
-
-		//$this->selector->addBiome(Biome::getBiome(Biome::BEACH));
-
-		//$this->selector->recalculate();
-
 		$cover = new GroundCoverPopulator();
 		$this->generationPopulators[] = $cover;
 
@@ -177,7 +173,7 @@ class Normal extends Generator{
 		$caves = new CavePopulator();
 		$this->generationPopulators[] = $caves;
 
-    //$this->populators[] = new DungeonPopulator();
+    $this->populators[] = new DungeonPopulator();
 
 		$ores = new Ore();
 		$ores->setOreTypes([
@@ -388,19 +384,19 @@ class Normal extends Generator{
 			//populate chunk
 			foreach ($this->generationPopulators as $populator) {
 					// add posibility to exclude populator using $settings variable # TODO
-					$populator->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
+					$populator->populate($this->level, $chunkX, $chunkZ, $this->random, $this);
 			}
 	}
 
 	public function populateChunk($chunkX, $chunkZ){
 		$this->random->setSeed(0xdeadbeef ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
 		foreach($this->populators as $populator){
-			$populator->populate($this->level, $chunkX, $chunkZ, $this->random);
+			$populator->populate($this->level, $chunkX, $chunkZ, $this->random, $this);
 		}
 
 		$chunk = $this->level->getChunk($chunkX, $chunkZ);
 		$biome = Biome::getBiome($chunk->getBiomeId(7, 7));
-		$biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random);
+		$biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random, $this);
 	}
 
 	public static function getSpawn(): Vector3{

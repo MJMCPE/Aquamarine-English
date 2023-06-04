@@ -26,6 +26,7 @@ use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\object\NetherOreTop as ObjectOre;
 use pocketmine\level\generator\object\OreType;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 class NetherGlowStone extends Populator {
 
@@ -40,7 +41,7 @@ class NetherGlowStone extends Populator {
 	 *
 	 * @return mixed|void
 	 */
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$this->level = $level;
 		$type = new OreType(new Glowstone(), 1, 20, 128, 10);
 		$ore = new ObjectOre($random, $type);

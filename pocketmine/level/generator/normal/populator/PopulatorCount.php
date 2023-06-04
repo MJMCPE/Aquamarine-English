@@ -21,6 +21,7 @@ use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 abstract class PopulatorCount extends Populator
 {
@@ -48,7 +49,7 @@ abstract class PopulatorCount extends Populator
       return $this->baseAmount + $random->nextRange(0, $this->randomAmount + 1);
     }
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         $count = $this->baseAmount + $random->nextBoundedInt($this->randomAmount);
         for ($i = 0; $i < $count; $i++) {
             $this->populateCount($level, $chunkX, $chunkZ, $random);

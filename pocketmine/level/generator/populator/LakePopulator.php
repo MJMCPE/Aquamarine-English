@@ -8,6 +8,7 @@ use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\Generator;
 
 /**
  * Class LakePopulator
@@ -22,7 +23,7 @@ class LakePopulator extends Populator {
     /** @var ChunkManager $level */
     private $level;
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         if($random->nextRange(0, 16) != 0) {
             return;
         }

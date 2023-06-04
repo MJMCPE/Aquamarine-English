@@ -20,6 +20,7 @@ use pocketmine\level\generator\normal\object\BigSpruceTree;
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
+use pocketmine\level\generator\Generator;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Random;
 
@@ -37,7 +38,7 @@ class SpruceBigTreePopulator extends Populator {
         $this->baseAmount = $baseAmount;
     }
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
         $this->level = $level;
         $amount = $random->nextBoundedInt($this->randomAmount + 1) + $this->baseAmount;
         $v = new Vector3();

@@ -6,11 +6,11 @@ use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
-use pocketmine\level\generator\ender\Ender;
+use pocketmine\level\generator\Generator;
 
 class EnderPortal extends Populator {
 
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$x = Ender::CENTER_X;
 		$z = Ender::CENTER_Z;
 		if($level->getChunk($x + 2 >> 4, $z + 2 >> 4) === null){

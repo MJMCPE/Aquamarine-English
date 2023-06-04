@@ -8,14 +8,11 @@ use pocketmine\math\Vector3;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
-use pocketmine\level\generator\ender\Ender;
+use pocketmine\level\generator\Generator;
 
 class EnderPilar extends Populator{
 
-	private Ender $end;
-
-	public function __construct(Ender $end, int $centerX, int $centerZ, int $radius, int $height, bool $guarded){
-		$this->end = $end;
+	public function __construct(int $centerX, int $centerZ, int $radius, int $height, bool $guarded){
 		$this->centerX = $centerX;
 		$this->centerZ = $centerZ;
 		$this->radius = $radius;
@@ -23,7 +20,7 @@ class EnderPilar extends Populator{
 		$this->guarded = $guarded;
 	}
 
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		if($this->centerX >> 4 !== $chunkX or $this->centerZ >> 4 !== $chunkZ){
 			return;
 		}
@@ -32,7 +29,7 @@ class EnderPilar extends Populator{
 		$centerX = $this->centerX;
 		$height = $this->height;
 		$centerZ = $this->centerZ;
-		$this->end->addClosure(function($level) use ($centerX, $height, $centerZ){
+		$generator->addClosure(function($level) use ($centerX, $height, $centerZ){
 			$nbt = Entity::createBaseNBT(new Vector3($centerX + 0.5, $height + 1, $centerZ + 0.5), new Vector3(0, 0, 0), 0, 0);
 			$crystal = Entity::createEntity("EnderCrystal", $level, $nbt);
 			if($crystal instanceof Entity){

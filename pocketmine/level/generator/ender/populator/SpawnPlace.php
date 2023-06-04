@@ -7,10 +7,11 @@ use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
 use pocketmine\level\generator\ender\Ender;
+use pocketmine\level\generator\Generator;
 
 class SpawnPlace extends Populator {
 
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$pos = Ender::getSpawn();
 		$x = $pos->getFloorX();
     $y = $pos->getFloorY() - 1;

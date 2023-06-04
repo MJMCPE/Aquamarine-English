@@ -25,6 +25,7 @@ use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
+use pocketmine\level\generator\Generator;
 use pocketmine\math\VectorMath;
 use pocketmine\utils\Random;
 
@@ -37,7 +38,7 @@ class Cave extends Populator {
 	 *
 	 * @return mixed|void
 	 */
-	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$overLap = 8;
 		$firstSeed = $random->nextInt();
 		$secondSeed = $random->nextInt();

@@ -20,6 +20,7 @@ use pocketmine\level\generator\biome\Biome;
 use pocketmine\level\generator\normal\biome\type\CoveredBiome;
 use pocketmine\level\generator\normal\math\CustomRandom;
 use pocketmine\block\Block;
+use pocketmine\level\generator\Generator;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\generator\populator\Populator;
@@ -42,7 +43,7 @@ class CavePopulator extends Populator{
   protected $worldLong1, $worldLong2;
   private $random;
 
-  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void{
+  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
     $this->random = new CustomRandom($level->getSeed());
     $this->worldLong1 = $this->random->nextLong();
     $this->worldLong2 = $this->random->nextLong();

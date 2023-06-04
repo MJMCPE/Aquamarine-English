@@ -52,16 +52,16 @@ class Ender extends Generator {
     $this->islandNoise = new Simplex($this->random, 4, 1 / 16, 1 / 64);
     for($i = 0; $i < 10; ++$i) {
         $this->populators[] = new EnderPilar(
-          $this, (int) (42 * cos(2 * (-M_PI + (M_PI / 10) * $i))),
+          (int) (42 * cos(2 * (-M_PI + (M_PI / 10) * $i))),
           (int) (42 * sin(2 * (-M_PI + (M_PI / 10) * $i))),
           2 + $i / 3, 76 + $i * 3, $i === 1 or $i === 5
         );
     }
-    $this->populators[] = new EndIsland($this);
-    $this->populators[] = new ChorusPlant($this);
+    $this->populators[] = new EndIsland;
+    $this->populators[] = new ChorusPlant;
     $this->populators[] = new EnderPortal;
     $this->populators[] = new SpawnPlace;
-    $this->populators[] = new EndGateway($this);
+    $this->populators[] = new EndGateway;
   }
 
 	public function generateChunk($chunkX, $chunkZ) {
@@ -118,12 +118,12 @@ class Ender extends Generator {
   public function populateChunk($chunkX, $chunkZ){
     $this->random->setSeed(0xa6fe78dc ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
     foreach ($this->populators as $populator) {
-      $populator->populate($this->level, $chunkX, $chunkZ, $this->random);
+      $populator->populate($this->level, $chunkX, $chunkZ, $this->random, $this);
     }
 
     $chunk = $this->level->getChunk($chunkX, $chunkZ);
     $biome = Biome::getBiome($chunk->getBiomeId(7, 7));
-    $biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random);
+    $biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random, $this);
   }
 
   public function getIslandHeight(int $chunkX, int $chunkZ): float{
