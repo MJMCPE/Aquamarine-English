@@ -7,6 +7,7 @@ use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
 use pocketmine\utils\Random;
 use pocketmine\level\generator\Generator;
+use pocketmine\level\generator\ender\Ender;
 
 class EnderPortal extends Populator {
 
