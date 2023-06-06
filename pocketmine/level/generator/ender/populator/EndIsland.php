@@ -16,7 +16,7 @@ class EndIsland extends Populator {
       }
 			$x = $chunkX << 4;
 			$z = $chunkZ << 4;
-      if ($random->nextBoundedInt(25) === 0 and $this->end->getIslandHeight($chunkX, $chunkZ) < -20 and $this->getHighestBlockAt($level, $x, $z) === -1){
+      if ($random->nextBoundedInt(25) === 0 and $generator->getIslandHeight($chunkX, $chunkZ) < -20 and $this->getHighestBlockAt($level, $x, $z) === -1){
         $this->generate($level, $x, $z, $random);
       }
   }
