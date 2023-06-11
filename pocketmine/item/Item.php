@@ -322,12 +322,7 @@ class Item implements ItemIds, JsonSerializable {
 		$creativeItems = new Config(\pocketmine\PATH . "src/pocketmine/resources/creativeitems.json", Config::JSON, []);
 
 		foreach($creativeItems->getAll() as $data){
-			$item = Item::jsonDeserialize($data);
-			if($item->getName() === "Unknown"){
-				continue;
-			}
-
-			self::addCreativeItem($item);
+			self::addCreativeItem(Item::jsonDeserialize($data));
 		}
 	}
 
