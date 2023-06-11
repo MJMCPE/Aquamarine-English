@@ -100,6 +100,9 @@ class EnchantInventory extends TemporaryInventory{
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
 		if(count($floatingContents) === 2){
+			if($floatingContents[0]->getId() === Item::AIR or $floatingContents[1]->getId() === Item::AIR){
+				return;
+			}
 			if($floatingContents[0]->getId() === Item::DYE and $floatingContents[0]->getDamage() === 4){ //slot 0 is lapis
 				$before = $floatingContents[1];
 				$lapis = $floatingContents[0];

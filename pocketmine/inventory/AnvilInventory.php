@@ -108,6 +108,9 @@ class AnvilInventory extends TemporaryInventory {
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
 		if(count($floatingContents) === 1){
+			if($floatingContents[0]->getId() === Item::AIR){
+				return;
+			}
 			if($this->onRename($player, $floatingContents[0], $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				$player->getFloatingInventory()->clearAll();
@@ -116,6 +119,9 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 		}elseif(count($floatingContents) === 2){
+			if($floatingContents[0]->getId() === Item::AIR or $floatingContents[1]->getId() === Item::AIR){
+				return;
+			}
 			if($this->onRepair($player, $floatingContents[0], $floatingContents[1], $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				if($real->getId() !== Item::AIR){
@@ -128,6 +134,9 @@ class AnvilInventory extends TemporaryInventory {
 
 	public function equals(Item $item1, Item $item2, bool $paired = false): bool{
 		if($item1->getId() !== $item2->getId()){
+			return false;
+		}
+		if($item1->getCount() !== $item2->getCount()){
 			return false;
 		}
 		if($item1->getDamage() !== $item2->getDamage()){
