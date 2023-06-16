@@ -88,6 +88,9 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 		$this->result = null;
 		$this->isGarbage = false;
 
+		$name = (new \ReflectionClass($this))->getShortName();
+		@cli_set_process_title("Aquamarine $name");
+
 		if($this->cancelRun !== true){
 			try{
 				$this->onRun();

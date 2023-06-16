@@ -54,7 +54,6 @@ use pocketmine\level\{
 	format\EmptySubChunk,
 	format\io\BaseLevelProvider,
 	format\io\ChunkException,
-	format\io\ChunkRequestTask,
 	format\io\exception\CorruptedChunkException,
 	format\io\exception\UnsupportedChunkFormatException,
 	format\io\LevelProvider,
@@ -154,6 +153,7 @@ class Level implements ChunkManager, Metadatable{
     private float $sunAnglePercentage = 0.0;
     private string $folderName;
     private string $displayName;
+    private array $chunkRequestQueue = [];
     private array $players = [];
     private array $tiles = [];
     private array $entities = [];
@@ -888,6 +888,7 @@ class Level implements ChunkManager, Metadatable{
 
       $this->weather->calcWeather($currentTick);
 
+			$this->processChunkRequestQueue();
       $this->unloadChunks();
 
       if(++$this->providerGarbageCollectionTicker >= 6000){
@@ -1020,6 +1021,17 @@ class Level implements ChunkManager, Metadatable{
 
       $this->spawnMobs();
     }
+
+		public function processChunkRequestQueue(){
+			if(count($this->chunkRequestQueue) > 0){
+				$entry = new PacketMakerEntry(null, null, true, $this->chunkRequestQueue, $this->getId());
+				$this->getServer()->getPacketMaker()->pushMainToThreadPacket(serialize($entry));
+				foreach($this->chunkRequestQueue as $data){
+					$this->chunkSendTasks[$data[3]] = true;
+				}
+				$this->chunkRequestQueue = [];
+			}
+		}
 
     public function checkSleep() {
         if (count($this->players) === 0) {
@@ -2697,8 +2709,7 @@ class Level implements ChunkManager, Metadatable{
         unset($this->chunkCache[$index]);
         unset($this->changedBlocks[$index]);
         if(isset($this->chunkSendTasks[$index])){ //invalidate pending caches
-            $this->chunkSendTasks[$index]->cancelRun();
-            unset($this->chunkSendTasks[$index]);
+          unset($this->chunkSendTasks[$index]);
         }
         $chunk->setChanged();
 
@@ -2884,13 +2895,7 @@ class Level implements ChunkManager, Metadatable{
                 Level::getXZ($index, $x, $z);
 
                 if(isset($this->chunkSendTasks[$index])){
-                    if($this->chunkSendTasks[$index]->isCrashed()){
-                        unset($this->chunkSendTasks[$index]);
-                        $this->server->getLogger()->error("Failed to prepare chunk $x $z for sending, retrying");
-                    }else{
-                        //Not ready for sending yet
-                        continue;
-                    }
+                  continue;
                 }
                 if(isset($this->chunkCache[$index])){
                     $this->sendChunkFromCache($x, $z);
@@ -2904,8 +2909,7 @@ class Level implements ChunkManager, Metadatable{
                 }
                 assert($chunk->getX() === $x and $chunk->getZ() === $z, "Chunk coordinate mismatch: expected $x $z, but chunk has coordinates " . $chunk->getX() . " " . $chunk->getZ() . ", did you forget to clone a chunk before setting?");
 
-                $this->server->getScheduler()->scheduleAsyncTask($task = new ChunkRequestTask($this, $x, $z, $chunk));
-                $this->chunkSendTasks[$index] = $task;
+								$this->chunkRequestQueue[] = [$x, $z, $chunk->networkSerialize(), $index];
 
                 $this->timings->syncChunkSendPrepareTimer->stopTiming();
             }
@@ -2921,13 +2925,15 @@ class Level implements ChunkManager, Metadatable{
         $this->timings->syncChunkSendTimer->startTiming();
 
         $index = Level::chunkHash($x, $z);
-        unset($this->chunkSendTasks[$index]);
+				if(isset($this->chunkSendTasks[$index])){
+					unset($this->chunkSendTasks[$index]);
 
-        $this->chunkCache[$index] = $payload;
-        $this->sendChunkFromCache($x, $z);
-        if(!$this->server->getMemoryManager()->canUseChunkCache()){
-            unset($this->chunkCache[$index]);
-        }
+	        $this->chunkCache[$index] = $payload;
+	        $this->sendChunkFromCache($x, $z);
+	        if(!$this->server->getMemoryManager()->canUseChunkCache()){
+	            unset($this->chunkCache[$index]);
+	        }
+				}
 
         $this->timings->syncChunkSendTimer->stopTiming();
     }

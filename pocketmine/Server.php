@@ -1786,7 +1786,7 @@ class Server{
 			}
 
 			$this->networkCompressionLevel = (int) $this->getProperty("network.compression-level", 6);
-			if($this->networkCompressionLevel < 1 or $this->networkCompressionLevel > 9){
+			if($this->networkCompressionLevel < -1 or $this->networkCompressionLevel > 9){
 				$this->logger->warning("Invalid network compression level $this->networkCompressionLevel set, setting to default 6");
 				$this->networkCompressionLevel = 6;
 			}
@@ -2890,10 +2890,21 @@ class Server{
 
 		while(($result = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
 			$result = unserialize($result);
-			foreach($result->targets as $hash){
-				if(isset($this->getAllPlayers()[$hash])){
-					$player = $this->getAllPlayers()[$hash];
-					$player->dataPacket($result->packet);
+			if($result->encodeChunk){
+				$level = $this->getLevel($result->levelId);
+				if($level instanceof Level){
+					foreach($result->chunks as $chunk){
+						$batch = new BatchPacket($chunk[2]);
+						$batch->isEncoded = true;
+						$level->chunkRequestCallback($chunk[0], $chunk[1], $batch);
+					}
+				}
+			}else{
+				foreach($result->targets as $hash){
+					if(isset($this->getAllPlayers()[$hash])){
+						$player = $this->getAllPlayers()[$hash];
+						$player->dataPacket($result->packet);
+					}
 				}
 			}
 		}

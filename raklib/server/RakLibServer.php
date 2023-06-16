@@ -104,6 +104,8 @@ class RakLibServer extends \Thread{
 		$this->logger = $logger;
 		$this->loaderPath = $autoloaderPath;
 
+		@cli_set_process_title("Aquamarine RakLib");
+
 		$this->externalQueue = new \Threaded;
 		$this->internalQueue = new \Threaded;
 

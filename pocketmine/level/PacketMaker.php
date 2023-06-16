@@ -18,6 +18,8 @@
 namespace pocketmine\level;
 
 use pocketmine\Thread;
+use pocketmine\network\mcpe\protocol\BatchPacket;
+use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use Threaded;
 use ClassLoader;
 
@@ -43,6 +45,7 @@ class PacketMaker extends Thread{
 		ini_set("display_errors", 1);
     ini_set("display_startup_errors", 1);
     set_error_handler([$this, "errorHandler"], E_ALL);
+		@cli_set_process_title("Aquamarine PacketMaker");
 		$this->tickProcessor();
 	}
 
@@ -79,11 +82,27 @@ class PacketMaker extends Thread{
 	}
 
 	protected function encodePacket(PacketMakerEntry $entry){
-		if(!$entry->packet->isEncoded){
-			$entry->packet->encode();
-			$entry->packet->isEncoded = true;
-			$result = new PacketMakerEntry($entry->packet, $entry->targets);
+		if($entry->encodeChunk){
+			foreach($entry->chunks as $data){
+				$batch = new BatchPacket();
+				$pk = new FullChunkDataPacket();
+				$pk->chunkX = $data[0];
+				$pk->chunkZ = $data[1];
+				$pk->data = $data[2];
+				$batch->addPacket($pk);
+				$batch->setCompressionLevel(-1); //TODO
+				$batch->encode();
+				$ready[] = [$data[0], $data[1], $batch->buffer];
+			}
+			$result = new PacketMakerEntry(null, null, true, $ready, $entry->levelId);
 			$this->pushThreadToMainPacket(serialize($result));
+		}else{
+			if(!$entry->packet->isEncoded){
+				$entry->packet->encode();
+				$entry->packet->isEncoded = true;
+				$result = new PacketMakerEntry($entry->packet, $entry->targets);
+				$this->pushThreadToMainPacket(serialize($result));
+			}
 		}
 	}
 

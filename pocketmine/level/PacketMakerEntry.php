@@ -20,10 +20,16 @@ namespace pocketmine\level;
 class PacketMakerEntry{
 
 	public $packet;
-	public array $targets;
+	public ?array $targets;
+	public ?array $chunks;
+	public bool $encodeChunk;
+	public int $levelId;
 
-	public function __construct($packet, array $targets){
+	public function __construct($packet = null, array $targets = null, bool $encodeChunk = false, array $chunks = null, int $levelId = 0){
 		$this->packet = $packet;
 		$this->targets = $targets;
+		$this->encodeChunk = $encodeChunk;
+		$this->chunks = $chunks;
+		$this->levelId = $levelId;
 	}
 }
