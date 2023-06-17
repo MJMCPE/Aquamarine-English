@@ -1024,11 +1024,11 @@ class Level implements ChunkManager, Metadatable{
 
 		public function processChunkRequestQueue(){
 			if(count($this->chunkRequestQueue) > 0){
-				$entry = new PacketMakerEntry(null, null, true, $this->chunkRequestQueue, $this->getId());
-				$this->getServer()->getPacketMaker()->pushMainToThreadPacket(serialize($entry));
-				foreach($this->chunkRequestQueue as $data){
-					$this->chunkSendTasks[$data[3]] = true;
-				}
+				$packet = new \stdClass();
+				$packet->chunks = $this->chunkRequestQueue;
+				$packet->levelId = $this->getId();
+				$packet->id = PacketMaker::CHUNK_PACKET;
+				$this->getServer()->getPacketMaker()->pushMainToThreadPacket(serialize($packet));
 				$this->chunkRequestQueue = [];
 			}
 		}
@@ -2909,7 +2909,12 @@ class Level implements ChunkManager, Metadatable{
                 }
                 assert($chunk->getX() === $x and $chunk->getZ() === $z, "Chunk coordinate mismatch: expected $x $z, but chunk has coordinates " . $chunk->getX() . " " . $chunk->getZ() . ", did you forget to clone a chunk before setting?");
 
-								$this->chunkRequestQueue[] = [$x, $z, $chunk->networkSerialize(), $index];
+								$entry = new \stdClass();
+								$entry->x = $x;
+								$entry->z = $z;
+								$entry->data = $chunk->networkSerialize();
+								$this->chunkRequestQueue[] = $entry;
+								$this->chunkSendTasks[$index] = true;
 
                 $this->timings->syncChunkSendPrepareTimer->stopTiming();
             }

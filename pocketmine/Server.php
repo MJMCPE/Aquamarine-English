@@ -1799,8 +1799,8 @@ class Server{
 			$consoleNotifier = new SleeperNotifier();
 			$this->console = new CommandReader($consoleNotifier);
 			$this->tickSleeper->addNotifier($consoleNotifier, function() : void{
-			    $this->checkConsole();
-            });
+				$this->checkConsole();
+      });
 			$this->console->start(PTHREADS_INHERIT_CONSTANTS);
 
 			if($this->getConfigBoolean("enable-rcon", false)){
@@ -1928,7 +1928,12 @@ class Server{
             }
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
-			$this->packetMaker = new PacketMaker($this->getLoader());
+			$this->packetMakerSleeper = new SleeperNotifier();
+			$this->packetMaker = new PacketMaker($this->getLoader(), $this->packetMakerSleeper, $this->getLogger());
+			$this->getTickSleeper()->addNotifier($this->packetMakerSleeper, function() : void{
+				$this->processPacketMakerPacket();
+			});
+			$this->packetMaker->start(PTHREADS_INHERIT_CONSTANTS);
 
 			register_shutdown_function([$this, "crashDump"]);
 
@@ -2043,6 +2048,30 @@ class Server{
 			$this->start();
 		}catch(\Throwable $e){
 			$this->exceptionHandler($e);
+		}
+	}
+
+	public function processPacketMakerPacket(){
+		while(($packet = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
+			$packet = unserialize($packet);
+
+			if($packet->id === PacketMaker::ENCODE_PACKET){
+				foreach($packet->targets as $hash){
+					if(isset($this->getAllPlayers()[$hash])){
+						$player = $this->getAllPlayers()[$hash];
+						$player->dataPacket($packet->packet);
+					}
+				}
+			}elseif($packet->id === PacketMaker::CHUNK_PACKET){
+				$level = $this->getLevel($packet->levelId);
+				if($level instanceof Level){
+					foreach($packet->chunks as $chunk){
+						$batch = new BatchPacket($chunk->buffer);
+						$batch->isEncoded = true;
+						$level->chunkRequestCallback($chunk->x, $chunk->z, $batch);
+					}
+				}
+			}
 		}
 	}
 
@@ -2247,8 +2276,11 @@ class Server{
 		foreach($players as $player){
 			$targets[] = spl_object_hash($player);
 		}
-		$entry = new PacketMakerEntry($pk, $targets);
-		$this->getPacketMaker()->pushMainToThreadPacket(serialize($entry));
+		$packet = new \stdClass();
+		$packet->packet = $pk;
+		$packet->targets = $targets;
+		$packet->id = PacketMaker::ENCODE_PACKET;
+		$this->getPacketMaker()->pushMainToThreadPacket(serialize($packet));
 	}
 
 
@@ -2887,27 +2919,6 @@ class Server{
 		Timings::$schedulerTimer->stopTiming();
 
 		$this->checkTickUpdates($this->tickCounter, $tickTime);
-
-		while(($result = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
-			$result = unserialize($result);
-			if($result->encodeChunk){
-				$level = $this->getLevel($result->levelId);
-				if($level instanceof Level){
-					foreach($result->chunks as $chunk){
-						$batch = new BatchPacket($chunk[2]);
-						$batch->isEncoded = true;
-						$level->chunkRequestCallback($chunk[0], $chunk[1], $batch);
-					}
-				}
-			}else{
-				foreach($result->targets as $hash){
-					if(isset($this->getAllPlayers()[$hash])){
-						$player = $this->getAllPlayers()[$hash];
-						$player->dataPacket($result->packet);
-					}
-				}
-			}
-		}
 
 		foreach($this->players as $player){
 			$player->checkNetwork();

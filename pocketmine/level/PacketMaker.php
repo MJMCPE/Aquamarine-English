@@ -18,12 +18,21 @@
 namespace pocketmine\level;
 
 use pocketmine\Thread;
+use pocketmine\snooze\SleeperNotifier;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use Threaded;
 use ClassLoader;
+use stdClass;
+use ThreadedLogger;
 
 class PacketMaker extends Thread{
+
+	public const ENCODE_PACKET = 0;
+	public const CHUNK_PACKET = 1;
+
+	private const PACKET_MAKER_TPS = 100;
+	private const PACKET_MAKER_TIME_PER_TICK = 1 / self::PACKET_MAKER_TPS;
 
 	protected $classLoader;
 	protected bool $running = true;
@@ -31,11 +40,16 @@ class PacketMaker extends Thread{
 	protected Threaded $externalQueue;
 	protected Threaded $internalQueue;
 
-	public function __construct(ClassLoader $loader = null){
+	protected ThreadedLogger $logger;
+
+	protected SleeperNotifier $mainThreadNotifier;
+
+	public function __construct(ClassLoader $loader, SleeperNotifier $sleeper, ThreadedLogger $logger){
 		$this->externalQueue = new Threaded;
 		$this->internalQueue = new Threaded;
+		$this->logger = $logger;
 		$this->classLoader = $loader;
-		$this->start();
+		$this->mainThreadNotifier = $sleeper;
 	}
 
 	public function run(){
@@ -49,17 +63,23 @@ class PacketMaker extends Thread{
 		$this->tickProcessor();
 	}
 
+	public function getLogger(): ThreadedLogger{
+		return $this->logger;
+	}
+
 	public function pushMainToThreadPacket(string $data){
 		$this->internalQueue[] = $data;
 	}
 
 	public function pushThreadToMainPacket(string $data){
 		$this->externalQueue[] = $data;
+		$this->mainThreadNotifier->wakeupSleeper();
 	}
 
 	public function readMainToThreadPacket(): ?string{
 		return $this->internalQueue->shift();
 	}
+
 	public function readThreadToMainPacket(): ?string{
 		return $this->externalQueue->shift();
 	}
@@ -69,44 +89,52 @@ class PacketMaker extends Thread{
 			$start = microtime(true);
 			$this->tick();
 			$time = microtime(true) - $start;
-			if($time < 0.05){
-				time_sleep_until(microtime(true) + (0.05 - $time));
+			if($time < self::PACKET_MAKER_TIME_PER_TICK){
+				@time_sleep_until(microtime(true) + self::PACKET_MAKER_TIME_PER_TICK - $time);
 			}
 		}
 	}
 
 	protected function tick(){
-		while(($data = $this->readMainToThreadPacket()) !== null){
-			$this->encodePacket(unserialize($data));
+		while(($packet = $this->readMainToThreadPacket()) !== null){
+			$packet = unserialize($packet);
+
+			if($packet->id === self::ENCODE_PACKET){
+				if(!$packet->packet->isEncoded){
+					$packet->packet->encode();
+					$packet->packet->isEncoded = true;
+					$this->pushThreadToMainPacket(serialize($packet));
+				}
+			}elseif($packet->id === self::CHUNK_PACKET){
+				foreach($packet->chunks as $chunk){
+					$batch = new BatchPacket();
+					$pk = new FullChunkDataPacket();
+					$pk->chunkX = $chunk->x;
+					$pk->chunkZ = $chunk->z;
+					$pk->data = $chunk->data;
+					$batch->addPacket($pk);
+					$batch->setCompressionLevel(-1); //TODO
+					$batch->encode();
+					$result = new stdClass();
+					$result->x = $chunk->x;
+					$result->z = $chunk->z;
+					$result->buffer = $batch->buffer;
+					$ready[] = $result;
+				}
+				$encodedData = new stdClass();
+				$encodedData->id = self::CHUNK_PACKET;
+				$encodedData->levelId = $packet->levelId;
+				$encodedData->chunks = $ready;
+				$this->pushThreadToMainPacket(serialize($encodedData));
+			}
 		}
 	}
 
-	protected function encodePacket(PacketMakerEntry $entry){
-		if($entry->encodeChunk){
-			foreach($entry->chunks as $data){
-				$batch = new BatchPacket();
-				$pk = new FullChunkDataPacket();
-				$pk->chunkX = $data[0];
-				$pk->chunkZ = $data[1];
-				$pk->data = $data[2];
-				$batch->addPacket($pk);
-				$batch->setCompressionLevel(-1); //TODO
-				$batch->encode();
-				$ready[] = [$data[0], $data[1], $batch->buffer];
-			}
-			$result = new PacketMakerEntry(null, null, true, $ready, $entry->levelId);
-			$this->pushThreadToMainPacket(serialize($result));
-		}else{
-			if(!$entry->packet->isEncoded){
-				$entry->packet->encode();
-				$entry->packet->isEncoded = true;
-				$result = new PacketMakerEntry($entry->packet, $entry->targets);
-				$this->pushThreadToMainPacket(serialize($result));
-			}
+	public function errorHandler($errno, $errstr, $errfile, $errline){
+		if((error_reporting() & $errno) === 0){
+			return false;
 		}
-	}
 
-	public function errorHandler($errno, $errstr, $errfile, $errline, $context, $trace = null){
 		$errorConversion = [
 			E_ERROR => "E_ERROR",
 			E_WARNING => "E_WARNING",
@@ -122,23 +150,24 @@ class PacketMaker extends Thread{
 			E_STRICT => "E_STRICT",
 			E_RECOVERABLE_ERROR => "E_RECOVERABLE_ERROR",
 			E_DEPRECATED => "E_DEPRECATED",
-			E_USER_DEPRECATED => "E_USER_DEPRECATED",
+			E_USER_DEPRECATED => "E_USER_DEPRECATED"
 		];
-		$errno = isset($errorConversion[$errno]) ? $errorConversion[$errno] : $errno;
-		if(($pos = strpos($errstr, "\n")) !== false){
-			$errstr = substr($errstr, 0, $pos);
-		}
 
-		echo "An $errno error happened: \"$errstr\" in \"$errfile\" at line $errline\n";
+		$errno = $errorConversion[$errno] ?? $errno;
 
-		foreach(($trace = $this->getTrace($trace === null ? 3 : 0, $trace)) as $i => $line){
-			echo $line."\n";
+		$errstr = preg_replace('/\s+/', ' ', trim($errstr));
+		$errfile = $this->cleanPath($errfile);
+
+		$this->getLogger()->debug("An $errno error happened: \"$errstr\" in \"$errfile\" at line $errline");
+
+		foreach($this->getTrace(2) as $i => $line){
+			$this->getLogger()->debug($line);
 		}
 
 		return true;
 	}
 
-	public function getTrace($start = 1, $trace = null){
+	public function getTrace(int $start = 0, array $trace = null): array{
 		if($trace === null){
 			if(function_exists("xdebug_get_function_stack")){
 				$trace = array_reverse(xdebug_get_function_stack());
@@ -150,7 +179,7 @@ class PacketMaker extends Thread{
 
 		$messages = [];
 		$j = 0;
-		for($i = (int) $start; isset($trace[$i]); ++$i, ++$j){
+		for($i = $start; isset($trace[$i]); ++$i, ++$j){
 			$params = "";
 			if(isset($trace[$i]["args"]) or isset($trace[$i]["params"])){
 				if(isset($trace[$i]["args"])){
@@ -162,10 +191,14 @@ class PacketMaker extends Thread{
 					$params .= (is_object($value) ? get_class($value) . " " . (method_exists($value, "__toString") ? $value->__toString() : "object") : gettype($value) . " " . @strval($value)) . ", ";
 				}
 			}
-			$messages[] = "#$j " . (isset($trace[$i]["file"]) ? ($trace[$i]["file"]) : "") . "(" . (isset($trace[$i]["line"]) ? $trace[$i]["line"] : "") . "): " . (isset($trace[$i]["class"]) ? $trace[$i]["class"] . (($trace[$i]["type"] === "dynamic" or $trace[$i]["type"] === "->") ? "->" : "::") : "") . $trace[$i]["function"] . "(" . substr($params, 0, -2) . ")";
+			$messages[] = "#$j " . (isset($trace[$i]["file"]) ? $this->cleanPath($trace[$i]["file"]) : "") . "(" . (isset($trace[$i]["line"]) ? $trace[$i]["line"] : "") . "): " . (isset($trace[$i]["class"]) ? $trace[$i]["class"] . (($trace[$i]["type"] === "dynamic" or $trace[$i]["type"] === "->") ? "->" : "::") : "") . $trace[$i]["function"] . "(" . substr($params, 0, -2) . ")";
 		}
 
 		return $messages;
+	}
+
+	public function cleanPath(string $path): string{
+		return str_replace(["\\", ".php", "phar://", str_replace(["\\", "phar://"], ["/", ""], $this->mainPath)], ["/", "", "", ""], $path);
 	}
 
 	public function quit(): void{
