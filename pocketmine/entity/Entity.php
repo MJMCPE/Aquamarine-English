@@ -79,7 +79,7 @@ use pocketmine\entity\neutral\{Enderman, Spider};
 use pocketmine\entity\boss\{Wither};
 use pocketmine\entity\hostile\{
 	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
-	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish,
+	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime,
 };
 use pocketmine\entity\Item as DroppedItem;
 
@@ -1106,7 +1106,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
 			$damager = $source->getDamager();
 			if($damager instanceof Living){
-				if($this->distance($source->getDamager()) >= 4){
+				if($this->distance($source->getDamager()) > 3.38){ //3.38 is max distance normal player can attack
 					$source->setCancelled();
 				}
 			}
@@ -1536,6 +1536,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
+		}
+		if($this->chunk === null){
+			return true;
 		}
 
 		$tickDiff = $currentTick - $this->lastUpdate;
@@ -2740,6 +2743,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(Spider::class);
 		Entity::registerEntity(WitherSkeleton::class);
 		Entity::registerEntity(ZombieVillager::class);
+		Entity::registerEntity(Slime::class);
 
 		Entity::registerEntity(Wither::class);
 		Entity::registerEntity(Cow::class);
