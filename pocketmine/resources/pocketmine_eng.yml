@@ -95,6 +95,8 @@ network:
  #Maximum size in bytes of packets sent over the network (default 1492 bytes). Packets larger than this will be
  #fragmented or split into smaller parts. Clients can request MTU sizes up to but not more than this number.
  max-mtu-size: 1492
+ #Encryption between server and the client
+ enable-encryption: true
 
  secure:
   #In test mode! Blocking violators of iptables is automatically lifted after the specified time.

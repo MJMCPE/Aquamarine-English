@@ -74,6 +74,7 @@ use pocketmine\network\{
   AdvancedSourceInterface,
   CompressBatchedTask,
   Network,
+	mcpe\encryption\EncryptionContext,
   mcpe\protocol\BatchPacket,
   mcpe\protocol\DataPacket,
   mcpe\protocol\ProtocolInfo,
@@ -1758,6 +1759,14 @@ class Server{
 			}elseif(!$onlineMode){
 				$this->logger->info("Online mode has been turned off in server.properties");
 				$this->logger->info("Xbox Live authentication is disabled.");
+			}
+
+			$enableEncryption = $this->getProperty("network.enable-encryption", true);
+			EncryptionContext::$ENABLED = $enableEncryption;
+			if($enableEncryption){
+				$this->logger->notice("Encryption between server and client is enabled");
+			}else{
+				$this->logger->notice("Encryption between server and client is disabled");
 			}
 
 			$this->forceLanguage = $this->getProperty("settings.force-language", false);

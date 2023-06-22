@@ -15,33 +15,25 @@
  *
  */
 
- namespace pocketmine\network\mcpe\encryption;
+namespace pocketmine\network\mcpe\encryption;
 
- use Crypto\Cipher;
- use pocketmine\utils\Binary;
- use function openssl_digest;
- use function openssl_error_string;
- use function strlen;
- use function substr;
+use Crypto\Cipher;
+use pocketmine\utils\Binary;
+use function openssl_digest;
+use function openssl_error_string;
+use function strlen;
+use function substr;
 
- class EncryptionContext{
- 	private const CHECKSUM_ALGO = "sha256";
+class EncryptionContext{
+  private const CHECKSUM_ALGO = "sha256";
 
- 	/** @var bool */
- 	public static $ENABLED = true;
-
- 	/** @var string */
- 	private $key;
-
- 	/** @var Cipher */
- 	private $decryptCipher;
-
- 	/** @var int */
- 	private $decryptCounter = 0;
- 	/** @var Cipher */
- 	private $encryptCipher;
- 	/** @var int */
- 	private $encryptCounter = 0;
+  public static bool $ENABLED = true;
+  
+  private string $key;
+  private int $decryptCounter = 0;
+  private int $encryptCounter = 0;
+  private Cipher $encryptCipher;
+  private Cipher $decryptCipher;
 
 
  	public function __construct(string $encryptionKey, string $algorithm, string $iv){

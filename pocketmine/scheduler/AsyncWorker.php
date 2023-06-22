@@ -46,6 +46,9 @@ class AsyncWorker extends Worker{
 	}
 
 	public function run(){
+		$name = (new \ReflectionClass($this))->getShortName();
+		@cli_set_process_title("Aquamarine $name");
+		
 		error_reporting(-1);
 
 		$this->registerClassLoader();
@@ -100,7 +103,7 @@ class AsyncWorker extends Worker{
 	public function saveToThreadStore(string $identifier, $value) : void{
 		self::$store[$identifier] = $value;
 	}
-	
+
 	/**
 	 * Retrieves mixed data from the worker's thread-local object store.
 	 *

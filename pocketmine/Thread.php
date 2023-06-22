@@ -66,6 +66,7 @@ abstract class Thread extends \Thread{
 	 * @return bool
 	 */
 	public function start(int $options = PTHREADS_INHERIT_ALL){
+		@cli_set_process_title("Aquamarine ".$this->getThreadName());
 		ThreadManager::getInstance()->add($this);
 
 		if($this->getClassLoader() === null){
