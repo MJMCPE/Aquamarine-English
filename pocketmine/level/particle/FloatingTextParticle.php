@@ -40,6 +40,7 @@ class FloatingTextParticle extends Entity{
 
 	private string $text;
 	private string $title;
+	private array $currentViewers = [];
 
 	public function __construct(Position $position, string $text = "", string $title = ""){
 		if(!$position->getLevel() instanceof Level){

