@@ -3318,22 +3318,20 @@ class Level implements ChunkManager, Metadatable{
         }
       }
 
-        $chunk = $this->getChunk($x, $z, true);
-        if (!$chunk->isPopulated()) {
-            Timings::$populationTimer->startTiming();
-
-            $this->chunkPopulationQueue[$index] = true;
-            for ($xx = -1; $xx <= 1; ++$xx) {
-                for ($zz = -1; $zz <= 1; ++$zz) {
-                    $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
-                }
-            }
-            $this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
-            Timings::$populationTimer->stopTiming();
-            return false;
+      $chunk = $this->getChunk($x, $z, true);
+      if(!$chunk->isPopulated() and !$chunk->isGenerated()){
+        Timings::$populationTimer->startTiming();
+        $this->chunkPopulationQueue[$index] = true;
+        for($xx = -1; $xx <= 1; ++$xx){
+          for($zz = -1; $zz <= 1; ++$zz){
+            $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
+          }
         }
-
-        return true;
+        $this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
+        Timings::$populationTimer->stopTiming();
+        return false;
+      }
+      return true;
     }
 
     /**
