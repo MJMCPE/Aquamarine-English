@@ -43,6 +43,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 	public float $width = 0.6;
 	public float $height = 1.9;
 	public int $shootDelay = 40;
+	public bool $readyForShoot = false;
 	public ItemItem $bow;
 
 	public function initEntity(){
@@ -83,6 +84,18 @@ class Skeleton extends Hostile implements ProjectileSource {
 		}
 		if($this->shootDelay < 40){
 			$this->shootDelay++;
+		}
+
+		if($this->getCurrentBehavior() instanceof AngerBehavior and ($target = $this->getCurrentBehavior()->getTarget()) !== null and $this->distance($target) <= $this->getMaxAttackDistance()){
+			if(!$this->readyForShoot){
+				$this->setDataProperty(self::DATA_TARGET_EID, self::DATA_TYPE_LONG, $target->getId());
+				$this->readyForShoot = true;
+			}
+		}else{
+			if($this->readyForShoot){
+				$this->setDataProperty(self::DATA_TARGET_EID, self::DATA_TYPE_LONG, null);
+				$this->readyForShoot = false;
+			}
 		}
 		return $hasUpdate;
 	}
@@ -139,6 +152,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 		$drops = [];
     $lootingL = 0;
     if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
       if($damager instanceof Player){
 				if($damager->isAlive()){
 					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
