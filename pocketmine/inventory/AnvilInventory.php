@@ -108,6 +108,9 @@ class AnvilInventory extends TemporaryInventory {
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
 		if(count($floatingContents) === 1){
+			if(!$floatingContents[0] instanceof Item){
+				return;
+			}
 			if($floatingContents[0]->getId() === Item::AIR){
 				return;
 			}
@@ -119,6 +122,9 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 		}elseif(count($floatingContents) === 2){
+			if(!$floatingContents[0] instanceof Item or !$floatingContents[1] instanceof Item){
+				return;
+			}
 			if($floatingContents[0]->getId() === Item::AIR or $floatingContents[1]->getId() === Item::AIR){
 				return;
 			}
