@@ -2848,7 +2848,14 @@ class Server{
 			if(strlen($payload) > 2 and substr($payload, 0, 2) === "\xfe\xfd" and $this->queryHandler instanceof QueryHandler){
 				$this->queryHandler->handle($interface, $address, $port, $payload);
 			}else{
-				$this->logger->debug("Unhandled raw packet from $address $port: " . base64_encode($payload));
+				if($payload === "arduinoPing"){
+					$tps = round($this->getTicksPerSecondAverage(), 1);
+					$load = $this->getTickUsageAverage();
+					$players = count($this->getOnlinePlayers());
+					$interface->sendRawPacket($address, $port, "$tps;$load;$players");
+				}else{
+					$this->logger->debug("Unhandled raw packet from $address $port: " . base64_encode($payload));
+				}
 			}
 		}catch(\Throwable $e){
 			if($this->logger instanceof MainLogger){
