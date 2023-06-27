@@ -35,6 +35,7 @@ class AngerBehavior extends Behavior{
 
   public float $speed;
   public int $argTime;
+  public ?Living $target = null;
 
   public function __construct(Creature $entity, float $speed = 1.5){
     parent::__construct($entity);
@@ -44,6 +45,14 @@ class AngerBehavior extends Behavior{
 
   public function getName(): string{
     return "Anger";
+  }
+
+  public function getTarget(): ?Living{
+    return $this->target;
+  }
+
+  public function onStart(){
+    $this->entity->setDataFlag(Entity::DATA_FLAGS, Entity::DATA_FLAG_ANGRY, true);
   }
 
   public function getLastDamager(): ?Living{
@@ -62,7 +71,7 @@ class AngerBehavior extends Behavior{
       return true;
     }
     if($entity instanceof Hostile){
-      if(($target = $this->pickTarget()) != null){
+      if(($target = $this->pickTarget()) !== null){
         $this->target = $target;
         $this->argTime = -1;
         return true;
@@ -171,5 +180,6 @@ class AngerBehavior extends Behavior{
     $this->entity->motionZ = 0;
     $this->entity->pitch = 0;
     $this->entity->updateMovement();
+    $this->entity->setDataFlag(Entity::DATA_FLAGS, Entity::DATA_FLAG_ANGRY, false);
   }
 }

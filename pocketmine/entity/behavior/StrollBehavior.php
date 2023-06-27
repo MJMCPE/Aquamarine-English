@@ -41,6 +41,10 @@ class StrollBehavior extends Behavior{
     return "Stroll";
   }
 
+  public function onStart(){
+
+  }
+
   public function shouldStart(): bool{
     return mt_rand(0, 90) === 0 and $this->entity->currentBehavior === null;
   }

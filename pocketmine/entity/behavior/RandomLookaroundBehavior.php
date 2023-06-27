@@ -29,6 +29,10 @@ class RandomLookaroundBehavior extends Behavior{
     $this->duration = 200 + mt_rand(0, 200);
   }
 
+  public function onStart(){
+
+  }
+
   public function getName() : string{
     return "RandomLookaround";
   }

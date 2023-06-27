@@ -36,5 +36,7 @@ abstract class Behavior{
 
   public abstract function onEnd();
 
+  public abstract function onStart();
+
   public abstract function canContinue() : bool;
 }

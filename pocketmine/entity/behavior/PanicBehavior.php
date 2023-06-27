@@ -30,6 +30,10 @@ class PanicBehavior extends StrollBehavior{
     return $this->entity->getLastDamageCause() != null;
   }
 
+  public function onStart(){
+
+  }
+
   public function onTick(){
     if(mt_rand(0, 20) === 0){
       $this->entity->yaw += mt_rand(-120, 120);

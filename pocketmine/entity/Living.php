@@ -125,7 +125,7 @@ abstract class Living extends Entity implements Damageable {
 				$deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
 				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
-				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
+				$this->knockBack($e, $source->getDamage(), $deltaX, $deltaZ, $source->getKnockBack());
 			}
 		}elseif($source instanceof EntityDamageByEntityEvent and $source->getKnockBack() > 0){
 			$e = $source->getDamager();
@@ -133,7 +133,7 @@ abstract class Living extends Entity implements Damageable {
 			  $deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
 				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
-				$this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack());
+				$this->knockBack($e, $source->getDamage(), $deltaX, $deltaZ, $source->getKnockBack());
 			}
 		}
 
@@ -185,6 +185,10 @@ abstract class Living extends Entity implements Damageable {
 			$this->setMotion($motion);
 		}
 	}
+
+	public function hasHeadBlock(): bool{
+    return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
+  }
 
 	protected function addAttributes() : void{
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));

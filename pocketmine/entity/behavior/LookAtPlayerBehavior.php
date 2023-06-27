@@ -36,6 +36,10 @@ class LookAtPlayerBehavior extends Behavior{
     $this->duration = 200 + mt_rand(0, 200);
   }
 
+  public function onStart(){
+    
+  }
+
   public function shouldStart() : bool{
     $shouldStart = mt_rand(0, 50) === 0 and $this->entity->currentBehavior === null;
     if(!$shouldStart) return false;

@@ -31,6 +31,7 @@ use pocketmine\entity\{
   Living,
   Minecart,
   Projectile,
+  neutral\Enderman,
 };
 use pocketmine\event\{
   block\ItemFrameDropItemEvent,
@@ -951,6 +952,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->server->getPluginManager()->callEvent($ev = new PlayerJoinEvent($this, new TranslationContainer(TextFormat::YELLOW . "%multiplayer.player.joined", [
 			$this->getDisplayName()
 		])));
+
+    if($ev->isCancelled()){
+      return;
+    }
 
 		if($this->getPing() >= 1000){
 			$this->close("", "У вас слишком большой пинг");
@@ -1959,6 +1964,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 			}
 
+      if($this->getServer()->getTick() % 10 === 0){
+        $this->checkIsLookingAtEndermanHead();
+      }
+
       if($this->getTransactionQueue() !== null){
         try{
           $this->getTransactionQueue()->execute();
@@ -2598,9 +2607,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
         }
 
-        $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
+        $this->processLogin();
+        //$this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
         //$this->checkJwt($packet);
-        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
+        //$this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
@@ -4377,6 +4387,28 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
       }
     }
     return null;
+  }
+
+  public function checkIsLookingAtEndermanHead(){
+    foreach($this->getLevel()->getEntities() as $entity){
+      if(!$entity instanceof Enderman or $this->distance($entity) > 70){
+        continue;
+      }
+
+      $horizontal = sqrt(($entity->x - $this->x) ** 2 + ($entity->z - $this->z) ** 2);
+      $vertical = $entity->y - $this->y + $entity->getEyeHeight() - 0.5;
+      $neededPitch = -atan2($vertical, $horizontal) / M_PI * 180;
+      $xDist = $entity->x - $this->x;
+      $zDist = $entity->z - $this->z;
+      $neededYaw = atan2($zDist, $xDist) / M_PI * 180 - 90;
+      if($neededYaw < 0){
+        $neededYaw += 360;
+      }
+      if(abs($this->pitch - $neededPitch) < 5 and abs($this->yaw - $neededYaw) < 5){
+        $entity->setLastDamageCause(new EntityDamageByEntityEvent($this, $entity, EntityDamageEvent::CAUSE_CONTACT, 0));
+        break;
+      }
+    }
   }
 
 	/**

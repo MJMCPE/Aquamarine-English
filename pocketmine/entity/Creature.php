@@ -157,17 +157,18 @@ abstract class Creature extends Living {
 				if($this->currentBehavior !== null){
 					$this->currentBehavior->onEnd();
 				}
+				$behavior->onStart();
 				return $behavior;
 			}
 		}
 		return null;
 	}
 
-	public function getCurrentBehavior(): Behavior{
+	public function getCurrentBehavior(): ?Behavior{
 		return $this->currentBehavior;
 	}
 
-	public function setCurrentBehavior(Behavior $behavior){
+	public function setCurrentBehavior(?Behavior $behavior){
 		$this->currentBehavior = $behavior;
 	}
 
