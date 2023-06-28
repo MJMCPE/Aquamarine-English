@@ -217,10 +217,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public bool $spawned = false;
 	public bool $loggedIn = false;
 	public bool $bypassInventoryCheck = false;
+	public bool $hackingFlag = false;
 	public int $gamemode = -1;
 	public int $takeLevel = 0;
 	public int $craftingType = self::CRAFTING_SMALL; //0 = 2x2 crafting, 1 = 3x3 crafting, 2 = anvil, 3 = enchanting
 	public float $creationTime = 0;
+	public float $breakcooldown = 0;
 	public array $achievements = [];
 	public array $usedChunks = [];
 	public array $selectedLev = [];
@@ -3890,7 +3892,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
 					}
 
-					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item, false);
+					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item);
 				}elseif(isset($this->windowIndex[$packet->windowid])){
 					//Transaction for non-player-inventory window, such as anvil, chest, etc.
 

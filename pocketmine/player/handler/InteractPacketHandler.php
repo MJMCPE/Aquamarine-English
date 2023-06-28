@@ -2,11 +2,9 @@
 
 namespace pocketmine\player\handler;
 
-use pocketmine\entity\animal\walking\Horse;
-use pocketmine\entity\animal\walking\Sheep;
-use pocketmine\entity\animal\walking\Cow;
 use pocketmine\entity\Entity;
-use pocketmine\entity\monster\walking\Creeper;
+use pocketmine\entity\hostile\Creeper;
+use pocketmine\entity\passive\{Sheep, Horse, Cow, Villager};
 use pocketmine\Player;
 use pocketmine\item\Item;
 use pocketmine\event\entity\EntityRideEvent;
@@ -91,13 +89,13 @@ class InteractPacketHandler extends PacketHandler{
 			return true;
 		}
 
-		if($target instanceof \pocketmine\entity\hostile\Creeper){
+		if($target instanceof Creeper){
 			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
 			return true;
 		}
 
-		if($target instanceof \pocketmine\entity\passive\Villager){
-			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
+		if($target instanceof Villager){
+			//$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
 			return true;
 		}
 

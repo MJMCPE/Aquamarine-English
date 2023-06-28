@@ -75,7 +75,7 @@ class ThrownPotion extends Projectile {
 				}
 			}
 
-			$this->kill();
+			$this->close();
 		}
 	}
 
@@ -89,18 +89,19 @@ class ThrownPotion extends Projectile {
 			return false;
 		}
 
-		$this->timings->startTiming();
-
 		$hasUpdate = parent::onUpdate($currentTick);
 
 		$this->age++;
 
-		if($this->age > 1200 or $this->isCollided){
+		if($this->isCollided){
 			$this->splash();
-			$hasUpdate = true;
+			return false;
 		}
 
-		$this->timings->stopTiming();
+		if($this->age > 1200){
+			$this->close();
+			return false;
+		}
 
 		return $hasUpdate;
 	}

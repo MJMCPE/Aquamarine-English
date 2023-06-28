@@ -16,8 +16,6 @@
  *
  */
 
-declare(strict_types=1);
-
 namespace pocketmine\entity\boss;
 
 use pocketmine\entity\{FlyingAnimal, BlackWitherSkull, BlueWitherSkull, Entity};
@@ -36,6 +34,8 @@ class Wither extends Boss{
 
 	public float $gravity = 0;
 	public float $drag = 0.4;
+
+	public int $shootDelay = 0;
 
 	public function getName(): string{
 		return "Wither";

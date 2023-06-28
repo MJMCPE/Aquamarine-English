@@ -56,6 +56,10 @@ class FloatingTextParticle extends Entity{
 		$this->scheduleUpdate();
 	}
 
+	public function __destruct(){
+		
+	}
+
 	public function initEntity(){}
 
 	public function getText(): string{

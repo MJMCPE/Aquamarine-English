@@ -16,8 +16,6 @@
  *
  */
 
-declare(strict_types=1);
-
 namespace pocketmine\entity\passive;
 
 use pocketmine\block\Wool;
@@ -108,9 +106,12 @@ class Sheep extends Passive implements Colorable {
 
   public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
+    if($this->closed){
+      return false;
+    }
 
     if($currentTick % 10 == 0){
-      if($this->isSheared() and $this->isAlive()){
+      if($this->isAlive() and $this->isSheared()){
   			$this->shearTicks--;
   			if($this->shearTicks <= 0){
   				$this->setSheared(false);

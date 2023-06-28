@@ -49,7 +49,7 @@ class BaseTransaction implements Transaction {
 	 * @param string[]  $achievements
 	 * @param int       $transactionType
 	 */
-	public function __construct($inventory, $slot, Item $targetItem, $achievements = [], $transactionType = Transaction::TYPE_NORMAL, $isOffHandInventory = false){
+	public function __construct($inventory, $slot, Item $targetItem, array $achievements = [], $transactionType = Transaction::TYPE_NORMAL, $isOffHandInventory = false){
 		$this->inventory = $inventory;
 		$this->isOffHandInventory = $isOffHandInventory;
 		$this->slot = (int) $slot;

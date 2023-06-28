@@ -74,6 +74,7 @@ class WitherSkeleton extends Hostile {
 		$drops = [];
     $lootingL = 0;
     if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
       if($damager instanceof Player){
 				if($damager->isAlive()){
 					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);

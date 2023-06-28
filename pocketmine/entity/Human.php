@@ -713,7 +713,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 				$damage -= $this->getAbsorption();
 			}
 
-			if(!$source->isCancelled() && $damage > 0 && ($this->getHealth() - $damage) <= 0){
+			if(!$source->isCancelled() && $damage > 0 && ($this->getHealth() - $damage) <= 0 and $this->getOffhandInventory() !== null){
 				if($this->tryUseTotem()) return false;
 			}
 		}

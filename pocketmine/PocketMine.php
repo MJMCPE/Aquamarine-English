@@ -321,6 +321,15 @@ JIT_WARNING
 
 	//TODO: move this to a Server field
 	define('pocketmine\START_TIME', microtime(true));
+	error_reporting(0);
+	$error = E_ALL;
+  $error &= ~E_NOTICE;
+  $error &= ~E_WARNING;
+  $error &= ~E_USER_ERROR;
+  $error &= ~E_USER_WARNING;
+  $error &= ~E_USER_NOTICE;
+  $error &= ~E_USER_DEPRECATED;
+  error_reporting($error);
 	ThreadManager::init();
 	new Server($autoloader, $logger, \pocketmine\DATA, \pocketmine\PLUGIN_PATH);
 

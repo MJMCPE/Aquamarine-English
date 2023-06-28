@@ -75,6 +75,8 @@ class Location extends Position {
 	public function add($x, $y = 0, $z = 0, $yaw = 0, $pitch = 0){
 		if($x instanceof Location){
 			return new Location($this->x + $x->x, $this->y + $x->y, $this->z + $x->z, $this->yaw + $x->yaw, $this->pitch + $x->pitch, $this->level);
+		}elseif($x instanceof Vector3){
+			return new Location($this->x + $x->x, $this->y + $x->y, $this->z + $x->z, $this->yaw, $this->pitch, $this->level);
 		}else{
 			return new Location($this->x + $x, $this->y + $y, $this->z + $z, $this->yaw + $yaw, $this->pitch + $pitch, $this->level);
 		}
