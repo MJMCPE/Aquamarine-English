@@ -190,7 +190,7 @@ abstract class Living extends Entity implements Damageable {
     return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
   }
 
-	protected function addAttributes() : void{
+	protected function addAttributes(){
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::FOLLOW_RANGE));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::KNOCKBACK_RESISTANCE));

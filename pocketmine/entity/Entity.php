@@ -74,7 +74,7 @@ use pocketmine\plugin\Plugin;
 use pocketmine\Server;
 use pocketmine\utils\Binary;
 use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
-use pocketmine\entity\passive\{Villager, Cow, Pig, Mooshroom, Chicken, Sheep};
+use pocketmine\entity\passive\{Villager, Cow, Pig, Mooshroom, Chicken, Sheep, Horse};
 use pocketmine\entity\neutral\{Enderman, Spider};
 use pocketmine\entity\boss\{Wither};
 use pocketmine\entity\hostile\{
@@ -702,8 +702,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->setDataProperty(self::DATA_TARGET_EID, self::DATA_TYPE_LONG, $target->getId());
 	}
 
-	public function onInteract(Player $player, Item $item): void{
-
+	public function onInteract(Player $player, Item $item){
+		if($item->getId() === Item::NAMETAG and $item->hasCustomName() and !$this instanceof Player){
+			$item->setCount($item->getCount() - 1);
+			$player->getInventory()->setItemInHand($item);
+			$this->setNameTag($item->getCustomName());
+			$this->setNameTagVisible();
+		}
 	}
 
 	/**
@@ -2717,6 +2722,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(FallingSand::class);
 		Entity::registerEntity(FishingHook::class);
 		Entity::registerEntity(Lightning::class);
+		Entity::registerEntity(Horse::class);
 		Entity::registerEntity(Minecart::class);
 		Entity::registerEntity(MinecartChest::class);
 		Entity::registerEntity(MinecartHopper::class);
