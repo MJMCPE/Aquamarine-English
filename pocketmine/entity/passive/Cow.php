@@ -40,6 +40,21 @@ class Cow extends Passive {
 		return "Cow";
 	}
 
+	public function onInteract(Player $player, ItemItem $item){
+		if($item->getId() === ItemItem::BUCKET and $item->getDamage() === 0){
+			$item->setCount($item->getCount() - 1);
+			$player->getInventory()->setItemInHand($item);
+			$milkBucket = Item::get(ItemItem::BUCKET, 1, 1);
+			if($player->getInventory()->canAddItem($milkBucket)){
+				$player->getInventory()->addItem($milkBucket);
+			}else{
+				$player->getLevel()->dropItem($player, $milkBucket);
+			}
+			$player->getLevel()->addSound(new MilkSound($this));
+		}
+		parent::onInteract($player, $item);
+	}
+
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$lootingL = 0;

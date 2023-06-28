@@ -8,6 +8,7 @@ use pocketmine\entity\passive\{Sheep, Horse, Cow, Villager};
 use pocketmine\Player;
 use pocketmine\item\Item;
 use pocketmine\event\entity\EntityRideEvent;
+use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\TextContainer;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\InteractPacket;
@@ -37,68 +38,14 @@ class InteractPacketHandler extends PacketHandler{
 
 	private function handleRightClick(InteractPacket $packet): bool{
 		$target = $this->player->getLevel()->getEntity($packet->target);
-		if($target instanceof Horse){
-			$isSneaking = $this->player->isSneaking();
-			if($target->canEat($this->player->getItemInHand())){
-				$target->eat($this->player->getItemInHand());
-			}elseif($isSneaking && $target->isTamed()){
-				$this->player->addWindow($target->getInventory());
-			}elseif(!$isSneaking){
-				$this->player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($target, $this->player));
-				if(!$event->isCancelled()){
-					$target->mount($this->player);
-				}
-			}
-
-			return true;
-		}
-
-		if($target instanceof Creeper and $this->player->getInventory()->getItemInHand()->getId() === 259 and !$this->player->isSneaking()){
-			if(!$target->startExplosion){
-				$item = $this->player->getInventory()->getItemInHand();
-				$target->startExplosion = true;
-				if($item->getDamage() >= 65){
-					$this->player->getInventory()->setItemInHand(Item::get(0, 0, 0));
-				}else{
-					$item->setDamage($item->getDamage() + 1);
-					$this->player->getInventory()->setItemInHand($item);
-				}
-				return true;
-			}
-		}
-
-		if(($item = $this->player->getInventory()->getItemInHand())->getId() == 421 and !$target instanceof Player and $item->hasCustomName()){
-			$item->setCount($item->getCount() - 1);
-			$this->player->getInventory()->setItemInHand($item);
-			$target->setNameTag($item->getCustomName());
-			$target->setNameTagVisible();
-			return true;
-		}
-
-		if($target instanceof Cow and $this->player->getInventory()->getItemInHand()->getId() == 325 and $this->player->getInventory()->getItemInHand()->getDamage() == 0){
+		if($target instanceof Entity){
 			$item = $this->player->getInventory()->getItemInHand();
-			$item->setCount($item->getCount() - 1);
-			$this->player->getInventory()->setItemInHand($item);
-			$this->player->getInventory()->addItem(Item::get(325, 1, 1));
-			$this->player->getLevel()->addSound(new MilkSound($target));
+			$this->player->getServer()->getPluginManager()->callEvent(($ev = new PlayerInteractEvent($this->player, $item, $target, 0, PlayerInteractEvent::PHYSICAL)));
+			if(!$ev->isCancelled()){
+				$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
+			}
 			return true;
 		}
-
-		if($target instanceof Sheep and $this->player->getInventory()->getItemInHand()->getId() == 359){
-			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
-			return true;
-		}
-
-		if($target instanceof Creeper){
-			$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
-			return true;
-		}
-
-		if($target instanceof Villager){
-			//$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
-			return true;
-		}
-
 		return false;
 	}
 

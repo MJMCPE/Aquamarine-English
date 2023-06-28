@@ -103,7 +103,7 @@ class Villager extends Passive implements Ageable, InventoryHolder {
     return 0;
   }
 
-  public function onInteract(Player $player, Item $item): void{
+  public function onInteract(Player $player, Item $item){
 		if($this->getInventory() === null){
 			$this->inventory = new VillagerTradeInventory($this);
 		}

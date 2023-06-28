@@ -68,12 +68,6 @@ class Creeper extends Hostile{
 		return "Creeper";
 	}
 
-  public function onInteract(Player $player, ItemItem $item): void{
-    if($item->getId() === ItemItem::FLINT_AND_STEEL){
-
-    }
-  }
-
   public function getDamage(): int{
     return 0;
   }
@@ -85,6 +79,20 @@ class Creeper extends Hostile{
   public function getMaxArgDistance(): int{
     return 15;
   }
+
+  public function onInteract(Player $player, ItemItem $item){
+    if($item->getId() === ItemItem::FLINT_AND_STEEL){
+      if(!$this->startExplosion){
+        $this->startExplosion = true;
+        $item->setDamage($item->getDamage() + 1);
+        if($item->getDamage() >= $item->getMaxDurability()){
+          $item = Item::get(Item::AIR, 0, 0);
+        }
+				$player->getInventory()->setItemInHand($item);
+      }
+    }
+		parent::onInteract($player, $item);
+	}
 
   public function ignite(){
     $pk = new SetEntityDataPacket();
