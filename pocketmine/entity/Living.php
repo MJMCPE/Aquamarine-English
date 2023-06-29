@@ -140,7 +140,7 @@ abstract class Living extends Entity implements Damageable {
 		$pk = new EntityEventPacket();
 		$pk->eid = $this->getId();
 		$pk->event = $this->getHealth() <= 0 ? EntityEventPacket::DEATH_ANIMATION : EntityEventPacket::HURT_ANIMATION; //Ouch!
-		$this->server->broadcastPacket($this->hasSpawned, $pk);
+		$this->broadcastPacketToViewers($pk);
 		$this->attackTime = 10;
 		return true;
 	}

@@ -31,6 +31,7 @@ use pocketmine\event\{
 	level\LevelLoadEvent,
 	server\QueryRegenerateEvent,
 	server\ServerCommandEvent,
+	server\ServerShutdownEvent,
 	Timings,
 	TimingsHandler,
 	TranslationContainer,
@@ -2406,6 +2407,8 @@ class Server{
 
 		try{
 			$this->hasStopped = true;
+
+			$this->getPluginManager()->callEvent(new ServerShutdownEvent());
 
 			$this->shutdown();
 			if($this->rcon instanceof RCON){
