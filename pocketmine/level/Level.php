@@ -731,32 +731,29 @@ class Level implements ChunkManager, Metadatable{
           foreach($this->getEntities() as $entity){
 						$t = new Vector2($entity->x, $entity->z);
 						$s = new Vector2($player->x, $player->z);
-            if($s->distance($t) < 20){
+            if($s->distance($t) < 50){
               $entities++;
             }
           }
-          if($entities < 20){
-            $x = mt_rand($player->getX() - 20, $player->getX() + 20);
-  					$z = mt_rand($player->getZ() - 20, $player->getZ() + 20);
+          if($entities < 10){
+            $x = mt_rand($player->getX() - 35, $player->getX() + 35);
+  					$z = mt_rand($player->getZ() - 35, $player->getZ() + 35);
 						if($this->getChunk($x >> 4, $z >> 4) === null){
-							$this->timings->mobSpawn->stopTiming();
-							return;
+							continue;
 						}
 
             $t = new Vector2($x, $z);
             $spawnLocation = $this->getSpawnLocation();
             $s = new Vector2($spawnLocation->x, $spawnLocation->z);
 
-            if($t->distance($s) <= $this->getServer()->mobsNotSpawnRadius){
-							$this->timings->mobSpawn->stopTiming();
-              return;
+            if($t->distance($s) < $this->getServer()->mobsNotSpawnRadius){
+              continue;
             }
 
 						$y = $this->getHighestBlockAt($x, $z);
 
-						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::WATER, Block::LAVA, Block::AIR])){
-							$this->timings->mobSpawn->stopTiming();
-							return;
+						if(in_array($this->getBlockAt($x, $y, $z)->getId(), [Block::AIR, Block::WATER, Block::STILL_WATER, Block::LAVA, Block::STILL_LAVA])){
+							continue;
 						}
 
 						$y++;
@@ -802,12 +799,12 @@ class Level implements ChunkManager, Metadatable{
             }
           }
           if(count($mobs) > 0){
-            $id = array_rand($mobs);
+            $id = $mobs[array_rand($mobs)];
 						$pos = new Position($x, $y, $z, $this);
 						Server::getInstance()->getPluginManager()->callEvent($event = new EntityGenerateEvent($pos, $id, EntityGenerateEvent::CAUSE_AI_HOLDER));
 						if(!$event->isCancelled()){
 							$nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
-	            $mob = Entity::createEntity($mobs[$id], $this, $nbt);
+	            $mob = Entity::createEntity($id, $this, $nbt);
 	            if($mob instanceof Entity){
 	              $mob->spawnToAll();
 	            }
