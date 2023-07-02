@@ -126,8 +126,7 @@ class Normal extends Generator{
 	public $min = 0;
 
 	public function init(ChunkManager $level, Random $random){
-
-			$this->level = $level;
+		$this->level = $level;
 		$this->random = $random;
 		$this->random->setSeed($this->level->getSeed());
 		$this->noiseSeaFloor = new Simplex($this->random, 1, 1 / 8, 1 / 64);

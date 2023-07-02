@@ -98,9 +98,11 @@ use pocketmine\{
 	Player, Server,
 	plugin\Plugin,
 };
+use pocketmine\snooze\SleeperNotifier;
 use pocketmine\tile\{Chest, Container, Tile};
 use pocketmine\utils\{Random, ReversePriorityQueue};
 use pocketmine\item\{Item, enchantment\Enchantment};
+use stdClass;
 
 class Level implements ChunkManager, Metadatable{
 
@@ -134,6 +136,8 @@ class Level implements ChunkManager, Metadatable{
     public array $updateEntities = [];
     public array $updateTiles = [];
     public LevelTimings $timings;
+		public ChunkGenerationThread $generationThread;
+		public SleeperNotifier $generationSleeper;
 
     private bool $closed = false;
     private bool $doingTick = false;
@@ -323,6 +327,11 @@ class Level implements ChunkManager, Metadatable{
 				if($this->getServer()->redstoneEnabled){
 					$this->registerRedstoneTicks();
 				}
+				$this->generationSleeper = new SleeperNotifier();
+				$this->generationThread = new ChunkGenerationThread($this->getServer()->getLoader(), $this->generationSleeper, $this->getServer()->getLogger(), $this, $this->generator, $this->provider->getGeneratorOptions());
+				$this->getServer()->getTickSleeper()->addNotifier($this->generationSleeper, function() : void{
+					$this->processGeneratedChunks();
+				});
 
         $this->scheduledBlockUpdateQueue = new ReversePriorityQueue();
         $this->scheduledBlockUpdateQueue->setExtractFlags(\SplPriorityQueue::EXTR_BOTH);
@@ -373,7 +382,7 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function initLevel() {
-        $this->registerGenerator();
+        //$this->registerGenerator();
     }
 
     public function getWaterHeight() : int{
@@ -383,23 +392,24 @@ class Level implements ChunkManager, Metadatable{
         return 0;
     }
 
-    public function registerGenerator() {
-        $size = $this->server->getScheduler()->getAsyncTaskPoolSize();
-        for ($i = 0; $i < $size; ++$i) {
-            $this->server->getScheduler()->scheduleAsyncTaskToWorker(new GeneratorRegisterTask($this, $this->generator, $this->provider->getGeneratorOptions()), $i);
-        }
-    }
+		public function processGeneratedChunks(){
+			while(($data = $this->generationThread->readThreadToMain()) !== null){
 
-    public function unregisterGenerator() {
-        $size = $this->server->getScheduler()->getAsyncTaskPoolSize();
-        for ($i = 0; $i < $size; ++$i) {
-            $this->server->getScheduler()->scheduleAsyncTaskToWorker(new GeneratorUnregisterTask($this), $i);
-        }
-    }
+				foreach($data->chunks as $chunk){
+					if($chunk !== null){
+						$this->generateChunkCallback($chunk->getX(), $chunk->getZ(), $chunk);
+					}
+				}
+
+				if($data->onCompletionClosures !== null){
+					while(($closure = $data->onCompletionClosures->shift()) !== null){
+						($closure)($this);
+					}
+				}
+			}
+		}
 
 		public function registerRedstoneTicks(): void{
-			$this->redstoneTask = new RedstoneCalculationTask($this->displayName, $this->getServer()->getDataPath() . "worlds/" . $this->folderName . "/");
-			$this->redstoneTask->start();
 		}
 
 		public function receiveFromRedstoneThread(){
@@ -464,7 +474,7 @@ class Level implements ChunkManager, Metadatable{
 
         $this->save();
 
-        $this->unregisterGenerator();
+        //$this->unregisterGenerator();
 
         $this->provider->close();
         $this->provider = null;
@@ -3316,7 +3326,7 @@ class Level implements ChunkManager, Metadatable{
       }
 
       $chunk = $this->getChunk($x, $z, true);
-      if(!$chunk->isPopulated() and !$chunk->isGenerated()){
+      if(!$chunk->isPopulated()){ //TODO: should be !$chunk->isPopulated() and !$chunk->isGenerated()
         Timings::$populationTimer->startTiming();
         $this->chunkPopulationQueue[$index] = true;
         for($xx = -1; $xx <= 1; ++$xx){
@@ -3324,7 +3334,17 @@ class Level implements ChunkManager, Metadatable{
             $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
           }
         }
-        $this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
+
+				$chunks = [];
+				foreach($this->getAdjacentChunks($chunk->getX(), $chunk->getZ()) as $i => $c){
+					$chunks[$i] = $c !== null ? $c->fastSerialize() : null;
+				}
+
+				$notGenerated = new stdClass;
+				$notGenerated->chunk = $chunk->fastSerialize();
+				$notGenerated->chunks = $chunks;
+				$this->generationThread->pushMainToThread($notGenerated);
+
         Timings::$populationTimer->stopTiming();
         return false;
       }
