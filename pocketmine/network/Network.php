@@ -141,7 +141,6 @@ class Network {
 	private $name;
 
 	public int $packetLimit = 750;
-	public bool $iptables;
 
 	/** @var int[] string (address) => int (unblock time) */
 	public array $block = [];
@@ -153,10 +152,8 @@ class Network {
 	 *
 	 * @param Server $server
 	 */
-	public function __construct(Server $server, bool $iptables = false){
+	public function __construct(Server $server){
 		$this->registerPackets();
-
-		$this->iptables = $iptables;
 		$this->server = $server;
 	}
 
@@ -274,7 +271,7 @@ class Network {
 	 * @param BatchPacket $packet
 	 * @param Player      $player
 	 */
-	 public function processBatch(BatchPacket $packet, Player $player){
+	public function processBatch(BatchPacket $packet, Player $player){
  		$rawLen = strlen($packet->payload);
  		if($rawLen === 0){
  			throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
@@ -284,7 +281,7 @@ class Network {
 
  		$str = zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
 
-         if($str === ""){
+    if($str === ""){
  			throw new InvalidStateException("Decoded BatchPacket payload is empty");
  		}
 
@@ -333,14 +330,11 @@ class Network {
  			if(!isset($limit_map[$pid])){
  				$limit_map[$pid] = 100;
  			}
- 			if(isset($limit_map[$pid]) and $limit_map[$pid]-- <= 0){
- 				if($pid === 0x15){
- 					throw new InvalidStateException("Possible attack detected from " . $address);
- 				}
- 				return;
+ 			if($limit_map[$pid]-- <= 0){
+ 				throw new InvalidStateException("Possible attack detected from " . $address);
  			}
 
- 			if(($pk = $this->getPacket(ord($buf[0]))) !== null){
+ 			if(($pk = $this->getPacket($pid)) !== null){
  				if(!$pk->canBeBatched()){
  					throw new UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
  				}
@@ -389,7 +383,7 @@ class Network {
 	 * @param string $address
 	 * @param int    $timeout
 	 */
-	public function blockAddress($address, $timeout = 300){
+	public function blockAddress($address, $timeout = 300, $iptables = false){
 		$final = time() + $timeout;
 		if(!isset($this->block[$address]) or $timeout === -1){
 			if($timeout === -1){
@@ -404,7 +398,7 @@ class Network {
 			$interface->blockAddress($address, $timeout);
 		}
 
-		if($this->iptables){
+		if($iptables){
 			shell_exec("iptables -A INPUT -s $address -j REJECT");
 		}
 	}
@@ -420,10 +414,7 @@ class Network {
 		}
 
 		unset($this->block[$address]);
-
-		if($this->iptables){
-			shell_exec("iptables -A INPUT -s $address -j ACCEPT");
-		}
+		shell_exec("iptables -A INPUT -s $address -j ACCEPT");
 	}
 
 	/**

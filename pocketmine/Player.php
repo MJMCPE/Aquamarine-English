@@ -2520,12 +2520,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($this->loggedIn){
 					break;
 				}
-				/*$sigB64 = explode('.', $pk->clientDataJwt)[2];
-				if(($strlen = strlen(base64_decode(str_pad(strtr($sigB64, '-_', '+/'), strlen($sigB64) % 4, '=', STR_PAD_RIGHT)))) !== 96) {
-					$this->close("", "disconnectionScreen.invalidName");
-					$this->server->getNetwork()->blockAddress($this->getAddress(), 1203);
-					return;
-				}*/
 
 				$this->protocol = $packet->protocol;
 
@@ -2608,11 +2602,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 					}
         }
-
-        $this->processLogin();
-        //$this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
-        //$this->checkJwt($packet);
-        //$this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
+        $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
+        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
@@ -2623,12 +2614,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					case ResourcePackClientResponsePacket::STATUS_SEND_PACKS:
 						$manager = $this->server->getResourcePackManager();
 						foreach($packet->packIds as $uuid){
-							//dirty hack for mojang's dirty hack for versions
-					        /*$splitPos = strpos($uuid, "_");
-					        if($splitPos !== false){
-						        $uuid = substr($uuid, 0, $splitPos);
-					        }*/
-
 							$pack = $manager->getPackById($uuid);
 							if(!($pack instanceof ResourcePack)){
 								//Client requested a resource pack but we don't have it available on the server
@@ -4082,12 +4067,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
     if($this->closed){
 			return;
 		}
-    if(!$this->isConnected()){
-      return;
-    }
 
 		if($error !== null){
-			$this->close("", $this->server->getLanguage()->translateString("pocketmine.disconnect.invalidSession"));
+			$this->close("", $this->server->getLanguage()->translateString($error));
       $this->getServer()->getLogger()->notice("Invalid session for {$this->getName()}. Reason: " . $this->server->getLanguage()->translateString($error));
 			return;
 		}
@@ -4132,39 +4114,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}else{
 			$this->processLogin();
 		}
-
-  		/*$publicServerKey = igbinary_serialize(openssl_pkey_get_details(openssl_pkey_new(["ec" => ["curve_name" => "secp384r1"]])));
-  		$identityPublicKey = $identityPublicKey;
-
-      $serverPrivDetails = igbinary_unserialize($publicServerKey);
-  		$serverPriv = openssl_pkey_new($serverPrivDetails);
-
-  		if($serverPriv === false) throw new  \InvalidArgumentException("Failed to restore server signing key from details");
-
-  		$identityPublicKey = \pocketmine\network\mcpe\JwtUtils::parseDerPublicKey($identityPublicKey);
-  		$sharedSecret = EncryptionUtils::generateSharedSecret($serverPriv, $identityPublicKey);
-
-  		$salt = random_bytes(16);
-  		$encryptionKey = EncryptionUtils::generateKey($sharedSecret, $salt);
-
-  		$derServPublicKey = \pocketmine\network\mcpe\JwtUtils::emitDerPublicKey($serverPriv);
-
-  		$publicServerKey = base64_encode($derServPublicKey);
-  		$handshakeJwt = EncryptionUtils::generateServerHandshakeJwt($derServPublicKey, $serverPriv, $salt);
-
-  		@openssl_free_key($serverPriv);
-  		@openssl_free_key($identityPublicKey);
-
-      $pk = new ServerToClientHandshakePacket();
-      $pk->publicKey = $publicServerKey;
-      $pk->serverToken = $salt;
-      $pk->jwt = $handshakeJwt;
-      $this->dataPacket($pk, false, true); //make sure this gets sent before encryption is enabled
-
-      $this->awaitingEncryptionHandshake = true;
-
-      $this->cipher = EncryptionContext::cfb8($encryptionKey);
-      $this->server->getLogger()->debug("Enabled encryption for " . $this->username);*/
 	}
 
   public function getCipher(): ?EncryptionContext{

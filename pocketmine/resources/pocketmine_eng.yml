@@ -98,11 +98,6 @@ network:
  #Encryption between server and the client
  enable-encryption: true
 
- secure:
-  #In test mode! Blocking violators of iptables is automatically lifted after the specified time.
-  #Helps to reduce the impact of the flood, so that after the first attack, the second one does not affect.
-  use-iptables: false
-
 debug:
  #If > 1, it will show debug messages in the console
  level: 1
