@@ -43,7 +43,7 @@ class EntityGenerateEvent extends EntityEvent implements Cancellable {
 	 * @param int      $entityType
 	 * @param int      $cause
 	 */
-	public function __construct(Position $pos, int $entityType, int $cause = self::CAUSE_MOB_SPAWNER){
+	public function __construct(Position $pos, string $entityType, int $cause = self::CAUSE_MOB_SPAWNER){
 		$this->position = $pos;
 		$this->entityType = $entityType;
 		$this->cause = $cause;
@@ -66,7 +66,7 @@ class EntityGenerateEvent extends EntityEvent implements Cancellable {
 	/**
 	 * @return int
 	 */
-	public function getType() : int{
+	public function getType() : string{
 		return $this->entityType;
 	}
 
