@@ -59,28 +59,40 @@ class PacketMaker extends Thread{
 		ini_set("display_errors", 1);
     ini_set("display_startup_errors", 1);
     set_error_handler([$this, "errorHandler"], E_ALL);
+		register_shutdown_function([$this, "shutdownHandler"]);
 		@cli_set_process_title("Aquamarine PacketMaker");
 		$this->tickProcessor();
+	}
+
+	public function shutdownHandler(){
+		if($this->running){
+			$error = error_get_last();
+			if($error !== null){
+				$this->logger->emergency("Fatal error: " . $error["message"] . " in " . $error["file"] . " on line " . $error["line"]);
+			}else{
+				$this->logger->emergency("PacketMakerThread shutdown unexpectedly");
+			}
+		}
 	}
 
 	public function getLogger(): ThreadedLogger{
 		return $this->logger;
 	}
 
-	public function pushMainToThreadPacket(string $data){
+	public function pushMainToThreadPacket(stdClass $data){
 		$this->internalQueue[] = $data;
 	}
 
-	public function pushThreadToMainPacket(string $data){
+	public function pushThreadToMainPacket(stdClass $data){
 		$this->externalQueue[] = $data;
 		$this->mainThreadNotifier->wakeupSleeper();
 	}
 
-	public function readMainToThreadPacket(): ?string{
+	public function readMainToThreadPacket(): ?stdClass{
 		return $this->internalQueue->shift();
 	}
 
-	public function readThreadToMainPacket(): ?string{
+	public function readThreadToMainPacket(): ?stdClass{
 		return $this->externalQueue->shift();
 	}
 
@@ -97,14 +109,10 @@ class PacketMaker extends Thread{
 
 	protected function tick(){
 		while(($packet = $this->readMainToThreadPacket()) !== null){
-			$packet = unserialize($packet);
-
 			if($packet->id === self::ENCODE_PACKET){
-				if(!$packet->packet->isEncoded){
-					$packet->packet->encode();
-					$packet->packet->isEncoded = true;
-					$this->pushThreadToMainPacket(serialize($packet));
-				}
+				$packet->packet->encode();
+				$packet->packet->isEncoded = true;
+				$this->pushThreadToMainPacket($packet);
 			}elseif($packet->id === self::CHUNK_PACKET){
 				foreach($packet->chunks as $chunk){
 					$batch = new BatchPacket();
@@ -125,7 +133,7 @@ class PacketMaker extends Thread{
 				$encodedData->id = self::CHUNK_PACKET;
 				$encodedData->levelId = $packet->levelId;
 				$encodedData->chunks = $ready;
-				$this->pushThreadToMainPacket(serialize($encodedData));
+				$this->pushThreadToMainPacket($encodedData);
 			}
 		}
 	}

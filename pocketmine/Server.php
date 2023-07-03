@@ -2040,8 +2040,6 @@ class Server{
 
 	public function processPacketMakerPacket(){
 		while(($packet = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
-			$packet = unserialize($packet);
-
 			if($packet->id === PacketMaker::ENCODE_PACKET){
 				foreach($packet->targets as $hash){
 					if(isset($this->getAllPlayers()[$hash])){
@@ -2227,7 +2225,9 @@ class Server{
 		}
 		Timings::$playerNetworkTimer->startTiming();
 
-		$targets = array_filter($players, function(Player $player) : bool{ return $player->isConnected(); });
+		$targets = array_filter($players, function(Player $player) : bool{
+			return $player->isConnected();
+		});
 
 		if(count($targets) > 0){
 			$pk = new BatchPacket();
@@ -2242,17 +2242,17 @@ class Server{
 				$pk->setCompressionLevel(0); //Do not compress packets under the threshold
 			}
 
-			if($immediate){
-				$pk->encode();
-				$pk->isEncoded = true;
-			}else{
-				$this->compressBatch($pk, $players);
+			if($immediate or $pk->isEncoded){
+				if(!$pk->isEncoded){
+					$pk->encode();
+					$pk->isEncoded = true;
+				}
+				foreach($players as $i){
+					$i->dataPacket($pk, false, $immediate);
+				}
 				return;
 			}
-
-			foreach($players as $i){
-				$i->dataPacket($pk, false, $immediate);
-			}
+			$this->compressBatch($pk, $players);
 		}
 
 		Timings::$playerNetworkTimer->stopTiming();
@@ -2267,7 +2267,7 @@ class Server{
 		$packet->packet = $pk;
 		$packet->targets = $targets;
 		$packet->id = PacketMaker::ENCODE_PACKET;
-		$this->getPacketMaker()->pushMainToThreadPacket(serialize($packet));
+		$this->getPacketMaker()->pushMainToThreadPacket($packet);
 	}
 
 

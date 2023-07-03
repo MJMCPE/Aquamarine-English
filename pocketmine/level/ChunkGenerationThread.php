@@ -181,6 +181,6 @@ class ChunkGenerationThread extends Thread{
 	}
 
 	public function getThreadName(): string{
-		return "PacketMaker Thread";
+		return "ChunkGeneration Thread";
 	}
 }

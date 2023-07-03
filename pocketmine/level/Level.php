@@ -1031,11 +1031,11 @@ class Level implements ChunkManager, Metadatable{
 
 		public function processChunkRequestQueue(){
 			if(count($this->chunkRequestQueue) > 0){
-				$packet = new \stdClass();
+				$packet = new stdClass();
 				$packet->chunks = $this->chunkRequestQueue;
 				$packet->levelId = $this->getId();
 				$packet->id = PacketMaker::CHUNK_PACKET;
-				$this->getServer()->getPacketMaker()->pushMainToThreadPacket(serialize($packet));
+				$this->getServer()->getPacketMaker()->pushMainToThreadPacket($packet);
 				$this->chunkRequestQueue = [];
 			}
 		}
@@ -2916,7 +2916,7 @@ class Level implements ChunkManager, Metadatable{
                 }
                 assert($chunk->getX() === $x and $chunk->getZ() === $z, "Chunk coordinate mismatch: expected $x $z, but chunk has coordinates " . $chunk->getX() . " " . $chunk->getZ() . ", did you forget to clone a chunk before setting?");
 
-								$entry = new \stdClass();
+								$entry = new stdClass();
 								$entry->x = $x;
 								$entry->z = $z;
 								$entry->data = $chunk->networkSerialize();
