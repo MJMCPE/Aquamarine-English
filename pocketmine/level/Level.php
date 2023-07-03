@@ -3313,7 +3313,7 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function populateChunk(int $x, int $z, bool $force = false) : bool{
-      if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)]) or (count($this->chunkPopulationQueue) >= $this->chunkPopulationQueueSize and !$force)){
+      if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])){
         return false;
       }
 
