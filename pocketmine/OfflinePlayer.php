@@ -58,6 +58,10 @@ class OfflinePlayer implements IPlayer, Metadatable {
 		return $this->name;
 	}
 
+	public function getLowerCaseName(): string{
+		return strtolower($this->name);
+	}
+
 	/**
 	 * @return Server
 	 */

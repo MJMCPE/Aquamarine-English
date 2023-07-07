@@ -32,6 +32,11 @@ interface IPlayer extends ServerOperator {
 	public function getName();
 
 	/**
+	 * @return string
+	 */
+	public function getLowerCaseName();
+
+	/**
 	 * @return bool
 	 */
 	public function isBanned();
