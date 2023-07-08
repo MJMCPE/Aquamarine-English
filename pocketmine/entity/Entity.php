@@ -339,11 +339,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->namedtag = $nbt;
 		$this->server = $level->getServer();
 
-		$this->chunk = $level->getChunkAtPosition($this, true);
-		if($this->chunk === null){
-			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
-		}
-
 		$this->setLevel($level);
 
 		$this->boundingBox = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
@@ -356,6 +351,12 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->namedtag->Rotation[0],
 			$this->namedtag->Rotation[1]
 		);
+
+		$this->chunk = $level->getChunkAtPosition($this, true);
+		if($this->chunk === null){
+			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
+		}
+
 		if(isset($this->namedtag->Motion)){
 			$this->setMotion($this->temporalVector->setComponents($this->namedtag["Motion"][0], $this->namedtag["Motion"][1], $this->namedtag["Motion"][2]));
 		}else{
@@ -1601,16 +1602,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->timings->stopTiming();
 
 		$shouldUpdate = false;
-		//if(!$hasUpdate){
-			foreach($this->getLevel()->getPlayers() as $player){
-				if($player->distance($this) < 40){
-					$shouldUpdate = true;
-				}
+		if(!$hasUpdate and !$this->forceMovementUpdate){
+			if(count($this->getViewers()) > 0){
+				$shouldUpdate = true;
 			}
-		//}
+		}
 
-		//return $shouldUpdate;
-		return true;
+		return $this->forceMovementUpdate or $hasUpdate or $shouldUpdate;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{

@@ -98,7 +98,7 @@ class ThrownPotion extends Projectile {
 			return false;
 		}
 
-		if($this->age > 1200){
+		if($this->age > 1200 or $this->age < 0){
 			$this->close();
 			return false;
 		}

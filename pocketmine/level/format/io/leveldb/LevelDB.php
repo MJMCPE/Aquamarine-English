@@ -450,6 +450,9 @@ class LevelDB extends BaseLevelProvider {
 		foreach($targets as $target){
 			if(!$target->closed){
 				$target->saveNBT();
+				if(!isset($target->namedtag)){
+					continue;
+				}
 				$out[] = $target->namedtag;
 			}
 		}
