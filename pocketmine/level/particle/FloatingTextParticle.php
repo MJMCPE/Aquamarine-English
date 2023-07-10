@@ -63,7 +63,13 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function setText(string $text){
-		foreach(explode("\n", $text) as $index => $line){
+		$lines = explode("\n", $text);
+		if(count($lines) < count($this->lines)){
+			for($i = count($this->lines); $i > count($lines); $i--){
+				$this->removeLine($i);
+			}
+		}
+		foreach($lines as $index => $line){
 			$this->setLine($index, $line);
 		}
 		$this->updateText();
@@ -76,15 +82,12 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function clearLines(){
-		foreach($this->lines as $index => $text){
-			$pk = new RemoveEntityPacket();
-			$pk->eid = $this->lines[$index]["id"];
-			foreach($this->currentViewers as $player){
-				$player->dataPacket($pk);
-			}
+	public function removeLine(int $index){
+		$pk = new RemoveEntityPacket();
+		$pk->eid = $this->lines[$index]["id"];
+		foreach($this->currentViewers as $player){
+			$player->dataPacket($pk);
 		}
-		$this->lines = [];
 	}
 
 	public function setTitle(string $title){
@@ -175,9 +178,7 @@ class FloatingTextParticle extends Entity{
 		foreach($this->lines as $index => $text){
 			$pk = new RemoveEntityPacket();
 			$pk->eid = $this->lines[$index]["id"];
-			foreach($this->currentViewers as $player){
-				$player->dataPacket($pk);
-			}
+			$player->dataPacket($pk);
 		}
 		$pk = new RemoveEntityPacket();
 		$pk->eid = $this->getId();
