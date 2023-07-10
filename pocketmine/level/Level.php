@@ -1026,7 +1026,9 @@ class Level implements ChunkManager, Metadatable{
 			}*/
       $this->chunkPackets = [];
 
-      $this->spawnMobs();
+			if(in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
+				$this->spawnMobs();
+			}
     }
 
 		public function processChunkRequestQueue(){
