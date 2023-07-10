@@ -19,36 +19,30 @@
 namespace pocketmine\level\particle;
 
 use pocketmine\entity\Entity;
-use pocketmine\item\Item;
 use pocketmine\level\Position;
 use pocketmine\level\Level;
-use pocketmine\math\Vector3;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\ShortTag;
-use pocketmine\nbt\tag\StringTag;
-use pocketmine\network\mcpe\protocol\SetEntityDataPacket;
-use pocketmine\network\mcpe\protocol\AddPlayerPacket;
-use pocketmine\network\mcpe\protocol\RemoveEntityPacket;
-use pocketmine\utils\UUID;
+use pocketmine\network\mcpe\protocol\{AddEntityPacket, RemoveEntityPacket, SetEntityDataPacket};
 use pocketmine\Player;
 
 class FloatingTextParticle extends Entity{
 
-	private string $text;
+	private array $lines = [];
 	private string $title;
 	private array $currentViewers = [];
+
+	private static $flags = (
+		(1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG) |
+		(1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG) |
+		(1 << Entity::DATA_FLAG_IMMOBILE)
+	);
 
 	public function __construct(Position $position, string $text = "", string $title = ""){
 		if(!$position->getLevel() instanceof Level){
 			throw new \InvalidArgumentException("No level given");
 		}
-		$this->text = $text;
 		$this->title = $title;
 		$this->id = Entity::$entityCount++;
+		$this->setText($text);
 		$this->setLevel($position->getLevel());
 		$this->x = $position->x;
 		$this->y = $position->y;
@@ -56,9 +50,7 @@ class FloatingTextParticle extends Entity{
 		$this->scheduleUpdate();
 	}
 
-	public function __destruct(){
-		
-	}
+	public function __destruct(){}
 
 	public function initEntity(){}
 
@@ -71,26 +63,46 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function setText(string $text){
-		$this->text = $text;
-		$this->update();
+		foreach(explode("\n", $text) as $index => $line){
+			$this->setLine($index, $line);
+		}
+		$this->updateText();
+	}
+
+	public function setLine(int $index, string $text){
+		$this->lines[$index]["text"] = $text;
+		if(!isset($this->lines[$index]["id"])){
+			$this->lines[$index]["id"] = Entity::$entityCount++;
+		}
+	}
+
+	public function clearLines(){
+		foreach($this->lines as $index => $text){
+			$pk = new RemoveEntityPacket();
+			$pk->eid = $this->lines[$index]["id"];
+			foreach($this->currentViewers as $player){
+				$player->dataPacket($pk);
+			}
+		}
+		$this->lines = [];
 	}
 
 	public function setTitle(string $title){
 		$this->title = $title;
-		$this->update();
+		$this->updateTitle();
 	}
 
-	public function update(): void{
+	public function update(){
+		$this->updateTitle();
+		$this->updateText();
+	}
+
+	public function updateTitle(){
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
-		$flags = (
-			(1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG) |
-			(1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG) |
-			(1 << Entity::DATA_FLAG_IMMOBILE)
-		);
 		$pk->metadata = [
-			Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, $flags],
-			Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $this->title . ($this->text !== "" ? "\n" . $this->text : "")],
+			Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, self::$flags],
+			Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $this->title],
 			Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
 		];
 
@@ -99,56 +111,74 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function onUpdate(int $currentTick): bool{
-		if($this->closed){
-			return false;
-		}
+	public function updateText(){
+		foreach($this->lines as $index => $data){
+			$pk = new SetEntityDataPacket();
+			$pk->eid = $data["id"];
+			$flags = (
+				(1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG) |
+				(1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG) |
+				(1 << Entity::DATA_FLAG_IMMOBILE)
+			);
+			$pk->metadata = [
+				Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, self::$flags],
+				Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $data["text"]],
+				Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
+			];
 
-		if($currentTick % 10 === 0){
-			$viewersForPosition = $this->level->getViewersForPosition($this);
 			foreach($this->currentViewers as $player){
-				if(!isset($viewersForPosition[$player->getLoaderId()])){
-					$this->despawnFrom($player, false);
-				}
-			}
-
-			foreach($viewersForPosition as $player){
-				if(isset($this->hasSpawned[$player->getLoaderId()])){
-					if(!isset($this->currentViewers[$player->getLoaderId()])){
-						$this->spawnTo($player);
-					}
-				}
+				$player->dataPacket($pk);
 			}
 		}
-
-		return true;
 	}
 
 	public function spawnTo(Player $player){
 		$this->hasSpawned[$player->getLoaderId()] = $player;
 		$this->currentViewers[$player->getLoaderId()] = $player;
-		$pk = new AddPlayerPacket();
-		$pk->uuid = UUID::fromRandom();
-		$pk->username = $this->title;
+
+		$pk = new AddEntityPacket();
+		$pk->type = 19;
 		$pk->eid = $this->getId();
 		$pk->x = $this->x;
-		$pk->y = $this->y - 0.50;
+		$pk->y = $this->y;
 		$pk->z = $this->z;
-		$pk->item = Item::get(Item::AIR, 0, 0);
-		$flags = (
-			(1 << Entity::DATA_FLAG_CAN_SHOW_NAMETAG) |
-			(1 << Entity::DATA_FLAG_ALWAYS_SHOW_NAMETAG) |
-			(1 << Entity::DATA_FLAG_IMMOBILE)
-		);
+		$pk->speedX = 0;
+		$pk->speedY = 0;
+		$pk->speedZ = 0;
 		$pk->metadata = [
-			Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, $flags],
-			Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $this->title . ($this->text !== "" ? "\n" . $this->text : "")],
+			Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, self::$flags],
+			Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $this->title],
 			Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
 		];
 		$player->dataPacket($pk);
+
+		foreach($this->lines as $index => $data){
+			$pk = new AddEntityPacket();
+			$pk->type = 19;
+			$pk->eid = $data["id"];
+			$pk->x = $this->x;
+			$pk->y = $this->y - ($index / 3.6) - 0.5;
+			$pk->z = $this->z;
+			$pk->speedX = 0;
+			$pk->speedY = 0;
+			$pk->speedZ = 0;
+			$pk->metadata = [
+				Entity::DATA_FLAGS => [Entity::DATA_TYPE_LONG, self::$flags],
+				Entity::DATA_NAMETAG => [Entity::DATA_TYPE_STRING, $data["text"]],
+				Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
+			];
+			$player->dataPacket($pk);
+		}
 	}
 
 	public function despawnFrom(Player $player, bool $fully = true){
+		foreach($this->lines as $index => $text){
+			$pk = new RemoveEntityPacket();
+			$pk->eid = $this->lines[$index]["id"];
+			foreach($this->currentViewers as $player){
+				$player->dataPacket($pk);
+			}
+		}
 		$pk = new RemoveEntityPacket();
 		$pk->eid = $this->getId();
 		$player->dataPacket($pk);
@@ -168,6 +198,31 @@ class FloatingTextParticle extends Entity{
 		foreach($this->getLevel()->getPlayers() as $player){
 			$this->despawnFrom($player);
 		}
+	}
+
+	public function onUpdate(int $currentTick): bool{
+		if($this->closed){
+			return false;
+		}
+
+		if($currentTick % 20 === 0){
+			$viewersForPosition = $this->level->getViewersForPosition($this);
+			foreach($this->currentViewers as $player){
+				if(!isset($viewersForPosition[$player->getLoaderId()])){
+					$this->despawnFrom($player, false);
+				}
+			}
+
+			foreach($viewersForPosition as $player){
+				if(isset($this->hasSpawned[$player->getLoaderId()])){
+					if(!isset($this->currentViewers[$player->getLoaderId()])){
+						$this->spawnTo($player);
+					}
+				}
+			}
+		}
+
+		return true;
 	}
 
 	public function saveNBT(){}
