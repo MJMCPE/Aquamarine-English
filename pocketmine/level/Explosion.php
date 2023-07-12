@@ -21,60 +21,32 @@
 
 namespace pocketmine\level;
 
-use pocketmine\block\Block;
-use pocketmine\block\Water;
+use pocketmine\block\{Block, Water};
 use pocketmine\entity\Entity;
 use pocketmine\event\block\BlockUpdateEvent;
-use pocketmine\event\entity\EntityDamageByBlockEvent;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
-use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\entity\EntityExplodeEvent;
+use pocketmine\event\entity\{EntityDamageByBlockEvent, EntityDamageByEntityEvent, EntityDamageEvent, EntityExplodeEvent};
 use pocketmine\item\Item;
-use pocketmine\level\particle\HugeExplodeSeedParticle;
-use pocketmine\level\utils\SubChunkIteratorManager;
-use pocketmine\math\AxisAlignedBB;
-use pocketmine\math\Vector3;
-use pocketmine\math\Math;
-use pocketmine\nbt\tag\ByteTag;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\DoubleTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\network\mcpe\protocol\ExplodePacket;
-use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
+use pocketmine\level\{particle\HugeExplodeSeedParticle, utils\SubChunkIteratorManager};
+use pocketmine\math\{AxisAlignedBB, Vector3, Math};
+use pocketmine\nbt\tag\{ListTag, FloatTag, DoubleTag, CompoundTag, ByteTag};
+use pocketmine\network\mcpe\protocol\{ExplodePacket, LevelSoundEventPacket};
 use pocketmine\utils\Random;
-use pocketmine\tile\Chest;
-use pocketmine\tile\Container;
-use pocketmine\tile\Tile;
-use function ceil;
-use function floor;
-use function mt_rand;
+use pocketmine\tile\{Chest, ShulkerBox, Container, Tile};
 
 class Explosion{
-	/** @var int */
-	private $rays = 16;
-	/** @var Level */
-	public $level;
-	/** @var Position */
-	public $source;
-	/** @var float */
-	public $size;
 
-	/** @var Block[] */
-	public $affectedBlocks = [];
-	/** @var float */
-	public $stepLen = 0.3;
-	/** @var Entity|Block|null */
-	private $what;
-	private $dropItem;
+	private bool $dropItem;
+	private int $rays = 16;
+	private SubChunkIteratorManager $subChunkHandler;
+	private ?Position $what;
 
-	/** @var SubChunkIteratorManager */
-	private $subChunkHandler;
+	public float $size;
+	public float $stepLen = 0.3;
+	public array $affectedBlocks = [];
+	public Level $level;
+	public Position $source;
 
-	/**
-	 * @param Entity|Block|null $what
-	 */
-	public function __construct(Position $center, float $size, $what = null, bool $dropItem = true){
+	public function __construct(Position $center, float $size, ?Position $what = null, bool $dropItem = true){
 		if(!$center->isValid()){
 			throw new \InvalidArgumentException("Position does not have a valid world");
 		}
@@ -97,6 +69,10 @@ class Explosion{
 	 */
 	public function explodeA() : bool{
 		if($this->size < 0.1){
+			return false;
+		}
+
+		if($this->isInsideOfWater()){
 			return false;
 		}
 
@@ -212,9 +188,9 @@ class Explosion{
 		$air = Item::get(Item::AIR);
 
 		foreach($this->affectedBlocks as $block){
-			$yieldDrops = false;
-
-			if($block->getId() === Block::TNT){
+			if($block->getId() === Block::SHULKER_BOX){
+				$block->onBreak();
+			}elseif($block->getId() === Block::TNT){
 				$mot = (new Random())->nextSignedFloat() * M_PI * 2;
 				$tnt = Entity::createEntity("PrimedTNT", $this->level, new CompoundTag("", [
 					"Pos" => new ListTag("Pos", [
@@ -234,7 +210,7 @@ class Explosion{
 					"Fuse" => new ByteTag("Fuse", mt_rand(10, 30))
 				]));
 				$tnt->spawnToAll();
-			}elseif(($yieldDrops = (mt_rand(0, 100)) < $yield)){
+			}elseif(mt_rand(0, 100) < $yield){
 				foreach($block->getDrops($air) as $drop){
 					$this->level->dropItem($block->add(0.5, 0.5, 0.5), $drop);
 				}
@@ -248,10 +224,7 @@ class Explosion{
 				if($t instanceof Chest){
 					$t->unpair();
 				}
-				if($yieldDrops and $t instanceof Container){
-					$t->getInventory()->dropContents($this->level, $t->add(0.5, 0.5, 0.5));
-				}
-
+				$t->getInventory()->dropContents($this->level, $t->add(0.5, 0.5, 0.5));
 				$t->close();
 			}
 		}

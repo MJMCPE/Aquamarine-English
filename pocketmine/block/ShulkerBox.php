@@ -129,6 +129,7 @@ class ShulkerBox extends Transparent{
             $item->setNamedTag($itemNBT);
             $this->getLevel()->dropItem($this->asVector3(), $item);
             $t->getInventory()->clearAll();
+            $t->close();
         }
         $this->getLevel()->setBlock($this, Block::get(Block::AIR));
 

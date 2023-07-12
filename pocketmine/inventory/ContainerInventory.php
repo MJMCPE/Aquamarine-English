@@ -60,7 +60,7 @@ abstract class ContainerInventory extends BaseInventory{
 	public function onClose(Player $who){
 		$pk = new ContainerClosePacket();
 		$pk->windowid = $who->getWindowId($this);
-		$who->dataPacket($pk);
+		$who->dataPacket($pk, false, true);
 		parent::onClose($who);
 	}
 }
