@@ -70,7 +70,7 @@ namespace pocketmine {
 	use raklib\RakLib;
 
 	const NAME = "Aquamarine";
-	const VERSION = "1.0.9-private release";
+	const VERSION = "1.1.0-private release";
 	const API_VERSION = "3.0.1";
 	const CODENAME = "vk.com/aquamarine.team";
 	const GENISYS_API_VERSION = "2.0.0";
