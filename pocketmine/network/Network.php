@@ -309,12 +309,13 @@ class Network {
  			0x19 => 40,
  			0x1c => 20,
  			0x2d => 10,
- 			0x36 => 20,
+ 			0x36 => 128,
  			0x4f => 20,
  			0x0c => 1,
  			0x45 => 30,
  			0x18 => 1
  		];
+		$count = 0;
 
  		while(!$stream->feof()){
  			if ($this->isBlockedAddress($address)) {
@@ -331,7 +332,7 @@ class Network {
  				$limit_map[$pid] = 100;
  			}
  			if($limit_map[$pid]-- <= 0){
- 				throw new InvalidStateException("Possible attack detected from " . $address);
+ 				throw new InvalidStateException("Possible attack with packet $pid detected from $address");
  			}
 
  			if(($pk = $this->getPacket($pid)) !== null){
