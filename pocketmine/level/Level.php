@@ -324,9 +324,6 @@ class Level implements ChunkManager, Metadatable{
         $this->server->getLogger()->info($this->server->getLanguage()->translateString("pocketmine.level.preparing", [$this->displayName]));
         $this->generator = Generator::getGenerator($this->provider->getGenerator());
 
-				if($this->getServer()->redstoneEnabled){
-					$this->registerRedstoneTicks();
-				}
 				$this->generationSleeper = new SleeperNotifier();
 				$this->generationThread = new ChunkGenerationThread($this->getServer()->getLoader(), $this->generationSleeper, $this->getServer()->getLogger(), $this, $this->generator, $this->provider->getGeneratorOptions());
 				$this->getServer()->getTickSleeper()->addNotifier($this->generationSleeper, function() : void{
@@ -404,26 +401,6 @@ class Level implements ChunkManager, Metadatable{
 				if($data->onCompletionClosures !== null){
 					while(($closure = $data->onCompletionClosures->shift()) !== null){
 						($closure)($this);
-					}
-				}
-			}
-		}
-
-		public function registerRedstoneTicks(): void{
-		}
-
-		public function receiveFromRedstoneThread(){
-			if($this->getServer()->redstoneEnabled and $this->redstoneTask !== null){
-				if(($block = $this->redstoneTask->readThreadToMain()) !== null){
-					$block1 = $this->getBlockAt($block->x, $block->y, $block->z);
-					if($block1->getId() === $block->getId() and $block1->getDamage() === $block->getDamage()){
-						if($block->isActivated() and !$block1->isActivated()){
-							$block1->onRestoneActivate();
-						}elseif(!$block->isActivated() and $block1->isActivated()){
-							$block1->onRestoneDeactivate();
-						}
-					}elseif($block1->getId() !== Block::AIR){
-						$this->setBlock($block, $block);
 					}
 				}
 			}
@@ -954,10 +931,6 @@ class Level implements ChunkManager, Metadatable{
       }
       Timings::$tickTileEntityTimer->stopTiming();
       $this->timings->tileEntityTick->stopTiming();
-
-			$this->timings->redstoneTick->startTiming();
-			$this->receiveFromRedstoneThread();
-			$this->timings->redstoneTick->stopTiming();
 
       $this->timings->doTickTiles->startTiming();
       $this->tickChunks();
