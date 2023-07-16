@@ -124,7 +124,7 @@ class Enderman extends Neutral {
 	}
 
   public function getMaxAttackDistance(): float{
-    return 1.2;
+    return 1;
   }
 
   public function getMaxArgDistance(): int{

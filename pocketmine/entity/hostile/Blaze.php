@@ -60,7 +60,7 @@ class Blaze extends Hostile{
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.5;
+    return 1;
   }
 
   public function getMaxArgDistance(): int{

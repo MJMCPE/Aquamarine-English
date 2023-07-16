@@ -107,10 +107,10 @@ class Wither extends Boss{
 	}
 
 	public function shoot(Entity $entity){
-		if($this->shootDelay < 20){
+		if($this->shootDelay < 40){
 			return;
 		}
-		$this->shootDelay = 0;
+		$this->shootDelay = mt_rand(0, 20);
 		$nbt = Entity::createBaseNBT(
 			$this->add(0, $this->getEyeHeight(), 0),
 			new Vector3(
@@ -151,7 +151,7 @@ class Wither extends Boss{
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
 		$hasUpdate = parent::entityBaseTick($tickDiff);
-		if($this->shootDelay < 20){
+		if($this->shootDelay < 40){
 			$this->shootDelay++;
 		}
 		return $hasUpdate;

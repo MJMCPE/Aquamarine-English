@@ -55,7 +55,7 @@ class CaveSpider extends Hostile {
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.1;
+    return 1;
   }
 
   public function getMaxArgDistance(): int{

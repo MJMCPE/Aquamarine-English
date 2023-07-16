@@ -56,7 +56,7 @@ class Spider extends Neutral {
   }
 
   public function getMaxAttackDistance(): float{
-    return 1.4;
+    return 1;
   }
 
   public function getMaxArgDistance(): int{
