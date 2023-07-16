@@ -2655,7 +2655,16 @@ class Server{
 		$this->nextTick = microtime(true);
 
 		while($this->isRunning){
-			$this->tick();
+			try{
+				$this->tick();
+			}catch(\Throwable $e){
+				$this->logger->logException($e);
+				try{
+					$this->logger->critical($this->getLanguage()->translateString("pocketmine.crash.error", [$e->getMessage()]));
+				}catch(\Throwable $e){
+					
+				}
+			}
 
 			//sleeps are self-correcting - if we undersleep 1ms on this tick, we'll sleep an extra ms on the next tick
 			$this->tickSleeper->sleepUntil($this->nextTick);

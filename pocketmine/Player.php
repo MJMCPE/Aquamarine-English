@@ -2372,13 +2372,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if($this->getUniqueId()->getVersion() !== 3){
 			$this->close("", "disconnectionScreen.invalidName", true);
-			$this->server->getNetwork()->blockAddress($this->getAddress(), 1200);
+			$this->server->getNetwork()->blockAddress($this->getAddress(), 5);
 			return;
 		}
 
 		if($this->getPing() < 5){
 			$this->close("", "disconnectionScreen.invalidName", true);
-			$this->server->getNetwork()->blockAddress($this->getAddress(), 1201);
+			$this->server->getNetwork()->blockAddress($this->getAddress(), 5);
 			return;
 		}
 
@@ -2592,7 +2592,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
         }
 
 				if($this->getDeviceOS() === 1){
-					$deviceModel = explode(" ", $this->getDeviceModel());
+          $deviceModel = explode(" ", $this->getDeviceModel());
 					if(isset($deviceModel[0])){
 						if(strtoupper($deviceModel[0]) !== $deviceModel[0]){
 							if(!$this->getServer()->toolboxAllowed){
@@ -2600,7 +2600,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								break;
 							}
 						}
-					}
+					}elseif(strlen($this->getDeviceModel()) < 6){
+            if(!$this->getServer()->toolboxAllowed){
+              $this->close("", "На нашем сервере нельзя использовать ToolBox");
+              break;
+            }
+          }
         }
         $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
         $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
