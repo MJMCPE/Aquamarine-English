@@ -23,6 +23,7 @@ namespace pocketmine\level;
 
 use pocketmine\block\{Block, Water};
 use pocketmine\entity\Entity;
+use pocketmine\inventory\InventoryHolder;
 use pocketmine\event\block\BlockUpdateEvent;
 use pocketmine\event\entity\{EntityDamageByBlockEvent, EntityDamageByEntityEvent, EntityDamageEvent, EntityExplodeEvent};
 use pocketmine\item\Item;
@@ -224,7 +225,9 @@ class Explosion{
 				if($t instanceof Chest){
 					$t->unpair();
 				}
-				$t->getInventory()->dropContents($this->level, $t->add(0.5, 0.5, 0.5));
+				if($t instanceof InventoryHolder){
+					$t->getInventory()->dropContents($this->level, $t->add(0.5, 0.5, 0.5));
+				}
 				$t->close();
 			}
 		}
