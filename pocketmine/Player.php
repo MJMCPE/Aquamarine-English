@@ -259,6 +259,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected int $port = 0;
 	protected int $startAction = -1;
 	protected int $deviceOS = -1;
+	protected int $guiScale = 0;
 	protected int $nextChunkOrderRun = 5;
 	protected int $viewDistance = -1;
 	protected int $chunksPerTick = 0;
@@ -341,6 +342,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		$this->fishingHook = $entity;
 	}
+
+  public function getGuiScale(): int{
+    return $this->guiScale;
+  }
 
 	public function getDeviceModel(): ?string{
 		return $this->deviceModel;
@@ -2460,8 +2465,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
-    /* TODO: need checks
-    if(isset($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()])){
+    /*if(isset($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()])){
 			if(($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()][0] - time()) <= 0){
 				$this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()] = [time() + 1, 1];
 			}
@@ -2473,12 +2477,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}else{
 			$this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()] = [time() + 1, 1];
 		}*/
-
-		if($packet::NETWORK_ID === 0xfe){
-			/** @var BatchPacket $packet */
-			$this->server->getNetwork()->processBatch($packet, $this);
-			return;
-		}
 
 		$timings = Timings::getReceiveDataPacketTimings($packet);
 		$timings->startTiming();
@@ -2564,6 +2562,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->deviceModel = $packet->deviceModel;
 				$this->deviceOS = $packet->deviceOS;
 				$this->languageCode = $packet->languageCode;
+				$this->guiScale = $packet->guiScale;
 
 				if(count($this->server->getOnlinePlayers()) >= $this->server->getMaxPlayers() and $this->kick("disconnectionScreen.serverFull", false)){
 					break;
@@ -2686,7 +2685,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$newPos = $rawPos->round(4)->subtract(0, $this->baseOffset, 0);
         if($this->forceMoveSync !== null and $newPos->distanceSquared($this->forceMoveSync) > 1){  //Tolerate up to 1 block to avoid problems with client-sided physics when spawning in blocks
         	$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
-	        $this->server->getLogger()->debug("Got outdated pre-teleport movement from " . $this->getName() . ", received " . $newPos . ", expected " . $this->asVector3());
+	        //$this->server->getLogger()->debug("Got outdated pre-teleport movement from " . $this->getName() . ", received " . $newPos . ", expected " . $this->asVector3());
         }elseif((!$this->isAlive() or !$this->spawned) and $newPos->distanceSquared($this) > 1){//0.01
 					$this->sendPosition($this, null, null, MovePlayerPacket::MODE_RESET);
 					$this->server->getLogger()->debug("Reverted movement of " . $this->getName() . " due to not alive or not spawned, received " . $newPos . ", locked at " . $this->asVector3());

@@ -26,6 +26,7 @@ use pocketmine\network\Network;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\snooze\SleeperNotifier;
+use pocketmine\utils\BinaryStream;
 use raklib\protocol\EncapsulatedPacket;
 use raklib\protocol\PacketReliability;
 use raklib\RakLib;
@@ -49,6 +50,12 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	 */
 	private const MCPE_RAKNET_PROTOCOL_VERSION = 8;
 	private const MCPE_RAKNET_PACKET_ID = "\xfe";
+
+	private const INCOMING_PACKET_BATCH_PER_TICK = 2; //usually max 1 per tick, but transactions arrive separately
+	private const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100; //enough to account for a 5-second lag spike
+
+	private const INCOMING_GAME_PACKETS_PER_TICK = 2;
+	private const INCOMING_GAME_PACKETS_BUFFER_TICKS = 100;
 
 	/** @var Server */
 	private $server;
@@ -91,6 +98,9 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$logger = $this->server->getLogger();
 			$logger->notice("Логи пакетов выключены.");
 		}
+
+		$this->packetBatchLimiter = new PacketLimiter("Packet Batches", self::INCOMING_PACKET_BATCH_PER_TICK, self::INCOMING_PACKET_BATCH_BUFFER_TICKS);
+		$this->gamePacketLimiter = new PacketLimiter("Game Packets", self::INCOMING_GAME_PACKETS_PER_TICK, self::INCOMING_GAME_PACKETS_BUFFER_TICKS);
 
 		$this->rakLib = new RakLibServer(
 			$this->server->getLogger(),
@@ -180,6 +190,8 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$player = $this->players[$identifier];
 			$address = $player->getAddress();
 			try{
+				$this->packetBatchLimiter->decrement();
+
 				if($packet->buffer !== ""){
 					$cipher = $player->getCipher();
 					if($cipher !== null){
@@ -194,7 +206,45 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 					}
 
 					$pk->decode();
-					$player->handleDataPacket($pk);
+					$rawLen = strlen($pk->payload);
+			 		if($rawLen === 0){
+			 			throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
+			 		}elseif($rawLen < 3){
+			 			throw new \InvalidArgumentException("Not enough bytes, expected zlib header");
+			 		}
+
+			 		$str = zlib_decode($pk->payload, 1024 * 1024 * 2); //Max 2MB
+			    if($str === ""){
+			 			throw new \InvalidStateException("Decoded BatchPacket payload is empty");
+			 		}
+
+			 		$stream = new BinaryStream($str);
+			 		$count = 0;
+			 		while(!$stream->feof()){
+						$this->gamePacketLimiter->decrement();
+
+			 			if($this->network->isBlockedAddress($address)){
+			 				break;
+			 			}
+			 			if(++$count >= 100){
+			 				throw new \UnexpectedValueException("Too many packets in a single batch");
+			 			}
+
+			 			$buf = $stream->getString();
+			 			if(($pk = $this->network->getPacket(ord($buf[0]))) !== null){
+			 				if(!$pk->canBeBatched()){
+			 					throw new \UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
+			 				}
+
+			 				$pk->setBuffer($buf, 1);
+			 				$pk->decode();
+			 				if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
+			 					//$remains = substr($pk->buffer, $pk->offset);
+			 					//$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
+			 				}
+			 				$player->handleDataPacket($pk);
+			 			}
+			 		}
 				}
 			}catch(\Throwable $e){
 				$logger = $this->server->getLogger();

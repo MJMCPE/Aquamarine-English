@@ -49,6 +49,12 @@ class LoginPacket extends DataPacket {
 	public $deviceOS;
 
 	public $languageCode;
+	public $guiScale;
+	public $tenantId;
+	public $gameVersion;
+	public $ADRole;
+	public $exp;
+	public $nbf;
 
 	public function canBeSentBeforeLogin() : bool{
 		return true;
@@ -87,6 +93,12 @@ class LoginPacket extends DataPacket {
 				if(isset($webtoken["extraData"]["identity"])){
 					$this->clientUUID = $webtoken["extraData"]["identity"];
 				}
+				if(isset($webtoken["exp"])){
+					$this->exp = $webtoken["exp"];
+				}
+				if(isset($webtoken["nbf"])){
+					$this->nbf = $webtoken["nbf"];
+				}
 			}
 
 			if(isset($webtoken["identityPublicKey"])){
@@ -123,6 +135,18 @@ class LoginPacket extends DataPacket {
 		}
 		if(isset($this->clientData["UIProfile"])){
 			$this->uiProfile = $this->clientData["UIProfile"];
+		}
+		if(isset($this->clientData["GuiScale"])){
+			$this->guiScale = $this->clientData["GuiScale"];
+		}
+		if(isset($this->clientData["TenantId"])){
+			$this->tenantId = $this->clientData["TenantId"];
+		}
+		if(isset($this->clientData["GameVersion"])){
+			$this->gameVersion = $this->clientData["GameVersion"];
+		}
+		if(isset($this->clientData["ADRole"])){
+			$this->ADRole = $this->clientData["ADRole"];
 		}
  	}
 

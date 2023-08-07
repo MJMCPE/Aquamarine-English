@@ -111,7 +111,6 @@ use pocketmine\network\mcpe\protocol\UpdateTradePacket;
 use pocketmine\network\mcpe\protocol\UseItemPacket;
 use pocketmine\Player;
 use pocketmine\Server;
-use pocketmine\utils\BinaryStream;
 use SplFixedArray;
 use UnexpectedValueException;
 use function spl_object_hash;
@@ -268,91 +267,6 @@ class Network {
 	}
 
 	/**
-	 * @param BatchPacket $packet
-	 * @param Player      $player
-	 */
-	public function processBatch(BatchPacket $packet, Player $player){
- 		$rawLen = strlen($packet->payload);
- 		if($rawLen === 0){
- 			throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
- 		}elseif($rawLen < 3){
- 			throw new \InvalidArgumentException("Not enough bytes, expected zlib header");
- 		}
-
- 		$str = zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
-
-    if($str === ""){
- 			throw new InvalidStateException("Decoded BatchPacket payload is empty");
- 		}
-
- 		$stream = new BinaryStream($str);
-
- 		$count = 0;
-
- 		$address = $player->getAddress();
-
- 		$limit_map = [
- 			0xfe => 0,
- 			0x45 => 30,
- 			0x2a => 30,
- 			0x2c => 100,
- 			0x09 => 30,
- 			0x14 => 30,
- 			0x01 => 1,
- 			0x08 => 1,
- 			0x3c => 30,
- 			0x15 => 30,
- 			0x21 => 1024,
- 			0x38 => 20,
- 			0x2e => 30,
- 			0x09 => 20,
- 			0x19 => 40,
- 			0x1c => 20,
- 			0x2d => 10,
- 			0x36 => 128,
- 			0x4f => 20,
- 			0x0c => 1,
- 			0x45 => 30,
- 			0x18 => 1
- 		];
-		$count = 0;
-
- 		while(!$stream->feof()){
- 			if ($this->isBlockedAddress($address)) {
- 				throw new InvalidStateException("BatchPacket from a blocked player (IP), skip processing");
- 			}
- 			if($count++ >= 500){
- 				throw new UnexpectedValueException("Too many packets in a single batch");
- 			}
-
- 			$buf = $stream->getString();
-
- 			$pid = ord($buf[0]);
- 			if(!isset($limit_map[$pid])){
- 				$limit_map[$pid] = 100;
- 			}
- 			if($limit_map[$pid]-- <= 0){
- 				throw new InvalidStateException("Possible attack with packet $pid detected from $address");
- 			}
-
- 			if(($pk = $this->getPacket($pid)) !== null){
- 				if(!$pk->canBeBatched()){
- 					throw new UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
- 				}
-
- 				$pk->setBuffer($buf, 1);
-
- 				$pk->decode();
- 				if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
- 					$remains = substr($pk->buffer, $pk->offset);
- 					$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
- 				}
- 				$player->handleDataPacket($pk);
- 			}
- 		}
- 	}
-
-	/**
 	 * @param $id
 	 *
 	 * @return DataPacket
@@ -399,9 +313,9 @@ class Network {
 			$interface->blockAddress($address, $timeout);
 		}
 
-		if($iptables){
-			shell_exec("iptables -A INPUT -s $address -j REJECT");
-		}
+		//if($iptables){
+			//shell_exec("iptables -A INPUT -s $address -j REJECT");
+		//}
 	}
 
 	/**
@@ -415,7 +329,7 @@ class Network {
 		}
 
 		unset($this->block[$address]);
-		shell_exec("iptables -A INPUT -s $address -j ACCEPT");
+		//shell_exec("iptables -A INPUT -s $address -j ACCEPT");
 	}
 
 	/**
@@ -424,7 +338,7 @@ class Network {
 	 * @param string $address
 	 */
 	public function isBlockedAddress($address){
-		if (isset($this->block[$address])) {
+		if (isset($this->block[$address]) and $this->block[$address] > time()){
 			return true;
 		}else{
 			return false;
