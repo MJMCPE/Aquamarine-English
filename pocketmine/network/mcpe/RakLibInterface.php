@@ -51,11 +51,11 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	private const MCPE_RAKNET_PROTOCOL_VERSION = 8;
 	private const MCPE_RAKNET_PACKET_ID = "\xfe";
 
-	private const INCOMING_PACKET_BATCH_PER_TICK = 2; //usually max 1 per tick, but transactions arrive separately
-	private const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100; //enough to account for a 5-second lag spike
+	public const INCOMING_PACKET_BATCH_PER_TICK = 2; //usually max 1 per tick, but transactions arrive separately
+	public const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100; //enough to account for a 5-second lag spike
 
-	private const INCOMING_GAME_PACKETS_PER_TICK = 2;
-	private const INCOMING_GAME_PACKETS_BUFFER_TICKS = 100;
+	public const INCOMING_GAME_PACKETS_PER_TICK = 2;
+	public const INCOMING_GAME_PACKETS_BUFFER_TICKS = 100;
 
 	/** @var Server */
 	private $server;
