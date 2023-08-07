@@ -99,9 +99,6 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$logger->notice("Логи пакетов выключены.");
 		}
 
-		$this->packetBatchLimiter = new PacketLimiter("Packet Batches", self::INCOMING_PACKET_BATCH_PER_TICK, self::INCOMING_PACKET_BATCH_BUFFER_TICKS);
-		$this->gamePacketLimiter = new PacketLimiter("Game Packets", self::INCOMING_GAME_PACKETS_PER_TICK, self::INCOMING_GAME_PACKETS_BUFFER_TICKS);
-
 		$this->rakLib = new RakLibServer(
 			$this->server->getLogger(),
 			$this->server->getLoader(),
@@ -190,7 +187,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			$player = $this->players[$identifier];
 			$address = $player->getAddress();
 			try{
-				$this->packetBatchLimiter->decrement();
+				$player->packetBatchLimiter->decrement();
 
 				if($packet->buffer !== ""){
 					$cipher = $player->getCipher();
@@ -221,7 +218,7 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 			 		$stream = new BinaryStream($str);
 			 		$count = 0;
 			 		while(!$stream->feof()){
-						$this->gamePacketLimiter->decrement();
+						$player->gamePacketLimiter->decrement();
 
 			 			if($this->network->isBlockedAddress($address)){
 			 				break;

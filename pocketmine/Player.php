@@ -161,7 +161,7 @@ use pocketmine\network\mcpe\protocol\{
 };
 use pocketmine\block\{Block, Fire, Air};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
-use pocketmine\network\mcpe\{VerifyLoginException, VerifyLoginTask};
+use pocketmine\network\mcpe\{VerifyLoginTask, RakLibInterface, PacketLimiter};
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
@@ -184,7 +184,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public const SPECTATOR = 3;
 	public const VIEW = Player::SPECTATOR;
   public const NEEDED_PIXELS = 70; // Кол-во нужных пикселей в скине
-  public const MOJANG_ROOT_PUBLIC_KEY = "MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE8ELkixyLcwlZryUQcu1TvPOmI2B7vX83ndnWRUaXm74wFfa5f/lwQNTfrLVHa2PmenpGI6JhIMUJaWZrjmMj90NoKNFSNBuKdm8rYiXsfaz3K36x/1U26HpG0ZxK/V1V";
 
 	public const SKIN_WIDTH_MAP = [
 		64 * 32 * 4 => 64,
@@ -228,6 +227,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public array $selectedLev = [];
 	public array $selectedPos = [];
   public array $windowIndex = [];
+	public PacketLimiter $packetBatchLimiter;
+	public PacketLimiter $gamePacketLimiter;
 	public ?SourceInterface $interface = null;
 	public ?FishingHook $fishingHook = null;
 	public ?Vector3 $fromPos = null;
@@ -673,6 +674,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->creationTime = microtime(true);
 
 		$this->allowMovementCheats = (bool) $this->server->getProperty("player.anti-cheat.allow-movement-cheats", false);
+
+    $this->packetBatchLimiter = new PacketLimiter("Packet Batches", RakLibInterface::INCOMING_PACKET_BATCH_PER_TICK, RakLibInterface::INCOMING_PACKET_BATCH_BUFFER_TICKS);
+		$this->gamePacketLimiter = new PacketLimiter("Game Packets", RakLibInterface::INCOMING_GAME_PACKETS_PER_TICK, RakLibInterface::INCOMING_GAME_PACKETS_BUFFER_TICKS);
 
 		$this->dataPacketHandler = new DataPacketHandler($this);
 	}
