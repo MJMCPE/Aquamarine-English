@@ -170,12 +170,12 @@ class Nether extends Generator {
 	public function populateChunk($chunkX, $chunkZ){
 		$this->random->setSeed(0xdeadbeef ^ ($chunkX << 8) ^ $chunkZ ^ $this->level->getSeed());
 		foreach($this->populators as $populator){
-			$populator->populate($this->level, $chunkX, $chunkZ, $this->random);
+			$populator->populate($this->level, $chunkX, $chunkZ, $this->random, $this);
 		}
 
 		$chunk = $this->level->getChunk($chunkX, $chunkZ);
 		$biome = Biome::getBiome($chunk->getBiomeId(7, 7));
-		$biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random);
+		$biome->populateChunk($this->level, $chunkX, $chunkZ, $this->random, $this);
 	}
 
 	/**
