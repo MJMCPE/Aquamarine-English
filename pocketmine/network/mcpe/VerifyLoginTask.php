@@ -18,6 +18,7 @@
 namespace pocketmine\network\mcpe;
 
 use pocketmine\network\mcpe\protocol\LoginPacket;
+use pocketmine\network\mcpe\{JwtException, JwtUtils};
 use pocketmine\Player;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
@@ -58,7 +59,6 @@ class VerifyLoginTask extends AsyncTask{
 	 */
 	private $authenticated = false;
 
-
 	public function __construct(Player $player, LoginPacket $packet){
 		$this->storeLocal($player);
 		$this->packet = $packet;
@@ -74,13 +74,13 @@ class VerifyLoginTask extends AsyncTask{
 			$first = true;
 
 			foreach($packet->chainData["chain"] as $jwt){
-				if(self::validateToken($jwt, $currentKey, $first)){
+				if($this->validateToken($jwt, $currentKey, $first)){
 					$this->authenticated = true;
 				}
 				$first = false;
 			}
 
-			if(self::validateToken($packet->clientDataJwt, $currentKey)){
+			if($this->validateToken($packet->clientDataJwt, $currentKey)){
 				$this->authenticated = true;
 			}
 
@@ -97,7 +97,7 @@ class VerifyLoginTask extends AsyncTask{
 	 *
 	 * @throws VerifyLoginException if errors are encountered
 	 */
-	 private static function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : bool{
+	 private function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : bool{
  		$authenticated = false;
 
  		$rawParts = explode('.', $jwt);
@@ -119,6 +119,21 @@ class VerifyLoginTask extends AsyncTask{
  			//Fast path: if the header key doesn't match what we expected, the signature isn't going to validate anyway
  			throw new VerifyLoginException("Failed to verify keychain link signature.");
  		}
+
+		try{
+			$signingKeyOpenSSL = JwtUtils::parseDerPublicKey(base64_decode($headers["x5u"], true));
+		}catch(JwtException $e){
+			//TODO: we shouldn't be showing this internal information to the client
+			throw new VerifyLoginException("Invalid JWT public key: " . $e->getMessage());
+		}
+
+		try{
+			if(!JwtUtils::verify($jwt, $signingKeyOpenSSL)){
+				throw new VerifyLoginException("Invalid JWT signature");
+			}
+		}catch(JwtException $e){
+			throw new VerifyLoginException($e->getMessage());
+		}
 
  		$plainSignature = base64_decode(strtr($sigB64, '-_', '+/'), true);
 
@@ -161,9 +176,33 @@ class VerifyLoginTask extends AsyncTask{
  			throw new VerifyLoginException("Token can't be used yet - check the server's date/time matches the client.");
  		}
 
+		/*if(isset($claims["nbf"])){
+			print_r([
+				"nbf",
+				floor(($time - $claims["nbf"])/60/60) . " часов",
+				$time - $claims["nbf"],
+			]);
+		}*/
+
+		if(isset($claims["nbf"]) and (floor(($time - $claims["nbf"]) / 60 / 60) > 30 or $claims["nbf"] === 0)){
+			throw new VerifyLoginException("Token has expired.");
+		}
+
  		if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
  			throw new VerifyLoginException("Token has expired - check the server's date/time matches the client.");
  		}
+
+
+		/*if(isset($claims["exp"])){
+			print_r([
+				"exp",
+				floor(($claims["exp"] - $time)/60/60/24) . " дней",
+				$claims["exp"] - $time
+			]);
+		}*/
+		if(isset($claims["exp"]) and !in_array(floor(($claims["exp"] - $time) / 60 / 60 / 24), [362, 363, 364, 365])){
+			throw new VerifyLoginException("Token can't be used yet.");
+		}
 
  		$currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
  		return $authenticated;

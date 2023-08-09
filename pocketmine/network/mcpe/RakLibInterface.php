@@ -52,10 +52,10 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 	private const MCPE_RAKNET_PACKET_ID = "\xfe";
 
 	public const INCOMING_PACKET_BATCH_PER_TICK = 2; //usually max 1 per tick, but transactions arrive separately
-	public const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100; //enough to account for a 5-second lag spike
+	public const INCOMING_PACKET_BATCH_BUFFER_TICKS = 120; //enough to account for a 5-second lag spike
 
-	public const INCOMING_GAME_PACKETS_PER_TICK = 2;
-	public const INCOMING_GAME_PACKETS_BUFFER_TICKS = 100;
+	public const INCOMING_GAME_PACKETS_PER_TICK = 3;
+	public const INCOMING_GAME_PACKETS_BUFFER_TICKS = 150;
 
 	/** @var Server */
 	private $server;
@@ -247,8 +247,11 @@ class RakLibInterface implements ServerInstance, AdvancedSourceInterface{
 				$logger = $this->server->getLogger();
 				$logger->debug("Packet " . (isset($pk) ? get_class($pk) : "unknown") . ": " . base64_encode($packet->buffer));
 				$logger->logException($e);
-
-				$player->close($player->getLeaveMessage(), "Internal server error");
+				if($e instanceof PacketLimitExeption){
+					$player->close("", $e->getMessage());
+				}else{
+					$player->close($player->getLeaveMessage(), "Internal server error");
+				}
 				$this->interface->blockAddress($address, 5);
 			}
 		}

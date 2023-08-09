@@ -78,7 +78,6 @@ class LoginPacket extends DataPacket {
 		$buffer = new BinaryStream($this->getString());
 
 		$this->chainData = json_decode($buffer->get($buffer->getLInt()), true);
-
 		$hasExtraData = false;
 		foreach($this->chainData["chain"] as $chain){
 			$webtoken = Utils::decodeJWT($chain);
@@ -93,14 +92,14 @@ class LoginPacket extends DataPacket {
 				if(isset($webtoken["extraData"]["identity"])){
 					$this->clientUUID = $webtoken["extraData"]["identity"];
 				}
-				if(isset($webtoken["exp"])){
-					$this->exp = $webtoken["exp"];
-				}
-				if(isset($webtoken["nbf"])){
-					$this->nbf = $webtoken["nbf"];
-				}
 			}
-
+			
+			if(isset($webtoken["exp"])){
+				$this->exp = $webtoken["exp"];
+			}
+			if(isset($webtoken["nbf"])){
+				$this->nbf = $webtoken["nbf"];
+			}
 			if(isset($webtoken["identityPublicKey"])){
 				$this->identityPublicKey = $webtoken["identityPublicKey"];
 			}

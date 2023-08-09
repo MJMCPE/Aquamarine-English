@@ -47,7 +47,7 @@ final class PacketLimiter{
 		if($this->budget <= 0){
 			$this->update();
 			if($this->budget <= 0){
-				throw new \UnexpectedValueException("Exceeded rate limit for \"$this->name\"");
+				throw new PacketLimitExeption("Exceeded rate of $this->name");
 			}
 		}
 		$this->budget -= $amount;
