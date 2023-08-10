@@ -173,11 +173,22 @@ class Cauldron extends Solid {
 						break;
 					}
 					$bucket = clone $item;
+					$bucket->setCount(1);
 					$bucket->setDamage(8);//water bucket
 					Server::getInstance()->getPluginManager()->callEvent($ev = new PlayerBucketFillEvent($player, $this, 0, $item, $bucket));
 					if(!$ev->isCancelled()){
 						if($player->isSurvival()){
-							$player->getInventory()->setItemInHand($ev->getItem());
+							if($item->getCount() > 1){
+								if($player->getInventory()->canAddItem($bucket)){
+									$player->getInventory()->addItem($bucket);
+								}else{
+									$player->getLevel()->dropItem($player, $bucket);
+								}
+								$item->pop();
+								$player->getInventory()->setItemInHand($item);
+							}else{
+								$player->getInventory()->setItemInHand($ev->getItem());
+							}
 						}
 						$this->meta = 0;//empty
 						$this->getLevel()->setBlock($this, $this, true);

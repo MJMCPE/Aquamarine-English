@@ -25,6 +25,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\Player;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\Utils;
+use pocketmine\ThreadManager;
 
 class StatusCommand extends VanillaCommand {
 
@@ -151,6 +152,11 @@ class StatusCommand extends VanillaCommand {
 				TextFormat::RED . number_format(count($level->getTiles())) . TextFormat::GREEN . " %pocketmine.command.status.tiles " .
 				"%pocketmine.command.status.Time " . round($level->getTickRateTime(), 2) . "%pocketmine.command.status.ms"
 			);
+		}
+
+		$sender->sendMessage(TextFormat::GOLD . "Threads:");
+		foreach(ThreadManager::getInstance()->getAll() as $thread){
+			$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
 		}
 
 		return true;
