@@ -1745,6 +1745,8 @@ class Server{
 				"enable-query" => true,
 				"enable-rcon" => false,
 				"rcon.password" => substr(base64_encode(random_bytes(20)), 3, 10),
+				"rcon.max-clients" => 10,
+				"rcon.port" => 19132,
 				"auto-save" => true,
 				"online-mode" => false,
 				"view-distance" => 8
@@ -1817,7 +1819,7 @@ class Server{
 						$this->getConfigString("rcon.password", ""),
 						$this->getConfigInt("rcon.port", $this->getPort()),
 						$this->getIp(),
-						$this->getConfigInt("rcon.max-clients", 50)
+						$this->getConfigInt("rcon.max-clients", 10)
 					);
 				}catch(\Exception $e){
 					$this->getLogger()->critical("RCON can't be started: " . $e->getMessage());
@@ -2662,7 +2664,7 @@ class Server{
 				try{
 					$this->logger->critical($this->getLanguage()->translateString("pocketmine.crash.error", [$e->getMessage()]));
 				}catch(\Throwable $e){
-					
+
 				}
 			}
 

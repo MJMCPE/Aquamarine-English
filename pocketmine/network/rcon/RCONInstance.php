@@ -206,7 +206,6 @@ class RCONInstance extends Thread{
 					}else{
 						$p = $this->readPacket($sock, $requestID, $packetType, $payload);
 						if($p === false){
-							$disconnect[$id] = $sock;
 							continue;
 						}
 
