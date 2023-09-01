@@ -25,6 +25,12 @@ use pocketmine\block\Block;
 use pocketmine\block\Sapling;
 use pocketmine\level\ChunkManager;
 use pocketmine\utils\Random;
+use pocketmine\level\generator\object\BirchTree;
+use pocketmine\level\generator\object\JungleTree;
+use pocketmine\level\generator\object\OakTree;
+use pocketmine\level\generator\object\SpruceTree;
+use pocketmine\level\generator\normal\object\BigSpruceTree;
+use pocketmine\level\generator\normal\object\AcaciaTree;
 
 abstract class Tree{
 	public $overridable = [
@@ -45,7 +51,11 @@ abstract class Tree{
 	public static function growTree(ChunkManager $level, $x, $y, $z, Random $random, $type = 0){
 		switch($type){
 			case Sapling::SPRUCE:
-				$tree = new SpruceTree();
+				if($random->nextBoundedInt(39) === 0){
+					$tree = new BigSpruceTree(2, 8);
+				}else{
+					$tree = new SpruceTree();
+				}
 				break;
 			case Sapling::BIRCH:
 				if($random->nextBoundedInt(39) === 0){

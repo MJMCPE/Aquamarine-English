@@ -195,6 +195,21 @@ class AxisAlignedBB{
 		return $this;
 	}
 
+	public function equals(AxisAlignedBB $bb): bool{
+		if(
+			$this->minX === $bb->minX and
+			$this->minY === $bb->minY and
+			$this->minZ === $bb->minZ and
+
+			$this->maxX === $bb->maxX and
+			$this->maxY === $bb->maxY and
+			$this->maxZ === $bb->maxZ
+		){
+			return true;
+		}
+		return false;
+	}
+
 	/**
 	 * Returns a contracted clone of this AxisAlignedBB.
 	 *

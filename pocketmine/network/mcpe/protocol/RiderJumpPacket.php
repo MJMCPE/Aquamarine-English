@@ -33,14 +33,14 @@ class RiderJumpPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->unknown = $this->getVarInt();
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->unknown);
 	}

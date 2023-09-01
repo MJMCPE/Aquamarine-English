@@ -2,9 +2,9 @@
 
 namespace pocketmine\player\handler;
 
-use pocketmine\entity\Entity;
+use pocketmine\entity\{Entity, Vehicle, MinecartTNT};
 use pocketmine\entity\hostile\Creeper;
-use pocketmine\entity\passive\{Sheep, Horse, Cow, Villager};
+use pocketmine\entity\passive\Horse;
 use pocketmine\Player;
 use pocketmine\item\Item;
 use pocketmine\event\entity\EntityRideEvent;
@@ -83,6 +83,13 @@ class InteractPacketHandler extends PacketHandler{
 				$this->player->removeInteractiveTag();
 			}
 		}
+		elseif($target instanceof MinecartTNT && $target->distance($this->player) <= 4){
+			if(!$this->player->isSneaking() and $item->getId() == 259){
+				$this->player->setInteractiveTag(new TextContainer("action.interact.creeper"));
+			}else{
+				$this->player->removeInteractiveTag();
+			}
+		}
 		//назвать биркой
 		elseif($item->getId() == 421 and !$target instanceof Player and $target instanceof Entity and $target->distance($this->player) <= 4 and $item->hasCustomName()){
 			$this->player->setInteractiveTag(new TextContainer("Назвать"));
@@ -104,7 +111,7 @@ class InteractPacketHandler extends PacketHandler{
 
 	private function handleLeaveVehicle(InteractPacket $packet): bool{
 		$target = $this->player->getLevel()->getEntity($packet->target);
-		if($target instanceof Horse){
+		if(($target instanceof Horse or $target instanceof Vehicle) and $target->getLinkedEntity() instanceof $this->player){
 			$target->dismount($this->player);
 			return true;
 		}

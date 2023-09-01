@@ -88,7 +88,7 @@ abstract class HugeTree extends CustomTree
                 for ($k = -$j; $k <= $j && $flag; ++$k) {
                     for ($l = -$j; $l <= $j && $flag; ++$l) {
                         $blockPos = $leavesPos->add($k, $i, $l);
-                        if ($leavesPos->getY() + $i < 0 || $leavesPos->getY() + $i >= 256 || !$this->canOverride(Block::get($worldIn->getBlockIdAt((int)$blockPos->x, (int)$blockPos->y, (int)$blockPos->z)))) {
+                        if ($leavesPos->getY() + $i < 0 || $leavesPos->getY() + $i >= 256 || !$this->canOverride(Block::get($worldIn->getBlockIdAt($blockPos->getFloorX(), $blockPos->getFloorY(), $blockPos->getFloorZ())))) {
                             $flag = false;
                         }
                     }
@@ -104,7 +104,7 @@ abstract class HugeTree extends CustomTree
     protected function ensureDirtsUnderneath(Vector3 $pos, ChunkManager $worldIn): bool
     {
         $blockpos = $pos->down();
-        $block = $worldIn->getBlockIdAt((int)$blockpos->x, (int)$blockpos->y, (int)$blockpos->z);
+        $block = $worldIn->getBlockIdAt($blockpos->getFloorX(), $blockpos->getFloorY(), $blockpos->getFloorZ());
 
         if (($block === Block::GRASS || $block === Block::DIRT) && $pos->getY() >= 2) {
             $this->setDirtAt($worldIn, $blockpos);
@@ -124,7 +124,7 @@ abstract class HugeTree extends CustomTree
 
     public function setDirtAt(ChunkManager $level, Vector3 $pos): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, Block::DIRT);
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), Block::DIRT);
     }
 
     /*
@@ -142,7 +142,7 @@ abstract class HugeTree extends CustomTree
 
                 if ($j * $j + $k * $k <= $i || $l * $l + $i1 * $i1 <= $i || $j * $j + $i1 * $i1 <= $i || $l * $l + $k * $k <= $i) {
                     $blockpos = $layerCenter->add($j, 0, $k);
-                    $id = $worldIn->getBlockIdAt((int)$blockpos->x, (int)$blockpos->y, (int)$blockpos->z);
+                    $id = $worldIn->getBlockIdAt($blockpos->getFloorX(), $blockpos->getFloorY(), $blockpos->getFloorZ());
 
                     if ($id === Block::AIR || $id === Block::LEAVES) {
                         $this->setBlockAndNotifyAdequately($worldIn, $blockpos, $this->leavesMetadata);
@@ -158,8 +158,8 @@ abstract class HugeTree extends CustomTree
 
     public function setBlockAndNotifyAdequately(ChunkManager $level, Vector3 $pos, Block $block): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, $block->getId());
-        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, $block->getDamage());
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getId());
+        $level->setBlockDataAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getDamage());
     }
 
     protected function growLeavesLayer(ChunkManager $worldIn, Vector3 $layerCenter, int $width)
@@ -170,7 +170,7 @@ abstract class HugeTree extends CustomTree
             for ($k = -$width; $k <= $width; ++$k) {
                 if ($j * $j + $k * $k <= $i) {
                     $blockpos = $layerCenter->add($j, 0, $k);
-                    $id = $worldIn->getBlockIdAt((int)$blockpos->x, (int)$blockpos->y, (int)$blockpos->z);
+                    $id = $worldIn->getBlockIdAt($blockpos->getFloorX(), $blockpos->getFloorY(), $blockpos->getFloorZ());
 
                     if ($id === Block::AIR || $id === Block::LEAVES) {
                         $this->setBlockAndNotifyAdequately($worldIn, $blockpos, $this->leavesMetadata);

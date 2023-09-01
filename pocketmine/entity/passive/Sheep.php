@@ -38,6 +38,8 @@ class Sheep extends Passive implements Colorable {
   public float $width = 0.9;
 	public float $height = 1.3;
 
+  public int $shearTicks;
+
   public function initEntity(){
     $this->setMaxHealth(8);
     parent::initEntity();

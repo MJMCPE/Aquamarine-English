@@ -41,6 +41,7 @@ class BaseTransaction implements Transaction {
 	protected $wasSuccessful = false;
 	/** @var string */
 	protected $achievements = [];
+	protected bool $isOffHandInventory;
 
 	/**
 	 * @param Inventory $inventory
@@ -168,7 +169,7 @@ class BaseTransaction implements Transaction {
 
 		if($this->wasSuccessful){
 			$targets = $this->getInventory()->getViewers();
-			unset($targets[spl_object_hash($source)]);
+			unset($targets[spl_object_id($source)]);
 		}else{
 			$targets = [$source];
 		}

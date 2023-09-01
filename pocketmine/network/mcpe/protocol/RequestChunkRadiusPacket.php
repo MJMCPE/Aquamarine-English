@@ -30,14 +30,14 @@ class RequestChunkRadiusPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->radius = $this->getVarInt();
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 
 	}
 

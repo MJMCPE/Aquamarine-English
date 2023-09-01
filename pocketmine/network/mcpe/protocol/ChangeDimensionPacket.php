@@ -41,13 +41,13 @@ class ChangeDimensionPacket extends DataPacket {
 	public $z;
 	public $respawn = false;
 
-	public function decode(){
+	public function decode(): void{
 		$this->dimension = $this->getVarInt();
 		$this->getVector3f($this->x, $this->y, $this->z);
 		$this->respawn = $this->getBool();
 	}
 
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->dimension);
 		$this->putVector3f($this->x, $this->y, $this->z);

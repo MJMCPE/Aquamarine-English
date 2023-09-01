@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\Monster;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\entity\behavior\{FlyBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Vex extends Hostile {
 	const NETWORK_ID = self::VEX;
@@ -29,13 +29,14 @@ class Vex extends Hostile {
 	public float $width = 0.6;
 	public float $height = 0;
 
+	protected float $gravity = 0.08;
+
 	public function getName(): string{
 		return "Vex";
 	}
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new FlyBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->setMaxHealth(14);

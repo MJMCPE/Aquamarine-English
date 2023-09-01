@@ -103,14 +103,14 @@ class LevelEventPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->evid);
 		$this->putVector3f($this->x, $this->y, $this->z);

@@ -1382,7 +1382,7 @@ class Item implements ItemIds, JsonSerializable {
 	/**
 	 * @return array
 	 */
-	final public function jsonSerialize(){
+	final public function jsonSerialize(): array{
 		$data = [
 			"id" => $this->getId()
 		];

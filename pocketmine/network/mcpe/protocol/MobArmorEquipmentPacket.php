@@ -37,7 +37,7 @@ class MobArmorEquipmentPacket extends DataPacket{
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId();
 		$this->slots[0] = $this->getSlot();
 		$this->slots[1] = $this->getSlot();
@@ -48,7 +48,7 @@ class MobArmorEquipmentPacket extends DataPacket{
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid);
 		$this->putSlot($this->slots[0]);

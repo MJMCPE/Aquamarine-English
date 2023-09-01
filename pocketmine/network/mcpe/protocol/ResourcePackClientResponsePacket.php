@@ -39,7 +39,7 @@ class ResourcePackClientResponsePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->status = $this->getByte();
 		$entryCount = $this->getLShort();
 		$this->packIds = [];
@@ -51,7 +51,7 @@ class ResourcePackClientResponsePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->status);
 		$this->putLShort(count($this->packIds));

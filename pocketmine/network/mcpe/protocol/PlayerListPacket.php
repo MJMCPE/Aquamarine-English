@@ -39,7 +39,7 @@ class PlayerListPacket extends DataPacket {
 	/**
 	 * @return $this
 	 */
-	public function clean(){
+	public function clean(): DataPacket{
 		$this->entries = [];
 
 		return parent::clean();
@@ -48,14 +48,14 @@ class PlayerListPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->type);
 		$this->putUnsignedVarInt(count($this->entries));
@@ -75,7 +75,7 @@ class PlayerListPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "PlayerListPacket";
 	}
 

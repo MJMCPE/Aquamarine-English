@@ -21,10 +21,11 @@
 
 namespace pocketmine\entity;
 
-use pocketmine\event\entity\EntityDeathEvent;
+use pocketmine\event\entity\{EntityDeathEvent, EntityRideEvent};
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
 use pocketmine\Player;
+use pocketmine\item\Item as ItemItem;
 
 class Vehicle extends Entity implements Rideable {
 
@@ -38,7 +39,7 @@ class Vehicle extends Entity implements Rideable {
   }
 
   public function performHurtAnimation(): void{
-    $this->setRollingAmplitude(9);
+    $this->setRollingAmplitude(2);
     $this->setRollingDirection($this->rollingDirection ? 1 : -1);
     $this->rollingDirection = !$this->rollingDirection;
   }
@@ -58,6 +59,15 @@ class Vehicle extends Entity implements Rideable {
   public function setRollingDirection(int $direction): void{
     $this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
   }
+
+  public function onInteract(Player $player, ItemItem $item){
+    if((!$this instanceof Minecart or $this->getType() === Minecart::TYPE_NORMAL) and !$this->linkedEntity){
+      $player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
+      if(!$event->isCancelled()){
+        $this->mount($player);
+      }
+    }
+	}
 
   public function mount(Entity $rider): void{
     $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
@@ -83,7 +93,7 @@ class Vehicle extends Entity implements Rideable {
     $pk->eid = $this->getId();
     $pk->type = $this::NETWORK_ID;
     $pk->x = $this->x;
-    $pk->y = $this->y + $this->getEyeHeight() - 1.2;
+    $pk->y = $this->y;
     $pk->z = $this->z;
     $pk->speedX = 0;
     $pk->speedY = 0;

@@ -26,14 +26,13 @@ use pocketmine\scheduler\AsyncTask;
 
 class GeneratorUnregisterTask extends AsyncTask{
 
-	/** @var int */
-	public $levelId;
+	public int $levelId;
 
 	public function __construct(Level $level){
 		$this->levelId = $level->getId();
 	}
 
-	public function onRun(){
+	public function onRun(): void{
 		$this->removeFromThreadStore("generation.level{$this->levelId}.manager");
 		$this->removeFromThreadStore("generation.level{$this->levelId}.generator");
 	}

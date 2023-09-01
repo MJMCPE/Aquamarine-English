@@ -50,7 +50,7 @@ class SpruceBigTreePopulator extends Populator {
             if ($y == -1) {
                 continue;
             }
-            (new BigSpruceTree(3 / 4, 4))->placeObject($this->level, (int) ($v->x = $x), (int) ($v->y = $y), (int) ($v->z = $z), $random);
+            (new BigSpruceTree(3 / 4, 4))->placeObject($this->level, ($v->x = $x), ($v->y = $y), ($v->z = $z), $random);
         }
     }
 

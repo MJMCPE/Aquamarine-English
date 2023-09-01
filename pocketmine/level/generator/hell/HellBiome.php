@@ -22,6 +22,7 @@
 namespace pocketmine\level\generator\hell;
 
 use pocketmine\level\generator\biome\Biome;
+use pocketmine\level\generator\hell\populator\PopulatorNetherFortress;
 
 class HellBiome extends Biome {
 
@@ -30,5 +31,10 @@ class HellBiome extends Biome {
 	 */
 	public function getName() : string{
 		return "Hell";
+	}
+
+	public function __construct(){
+		parent::__construct();
+		//$this->addPopulator(new PopulatorNetherFortress());
 	}
 }

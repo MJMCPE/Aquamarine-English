@@ -61,7 +61,7 @@ class EnderCrystal extends Entity{
 		}
 
 		$count = 0;
-		foreach($this->getLevel()->getChunk($this->x >> 4, $this->z >> 4)->getEntities() as $entity){
+		foreach($this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4)->getEntities() as $entity){
 			if($entity instanceof EnderCrystal){
 				$count++;
 				if($count < 15){

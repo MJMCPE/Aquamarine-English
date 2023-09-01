@@ -1,27 +1,25 @@
 <?php
 
-/*
+/**
  *
- *  _____   _____   __   _   _   _____  __    __  _____
- * /  ___| | ____| |  \ | | | | /  ___/ \ \  / / /  ___/
- * | |     | |__   |   \| | | | | |___   \ \/ /  | |___
- * | |  _  |  __|  | |\   | | | \___  \   \  /   \___  \
- * | |_| | | |___  | | \  | | |  ___| |   / /     ___| |
- * \_____/ |_____| |_|  \_| |_| /_____/  /_/     /_____/
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
- * @author iTX Technologies
- * @link https://itxtech.org
  *
  */
 
 namespace pocketmine\item;
 
 use pocketmine\block\Block;
+use pocketmine\block\Rail;
 use pocketmine\entity\Minecart as MinecartEntity;
 use pocketmine\level\Level;
 use pocketmine\nbt\tag\CompoundTag;
@@ -31,41 +29,24 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\Player;
 
 class Minecart extends Item {
-	/**
-	 * Minecart constructor.
-	 *
-	 * @param int $meta
-	 * @param int $count
-	 */
+
 	public function __construct($meta = 0, $count = 1){
 		parent::__construct(self::MINECART, $meta, $count, "Minecart");
 	}
 
-    /**
-     * @return int
-     */
-    public function getMaxStackSize(): int{
-	    return 1;
-    }
+  public function getMaxStackSize(): int{
+    return 1;
+  }
 
-    /**
-	 * @param Level  $level
-	 * @param Player $player
-	 * @param Block  $block
-	 * @param Block  $target
-	 * @param        $face
-	 * @param        $fx
-	 * @param        $fy
-	 * @param        $fz
-	 *
-	 * @return bool
-	 */
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
+		if(!$target instanceof Rail){
+			return false;
+		}
 		$minecart = new MinecartEntity($player->getLevel(), new CompoundTag("", [
 			"Pos" => new ListTag("Pos", [
-				new DoubleTag("", $block->getX()),
-				new DoubleTag("", $block->getY() + 0.8),
-				new DoubleTag("", $block->getZ())
+				new DoubleTag("", $block->getX() + 0.5),
+				new DoubleTag("", $block->getY()),
+				new DoubleTag("", $block->getZ() + 0.5)
 			]),
 			"Motion" => new ListTag("Motion", [
 				new DoubleTag("", 0),
@@ -80,15 +61,7 @@ class Minecart extends Item {
 		$minecart->spawnToAll();
 
 		if($player->isSurvival()){
-			$item = $player->getInventory()->getItemInHand();
-			$count = $item->getCount();
-			if(--$count <= 0){
-				$player->getInventory()->setItemInHand(Item::get(Item::AIR));
-				return true;
-			}
-
-			$item->setCount($count);
-			$player->getInventory()->setItemInHand($item);
+			$player->getInventory()->setItemInHand(Item::get(Item::AIR));
 		}
 
 		return true;

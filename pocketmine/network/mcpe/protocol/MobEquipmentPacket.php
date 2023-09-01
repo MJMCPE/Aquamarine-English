@@ -37,7 +37,7 @@ class MobEquipmentPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId(); //EntityRuntimeID
 		$this->item = $this->getSlot();
 		$this->slot = $this->getByte();
@@ -48,7 +48,7 @@ class MobEquipmentPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid); //EntityRuntimeID
 		$this->putSlot($this->item);

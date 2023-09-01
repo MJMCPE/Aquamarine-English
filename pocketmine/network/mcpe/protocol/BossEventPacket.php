@@ -65,7 +65,7 @@ class BossEventPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId();
 		$this->type = $this->getUnsignedVarInt();
 		switch($this->type){
@@ -96,7 +96,7 @@ class BossEventPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid);
 		$this->putUnsignedVarInt($this->type);
@@ -128,7 +128,7 @@ class BossEventPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "BossEventPacket";
 	}
 

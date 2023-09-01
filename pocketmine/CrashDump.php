@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */

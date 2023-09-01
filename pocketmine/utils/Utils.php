@@ -1,23 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 /**
  * Various Utilities used around the code
@@ -25,7 +22,7 @@
 
 namespace pocketmine\utils;
 
-use pocketmine\ThreadManager;
+use pocketmine\thread\ThreadManager;
 use function array_combine;
 use function array_map;
 use function array_reverse;
@@ -65,7 +62,7 @@ use function preg_match;
 use function preg_match_all;
 use function preg_replace;
 use function sha1;
-use function spl_object_hash;
+use function spl_object_id;
 use function str_pad;
 use function str_replace;
 use function str_split;
@@ -111,7 +108,7 @@ class Utils{
 	 */
 	public static function getCallableIdentifier(callable $variable){
 		if(is_array($variable)){
-			return sha1(strtolower(spl_object_hash($variable[0])) . "::" . strtolower($variable[1]));
+			return sha1(strtolower(spl_object_id($variable[0])) . "::" . strtolower($variable[1]));
 		}else{
 			return sha1(strtolower($variable));
 		}
@@ -376,7 +373,7 @@ class Utils{
 		}
 		//TODO: more OS
 
-		return count(ThreadManager::getInstance()->getAll()) + 3; //RakLib + MainLogger + Main Thread
+		return count(ThreadManager::getInstance()->getAll()) + 1; //+ Main Thread
 	}
 
 	/**

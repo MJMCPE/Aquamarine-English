@@ -58,6 +58,7 @@ use pocketmine\level\{
 	format\io\exception\UnsupportedChunkFormatException,
 	format\io\LevelProvider,
 	generator\Generator,
+	generator\biome\Biome,
 	generator\GeneratorRegisterTask,
 	generator\GeneratorUnregisterTask,
 	generator\PopulationTask,
@@ -102,6 +103,7 @@ use pocketmine\snooze\SleeperNotifier;
 use pocketmine\tile\{Chest, Container, Tile};
 use pocketmine\utils\{Random, ReversePriorityQueue};
 use pocketmine\item\{Item, enchantment\Enchantment};
+use pocketmine\thread\NonThreadSafeValue;
 use stdClass;
 
 class Level implements ChunkManager, Metadatable{
@@ -145,6 +147,7 @@ class Level implements ChunkManager, Metadatable{
     private bool $clearChunksOnTick;
     private int $spawnTicks = 20 * 60;
     private int $sendTimeTicker = 0;
+    private int $tntCounter = 0;
     private int $levelId;
     private int $providerGarbageCollectionTicker = 0;
     private int $worldHeight;
@@ -208,6 +211,7 @@ class Level implements ChunkManager, Metadatable{
     private Weather $weather;
     private ReversePriorityQueue $scheduledBlockUpdateQueue;
     private Server $server;
+    private ChunkGeneratorManager $chunkGeneratorManager;
     private ?LevelProvider $provider;
     private ?BlockMetadataStore $blockMetadata;
     private ?Position $temporalPosition;
@@ -324,11 +328,14 @@ class Level implements ChunkManager, Metadatable{
         $this->server->getLogger()->info($this->server->getLanguage()->translateString("pocketmine.level.preparing", [$this->displayName]));
         $this->generator = Generator::getGenerator($this->provider->getGenerator());
 
+				/*$this->chunkGeneratorManager = ChunkGeneratorManager::getInstance();
+				$this->chunkGeneratorManager->registerGenerator($this, $this->provider->getGeneratorOptions());
+
 				$this->generationSleeper = new SleeperNotifier();
-				$this->generationThread = new ChunkGenerationThread($this->getServer()->getLoader(), $this->generationSleeper, $this->getServer()->getLogger(), $this, $this->generator, $this->provider->getGeneratorOptions());
+				$this->generationThread = new ChunkGenerationThread($this->generationSleeper, $this->getServer()->getLogger(), $this, $this->generator, $this->provider->getGeneratorOptions());
 				$this->getServer()->getTickSleeper()->addNotifier($this->generationSleeper, function() : void{
 					$this->processGeneratedChunks();
-				});
+				});*/
 
         $this->scheduledBlockUpdateQueue = new ReversePriorityQueue();
         $this->scheduledBlockUpdateQueue->setExtractFlags(\SplPriorityQueue::EXTR_BOTH);
@@ -379,32 +386,44 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function initLevel() {
-        //$this->registerGenerator();
+      $this->registerGenerator();
     }
 
-    public function getWaterHeight() : int{
-        if ($this->generator instanceof Generator) {
-            return $this->generator->getWaterHeight();
-        }
-        return 0;
+		public function registerGenerator(): void{
+      $size = $this->server->getScheduler()->getAsyncTaskPoolSize();
+      for($i = 0; $i < $size; ++$i){
+        $this->server->getScheduler()->scheduleAsyncTaskToWorker(new GeneratorRegisterTask($this, $this->generator, $this->provider->getGeneratorOptions()), $i);
+      }
     }
 
-		public function processGeneratedChunks(){
+    public function unregisterGenerator(): void{
+      $size = $this->server->getScheduler()->getAsyncTaskPoolSize();
+      for($i = 0; $i < $size; ++$i){
+        $this->server->getScheduler()->scheduleAsyncTaskToWorker(new GeneratorUnregisterTask($this), $i);
+      }
+    }
+
+		public function getGeneratorClass(): string{
+			return $this->generator;
+		}
+
+		/*public function processGeneratedChunks(){
 			while(($data = $this->generationThread->readThreadToMain()) !== null){
-
-				foreach($data->chunks as $chunk){
-					if($chunk !== null){
-						$this->generateChunkCallback($chunk->getX(), $chunk->getZ(), $chunk);
+				if($data instanceof ThreadSafeArray){
+					while(($closure = $data->shift()) !== null){
+						$closure->execute([$this]);
 					}
 				}
 
-				if($data->onCompletionClosures !== null){
-					while(($closure = $data->onCompletionClosures->shift()) !== null){
-						($closure)($this);
+				if(is_array($data)){
+					foreach($data as $chunk){
+						if($chunk !== null){
+							$this->generateChunkCallback($chunk->getX(), $chunk->getZ(), $chunk);
+						}
 					}
 				}
 			}
-		}
+		}*/
 
     /**
      * @return BlockMetadataStore
@@ -451,7 +470,7 @@ class Level implements ChunkManager, Metadatable{
 
         $this->save();
 
-        //$this->unregisterGenerator();
+        $this->unregisterGenerator();
 
         $this->provider->close();
         $this->provider = null;
@@ -696,13 +715,11 @@ class Level implements ChunkManager, Metadatable{
         }
     }
 
-    public function spawnWither(Vector3 $pos){
+    public function spawnWither(Vector3 $pos): Entity{
       $nbt = Entity::createBaseNBT($pos, new Vector3(0, 0, 0), 0, 0);
       $wither = Entity::createEntity("Wither", $this, $nbt);
       $wither->spawnToAll();
-      $wither->setImmobile();
       $this->broadcastLevelSoundEvent($wither, LevelSoundEventPacket::SOUND_SPAWN, 68404);
-      $wither->firstSpawn = true;
 
       return $wither;
     }
@@ -723,8 +740,8 @@ class Level implements ChunkManager, Metadatable{
             }
           }
           if($entities < 10){
-            $x = mt_rand($player->getX() - 35, $player->getX() + 35);
-  					$z = mt_rand($player->getZ() - 35, $player->getZ() + 35);
+            $x = mt_rand($player->getFloorX() - 35, $player->getFloorX() + 35);
+  					$z = mt_rand($player->getFloorZ() - 35, $player->getFloorZ() + 35);
 						if($this->getChunk($x >> 4, $z >> 4) === null){
 							continue;
 						}
@@ -754,13 +771,23 @@ class Level implements ChunkManager, Metadatable{
                 if(mt_rand(0, 10) === 0){
                   $mobs[] = "Enderman";
                 }
-                $mobs[] = "PigZombie";
+                if(mt_rand(0, 3) === 0){
+                  $mobs[] = "Ghast";
+                }
+                if(mt_rand(0, 5) === 0){
+                  $mobs[] = "MagmaCube";
+                }
+                $mobs[] = "ZombiePigman";
               }
             }elseif(in_array($this->getName(), $this->getServer()->worldsForMobsSpawn)){
               if($this->getServer()->spawnMobsWorld){
                 $time = $this->getTime() % Level::TIME_FULL;
                 if($time > Level::TIME_NIGHT and $time < Level::TIME_SUNRISE){
-                  $mobs[] = "Zombie";
+									if(in_array($this->getBiomeId($x, $z), [Biome::DESERT_M, Biome::DESERT_HILLS, Biome::DESERT])){
+										$mobs[] = "Husk";
+									}else{
+										$mobs[] = "Zombie";
+									}
                   $mobs[] = "ZombieVillager";
                   $mobs[] = "Creeper";
                   $mobs[] = "Spider";
@@ -782,6 +809,9 @@ class Level implements ChunkManager, Metadatable{
                     $mobs[] = "Donkey";
                   }
                 }
+								if($this->getBiomeId($x, $z) === Biome::SWAMP){
+									$mobs[] = "Slime";
+								}
               }
             }
           }
@@ -961,6 +991,10 @@ class Level implements ChunkManager, Metadatable{
         $this->changedBlocks = [];
       }
 
+			if($this->tntCounter > 0){
+				$this->tntCounter = 0;
+			}
+
       $this->processChunkRequest();
 
       if ($this->sleepTicks > 0 and --$this->sleepTicks <= 0) {
@@ -999,10 +1033,18 @@ class Level implements ChunkManager, Metadatable{
 			}*/
       $this->chunkPackets = [];
 
-			if(in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
+			//if(in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
 				$this->spawnMobs();
-			}
+			//}
     }
+
+		public function addExplodingTnt(): void{
+			$this->tntCounter++;
+		}
+
+		public function getExplodingTnts(): int{
+			return $this->tntCounter;
+		}
 
 		public function processChunkRequestQueue(){
 			if(count($this->chunkRequestQueue) > 0){
@@ -1010,6 +1052,7 @@ class Level implements ChunkManager, Metadatable{
 				$packet->chunks = $this->chunkRequestQueue;
 				$packet->levelId = $this->getId();
 				$packet->id = PacketMaker::CHUNK_PACKET;
+				$packet->compressionLevel = $this->getServer()->networkCompressionLevel;
 				$this->getServer()->getPacketMaker()->pushMainToThreadPacket($packet);
 				$this->chunkRequestQueue = [];
 			}
@@ -3023,59 +3066,59 @@ class Level implements ChunkManager, Metadatable{
      * @throws \InvalidStateException
      */
     public function loadChunk(int $x, int $z, bool $create = true) : bool{
-        if (isset($this->chunks[$index = Level::chunkHash($x, $z)])) {
-            return true;
-        }
+      if (isset($this->chunks[$index = Level::chunkHash($x, $z)])) {
+          return true;
+      }
 
-        $this->timings->syncChunkLoadTimer->startTiming();
+      $this->timings->syncChunkLoadTimer->startTiming();
 
-        $this->cancelUnloadChunkRequest($x, $z);
+      $this->cancelUnloadChunkRequest($x, $z);
 
-        $this->timings->syncChunkLoadDataTimer->startTiming();
+      $this->timings->syncChunkLoadDataTimer->startTiming();
 
-        $chunk = null;
+      $chunk = null;
 
-        try{
-			$chunk = $this->provider->loadChunk($x, $z);
-		}catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
-			$logger = $this->server->getLogger();
-			$logger->critical("Failed to load chunk x=$x z=$z: " . $e->getMessage());
-		}
+	    try{
+				$chunk = $this->provider->loadChunk($x, $z);
+			}catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
+				$logger = $this->server->getLogger();
+				$logger->critical("Failed to load chunk x=$x z=$z: " . $e->getMessage());
+			}
 
-		if($chunk === null and $create){
-			$chunk = new Chunk($x, $z);
-		}
+			if($chunk === null and $create){
+				$chunk = new Chunk($x, $z);
+			}
 
-		$this->timings->syncChunkLoadDataTimer->stopTiming();
+			$this->timings->syncChunkLoadDataTimer->stopTiming();
 
-        if ($chunk === null) {
-        	$this->timings->syncChunkLoadTimer->stopTiming();
-            return false;
-        }
+      if ($chunk === null) {
+      	$this->timings->syncChunkLoadTimer->stopTiming();
+          return false;
+      }
 
-        $this->chunks[$index] = $chunk;
-        unset($this->blockCache[$index]);
+      $this->chunks[$index] = $chunk;
+      unset($this->blockCache[$index]);
 
-        $chunk->initChunk($this);
+      $chunk->initChunk($this);
 
-        $this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
+      $this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
 
-        if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
-          $this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
-        }
+      if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
+        $this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
+      }
 
-        if ($this->isChunkInUse($x, $z)) {
-            foreach ($this->getChunkLoaders($x, $z) as $loader) {
-                $loader->onChunkLoaded($chunk);
-            }
-        }else{
-        	$this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
-            $this->unloadChunkRequest($x, $z);
-        }
+      if ($this->isChunkInUse($x, $z)) {
+          foreach ($this->getChunkLoaders($x, $z) as $loader) {
+              $loader->onChunkLoaded($chunk);
+          }
+      }else{
+      	$this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
+          $this->unloadChunkRequest($x, $z);
+      }
 
-        $this->timings->syncChunkLoadTimer->stopTiming();
+      $this->timings->syncChunkLoadTimer->stopTiming();
 
-        return true;
+      return true;
     }
 
     private function queueUnloadChunk(int $x, int $z) {
@@ -3261,8 +3304,8 @@ class Level implements ChunkManager, Metadatable{
      * @return void
      */
     public function startTime(){
-        $this->stopTime = false;
-        $this->sendTime();
+      $this->stopTime = false;
+      $this->sendTime();
     }
 
     /**
@@ -3271,7 +3314,7 @@ class Level implements ChunkManager, Metadatable{
      * @return int|string
      */
     public function getSeed() {
-        return $this->provider->getSeed();
+      return $this->provider->getSeed();
     }
 
     /**
@@ -3280,14 +3323,17 @@ class Level implements ChunkManager, Metadatable{
      * @param int $seed
      */
     public function setSeed(int $seed) {
-        $this->provider->setSeed($seed);
+      $this->provider->setSeed($seed);
     }
 
     public function getWorldHeight() : int{
-        return $this->provider->getWorldHeight();
+      return $this->provider->getWorldHeight();
     }
 
     public function populateChunk(int $x, int $z, bool $force = false) : bool{
+			if(count($this->chunkPopulationQueue) >= $this->chunkPopulationQueueSize and !$force){
+				return false;
+			}
       if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])){
         return false;
       }
@@ -3301,7 +3347,7 @@ class Level implements ChunkManager, Metadatable{
       }
 
       $chunk = $this->getChunk($x, $z, true);
-      if(!$chunk->isPopulated()){ //TODO: should be !$chunk->isPopulated() and !$chunk->isGenerated()
+      if(!$chunk->isPopulated()){
         Timings::$populationTimer->startTiming();
         $this->chunkPopulationQueue[$index] = true;
         for($xx = -1; $xx <= 1; ++$xx){
@@ -3310,7 +3356,7 @@ class Level implements ChunkManager, Metadatable{
           }
         }
 
-				$chunks = [];
+				/*$chunks = [];
 				foreach($this->getAdjacentChunks($chunk->getX(), $chunk->getZ()) as $i => $c){
 					$chunks[$i] = $c !== null ? $c->fastSerialize() : null;
 				}
@@ -3318,7 +3364,8 @@ class Level implements ChunkManager, Metadatable{
 				$notGenerated = new stdClass;
 				$notGenerated->chunk = $chunk->fastSerialize();
 				$notGenerated->chunks = $chunks;
-				$this->generationThread->pushMainToThread($notGenerated);
+				$this->generationThread->pushMainToThread(new NonThreadSafeValue($notGenerated))*/
+				$this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
 
         Timings::$populationTimer->stopTiming();
         return false;

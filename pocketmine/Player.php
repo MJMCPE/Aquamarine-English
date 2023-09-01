@@ -10,10 +10,13 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
+
+declare(strict_types=1);
 
 namespace pocketmine;
 
@@ -161,7 +164,8 @@ use pocketmine\network\mcpe\protocol\{
 };
 use pocketmine\block\{Block, Fire, Air};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, EncryptionUtils, PrepareEncryptionTask};
-use pocketmine\network\mcpe\{VerifyLoginTask, RakLibInterface, PacketLimiter};
+use pocketmine\network\mcpe\{VerifyLoginTask, PacketLimiter};
+use pocketmine\network\mcpe\raklib\RakLibInterface;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
 use pocketmine\tile\{ItemFrame, Spawnable};
@@ -232,6 +236,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public ?SourceInterface $interface = null;
 	public ?FishingHook $fishingHook = null;
 	public ?Vector3 $fromPos = null;
+  public float $stepHeight = 0.6;
 
 	private int $portalTime = 0;
 	private ?int $loaderId = null;
@@ -254,6 +259,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected bool $allowMovementCheats = false;
 	protected bool $shouldSendStatus = false;
 	protected int $portalDelay = 0;
+	protected int $sessionId;
 	protected int $windowCnt = 2;
 	protected int $messageCounter = 2;
 	protected int $protocol = -1;
@@ -267,10 +273,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected int $spawnThreshold = 0;
 	protected int $spawnChunkLoadCount = 0;
 	protected int $inAirTicks = 0;
-	protected int $lastEnderPearlUse = 0;
+	protected float $lastEnderPearlUse = 0;
 	protected int $loginStatus = self::STATUS_UNDEFINED;
-	protected int $moveRateLimit = 10 * self::MOVES_PER_TICK;
-	protected float $stepHeight = 0.6;
+	protected float $moveRateLimit = 10 * self::MOVES_PER_TICK;
 	protected ?float $lastMovementProcess = null;
 	protected string $ip = "";
 	protected string $username = "";
@@ -402,6 +407,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public function getPlayer(){
 		return $this;
 	}
+
+  public function getSessionId(): int{
+    return $this->sessionId;
+  }
 
 	/**
 	 * Returns the player's UUID. This should be the preferred method to identify a player.
@@ -653,8 +662,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @param string          $ip
 	 * @param int             $port
 	 */
-	public function __construct(SourceInterface $interface, $ip, $port){
+	public function __construct(SourceInterface $interface, string $ip, int $port, int $sessionId){
 		$this->interface = $interface;
+		$this->sessionId = $sessionId;
 		$this->perm = new PermissibleBase($this);
 		$this->namedtag = new CompoundTag();
 		$this->server = Server::getInstance();
@@ -867,11 +877,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
-	public function setPing($ping) {
+	public function setPing(float $ping): void{
 		$this->ping = $ping;
 	}
 
-	public function getPing() {
+	public function getPing(): float{
 		return $this->ping;
 	}
 
@@ -1177,7 +1187,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				return false;
 			}
 
-			$identifier = $this->interface->putPacket($this, $packet, $needACK, $immediate);
+			$identifier = $this->interface->putPacket($this->sessionId, $packet, $needACK, $immediate);
 
 			if($needACK and $identifier !== null){
 				$this->needACK[$identifier] = false;
@@ -1215,7 +1225,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			    return false;
 		    }
 
-		    $identifier = $this->interface->putPacket($this, $packet, $needACK, true);
+		    $identifier = $this->interface->putPacket($this->sessionId, $packet, $needACK, true);
 
 		    if($needACK and $identifier !== null){
 			    $this->needACK[$identifier] = false;
@@ -1548,7 +1558,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @param $dy
 	 * @param $dz
 	 */
-	protected function checkGroundState($movX, $movY, $movZ, $dx, $dy, $dz){
+	public function checkGroundState($movX, $movY, $movZ, $dx, $dy, $dz){
 		if($this->isSpectator()){
 			$this->onGround = false;
 		}else{
@@ -1826,8 +1836,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		parent::jump();
 	}
 
-	public function setMotion(Vector3 $motion){
-		if(parent::setMotion($motion)){
+	public function setMotion(Vector3 $motion, bool $update = true){
+		if(parent::setMotion($motion, $update)){
 			$this->broadcastMotion();
 			$pk = new SetEntityMotionPacket();
 			$pk->eid = $this->id;
@@ -2005,23 +2015,26 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   public function setLastPortalOverworld(Position $location){
     $netherLevel = $this->server->getLevelByName($this->server->netherName);
     $this->namedtag->LastPortalOverworld = new ListTag("LastPortalOverworld", [
-      "PortalX" => new IntTag("PortalX", $location->x),
-      "PortalY" => new IntTag("PortalY", $location->y),
-      "PortalZ" => new IntTag("PortalZ", $location->z)
+      "PortalX" => new FloatTag("PortalX", $location->x),
+      "PortalY" => new FloatTag("PortalY", $location->y),
+      "PortalZ" => new FloatTag("PortalZ", $location->z)
     ]);
   }
 
   public function setLastPortalNether(Vector3 $location){
     $netherLevel = $this->server->getLevelByName($this->server->netherName);
     $this->namedtag->LastPortalNether = new ListTag("LastPortalNether", [
-      "PortalX" => new IntTag("PortalX", $location->x),
-      "PortalY" => new IntTag("PortalY", $location->y),
-      "PortalZ" => new IntTag("PortalZ", $location->z)
+      "PortalX" => new FloatTag("PortalX", $location->x),
+      "PortalY" => new FloatTag("PortalY", $location->y),
+      "PortalZ" => new FloatTag("PortalZ", $location->z)
     ]);
   }
 
   public function getLastPortalNether(): ?Vector3{
     if(!isset($this->namedtag->LastPortalNether)){
+      return null;
+    }
+    if($this->namedtag->LastPortalNether["PortalX"] === null or $this->namedtag->LastPortalNether["PortalY"] === null or $this->namedtag->LastPortalNether["PortalZ"] === null){
       return null;
     }
     $pos = new Vector3($this->namedtag->LastPortalNether["PortalX"], $this->namedtag->LastPortalNether["PortalY"], $this->namedtag->LastPortalNether["PortalZ"]);
@@ -2033,6 +2046,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
   public function getLastPortalOverworld(): ?Vector3{
     if(!isset($this->namedtag->LastPortalOverworld)){
+      return null;
+    }
+    if($this->namedtag->LastPortalOverworld["PortalX"] === null or $this->namedtag->LastPortalOverworld["PortalY"] === null or $this->namedtag->LastPortalOverworld["PortalZ"] === null){
       return null;
     }
     $pos = new Vector3($this->namedtag->LastPortalOverworld["PortalX"], $this->namedtag->LastPortalOverworld["PortalY"], $this->namedtag->LastPortalOverworld["PortalZ"]);
@@ -2268,10 +2284,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if(($level = $this->server->getLevelByName($this->namedtag["Level"])) === null){
 			$this->setLevel($this->server->getDefaultLevel());
+      $this->namedtag["Pos"] = new ListTag("Pos", [
+        new DoubleTag("", $this->getLevel()->getSafeSpawn()->x),
+        new DoubleTag("", $this->getLevel()->getSafeSpawn()->y),
+        new DoubleTag("", $this->getLevel()->getSafeSpawn()->z)
+      ]);
 			$this->namedtag["Level"] = $this->getLevel()->getFolderName();
-			$this->namedtag["Pos"][0] = $this->getLevel()->getSafeSpawn()->x;
-			$this->namedtag["Pos"][1] = $this->getLevel()->getSafeSpawn()->y;
-			$this->namedtag["Pos"][2] = $this->getLevel()->getSafeSpawn()->z;
 		}else{
 			$this->setLevel($level);
 		}
@@ -2611,7 +2629,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
           }
         }
         $this->server->getLogger()->debug("Checking login JWT for " . $this->getName());
-        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask($this, $packet));
+        $this->server->getScheduler()->scheduleAsyncTask(new VerifyLoginTask(
+          $packet,
+          function(?string $identityPublicKey, ?string $error, bool $signedByMojang): void{
+            $this->onVerifyCompleted($identityPublicKey, $error, $signedByMojang);
+          }
+        ));
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
@@ -3008,7 +3031,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								        new FloatTag("", ($this->yaw > 180 ? 360 : 0) - $this->yaw), //arrow yaw must range from -180 to +180
 								        new FloatTag("", -$this->pitch)
 									]),
-									"Fire" => new ShortTag("Fire", $this->isOnFire() ? 45 * 60 : 0),
+									"Fire" => new ShortTag("Fire", $this->isOnFire() ? 45 * 60 : ($bow->hasEnchantment(Enchantment::TYPE_BOW_FLAME) ? PHP_INT_MAX : 0)),
 									"Potion" => new ShortTag("Potion", $arrow->getDamage())
 								]);
 
@@ -3106,11 +3129,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             if($pos !== null and sqrt((($this->x - $pos->x) ** 2) + (($this->z - $pos->z) ** 2)) < 500 and $this->getLevel()->getBlock($pos)->getId() === Block::PORTAL){
               $this->teleport($pos);
             }else{
-              $floorPos = $this->floor();
               for($y = 0; $y < 256; $y++){
-                $id = $this->getLevel()->getBlockAt($floorPos->x, $y, $floorPos->z)->getId();
+                $id = $this->getLevel()->getBlockAt($this->getFloorX(), $y, $this->getFloorZ())->getId();
                 if($id === Block::AIR){
-                  $finalPos = new Location($floorPos->x, $y, $floorPos->z, $this->yaw, $this->pitch);
+                  $finalPos = new Location($this->getFloorX(), $y, $this->getFloorZ(), $this->yaw, $this->pitch);
                   $this->buildPortal($finalPos);
                   $this->teleport($finalPos);
                   break;
@@ -3254,16 +3276,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				if($target instanceof Player and $this->server->getConfigBoolean("pvp", true) === false){
 					$cancelled = true;
-				}
-
-				if($target instanceof Boat or ($target instanceof Minecart and $target->getType() === Minecart::TYPE_NORMAL)){
-					if($packet->action === InteractPacket::ACTION_RIGHT_CLICK){
-						$target->mount($this);
-					}elseif($packet->action === InteractPacket::ACTION_LEAVE_VEHICLE){
-            if($target->linkedEntity === $this){
-							$target->dismount($this);
-						}
-					}
 				}
 
 				if($target instanceof Entity and $this->getGamemode() !== Player::VIEW and $this->isAlive() and $target->isAlive()){
@@ -4071,9 +4083,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
    return $authenticated;
  }*/
 
-  public function onVerifyCompleted(LoginPacket $packet, ?string $error, bool $signedByMojang) : void{
+  public function onVerifyCompleted(?string $identityPublicKey, ?string $error, bool $signedByMojang) : void{
     if($this->closed){
 			return;
+		}
+
+    if(!$this->isConnected()){
+			$this->getServer()->getLogger()->error("Player " . $this->getName() . " was disconnected before their login could be verified");
 		}
 
 		if($error !== null){
@@ -4093,7 +4109,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
       $this->server->getLogger()->debug($this->getName() . " is logged into Xbox Live");
     }
 
-		$identityPublicKey = base64_decode($packet->identityPublicKey, true);
+		$identityPublicKey = base64_decode($identityPublicKey, true);
 
 		if($identityPublicKey === false){
 			//if this is invalid it should have borked VerifyLoginTask
@@ -4103,7 +4119,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
     if(EncryptionContext::$ENABLED){
 			$this->getServer()->getScheduler()->scheduleAsyncTask(new PrepareEncryptionTask(
 				$identityPublicKey,
-				function(string $encryptionKey, string $handshakeJwt, string $publicServerKey, string $serverToken) : void{
+				function(string $encryptionKey, string $publicServerKey, string $serverToken) : void{
 					if(!$this->isConnected()){
 						return;
 					}
@@ -4111,7 +4127,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$pk = new ServerToClientHandshakePacket();
 					$pk->publicKey = $publicServerKey;
 					$pk->serverToken = $serverToken;
-					$pk->jwt = $handshakeJwt;
 					$this->dataPacket($pk, false, true); //make sure this gets sent before encryption is enabled
 
           $this->awaitingEncryptionHandshake = true;
@@ -4510,7 +4525,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 			$this->removeEffect(Effect::HEALTH_BOOST);
 
-			$this->interface->close($this, $notify ? $reason : "");
+			$this->interface->close($this->sessionId, $notify ? $reason : "");
 			$this->connected = false;
 
 			$this->server->getPluginManager()->unsubscribeFromPermission(Server::BROADCAST_CHANNEL_USERS, $this);
@@ -4884,15 +4899,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return $result;
 	}
 
-	protected function checkChunks(){
-		if($this->chunk === null or ($this->chunk->getX() !== ($this->x >> 4) or $this->chunk->getZ() !== ($this->z >> 4))){
+	public function checkChunks(){
+		if($this->chunk === null or $this->chunk->getX() !== ($this->getFloorX() >> 4 or $this->chunk->getZ() !== $this->getFloorZ() >> 4)){
 			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
-			$this->chunk = $this->getLevel()->getChunk($this->x >> 4, $this->z >> 4, true);
+			$this->chunk = $this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4, true);
 
 			if(!$this->justCreated){
-				$newChunk = $this->getLevel()->getChunkPlayers($this->x >> 4, $this->z >> 4);
+				$newChunk = $this->getLevel()->getChunkPlayers($this->getFloorX() >> 4, $this->getFloorZ() >> 4);
 				unset($newChunk[$this->getLoaderId()]);
 
 				/** @var Player[] $reload */
@@ -4994,7 +5009,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * Returns the window ID which the inventory has for this player, or -1 if the window is not open to the player.
 	 */
 	public function getWindowId(Inventory $inventory) : int{
-		return $this->windows[spl_object_hash($inventory)] ?? -1;
+		return $this->windows[spl_object_id($inventory)] ?? -1;
 	}
 
 	/**
@@ -5040,7 +5055,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		$this->windowIndex[$cnt] = $inventory;
-		$this->windows[spl_object_hash($inventory)] = $cnt;
+		$this->windows[spl_object_id($inventory)] = $cnt;
 		if($inventory->open($this)){
 			if($isPermanent){
 				$this->permanentWindows[$cnt] = true;
@@ -5062,7 +5077,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @throws \InvalidArgumentException if trying to remove a fixed inventory window without the `force` parameter as true
 	 */
 	public function removeWindow(Inventory $inventory, bool $force = false){
-		$id = $this->windows[$hash = spl_object_hash($inventory)] ?? null;
+		$id = $this->windows[$hash = spl_object_id($inventory)] ?? null;
 
 		if($id !== null and !$force and isset($this->permanentWindows[$id])){
 			throw new \InvalidArgumentException("Cannot remove fixed window $id (" . get_class($inventory) . ") from " . $this->getName());

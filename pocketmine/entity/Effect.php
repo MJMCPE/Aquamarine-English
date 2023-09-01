@@ -220,7 +220,7 @@ class Effect {
 	/**
 	 * @return int
 	 */
-	public function getAmplifier(){
+	public function getAmplifier(): int{
 		return $this->amplifier;
 	}
 
@@ -237,7 +237,7 @@ class Effect {
 	/**
 	 * @return bool
 	 */
-	public function isAmbient(){
+	public function isAmbient(): bool{
 		return $this->ambient;
 	}
 

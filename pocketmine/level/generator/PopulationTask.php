@@ -26,35 +26,37 @@ use pocketmine\level\Level;
 use pocketmine\level\SimpleChunkManager;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
-
+use pocketmine\thread\NonThreadSafeValue;
+use pmmp\thread\ThreadSafeArray;
+use stdClass;
 
 class PopulationTask extends AsyncTask{
 
-	public bool $state;
+	public bool $state = true;
 	public int $levelId;
-	public $onCompletionClosures;
+	public ?ThreadSafeArray $onCompletionClosures = null;
 
-	public string $chunk;
-	public string $chunk0;
-	public string $chunk1;
-	public string $chunk2;
-	public string $chunk3;
-	public string $chunk5;
-	public string $chunk6;
-	public string $chunk7;
-	public string $chunk8;
+	public ?string $chunk;
+	public ?string $chunks;
+	public ?string $chunk0;
+	public ?string $chunk1;
+	public ?string $chunk2;
+	public ?string $chunk3;
+	public ?string $chunk5;
+	public ?string $chunk6;
+	public ?string $chunk7;
+	public ?string $chunk8;
 
 	public function __construct(Level $level, Chunk $chunk){
-		$this->state = true;
 		$this->levelId = $level->getId();
 		$this->chunk = $chunk->fastSerialize();
-
+		$chunks = [];
 		foreach($level->getAdjacentChunks($chunk->getX(), $chunk->getZ()) as $i => $c){
 			$this->{"chunk$i"} = $c !== null ? $c->fastSerialize() : null;
 		}
 	}
 
-	public function onRun(){
+	public function onRun(): void{
 		$manager = $this->getFromThreadStore("generation.level{$this->levelId}.manager");
 		$generator = $this->getFromThreadStore("generation.level{$this->levelId}.generator");
 		if(!($manager instanceof SimpleChunkManager) or !($generator instanceof Generator)){
@@ -62,11 +64,9 @@ class PopulationTask extends AsyncTask{
 			return;
 		}
 
-		/** @var Chunk[] $chunks */
-		$chunks = [];
-
 		$chunk = Chunk::fastDeserialize($this->chunk);
 
+		$chunks = [];
 		for($i = 0; $i < 9; ++$i){
 			if($i === 4){
 				continue;
@@ -81,11 +81,9 @@ class PopulationTask extends AsyncTask{
 			}
 		}
 
-		//$tiles = [];
 		$manager->setChunk($chunk->getX(), $chunk->getZ(), $chunk);
 		if(!$chunk->isGenerated()){
 			$generator->generateChunk($chunk->getX(), $chunk->getZ());
-			//$tiles = (array) $chunk->placeTiles;
 			$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
 			$chunk->setGenerated();
 		}
@@ -94,19 +92,21 @@ class PopulationTask extends AsyncTask{
 			$manager->setChunk($c->getX(), $c->getZ(), $c);
 			if(!$c->isGenerated()){
 				$generator->generateChunk($c->getX(), $c->getZ());
-				//$tiles = array_merge($tiles, (array) $c->placeTiles);
 				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
 				$chunks[$i]->setGenerated();
+
+				$chunks[$i]->populateSkyLight($manager);
+				$chunks[$i]->setLightPopulated();
 			}
 		}
-		//$this->tiles = (array) $tiles;
+
 		$generator->populateChunk($chunk->getX(), $chunk->getZ());
 		$this->onCompletionClosures = $generator->getClosures();
 		$chunk = $manager->getChunk($chunk->getX(), $chunk->getZ());
 		$chunk->setPopulated();
 
-		$chunk->recalculateHeightMap();
-		$chunk->populateSkyLight();
+		//$chunk->recalculateHeightMap();
+		$chunk->populateSkyLight($manager);
 		$chunk->setLightPopulated();
 
 		$this->chunk = $chunk->fastSerialize();
@@ -125,23 +125,23 @@ class PopulationTask extends AsyncTask{
 				$level->registerGenerator();
 			}
 
-			$chunk = Chunk::fastDeserialize($this->chunk);
-
 			for($i = 0; $i < 9; ++$i){
 				if($i === 4){
 					continue;
 				}
-				$c = $this->{"chunk$i"};
-				if($c !== null){
-					$c = Chunk::fastDeserialize($c);
-					$level->generateChunkCallback($c->getX(), $c->getZ(), $this->state ? $c : null);
+				$chunk = $this->{"chunk$i"};
+				if($chunk !== null){
+					$chunk = Chunk::fastDeserialize($chunk);
+					$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
 				}
 			}
 
+			$chunk = Chunk::fastDeserialize($this->chunk);
 			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
+
 			if($this->onCompletionClosures !== null){
 				while(($closure = $this->onCompletionClosures->shift()) !== null){
-					($closure)($level);
+					$closure->execute([$level]);
 				}
 			}
 		}

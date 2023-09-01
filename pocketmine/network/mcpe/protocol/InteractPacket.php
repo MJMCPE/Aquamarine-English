@@ -44,7 +44,7 @@ class InteractPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->action = $this->getByte();
 		$this->target = $this->getEntityId();
 	}
@@ -52,7 +52,7 @@ class InteractPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->action);
 		$this->putEntityId($this->target);
@@ -61,7 +61,7 @@ class InteractPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "InteractPacket";
 	}
 

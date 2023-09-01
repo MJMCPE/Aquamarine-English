@@ -67,7 +67,7 @@ class AttributeMap implements \ArrayAccess{
 	 *
 	 * @return bool
 	 */
-	public function offsetExists($offset){
+	public function offsetExists($offset): bool{
 		return isset($this->attributes[$offset]);
 	}
 
@@ -76,7 +76,7 @@ class AttributeMap implements \ArrayAccess{
 	 *
 	 * @return float
 	 */
-	public function offsetGet($offset){
+	public function offsetGet($offset): mixed{
 		return $this->attributes[$offset]->getValue();
 	}
 
@@ -84,7 +84,7 @@ class AttributeMap implements \ArrayAccess{
 	 * @param int|null $offset
 	 * @param float    $value
 	 */
-	public function offsetSet($offset, $value){
+	public function offsetSet($offset, $value): void{
 		if($offset === null){
 			throw new \InvalidArgumentException("Array push syntax is not supported");
 		}
@@ -94,7 +94,7 @@ class AttributeMap implements \ArrayAccess{
 	/**
 	 * @param mixed $offset
 	 */
-	public function offsetUnset($offset){
+	public function offsetUnset($offset): void{
 		throw new \RuntimeException("Could not unset an attribute from an attribute map");
 	}
 }

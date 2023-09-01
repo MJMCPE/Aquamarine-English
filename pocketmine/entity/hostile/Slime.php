@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -20,26 +20,28 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\Monster;
+use pocketmine\Player;
+use pocketmine\entity\{Effect, Entity};
+use pocketmine\item\Item as ItemItem;
+use pocketmine\event\entity\{EntityDamageEvent, EntityDamageByEntityEvent};
 use pocketmine\level\Level;
+use pocketmine\level\particle\DestroyBlockParticle;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\math\Vector3;
+use pocketmine\block\SlimeBlock;
+use pocketmine\item\enchantment\Enchantment;
+use pocketmine\entity\behavior\{JumpBehavior, RandomLookaroundBehavior, AngerJumpBehavior};
 
-class Slime extends Hostile {
+class Slime extends Hostile{
 	const NETWORK_ID = self::SLIME;
 
-	const SIZE_TINY = 0;
-	const SIZE_SMALL = 1;
-	const SIZE_BIG = 3;
+	const SIZE_TINY = 1;
+	const SIZE_SMALL = 2;
+	const SIZE_BIG = 4;
 
-	const DATA_SLIME_SIZE = 16;
-
-	public float $width = 0.3;
-	public float $height = 0;
-
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
+	public float $width = 0.51;
+	public float $height = 0.51;
 
 	private int $slimeSize = 1;
 
@@ -47,10 +49,28 @@ class Slime extends Hostile {
 		return "Slime";
 	}
 
+	public function fall($fallDistance){
+		if($fallDistance > 5){
+			$this->getLevel()->addParticle(new DestroyBlockParticle($this, $this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0))));
+		}
+		if($this->isInsideOfWater()){
+			return;
+		}
+		$damage = ceil($fallDistance - 5 - ($this->hasEffect(Effect::JUMP) ? $this->getEffect(Effect::JUMP)->getEffectLevel() : 0));
+
+		//Get the block directly beneath the player's feet, check if it is a slime block
+		if($this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0)) instanceof SlimeBlock){
+			$damage = 0;
+		}
+		if($damage > 0){
+			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FALL, $damage);
+			$this->attack($ev);
+		}
+	}
+
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-		$this->addBehavior(new StrollBehavior($this));
-		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new AngerJumpBehavior($this));
+		$this->addBehavior(new JumpBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		parent::initEntity();
 
@@ -66,37 +86,52 @@ class Slime extends Hostile {
     return $this->slimeSize;
   }
 
-  public function setSlimeSize(int $size = null): void{
-    if($size == null){
-      $size = [0, 1, 3];
-      $size = $size[array_rand($size)];
+  public function setSlimeSize(int $size = null){
+    if($size === null or !in_array($size, [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG])){
+      $sizes = [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG];
+			$size = $sizes[array_rand($sizes)];
     }
     $this->slimeSize = $size;
-    switch($size){
-      case self::SIZE_TINY:
-        $this->height = 0.51;
-        $this->width = 0.51;
-        break;
-      case self::SIZE_SMALL:
-        $this->height = 1.02;
-        $this->width = 1.02;
-        break;
-      case self::SIZE_BIG:
-        $this->height = 2.04;
-        $this->width = 2.04;
-        break;
-    }
     $this->setMaxHealth($this->getHealthFromSize());
-		$this->setDataProperty(self::DATA_SLIME_SIZE, self::DATA_TYPE_INT, $this->slimeSize);
+		$this->setScale($this->slimeSize);
   }
 
   public function getHealthFromSize() : int{
 		return match($this->slimeSize){
-			self::SIZE_TINY => 3,
+			self::SIZE_TINY => 1,
 			self::SIZE_SMALL => 4,
-			self::SIZE_BIG => 6,
+			self::SIZE_BIG => 16,
 			default => 3,
 		};
+  }
+
+	public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => match($this->slimeSize){
+				self::SIZE_BIG => 3,
+				self::SIZE_SMALL => 2,
+				self::SIZE_TINY => 0
+			},
+      2 => match($this->slimeSize){
+				self::SIZE_BIG => 4,
+				self::SIZE_SMALL => 2,
+				self::SIZE_TINY => 0
+			},
+      3 => match($this->slimeSize){
+				self::SIZE_BIG => 6,
+				self::SIZE_SMALL => 3,
+				self::SIZE_TINY => 0
+			},
+      default => 0
+    };
+  }
+
+  public function getMaxAttackDistance(): float{
+    return 1;
+  }
+
+  public function getMaxArgDistance(): int{
+    return 15;
   }
 
   public function getXpDropAmount(): int{
@@ -113,4 +148,30 @@ class Slime extends Hostile {
     parent::saveNBT();
     $this->namedtag->Size = new IntTag("Size", $this->slimeSize);
   }
+
+	public function getDrops(): array{
+		if($this->slimeSize !== self::SIZE_TINY){
+			$nbt = Entity::createBaseNBT($this, new Vector3(0, 0, 0), 0, 0);
+			$nbt->Size = new IntTag("Size", $this->slimeSize === self::SIZE_BIG ? self::SIZE_SMALL : self::SIZE_TINY);
+			$count = $this->slimeSize === self::SIZE_BIG ? 2 : 4;
+			for($i = 0; $i < $count; $i++){
+				$slime = Entity::createEntity("Slime", $this->getLevel(), $nbt);
+				$slime->spawnToAll();
+			}
+			return [];
+		}
+		$cause = $this->lastDamageCause;
+		$drops = [];
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+			}
+		}
+
+		$drops[] = ItemItem::get(ItemItem::SLIMEBALL, 0, mt_rand(1, 2 + $lootingL));
+
+		return $drops;
+	}
 }

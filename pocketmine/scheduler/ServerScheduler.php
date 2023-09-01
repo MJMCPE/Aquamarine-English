@@ -29,27 +29,29 @@ use pocketmine\plugin\Plugin;
 use pocketmine\plugin\PluginException;
 use pocketmine\Server;
 use pocketmine\utils\ReversePriorityQueue;
+use pmmp\thread\ThreadSafeArray;
+use Throwable;
 
 class ServerScheduler {
-	public static $WORKERS = 2;
+	public static int $WORKERS = 2;
 	/**
 	 * @var ReversePriorityQueue<Task>
 	 */
-	protected $queue;
+	protected ReversePriorityQueue $queue;
 
 	/**
 	 * @var TaskHandler[]
 	 */
-	protected $tasks = [];
+	protected array $tasks = [];
 
 	/** @var AsyncPool */
-	protected $asyncPool;
+	protected AsyncPool $asyncPool;
 
 	/** @var int */
-	private $ids = 1;
+	private int $ids = 1;
 
 	/** @var int */
-	protected $currentTick = 0;
+	protected int $currentTick = 0;
 
 	/**
 	 * ServerScheduler constructor.
@@ -81,7 +83,7 @@ class ServerScheduler {
 		}
 		$id = $this->nextId();
 		$task->setTaskId($id);
-		$task->progressUpdates = new \Threaded;
+		$task->progressUpdates = new ThreadSafeArray;
 		return $this->asyncPool->submitTask($task);
 	}
 
@@ -99,7 +101,7 @@ class ServerScheduler {
 		}
 		$id = $this->nextId();
 		$task->setTaskId($id);
-		$task->progressUpdates = new \Threaded;
+		$task->progressUpdates = new ThreadSafeArray;
 		$this->asyncPool->submitTaskToWorker($task, $worker);
 	}
 
@@ -257,7 +259,7 @@ class ServerScheduler {
 				$task->timings->startTiming();
 				try{
 					$task->run($this->currentTick);
-				}catch(\Throwable $e){
+				}catch(Throwable $e){
 					Server::getInstance()->getLogger()->critical("Could not execute task " . $task->getTaskName() . ": " . $e->getMessage());
 					Server::getInstance()->getLogger()->logException($e);
 				}

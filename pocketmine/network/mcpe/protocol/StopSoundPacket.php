@@ -32,7 +32,7 @@ class StopSoundPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->sound = $this->getString();
 		$this->stopAll = $this->getBool();
 	}
@@ -40,7 +40,7 @@ class StopSoundPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putString($this->sound);
 		$this->putBool($this->stopAll);

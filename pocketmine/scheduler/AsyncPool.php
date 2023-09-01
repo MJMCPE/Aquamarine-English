@@ -22,35 +22,32 @@
 namespace pocketmine\scheduler;
 
 use pocketmine\event\Timings;
+use pocketmine\thread\Thread;
 use pocketmine\Server;
 use function array_keys;
 use function assert;
 use function count;
-use function spl_object_hash;
+use function spl_object_id;
 use function time;
 use const PHP_INT_MAX;
-use const PTHREADS_INHERIT_CONSTANTS;
-use const PTHREADS_INHERIT_INI;
 
 class AsyncPool{
-	private const WORKER_START_OPTIONS = PTHREADS_INHERIT_INI | PTHREADS_INHERIT_CONSTANTS;
-
 	/** @var Server */
-	private $server;
+	private Server $server;
 
-	protected $size;
+	protected int $size;
 
 	/** @var AsyncTask[] */
-	private $tasks = [];
+	private array $tasks = [];
 	/** @var int[] */
-	private $taskWorkers = [];
+	private array $taskWorkers = [];
 
 	/** @var AsyncWorker[] */
-	private $workers = [];
+	private array $workers = [];
 	/** @var int[] */
-	private $workerUsage = [];
+	private array $workerUsage = [];
 	/** @var int[] */
-	private $workerLastUsed = [];
+	private array $workerLastUsed = [];
 
 	/**
 	 * AsyncPool constructor.
@@ -58,7 +55,7 @@ class AsyncPool{
 	 * @param Server $server
 	 * @param        $size
 	 */
-	public function __construct(Server $server, $size){
+	public function __construct(Server $server, int $size){
 		$this->server = $server;
 		$this->size = (int) $size;
 
@@ -68,7 +65,7 @@ class AsyncPool{
 			$this->workerUsage[$i] = 0;
 			$this->workers[$i] = new AsyncWorker($this->server->getLogger(), $i + 1, $memoryLimit);
 			$this->workers[$i]->setClassLoader($this->server->getLoader());
-			$this->workers[$i]->start(self::WORKER_START_OPTIONS);
+			$this->workers[$i]->start(Thread::INHERIT_CONSTANTS);
 		}
 	}
 
@@ -92,7 +89,7 @@ class AsyncPool{
 				$this->workerUsage[$i] = 0;
 				$this->workers[$i] = new AsyncWorker($this->server->getLogger(), $i + 1, $memoryLimit);
 				$this->workers[$i]->setClassLoader($this->server->getLoader());
-				$this->workers[$i]->start(self::WORKER_START_OPTIONS);
+				$this->workers[$i]->start(Thread::INHERIT_CONSTANTS);
 			}
 			$this->size = $newSize;
 		}
@@ -206,19 +203,8 @@ class AsyncPool{
 		Timings::$schedulerAsyncTimer->startTiming();
 
 		foreach($this->tasks as $task){
-			$task->checkProgressUpdates($this->server);
 			if($task->isFinished() and !$task->isRunning() and !$task->isCrashed()){
 				if(!$task->hasCancelledRun()){
-					/*
-					 * It's possible for a task to submit a progress update and then finish before the progress
-					 * update is detected by the parent thread, so here we consume any missed updates.
-					 *
-					 * When this happens, it's possible for a progress update to arrive between the previous
-					 * checkProgressUpdates() call and the next isGarbage() call, causing progress updates to be
-					 * lost. Thus, it's necessary to do one last check here to make sure all progress updates have
-					 * been consumed before completing.
-					 */
-					$task->checkProgressUpdates($this->server);
 					$task->onCompletion($this->server);
 				}
 

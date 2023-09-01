@@ -47,7 +47,7 @@ class CommandBlockUpdatePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->isBlock = $this->getBool();
 
 		if($this->isBlock){
@@ -70,7 +70,7 @@ class CommandBlockUpdatePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putBool($this->isBlock);
 

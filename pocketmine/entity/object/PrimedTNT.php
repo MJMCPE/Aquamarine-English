@@ -85,7 +85,19 @@ class PrimedTNT extends Entity implements Explosive {
 		$this->namedtag->Fuse = new ShortTag("Fuse", $this->fuse);
 	}
 
-  //public function entityBaseTick(int $tickDiff = 1) : bool{
+	public function onUpdate(int $currentTick): bool{
+		if($this->closed){
+      return false;
+    }
+
+		if($this->getLevel()->getExplodingTnts() > 2){
+			return true;
+		}
+		$this->getLevel()->addExplodingTnt();
+
+		return parent::onUpdate($currentTick);
+	}
+
 	public function entityBaseTick(int $tickDiff = 1): bool{
     if($this->closed){
       return false;
@@ -102,7 +114,7 @@ class PrimedTNT extends Entity implements Explosive {
 			$this->setForceMovementUpdate();
 
       if($this->fuse <= 0){
-        $this->explode();
+				$this->explode();
 				$this->close();
       }
     }

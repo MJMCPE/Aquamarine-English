@@ -40,6 +40,7 @@ class Item extends Entity {
 	public float $length = 0.25;
 	public float $height = 0.25;
 
+	protected int $maxDeadTicks = 0;
 	protected float $baseOffset = 0.125;
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;

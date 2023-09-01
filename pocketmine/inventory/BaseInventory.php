@@ -581,14 +581,14 @@ abstract class BaseInventory implements Inventory {
 	 * @param Player $who
 	 */
 	public function onOpen(Player $who){
-		$this->viewers[spl_object_hash($who)] = $who;
+		$this->viewers[spl_object_id($who)] = $who;
 	}
 
 	/**
 	 * @param Player $who
 	 */
 	public function onClose(Player $who){
-		unset($this->viewers[spl_object_hash($who)]);
+		unset($this->viewers[spl_object_id($who)]);
 	}
 
 	/**

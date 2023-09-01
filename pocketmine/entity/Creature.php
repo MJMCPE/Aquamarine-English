@@ -18,12 +18,12 @@ namespace pocketmine\entity;
 
 use pocketmine\Player;
 use pocketmine\block\Water;
+use pocketmine\event\Timings;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\{FloatTag, DoubleTag, ListTag, CompoundTag, ByteTag};
 use pocketmine\entity\behavior\Behavior;
-use pocketmine\utils\Random;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 abstract class Creature extends Living {
@@ -31,13 +31,11 @@ abstract class Creature extends Living {
 	protected int $knockbackTicks = 0;
 	protected array $behaviors = [];
 	public ?Behavior $currentBehavior = null;
-	public Random $random;
 	protected bool $behaviorEnabled = false;
 
 	public function initEntity(){
 		parent::initEntity();
 
-		$this->random = new Random();
 		$this->setMoving($this->getLevel()->getServer()->enableMobsBehavior);
 
 		if(isset($this->namedtag->Mooving)){
@@ -81,18 +79,6 @@ abstract class Creature extends Living {
 			return $vec->normalize();
 	}
 
-	public function getMaxArgDistance(): int{
-		return 0;
-	}
-
-	public function getDamage(): int{
-		return 0;
-	}
-
-	public function getMaxAttackDistance(): float{
-    return 0;
-  }
-
 	public function isShooting(): bool{
 		return false;
 	}
@@ -112,6 +98,7 @@ abstract class Creature extends Living {
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed) return false;
 		if($this->isAlive()){
+			Timings::$timerEntityAI->startTiming();
 			$tickDiff = $currentTick - $this->lastUpdate;
 
 			if($this->isInsideOfWater()){
@@ -123,23 +110,39 @@ abstract class Creature extends Living {
 			}else{
 				if($this->behaviorEnabled){
 					$this->currentBehavior = $this->checkBehavior($tickDiff);
-					if($this->currentBehavior != null){
+					if($this->currentBehavior !== null){
 						$this->currentBehavior->onTick();
 					}
+					Timings::$timerEntityAICollision->startTiming();
 					$this->checkCollision();
+					Timings::$timerEntityAICollision->stopTiming();
 				}
 			}
+			Timings::$timerEntityAI->stopTiming();
 		}
 
 		return parent::onUpdate($currentTick);
 	}
 
 	public function checkCollision(){
-		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
+		$this->getLevel()->getServer()->addAsyncCollision([
+			"eid" => $this->getId(),
+			"levelId" => $this->getLevel()->getId(),
+			"bb" => $this->boundingBox,
+			"power" => 0.3,
+		]);
+		/*foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
 			if($entity instanceof Living){
 				$this->collisionKnockback($entity, 0.2);
 			}
-		}
+		}*/
+
+		/*foreach($this->getLevel()->getChunkEntities($this->getFloorX() >> 4, $this->getFloorZ() >> 4) as $ent){
+			if($ent->canBeCollidedWith() and $ent !== $this and $this->canCollideWith($ent) and $ent->boundingBox->intersectsWith($this->boundingBox)){
+				$this->collisionKnockback($ent, 0.2);
+				break;
+			}
+		}*/
 	}
 
 	private function checkBehavior(int $tickDiff){

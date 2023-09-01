@@ -47,6 +47,8 @@ class FallingSand extends Entity {
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;
 
+  protected int $blockId;
+  protected int $damage;
   protected Block $block;
 
   protected function initEntity(){

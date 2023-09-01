@@ -482,7 +482,7 @@ class PluginManager {
 		if(!isset($this->permSubs[$permission])){
 			$this->permSubs[$permission] = [];
 		}
-		$this->permSubs[$permission][spl_object_hash($permissible)] = $permissible;
+		$this->permSubs[$permission][spl_object_id($permissible)] = $permissible;
 	}
 
 	/**
@@ -491,7 +491,7 @@ class PluginManager {
 	 */
 	public function unsubscribeFromPermission($permission, Permissible $permissible){
 		if(isset($this->permSubs[$permission])){
-			unset($this->permSubs[$permission][spl_object_hash($permissible)]);
+			unset($this->permSubs[$permission][spl_object_id($permissible)]);
 			if(count($this->permSubs[$permission]) === 0){
 				unset($this->permSubs[$permission]);
 			}
@@ -503,7 +503,7 @@ class PluginManager {
 	 */
 	public function unsubscribeFromAllPermissions(Permissible $permissible) : void{
 		foreach($this->permSubs as $permission => &$subs){
-			unset($subs[spl_object_hash($permissible)]);
+			unset($subs[spl_object_id($permissible)]);
 			if(empty($subs)){
 				unset($this->permSubs[$permission]);
 			}
@@ -541,9 +541,9 @@ class PluginManager {
 	 */
 	public function subscribeToDefaultPerms($op, Permissible $permissible){
 		if($op){
-			$this->defSubsOp[spl_object_hash($permissible)] = $permissible;
+			$this->defSubsOp[spl_object_id($permissible)] = $permissible;
 		}else{
-			$this->defSubs[spl_object_hash($permissible)] = $permissible;
+			$this->defSubs[spl_object_id($permissible)] = $permissible;
 		}
 	}
 
@@ -553,9 +553,9 @@ class PluginManager {
 	 */
 	public function unsubscribeFromDefaultPerms($op, Permissible $permissible){
 		if($op){
-			unset($this->defSubsOp[spl_object_hash($permissible)]);
+			unset($this->defSubsOp[spl_object_id($permissible)]);
 		}else{
-			unset($this->defSubs[spl_object_hash($permissible)]);
+			unset($this->defSubs[spl_object_id($permissible)]);
 		}
 	}
 

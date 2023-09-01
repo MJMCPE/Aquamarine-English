@@ -23,6 +23,9 @@ declare(strict_types=1);
 
 namespace pocketmine\snooze;
 
+use pmmp\thread\ThreadSafeArray;
+use pmmp\thread\ThreadSafe;
+use Closure;
 use function count;
 use function microtime;
 
@@ -31,27 +34,28 @@ use function microtime;
  * notifications are received from the notifiers.
  */
 class SleeperHandler{
-	/** @var \Threaded */
-	private $sharedObject;
+	private ThreadSafeArray $sharedObject;
 
 	/**
-	 * @var \Closure[]
-	 * @phpstan-var array<int, \Closure() : void>
+	 * @var Closure[]
+	 * @phpstan-var array<int, Closure() : void>
 	 */
-	private $notifiers = [];
+	private array $notifiers = [];
 
 	/** @var int */
-	private $nextSleeperId = 0;
+	private int $nextSleeperId = 0;
 
 	public function __construct(){
-		$this->sharedObject = new \Threaded();
+		var_dump(0);
+		$this->sharedObject = new ThreadSafeArray;
+		var_dump(1);
 	}
 
 	/**
-	 * @param \Closure $handler Called when the notifier wakes the server up, of the signature `function() : void`
-	 * @phpstan-param \Closure() : void $handler
+	 * @param Closure $handler Called when the notifier wakes the server up, of the signature `function() : void`
+	 * @phpstan-param Closure() : void $handler
 	 */
-	public function addNotifier(SleeperNotifier $notifier, \Closure $handler) : void{
+	public function addNotifier(SleeperNotifier $notifier, Closure $handler) : void{
 		$id = $this->nextSleeperId++;
 		$notifier->attachSleeper($this->sharedObject, $id);
 		$this->notifiers[$id] = $handler;

@@ -50,7 +50,7 @@ class LightPopulationTask extends AsyncTask{
 		$chunk->recalculateHeightMap();
 		$chunk->populateSkyLight();
 		$chunk->setLightPopulated();
-		
+
 
 		$this->chunk = $chunk->fastSerialize();
 	}

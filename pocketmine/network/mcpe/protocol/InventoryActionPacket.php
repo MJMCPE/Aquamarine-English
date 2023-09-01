@@ -38,7 +38,7 @@ class InventoryActionPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->actionId = $this->getUnsignedVarInt();
 		$this->item = $this->getSlot();
 		$this->enchantmentId = $this->getVarInt();
@@ -48,7 +48,7 @@ class InventoryActionPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putUnsignedVarInt($this->actionId);
 		$this->putSlot($this->item);

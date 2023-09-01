@@ -88,7 +88,7 @@ class SimpleTransactionQueue implements TransactionQueue{
 		$this->transactionQueue->enqueue($transaction);
 		if($transaction->getInventory() instanceof Inventory){
 			/** For dropping items, the target inventory is open air, a.k.a. null. */
-			$this->inventories[spl_object_hash($transaction)] = $transaction->getInventory();
+			$this->inventories[spl_object_id($transaction)] = $transaction->getInventory();
 		}
 		$this->lastUpdate = microtime(true);
 		$this->transactionCount += 1;
@@ -109,8 +109,13 @@ class SimpleTransactionQueue implements TransactionQueue{
 			return;
 		}
 
+		$transactionsLimiter = 0;
 		while(!$this->transactionQueue->isEmpty()){
 			$transaction = $this->transactionQueue->dequeue();
+			$transactionsLimiter++;
+			if($transactionsLimiter > 50){
+				break;
+			}
 
 			if($transaction->getInventory() instanceof ContainerInventory or $transaction->getInventory() instanceof PlayerInventory){
 				if($transaction->getInventory() instanceof DoubleChestInventory and ($transaction->getInventory()->getRightSide() === null or $transaction->getInventory()->getLeftSide() === null)){
@@ -126,7 +131,7 @@ class SimpleTransactionQueue implements TransactionQueue{
 			if($ev->isCancelled()){
 				$this->transactionCount -= 1;
 				$transaction->sendSlotUpdate($this->player); //Send update back to client for cancelled transaction
-				unset($this->inventories[spl_object_hash($transaction)]);
+				unset($this->inventories[spl_object_id($transaction)]);
 				continue;
 			}elseif(!$transaction->execute($this->player)){
 				$transaction->addFailure();
@@ -144,12 +149,12 @@ class SimpleTransactionQueue implements TransactionQueue{
 			$this->transactionCount -= 1;
 			$transaction->setSuccess();
 			$transaction->sendSlotUpdate($this->player);
-			unset($this->inventories[spl_object_hash($transaction)]);
+			unset($this->inventories[spl_object_id($transaction)]);
 		}
 
 		foreach($failed as $f){
 			$f->sendSlotUpdate($this->player);
-			unset($this->inventories[spl_object_hash($f)]);
+			unset($this->inventories[spl_object_id($f)]);
 		}
 
 		return true;

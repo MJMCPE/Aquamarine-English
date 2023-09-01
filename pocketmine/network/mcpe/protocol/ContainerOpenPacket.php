@@ -38,14 +38,14 @@ class ContainerOpenPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->windowid);
 		$this->putByte($this->type);

@@ -55,10 +55,10 @@ class MobSpawner extends Spawnable {
 			$nbt->SpawnRange = new IntTag("SpawnRange", 4);
 		}
 		if(!isset($nbt->MinSpawnDelay) or !($nbt->MinSpawnDelay instanceof IntTag)){
-			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 10);
+			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 5);
 		}
 		if(!isset($nbt->MaxSpawnDelay) or !($nbt->MaxSpawnDelay instanceof IntTag)){
-			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 100);
+			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 80);
 		}
 		if(!isset($nbt->Delay) or !($nbt->Delay instanceof IntTag)){
 			$nbt->Delay = new IntTag("Delay", mt_rand($nbt->MinSpawnDelay->getValue(), $nbt->MaxSpawnDelay->getValue()));
@@ -167,16 +167,18 @@ class MobSpawner extends Spawnable {
 	 */
 	public function canUpdate() : bool{
 		$this->tick++;
-		if($this->tick % 10 !== 0) return false;
+		if($this->tick % 20 !== 0) return false;
 		if($this->getEntityId() === 0) return false;
 		$hasPlayer = false;
 		$count = 0;
 		foreach($this->getLevel()->getEntities() as $e){
-			if($e instanceof Player){
-				if($e->distance($this->getBlock()) <= 15) $hasPlayer = true;
-			}
-			if($e::NETWORK_ID == $this->getEntityId()){
-				$count++;
+			if($e->distance($this->getBlock()) <= 25){
+				if($e instanceof Player){
+					$hasPlayer = true;
+				}
+				if($e::NETWORK_ID === $this->getEntityId()){
+					$count++;
+				}
 			}
 		}
 		if($hasPlayer and $count < 15){ // Spawn limit = 15

@@ -47,9 +47,9 @@ class SwampBiome extends GrassyBiome
         $flower->addType(Block::RED_FLOWER, Flower::TYPE_BLUE_ORCHID);
         $this->addPopulator($flower);
 
-        $mushroom = new MushroomPopulator(1);
+        $mushroom = new MushroomPopulator();
         $mushroom->setBaseAmount(-10);
-        $mushroom->setRandomAmount(11);
+        $mushroom->setRandomAmount(15);
         $this->addPopulator($mushroom);
 
         $smallMushroom = new SmallMushroomPopulator();

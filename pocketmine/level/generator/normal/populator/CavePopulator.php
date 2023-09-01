@@ -117,7 +117,7 @@ class CavePopulator extends Populator{
       $angle = $maxAngle / 2;
       $isLargeCave = true;
     }
-    $randomAngel = $localRandom->nextBoundedInt($maxAngle / 2) + $maxAngle / 4;
+    $randomAngel = $localRandom->nextBoundedInt(round($maxAngle / 2)) + $maxAngle / 4;
     $bigAngel = $localRandom->nextBoundedInt(6) == 0;
     for (; $angle < $maxAngle; $angle++) {
       $offsetXZ = 1.5 + sin($angle * 3.141593 / $maxAngle) * $radius * 1.0;

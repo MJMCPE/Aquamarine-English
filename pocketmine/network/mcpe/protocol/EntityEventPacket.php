@@ -94,7 +94,7 @@ class EntityEventPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId();
 		$this->event = $this->getByte();
 		$this->data = $this->getVarInt();
@@ -103,7 +103,7 @@ class EntityEventPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid);
 		$this->putByte($this->event);
@@ -113,7 +113,7 @@ class EntityEventPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "EntityEventPacket";
 	}
 

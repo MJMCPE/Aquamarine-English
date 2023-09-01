@@ -47,7 +47,7 @@ class UpdateBlockPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->getBlockCoords($this->x, $this->y, $this->z);
 		$this->blockId = $this->getUnsignedVarInt();
 
@@ -59,7 +59,7 @@ class UpdateBlockPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putBlockCoords($this->x, $this->y, $this->z);
 		$this->putUnsignedVarInt($this->blockId);
@@ -69,7 +69,7 @@ class UpdateBlockPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "UpdateBlockPacket";
 	}
 

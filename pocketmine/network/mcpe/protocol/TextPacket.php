@@ -44,7 +44,7 @@ class TextPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->type = $this->getByte();
 		switch($this->type){
 			case self::TYPE_POPUP:
@@ -70,7 +70,7 @@ class TextPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->type);
 		switch($this->type){
@@ -97,7 +97,7 @@ class TextPacket extends DataPacket {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "TextPacket";
 	}
 

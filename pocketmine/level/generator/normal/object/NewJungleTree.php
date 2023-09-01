@@ -75,7 +75,7 @@ class NewJungleTree extends CustomTree
                     for ($i1 = $position->getZ() - $k; $i1 <= $position->getZ() + $k && $flag; ++$i1) {
                         if ($j >= 0 && $j < 256) {
                             $pos2->setComponents($l, $j, $i1);
-                            if (!$this->canOverride(Block::get($worldIn->getBlockIdAt($pos2->x, $pos2->y, $pos2->z)))) {
+                            if (!$this->canOverride(Block::get($worldIn->getBlockIdAt($pos2->getFloorX(), $pos2->getFloorY(), $pos2->getFloorZ())))) {
                                 $flag = false;
                             }
                         } else {
@@ -89,10 +89,10 @@ class NewJungleTree extends CustomTree
                 return false;
             } else {
                 $down = $position->down();
-                $block = $worldIn->getBlockIdAt($down->x, $down->y, $down->z);
+                $block = $worldIn->getBlockIdAt($down->getFloorX(), $down->getFloorY(), $down->getFloorZ());
 
                 if (($block === Block::GRASS || $block === Block::DIRT || $block === Block::FARMLAND) && $position->getY() < 256 - $i - 1) {
-                    $worldIn->setBlockIdAt($down->x, $down->y, $down->z, Block::DIRT);
+                    $worldIn->setBlockIdAt($down->getFloorX(), $down->getFloorY(), $down->getFloorZ(), Block::DIRT);
                     $k2 = 3;
                     $l2 = 0;
 
@@ -108,7 +108,7 @@ class NewJungleTree extends CustomTree
 
                                 if (abs($l1) !== $j1 || abs($j2) !== $j1 || $rand->nextBoundedInt(2) !== 0 && $i4 !== 0) {
                                     $blockpos = new Vector3($k1, $i3, $i2);
-                                    $id = $worldIn->getBlockIdAt($blockpos->x, $blockpos->y, $blockpos->z);
+                                    $id = $worldIn->getBlockIdAt($blockpos->getFloorX(), $blockpos->getFloorY(), $blockpos->getFloorZ());
 
                                     if ($id === Block::AIR || $id === Block::LEAVES || $id == Block::VINE) {
                                         $this->setBlockAndNotifyAdequately($worldIn, $blockpos, Block::get(Block::LEAVES, $this->metaLeaves));
@@ -120,7 +120,7 @@ class NewJungleTree extends CustomTree
 
                     for ($j3 = 0; $j3 < $i; ++$j3) {
                         $up = $position->up($j3);
-                        $id = $worldIn->getBlockIdAt($up->x, $up->y, $up->z);
+                        $id = $worldIn->getBlockIdAt($up->getFloorX(), $up->getFloorY(), $up->getFloorZ());
 
                         if ($id === Block::AIR || $id === Block::LEAVES || $id === Block::VINE) {
                             $this->setBlockAndNotifyAdequately($worldIn, $up, Block::get(Block::LOG, $this->metaWood));
@@ -154,25 +154,25 @@ class NewJungleTree extends CustomTree
                             for ($i5 = $position->getZ() - $k4; $i5 <= $position->getZ() + $k4; ++$i5) {
                                 $pos2->setComponents($l4, $k3, $i5);
 
-                                if ($worldIn->getBlockIdAt($pos2->x, $pos2->y, $pos2->z) === Block::LEAVES) {
+                                if ($worldIn->getBlockIdAt($pos2->getFloorX(), $pos2->getFloorY(), $pos2->getFloorZ()) === Block::LEAVES) {
                                     $blockpos2 = $pos2->west();
                                     $blockpos3 = $pos2->east();
                                     $blockpos4 = $pos2->north();
                                     $blockpos1 = $pos2->south();
 
-                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos2->x, $blockpos2->y, $blockpos2->z) === Block::AIR) {
+                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos2->getFloorX(), $blockpos2->getFloorY(), $blockpos2->getFloorZ()) === Block::AIR) {
                                         $this->addHangingVine($worldIn, $blockpos2, 8);
                                     }
 
-                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos3->x, $blockpos3->y, $blockpos3->z) === Block::AIR) {
+                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos3->getFloorX(), $blockpos3->getFloorY(), $blockpos3->getFloorZ()) === Block::AIR) {
                                         $this->addHangingVine($worldIn, $blockpos3, 2);
                                     }
 
-                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos4->x, $blockpos4->y, $blockpos4->z) === Block::AIR) {
+                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos4->getFloorX(), $blockpos4->getFloorY(), $blockpos4->getFloorZ()) === Block::AIR) {
                                         $this->addHangingVine($worldIn, $blockpos4, 1);
                                     }
 
-                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos1->x, $blockpos1->y, $blockpos1->z) === Block::AIR) {
+                                    if ($rand->nextBoundedInt(4) === 0 && $worldIn->getBlockIdAt($blockpos1->getFloorX(), $blockpos1->getFloorY(), $blockpos1->getFloorZ()) === Block::AIR) {
                                         $this->addHangingVine($worldIn, $blockpos1, 4);
                                     }
                                 }
@@ -203,13 +203,13 @@ class NewJungleTree extends CustomTree
 
     public function setBlockAndNotifyAdequately(ChunkManager $level, Vector3 $pos, Block $block): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, $block->getId());
-        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, $block->getDamage());
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getId());
+        $level->setBlockDataAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getDamage());
     }
 
     private function isAirBlock(ChunkManager $level, Vector3 $v): bool
     {
-        return $level->getBlockIdAt($v->x, $v->y, $v->z) === Block::AIR;
+        return $level->getBlockIdAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ()) === Block::AIR;
     }
 
     private function addVine(ChunkManager $worldIn, Vector3 $pos, int $meta): void
@@ -222,7 +222,7 @@ class NewJungleTree extends CustomTree
         $this->addVine($worldIn, $pos, $meta);
         $i = 4;
 
-        for ($pos = $pos->down(); $i > 0 && $worldIn->getBlockIdAt($pos->x, $pos->y, $pos->z) === Block::AIR; --$i) {
+        for ($pos = $pos->down(); $i > 0 && $worldIn->getBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ()) === Block::AIR; --$i) {
             $this->addVine($worldIn, $pos, $meta);
             $pos = $pos->down();
         }

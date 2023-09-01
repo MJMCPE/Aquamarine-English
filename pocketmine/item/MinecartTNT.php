@@ -1,15 +1,20 @@
-<?php 
+<?php
 
 /**
-*     ______  _     _
-*    / ____/ (_)   (_) ___    __  __
-*   / /_    / /   / / / _ \  / / / /
-*  / __/   / /   / / /  __/ / /_/ /
-* /_/     /_/ __/ /  \___/  \__, /
-*            /___/         /____/
-*   @author Fijey
-*   @link github.com/fijey000
-*/
+ *
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
+ *
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
+ *
+ *
+ */
 
 namespace pocketmine\item;
 
@@ -17,51 +22,49 @@ use pocketmine\entity\MinecartTNT as MinecartTNTEntity;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\DoubleTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\block\Rail;
 use pocketmine\item\Item;
 use pocketmine\level\Level;
 use pocketmine\block\Block;
 use pocketmine\Player;
 
-class MinecartTNT extends Item {
-    /**
-	 * MinecartTNT constructor.
-	 *
-	 * @param int $meta
-	 * @param int $count
-	 */
-    public function __construct($meta = 0, $count = 1){
-        parent::__construct(self::MINECART_WITH_TNT, $meta, $count, 'Minecart TNT');
-    }
+class MinecartTNT extends Item{
 
-    /**
-     * @return int
-     */
-    public function getMaxStackSize() : int {
-        return 1;
-    }
+  public function __construct($meta = 0, $count = 1){
+    parent::__construct(self::MINECART_WITH_TNT, $meta, $count, 'Minecart TNT');
+  }
 
-    /**
-	 * @param Level  $level
-	 * @param Player $player
-	 * @param Block  $block
-	 * @param Block  $target
-	 * @param        $face
-	 * @param        $fx
-	 * @param        $fy
-	 * @param        $fz
-	 */
-    public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-        if($target instanceof Rail){
-            $entity = new MinecartTNTEntity($level, new CompoundTag('', [
-                'Pos' => new ListTag('Pos', [new DoubleTag('', $block->getX()), new DoubleTag('', $block->getY()), new DoubleTag('', $block->GetZ())]),
-                'Rotation' => new ListTag('Rotation', [new DoubleTag('', 0), new DoubleTag('', 0)])]));
-            $entity->spawnToAll();
-        }
-        if($player instanceof Player){
-            if($player->isSurvival()){
-                $player->getInventory()->setItemInHand(Item::get(0));
-            }
-        }
-    }
+  public function getMaxStackSize(): int{
+    return 1;
+  }
+
+	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
+		if(!$target instanceof Rail){
+			return false;
+		}
+		$minecart = new MinecartTNTEntity($player->getLevel(), new CompoundTag("", [
+			"Pos" => new ListTag("Pos", [
+				new DoubleTag("", $block->getX() + 0.5),
+				new DoubleTag("", $block->getY()),
+				new DoubleTag("", $block->getZ() + 0.5)
+			]),
+			"Motion" => new ListTag("Motion", [
+				new DoubleTag("", 0),
+				new DoubleTag("", 0),
+				new DoubleTag("", 0)
+			]),
+			"Rotation" => new ListTag("Rotation", [
+				new FloatTag("", 0),
+				new FloatTag("", 0)
+			]),
+		]));
+		$minecart->spawnToAll();
+
+		if($player->isSurvival()){
+			$player->getInventory()->setItemInHand(Item::get(Item::AIR));
+		}
+
+		return true;
+	}
 }

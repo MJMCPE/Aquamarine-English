@@ -44,7 +44,7 @@ class Cow extends Passive {
 		if($item->getId() === ItemItem::BUCKET and $item->getDamage() === 0){
 			$item->setCount($item->getCount() - 1);
 			$player->getInventory()->setItemInHand($item);
-			$milkBucket = Item::get(ItemItem::BUCKET, 1, 1);
+			$milkBucket = ItemItem::get(ItemItem::BUCKET, 1, 1);
 			if($player->getInventory()->canAddItem($milkBucket)){
 				$player->getInventory()->addItem($milkBucket);
 			}else{

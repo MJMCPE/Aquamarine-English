@@ -1,15 +1,18 @@
 <?php
 
-/*
- * RakLib network library
+/**
  *
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This project is not affiliated with Jenkins Software LLC nor RakNet.
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
  *
  */
 
@@ -17,28 +20,15 @@ declare(strict_types=1);
 
 namespace raklib\utils;
 
-class InternetAddress{
-
-	/**
-	 * @var string
-	 */
-	public $ip;
-	/**
-	 * @var int
-	 */
-	public $port;
-	/**
-	 * @var int
-	 */
-	public $version;
-
-	public function __construct(string $address, int $port, int $version){
-		$this->ip = $address;
+final class InternetAddress{
+	public function __construct(
+		private string $ip,
+		private int $port,
+		private int $version
+	){
 		if($port < 0 or $port > 65535){
 			throw new \InvalidArgumentException("Invalid port range");
 		}
-		$this->port = $port;
-		$this->version = $version;
 	}
 
 	public function getIp() : string{

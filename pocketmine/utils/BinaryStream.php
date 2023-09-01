@@ -1,23 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
- * 
  *
-*/
+ */
 
 namespace pocketmine\utils;
 
@@ -32,16 +29,16 @@ use function substr;
 class BinaryStream{
 
 	/** @var int */
-	public $offset;
+	public int $offset;
 	/** @var string */
-	public $buffer;
+	public string $buffer;
 
 	public function __construct(string $buffer = "", int $offset = 0){
 		$this->buffer = $buffer;
 		$this->offset = $offset;
 	}
 
-	public function reset(){
+	public function reset(): void{
 		$this->buffer = "";
 		$this->offset = 0;
 	}
@@ -49,33 +46,34 @@ class BinaryStream{
 	/**
 	 * Rewinds the stream pointer to the start.
 	 */
-	public function rewind() : void{
+	public function rewind(): void{
 		$this->offset = 0;
 	}
 
-	public function setOffset(int $offset) : void{
+	public function setOffset(int $offset): void{
 		$this->offset = $offset;
 	}
 
-	public function setBuffer(string $buffer = "", int $offset = 0){
+	public function setBuffer(string $buffer = "", int $offset = 0): void{
 		$this->buffer = $buffer;
 		$this->offset = $offset;
 	}
 
-	public function getOffset() : int{
+	public function getOffset(): int{
 		return $this->offset;
 	}
 
-	public function getBuffer() : string{
+	public function getBuffer(): string{
 		return $this->buffer;
 	}
 
 	/**
-	 * @param int|true $len
-	 *
+	 * @phpstan-impure
 	 * @throws BinaryDataException if there are not enough bytes left in the buffer
+	 *
+	 * @phpstan-param int<0, max> $len
 	 */
-	public function get($len) : string{
+	public function get(int $len): string{
 		if($len === 0){
 			return "";
 		}
@@ -101,7 +99,7 @@ class BinaryStream{
 	/**
 	 * @throws BinaryDataException
 	 */
-	public function getRemaining() : string{
+	public function getRemaining(): string{
 		$buflen = strlen($this->buffer);
 		if($this->offset >= $buflen){
 			throw new BinaryDataException("No bytes left to read");
@@ -111,192 +109,136 @@ class BinaryStream{
 		return $str;
 	}
 
-	public function put($str) : void{
+	public function put(string $str): void{
 		$this->buffer .= $str;
 	}
 
-	public function getBool() : bool{
+	public function getBool(): bool{
 		return $this->get(1) !== "\x00";
 	}
 
-	public function putBool(bool $v) : void{
+	public function putBool(bool $v): void{
 		$this->buffer .= ($v ? "\x01" : "\x00");
 	}
 
-	public function getByte() : int{
+	public function getByte(): int{
 		return ord($this->get(1));
 	}
 
-	public function putByte($v) : void{
+	public function putByte(int $v): void{
 		$this->buffer .= chr($v);
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLong(){
+	public function getLong(): int{
 		return Binary::readLong($this->get(8));
 	}
 
-	/**
-	 * @param int $v
-	 */
-	public function putLong($v){
+	public function putLong(int $v): void{
 		$this->buffer .= Binary::writeLong($v);
 	}
 
-	public function getInt() : int{
+	public function getInt(): int{
 		return Binary::readInt($this->get(4));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putInt($v){
+	public function putInt(int $v){
 		$this->buffer .= Binary::writeInt($v);
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLLong(){
+	public function getLLong(): int{
 		return Binary::readLLong($this->get(8));
 	}
 
-	/**
-	 * @param int $v
-	 */
-	public function putLLong($v){
+	public function putLLong(int $v): void{
 		$this->buffer .= Binary::writeLLong($v);
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLInt(){
+	public function getLInt(): int{
 		return Binary::readLInt($this->get(4));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putLInt($v){
+	public function putLInt(int $v): void{
 		$this->buffer .= Binary::writeLInt($v);
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putShort($v){
+	public function putShort(int $v): void{
 		$this->buffer .= Binary::writeShort($v);
 	}
 
-	public function getShort(){
+	public function getShort(): int{
 		return Binary::readShort($this->get(2));
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getSignedShort(){
+	public function getSignedShort(): int{
 		return Binary::readSignedShort($this->get(2));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putSignedShort($v){
+	public function putSignedShort(int $v): void{
 		$this->buffer .= Binary::writeShort($v);
 	}
 
-	public function getFloat(){
+	public function getFloat(): float{
 		return Binary::readFloat($this->get(4));
 	}
 
-	public function getRoundedFloat(int $accuracy){
+	public function getRoundedFloat(int $accuracy): float{
 		return Binary::readRoundedFloat($this->get(4), $accuracy);
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putFloat($v){
+	public function putFloat(float $v): void{
 		$this->buffer .= Binary::writeFloat($v);
 	}
 
-	/**
-	 * @param bool $signed
-	 *
-	 * @return int
-	 */
-	public function getLShort($signed = true){
+	public function getLShort(bool $signed = true): int{
 		return $signed ? Binary::readSignedLShort($this->get(2)) : Binary::readLShort($this->get(2));
 	}
 
-	public function getSignedLShort(){
+	public function getSignedLShort(): int{
 		return Binary::readSignedLShort($this->get(2));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putLShort($v){
+	public function putLShort(int $v): void{
 		$this->buffer .= Binary::writeLShort($v);
 	}
 
-	public function getLFloat(){
+	public function getLFloat(): float{
 		return Binary::readLFloat($this->get(4));
 	}
 
-	public function getRoundedLFloat(int $accuracy){
+	public function getRoundedLFloat(int $accuracy): float{
 		return Binary::readRoundedLFloat($this->get(4), $accuracy);
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putLFloat($v){
+	public function putLFloat(float $v): void{
 		$this->buffer .= Binary::writeLFloat($v);
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getTriad(){
+	public function getTriad(): int{
 		return Binary::readTriad($this->get(3));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putTriad($v){
+	public function putTriad(int $v): void{
 		$this->buffer .= Binary::writeTriad($v);
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getLTriad(){
+	public function getLTriad(): int{
 		return Binary::readLTriad($this->get(3));
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putLTriad($v){
+	public function putLTriad(int $v): void{
 		$this->buffer .= Binary::writeLTriad($v);
 	}
 
-	public function getString(){
+	public function getString(): string{
 		return $this->get($this->getUnsignedVarInt());
 	}
 
-	public function putString($v){
+	public function putString(string $v): void{
 		$this->putUnsignedVarInt(strlen($v));
 		$this->put($v);
 	}
 
-	public function getUUID() : UUID{
+	public function getUUID(): UUID{
 		//This is actually two little-endian longs: UUID Most followed by UUID Least
 		$part1 = $this->getLInt();
 		$part0 = $this->getLInt();
@@ -305,14 +247,14 @@ class BinaryStream{
 		return new UUID($part0, $part1, $part2, $part3);
 	}
 
-	public function putUUID(UUID $uuid){
+	public function putUUID(UUID $uuid): void{
 		$this->putLInt($uuid->getPart(1));
 		$this->putLInt($uuid->getPart(0));
 		$this->putLInt($uuid->getPart(3));
 		$this->putLInt($uuid->getPart(2));
 	}
 
-	public function getSlot() : Item{
+	public function getSlot(): Item{
 		$id = $this->getVarInt();
 
 		if($id <= 0){
@@ -349,14 +291,9 @@ class BinaryStream{
 		return Item::get($id, $data, $cnt, $nbt);
 	}
 
-
-	/**
-	 * @param Item $item
-	 */
-	public function putSlot(Item $item){
+	public function putSlot(Item $item): void{
 		if($item->getId() === 0){
 			$this->putVarInt(0);
-
 			return;
 		}
 
@@ -374,7 +311,7 @@ class BinaryStream{
 	/**
 	 * Reads an unsigned varint32 from the stream.
 	 */
-	public function getUnsignedVarInt() : int{
+	public function getUnsignedVarInt(): int{
 		return Binary::readUnsignedVarInt($this->buffer, $this->offset);
 	}
 
@@ -383,14 +320,14 @@ class BinaryStream{
 	 *
 	 * @param $v
 	 */
-	public function putUnsignedVarInt(int $v){
+	public function putUnsignedVarInt(int $v): void{
 		$this->put(Binary::writeUnsignedVarInt($v));
 	}
 
 	/**
 	 * Reads a signed varint32 from the stream.
 	 */
-	public function getVarInt() : int{
+	public function getVarInt(): int{
 		return Binary::readVarInt($this->buffer, $this->offset);
 	}
 
@@ -398,7 +335,7 @@ class BinaryStream{
 	 * Reads a 64-bit variable-length integer from the buffer and returns it.
 	 * @return int
 	 */
-	public function getUnsignedVarLong(){
+	public function getUnsignedVarLong(): int{
 		return Binary::readUnsignedVarLong($this->buffer, $this->offset);
 	}
 
@@ -406,7 +343,7 @@ class BinaryStream{
 	 * Writes a 64-bit variable-length integer to the end of the buffer.
 	 * @param int $v
 	 */
-	public function putUnsignedVarLong($v){
+	public function putUnsignedVarLong(int $v): void{
 		$this->buffer .= Binary::writeUnsignedVarLong($v);
 	}
 
@@ -414,7 +351,7 @@ class BinaryStream{
 	 * Reads a 64-bit zigzag-encoded variable-length integer from the buffer and returns it.
 	 * @return int
 	 */
-	public function getVarLong(){
+	public function getVarLong(): int{
 		return Binary::readVarLong($this->buffer, $this->offset);
 	}
 
@@ -422,37 +359,26 @@ class BinaryStream{
 	 * Writes a 64-bit zigzag-encoded variable-length integer to the end of the buffer.
 	 * @param int $v
 	 */
-	public function putVarLong($v){
+	public function putVarLong(int $v): void{
 		$this->buffer .= Binary::writeVarLong($v);
 	}
 
 	/**
 	 * Writes a 32-bit zigzag-encoded variable-length integer to the end of the buffer.
 	 */
-	public function putVarInt($v) : void{
+	public function putVarInt(int $v): void{
 		$this->put(Binary::writeVarInt($v));
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getEntityId(){
+	public function getEntityId(): int{
 		return $this->getVarInt();
 	}
 
-	/**
-	 * @param $v
-	 */
-	public function putEntityId($v){
+	public function putEntityId(int $v): void{
 		$this->putVarInt($v);
 	}
 
-	/**
-	 * @param $x
-	 * @param $y
-	 * @param $z
-	 */
-	public function getBlockCoords(&$x, &$y, &$z){
+	public function getBlockCoords(&$x, &$y, &$z): void{
 		$x = $this->getVarInt();
 		$y = $this->getUnsignedVarInt();
 		$z = $this->getVarInt();
@@ -464,7 +390,7 @@ class BinaryStream{
 	 * @param int &$y
 	 * @param int &$z
 	 */
-	public function getSignedBlockCoords(&$x, &$y, &$z){
+	public function getSignedBlockCoords(&$x, &$y, &$z): void{
 		$x = $this->getVarInt();
 		$y = $this->getVarInt();
 		$z = $this->getVarInt();
@@ -475,7 +401,7 @@ class BinaryStream{
 	 * @param $y
 	 * @param $z
 	 */
-	public function putBlockCoords($x, $y, $z){
+	public function putBlockCoords(int $x, int $y, int $z): void{
 		$this->putVarInt($x);
 		$this->putUnsignedVarInt($y);
 		$this->putVarInt($z);
@@ -487,7 +413,7 @@ class BinaryStream{
 	 * @param int $y
 	 * @param int $z
 	 */
-	public function putSignedBlockCoords(int $x, int $y, int $z){
+	public function putSignedBlockCoords(int $x, int $y, int $z): void{
 		$this->putVarInt($x);
 		$this->putVarInt($y);
 		$this->putVarInt($z);
@@ -498,7 +424,7 @@ class BinaryStream{
 	 * @param $y
 	 * @param $z
 	 */
-	public function getVector3f(&$x, &$y, &$z){
+	public function getVector3f(&$x, &$y, &$z): void{
 		$x = $this->getRoundedLFloat(4);
 		$y = $this->getRoundedLFloat(4);
 		$z = $this->getRoundedLFloat(4);
@@ -509,7 +435,7 @@ class BinaryStream{
 	 * @param $y
 	 * @param $z
 	 */
-	public function putVector3f($x, $y, $z){
+	public function putVector3f(float $x, float $y, float $z): void{
 		$this->putLFloat($x);
 		$this->putLFloat($y);
 		$this->putLFloat($z);
@@ -519,7 +445,7 @@ class BinaryStream{
 	 * Returns whether the offset has reached the end of the buffer.
 	 * @return bool
 	 */
-	public function feof() : bool{
+	public function feof(): bool{
 		return !isset($this->buffer[$this->offset]);
 	}
 }

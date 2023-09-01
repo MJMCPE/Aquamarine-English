@@ -131,6 +131,9 @@ abstract class Timings{
 	public static $pluginTaskTimingMap = [];
 	/** @var TimingsHandler */
 	public static $queryUpdate;
+	/** @var TimingsHandler */
+	public static TimingsHandler $connection;
+	public static TimingsHandler $processEntityMoveResponce;
 
 	public static function init(){
 		if(self::$initialized){
@@ -183,7 +186,8 @@ abstract class Timings{
 
 		self::$playerCommandTimer = new TimingsHandler("** playerCommand");
 		self::$craftingDataCacheRebuildTimer = new TimingsHandler("** craftingDataCacheRebuild");
-
+		self::$connection = new TimingsHandler("** RakLibInterface");
+		self::$processEntityMoveResponce = new TimingsHandler("** processEntityMoveResponce");
 	}
 
 	/**

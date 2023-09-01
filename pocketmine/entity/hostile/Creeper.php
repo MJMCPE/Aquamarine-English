@@ -86,7 +86,7 @@ class Creeper extends Hostile{
         $this->startExplosion = true;
         $item->setDamage($item->getDamage() + 1);
         if($item->getDamage() >= $item->getMaxDurability()){
-          $item = Item::get(Item::AIR, 0, 0);
+          $item = ItemItem::get(ItemItem::AIR, 0, 0);
         }
 				$player->getInventory()->setItemInHand($item);
       }

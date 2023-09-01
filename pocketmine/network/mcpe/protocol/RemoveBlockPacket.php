@@ -35,21 +35,21 @@ class RemoveBlockPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->getBlockCoords($this->x, $this->y, $this->z);
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 
 	}
 
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "RemoveBlockPacket";
 	}
 

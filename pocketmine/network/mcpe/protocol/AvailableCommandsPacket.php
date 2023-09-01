@@ -33,7 +33,7 @@ class AvailableCommandsPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->commands = $this->getString();
 		$this->unknown = $this->getString();
 	}
@@ -41,7 +41,7 @@ class AvailableCommandsPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putString($this->commands);
 		$this->putString($this->unknown);
@@ -50,7 +50,7 @@ class AvailableCommandsPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "AvailableCommandsPacket";
 	}
 

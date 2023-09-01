@@ -40,7 +40,7 @@ class ServerToClientHandshakePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->publicKey = $this->getString();
 		$this->serverToken = $this->getString();
 	}
@@ -48,7 +48,7 @@ class ServerToClientHandshakePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putString($this->publicKey);
 		$this->putString($this->serverToken);

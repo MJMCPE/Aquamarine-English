@@ -1,40 +1,42 @@
 <?php
 
-/*
- * PocketMine Standard PHP Library
- * Copyright (C) 2014-2017 PocketMine Team <https://github.com/PocketMine/PocketMine-SPL>
+/**
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
-*/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
+ *
+ *
+ */
 
-abstract class AttachableThreadedLogger extends \ThreadedLogger{
+declare(strict_types=1);
 
-	/** @var \ThreadedLoggerAttachment */
-	protected $attachments = null;
+use pmmp\thread\ThreadSafeArray;
 
-	public function __construct(){
-		$this->attachments = new \Volatile();
-	}
+abstract class AttachableThreadedLogger extends ThreadedLogger{
 
 	/**
-	 * @param ThreadedLoggerAttachment $attachment
+	 * @var ThreadSafeArray|ThreadSafeLoggerAttachment[]
+	 * @phpstan-var ThreadSafeArray<int, ThreadSafeLoggerAttachment>
 	 */
-	public function addAttachment(\ThreadedLoggerAttachment $attachment){
+	protected ?ThreadSafeArray $attachments = null;
+
+	public function __construct(){
+		$this->attachments = new ThreadSafeArray();
+	}
+
+	public function addAttachment(ThreadSafeLoggerAttachment $attachment) : void{
 		$this->attachments[] = $attachment;
 	}
 
-	/**
-	 * @param ThreadedLoggerAttachment $attachment
-	 */
-	public function removeAttachment(\ThreadedLoggerAttachment $attachment){
+	public function removeAttachment(ThreadSafeLoggerAttachment $attachment) : void{
 		foreach($this->attachments as $i => $a){
 			if($attachment === $a){
 				unset($this->attachments[$i]);
@@ -42,16 +44,16 @@ abstract class AttachableThreadedLogger extends \ThreadedLogger{
 		}
 	}
 
-	public function removeAttachments(){
+	public function removeAttachments() : void{
 		foreach($this->attachments as $i => $a){
 			unset($this->attachments[$i]);
 		}
 	}
 
 	/**
-	 * @return \ThreadedLoggerAttachment[]
+	 * @return ThreadSafeLoggerAttachment[]
 	 */
-	public function getAttachments(){
+	public function getAttachments() : array{
 		return (array) $this->attachments;
 	}
 }

@@ -17,12 +17,11 @@
 
 namespace pocketmine\level;
 
-use pocketmine\Thread;
+use pocketmine\thread\{Thread, NonThreadSafeValue};
+use pmmp\thread\ThreadSafeArray;
 use pocketmine\snooze\SleeperNotifier;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
-use Threaded;
-use ClassLoader;
 use stdClass;
 use ThreadedLogger;
 
@@ -34,33 +33,23 @@ class PacketMaker extends Thread{
 	private const PACKET_MAKER_TPS = 100;
 	private const PACKET_MAKER_TIME_PER_TICK = 1 / self::PACKET_MAKER_TPS;
 
-	protected $classLoader;
 	protected bool $running = true;
 
-	protected Threaded $externalQueue;
-	protected Threaded $internalQueue;
+	protected ThreadSafeArray $externalQueue;
+	protected ThreadSafeArray $internalQueue;
 
 	protected ThreadedLogger $logger;
 
 	protected SleeperNotifier $mainThreadNotifier;
 
-	public function __construct(ClassLoader $loader, SleeperNotifier $sleeper, ThreadedLogger $logger){
-		$this->externalQueue = new Threaded;
-		$this->internalQueue = new Threaded;
+	public function __construct(SleeperNotifier $sleeper, ThreadedLogger $logger){
+		$this->externalQueue = new ThreadSafeArray;
+		$this->internalQueue = new ThreadSafeArray;
 		$this->logger = $logger;
-		$this->classLoader = $loader;
 		$this->mainThreadNotifier = $sleeper;
 	}
 
-	public function run(){
-		$this->registerClassLoader();
-		gc_enable();
-		ini_set("memory_limit", -1);
-		ini_set("display_errors", 1);
-    ini_set("display_startup_errors", 1);
-    set_error_handler([$this, "errorHandler"], E_ALL);
-		register_shutdown_function([$this, "shutdownHandler"]);
-		@cli_set_process_title("Aquamarine PacketMaker");
+	public function onRun(): void{
 		$this->tickProcessor();
 	}
 
@@ -80,20 +69,28 @@ class PacketMaker extends Thread{
 	}
 
 	public function pushMainToThreadPacket(stdClass $data){
-		$this->internalQueue[] = $data;
+		$this->internalQueue[] = new NonThreadSafeValue($data);
 	}
 
 	public function pushThreadToMainPacket(stdClass $data){
-		$this->externalQueue[] = $data;
+		$this->externalQueue[] = new NonThreadSafeValue($data);
 		$this->mainThreadNotifier->wakeupSleeper();
 	}
 
 	public function readMainToThreadPacket(): ?stdClass{
-		return $this->internalQueue->shift();
+		$data = $this->internalQueue->shift();
+		if($data === null){
+			return null;
+		}
+		return $data->deserialize();
 	}
 
 	public function readThreadToMainPacket(): ?stdClass{
-		return $this->externalQueue->shift();
+		$data = $this->externalQueue->shift();
+		if($data === null){
+			return null;
+		}
+		return $data->deserialize();
 	}
 
 	protected function tickProcessor(){
@@ -121,7 +118,7 @@ class PacketMaker extends Thread{
 					$pk->chunkZ = $chunk->z;
 					$pk->data = $chunk->data;
 					$batch->addPacket($pk);
-					$batch->setCompressionLevel(-1); //TODO
+					$batch->setCompressionLevel($packet->compressionLevel);
 					$batch->encode();
 					$result = new stdClass();
 					$result->x = $chunk->x;
@@ -218,6 +215,6 @@ class PacketMaker extends Thread{
 	}
 
 	public function getThreadName(): string{
-		return "PacketMaker Thread";
+		return "PacketMaker";
 	}
 }

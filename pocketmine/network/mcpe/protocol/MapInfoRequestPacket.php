@@ -30,14 +30,14 @@ class MapInfoRequestPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->uuid = $this->getEntityId();
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->uuid);
 	}

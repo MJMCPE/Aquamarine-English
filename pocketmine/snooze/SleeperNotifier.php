@@ -23,19 +23,20 @@ declare(strict_types=1);
 
 namespace pocketmine\snooze;
 
+use pmmp\thread\{ThreadSafeArray, ThreadSafe};
 use function assert;
 
 /**
  * Notifiers are Threaded objects which can be attached to threaded sleepers in order to wake them up.
  */
-class SleeperNotifier extends \Threaded{
-	/** @var \Threaded */
-	private $sharedObject;
+class SleeperNotifier extends ThreadSafe{
+	/** @var ThreadSafeArray */
+	private ThreadSafeArray $sharedObject;
 
 	/** @var int */
-	private $sleeperId;
+	private int $sleeperId;
 
-	final public function attachSleeper(\Threaded $sharedObject, int $id) : void{
+	final public function attachSleeper(ThreadSafeArray $sharedObject, int $id) : void{
 		$this->sharedObject = $sharedObject;
 		$this->sleeperId = $id;
 	}

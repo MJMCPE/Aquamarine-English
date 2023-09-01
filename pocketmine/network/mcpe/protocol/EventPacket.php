@@ -26,8 +26,6 @@ namespace pocketmine\network\mcpe\protocol;
 
 #include <rules/DataPacket.h>
 
-use pocketmine\network\NetworkSession;
-
 class EventPacket extends DataPacket{
 	public const NETWORK_ID = ProtocolInfo::EVENT_PACKET;
 
@@ -46,7 +44,7 @@ class EventPacket extends DataPacket{
 	public $eventData;
 	public $type;
 
-	public function decodePayload(){
+	public function decode(): void{
 		$this->eid = $this->getEntityRuntimeId();
 		$this->eventData = $this->getVarInt();
 		$this->type = $this->getByte();
@@ -54,7 +52,7 @@ class EventPacket extends DataPacket{
 		//TODO: nice confusing mess
 	}
 
-	public function encodePayload(){
+	public function encode(): void{
 		$this->putEntityRuntimeId($this->eid);
 		$this->putVarInt($this->eventData);
 		$this->putByte($this->type);
@@ -66,7 +64,7 @@ class EventPacket extends DataPacket{
 		return false;
 	}
 
-	public function handle(NetworkSession $session) : bool{
-		return $session->handleEvent($this);
+	public function getName(): string{
+		return "EventPacket";
 	}
 }

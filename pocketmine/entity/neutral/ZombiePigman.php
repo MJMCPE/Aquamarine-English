@@ -27,28 +27,28 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\Player;
-use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, AngerBehavior};
 
-class ZombiePigman extends Neutral {
+class ZombiePigman extends Neutral{
 	const NETWORK_ID = self::ZOMBIE_PIGMAN;
 
 	public float $width = 0.6;
 	public float $height = 0;
 
-	public float $drag = 0.2;
-	public float $gravity = 0.3;
+	//public float $drag = 0.2;
+	//public float $gravity = 0.3;
 
 	public function initEntity(){
-		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+		$this->addBehavior(new AngerBehavior($this, 4));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-		$this->setMaxHealth(20);
+		$this->setMaxHealth(22);
 		parent::initEntity();
 	}
 
 	public function getName(): string{
-		return "Zombie Pigman";
+		return "ZombiePigman";
 	}
 
 	public function spawnTo(Player $player): void{
@@ -60,6 +60,23 @@ class ZombiePigman extends Neutral {
 		$pk->slot = 10;
 		$pk->selectedSlot = 10;
 		$player->dataPacket($pk);
+	}
+
+	public function getDamage(): int{
+    return match($this->getLevel()->getServer()->getDifficulty()){
+      1 => 1,
+      2 => 3,
+      3 => 4,
+      default => 0
+    };
+  }
+
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
+
+	public function getMaxArgDistance(): int{
+		return 30;
 	}
 
   public function getDrops(): array{
@@ -80,6 +97,6 @@ class ZombiePigman extends Neutral {
 	}
 
   public function getXpDropAmount(): int{
-    return !$this->isBaby() ? 5 : 12;
+    return 10;
   }
 }

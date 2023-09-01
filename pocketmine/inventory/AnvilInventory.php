@@ -108,13 +108,25 @@ class AnvilInventory extends TemporaryInventory {
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
 		if(count($floatingContents) === 1){
-			if(!$floatingContents[0] instanceof Item){
+			$firstItem = null;
+			foreach($floatingContents as $unknownItem){
+				if(!$unknownItem instanceof Item){
+					continue;
+				}
+				if($firstItem === null){
+					$firstItem = $unknownItem;
+				}
+			}
+
+			if($firstItem === null){
 				return;
 			}
-			if($floatingContents[0]->getId() === Item::AIR){
+
+			if($firstItem->getId() === Item::AIR){
 				return;
 			}
-			if($this->onRename($player, $floatingContents[0], $item, $slot)){
+
+			if($this->onRename($player, $firstItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				$player->getFloatingInventory()->clearAll();
 				if($real->getId() !== Item::AIR){
@@ -122,13 +134,27 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 		}elseif(count($floatingContents) === 2){
-			if(!$floatingContents[0] instanceof Item or !$floatingContents[1] instanceof Item){
+			$firstItem = null;
+			$secondItem = null;
+			foreach($floatingContents as $unknownItem){
+				if(!$unknownItem instanceof Item){
+					continue;
+				}
+				if($firstItem === null){
+					$firstItem = $unknownItem;
+				}elseif($secondItem === null){
+					$secondItem = $unknownItem;
+				}
+			}
+
+			if($firstItem === null or $secondItem === null){
 				return;
 			}
-			if($floatingContents[0]->getId() === Item::AIR or $floatingContents[1]->getId() === Item::AIR){
+			if($firstItem->getId() === Item::AIR or $secondItem->getId() === Item::AIR){
 				return;
 			}
-			if($this->onRepair($player, $floatingContents[0], $floatingContents[1], $item, $slot)){
+
+			if($this->onRepair($player, $firstItem, $secondItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				if($real->getId() !== Item::AIR){
 					$player->getFloatingInventory()->addItem($real);

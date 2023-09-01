@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */

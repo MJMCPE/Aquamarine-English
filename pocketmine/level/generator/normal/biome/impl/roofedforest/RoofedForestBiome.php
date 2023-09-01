@@ -34,12 +34,12 @@ class RoofedForestBiome extends GrassyBiome
         $this->addPopulator($tree);
 
         $flower = new FlowerPopulator();
-        $flower->setBaseAmount(2);
+        $flower->setBaseAmount(5);
         $this->addPopulator($flower);
 
         $mushroom = new MushroomPopulator();
-        $mushroom->setBaseAmount(0);
-        $mushroom->setRandomAmount(1);
+        $mushroom->setBaseAmount(5);
+        $mushroom->setRandomAmount(11);
         $this->addPopulator($mushroom);
     }
 

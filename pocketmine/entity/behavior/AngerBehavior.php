@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -58,7 +58,10 @@ class AngerBehavior extends Behavior{
   public function getLastDamager(): ?Living{
     $cause = $this->entity->getLastDamageCause();
     if($cause instanceof EntityDamageByEntityEvent){
-      return $cause->getDamager() instanceof Living ? $cause->getDamager() : null;
+      $damager = $cause->getDamager();
+      if($damager instanceof Living and $damager->isAlive() and $damager->distance($this->entity) <= $this->entity->getMaxArgDistance() and (!$damager instanceof Player or $damager->isSurvival())){
+        return $damager;
+      }
     }
     return null;
   }
@@ -86,7 +89,7 @@ class AngerBehavior extends Behavior{
     foreach($entity->getLevel()->getPlayers() as $player){
       if(($distance = $entity->distance($player)) <= $entity->getMaxArgDistance()){
         if($player->isSurvival()){
-          $targets[$distance] = $player;
+          $targets[floor($distance)] = $player;
         }
       }
     }
@@ -136,8 +139,8 @@ class AngerBehavior extends Behavior{
     $finalX = $this->target->x - $entity->x;
 	  $finalZ = $this->target->z - $entity->z;
 	  if(sqrt($finalX ** 2 + $finalZ ** 2) < $this->entity->getMaxAttackDistance()){
-      $entity->motionX = 0;
-      $entity->motionZ = 0;
+      //$entity->motionX = 0;
+      //$entity->motionZ = 0;
       $entity->lookAt($this->target);
       $entity->updateMovement();
       if($entity->isShooting()){

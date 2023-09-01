@@ -44,6 +44,8 @@ class LoginPacket extends DataPacket {
 	public $skin = null;
 
 	public $clientData = [];
+	public $chainData;
+	public $clientDataJwt;
 
 	public $deviceModel;
 	public $deviceOS;
@@ -55,6 +57,9 @@ class LoginPacket extends DataPacket {
 	public $ADRole;
 	public $exp;
 	public $nbf;
+	public $currentInputMode;
+	public $defaultInputMode;
+	public $uiProfile;
 
 	public function canBeSentBeforeLogin() : bool{
 		return true;
@@ -64,7 +69,7 @@ class LoginPacket extends DataPacket {
 		return $this->protocol !== ProtocolInfo::CURRENT_PROTOCOL;
 	}
 
-	public function decode(){
+	public function decode(): void{
 		$this->protocol = $this->getInt();
 		if(in_array($this->protocol, ProtocolInfo::ACCEPTED_PROTOCOLS)){
 			$this->gameEdition = $this->getByte();
@@ -93,7 +98,7 @@ class LoginPacket extends DataPacket {
 					$this->clientUUID = $webtoken["extraData"]["identity"];
 				}
 			}
-			
+
 			if(isset($webtoken["exp"])){
 				$this->exp = $webtoken["exp"];
 			}
@@ -152,7 +157,7 @@ class LoginPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 
 	}
 

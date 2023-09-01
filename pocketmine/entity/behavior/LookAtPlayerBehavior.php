@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -37,12 +37,11 @@ class LookAtPlayerBehavior extends Behavior{
   }
 
   public function onStart(){
-    
+
   }
 
   public function shouldStart() : bool{
-    $shouldStart = mt_rand(0, 50) === 0 and $this->entity->currentBehavior === null;
-    if(!$shouldStart) return false;
+    if(mt_rand(0, 50) !== 0 or $this->entity->currentBehavior !== null) return false;
 
     $players = $this->entity->level->getPlayers();
 

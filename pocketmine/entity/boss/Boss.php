@@ -22,6 +22,6 @@ namespace pocketmine\entity\boss;
 
 use pocketmine\entity\hostile\Hostile;
 
-class Boss extends Hostile{
+abstract class Boss extends Hostile{
 
 }

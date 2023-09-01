@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,8 +9,9 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -18,8 +20,11 @@ namespace pocketmine\utils;
 
 use LogLevel;
 use pocketmine\Server;
-use pocketmine\Thread;
-use pocketmine\Worker;
+use pocketmine\event\server\ServerThrowErrorEvent;
+use pmmp\thread\{ThreadSafeArray, Thread as NativeThread};
+use pocketmine\thread\{Thread, Worker, ThreadManager};
+use AttachableThreadedLogger;
+use ThreadSafeClassLoader;
 use function fclose;
 use function fopen;
 use function fwrite;
@@ -46,41 +51,40 @@ use const E_USER_NOTICE;
 use const E_USER_WARNING;
 use const E_WARNING;
 use const PHP_EOL;
-use const PTHREADS_INHERIT_NONE;
 
-class MainLogger extends \AttachableThreadedLogger{
+class MainLogger extends AttachableThreadedLogger{
 
 	/** @var string */
-	protected $logFile;
-	/** @var \Threaded */
-	protected $logStream;
+	protected string $logFile;
+	/** @var ThreadSafeArray */
+	protected ThreadSafeArray $logStream;
 	/** @var bool */
-	protected $shutdown = false;
+	protected bool $shutdown = false;
 	/** @var bool */
-	protected $logDebug;
+	protected bool $logDebug;
 	/** @var MainLogger|null */
-	public static $logger = null;
+	public static ?MainLogger $logger = null;
 	/** @var bool */
-	private $syncFlush = false;
+	private bool $syncFlush = false;
 
 	/** @var string */
-	private $format =  "%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
+	private string $format =  "%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
 
 	/** @var bool */
-	private $mainThreadHasFormattingCodes = false;
+	private bool $mainThreadHasFormattingCodes = false;
 
 	/** Extra Settings */
-	protected $write = false;
+	protected bool $write = false;
 
 	private $consoleCallback;
 
 	/** @var string */
-	private $timezone;
+	private string $timezone;
 
 	/**
 	 * @throws \RuntimeException
 	 */
-	public function __construct(string $logFile, bool $logDebug = false){
+	public function __construct(ThreadSafeClassLoader $autoloader, string $logFile, bool $logDebug = false){
 		parent::__construct();
 		if(static::$logger instanceof MainLogger){
 			throw new \RuntimeException("MainLogger has been already created");
@@ -88,13 +92,14 @@ class MainLogger extends \AttachableThreadedLogger{
 		touch($logFile);
 		$this->logFile = $logFile;
 		$this->logDebug = $logDebug;
-		$this->logStream = new \Threaded;
+		$this->logStream = new ThreadSafeArray;
 
 		//Child threads may not inherit command line arguments, so if there's an override it needs to be recorded here
 		$this->mainThreadHasFormattingCodes = Terminal::hasFormattingCodes();
 		$this->timezone = Timezone::get();
+		$this->setClassLoader($autoloader);
 
-		$this->start(PTHREADS_INHERIT_NONE);
+		$this->start(NativeThread::INHERIT_CONSTANTS);
 	}
 
 	public static function getLogger() : MainLogger{
@@ -198,9 +203,18 @@ class MainLogger extends \AttachableThreadedLogger{
 		}
 
 		$this->synchronized(function() use ($e, $trace) : void{
-			$this->critical(self::printExceptionMessage($e));
+			$error = self::printExceptionMessage($e);
+			$this->critical($error);
+			$count = 0;
 			foreach(Utils::printableTrace($trace) as $line){
+				if($count <= 5){
+					$error .= "\n" . $line;
+					$count++;
+				}
 				$this->critical($line);
+			}
+			if(Thread::getCurrentThread() === null){
+				Server::getInstance()->getPluginManager()->callEvent(new ServerThrowErrorEvent($error));
 			}
 			for($prev = $e->getPrevious(); $prev !== null; $prev = $prev->getPrevious()){
 				$this->critical("Previous: " . self::printExceptionMessage($prev));
@@ -299,7 +313,7 @@ class MainLogger extends \AttachableThreadedLogger{
 		}
 		$time->setTimestamp(time());
 
-		$thread = \Thread::getCurrentThread();
+		$thread = Thread::getCurrentThread();
 		if($thread === null){
 			$threadName = "Aquamarine";
 		}elseif($thread instanceof Thread or $thread instanceof Worker){
@@ -369,10 +383,17 @@ class MainLogger extends \AttachableThreadedLogger{
 		});
 	}
 
-	/**
-	 * @return void
-	 */
-	public function run(){
+	/*public function start(int $options = NativeThread::INHERIT_NONE) : bool{
+		ThreadManager::getInstance()->add($this);
+
+		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){
+			return NativeThread::start($options);
+		}
+
+		return false;
+	}*/
+
+	public function onRun(): void{
 		$logResource = fopen($this->logFile, "ab");
 		if(!is_resource($logResource)){
 			throw new \RuntimeException("Couldn't open log file");

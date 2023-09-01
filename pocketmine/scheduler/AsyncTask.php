@@ -23,6 +23,10 @@ namespace pocketmine\scheduler;
 
 use pocketmine\Server;
 use pocketmine\utils\MainLogger;
+use pmmp\thread\{ThreadSafeArray, Thread, Runnable};
+use function igbinary_serialize;
+use function igbinary_unserialize;
+use SplObjectStorage;
 
 /**
  * Class used to run async tasks in other threads.
@@ -41,30 +45,24 @@ use pocketmine\utils\MainLogger;
  *
  * WARNING: Do not call PocketMine-MP API methods from other Threads!!
  */
-abstract class AsyncTask extends \Threaded implements \Collectable{
+abstract class AsyncTask extends Runnable{
 	/**
 	 * @var \SplObjectStorage|null
 	 * Used to store objects on the main thread which should not be serialized.
 	 */
-	private static $localObjectStorage;
-
-	/** @var AsyncWorker $worker */
-	public $worker = null;
-
-	/** @var \Threaded */
-	public $progressUpdates;
+	private static ?SplObjectStorage $localObjectStorage = null;
 
 	private $result = null;
-	private $serialized = false;
-	private $cancelRun = false;
+	private bool $serialized = false;
+	private bool $cancelRun = false;
 	/** @var int */
-	private $taskId = null;
+	private ?int $taskId = null;
 
-	private $crashed = false;
+	private bool $crashed = false;
 
-	private $isGarbage = false;
+	private bool $isGarbage = false;
 
-	private $isFinished = false;
+	private bool $isFinished = false;
 
 	/**
 	 * @return bool
@@ -77,6 +75,13 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 		$this->isGarbage = true;
 	}
 
+	public function getCurrentWorker(): ?AsyncWorker{
+		if(($worker = Thread::getCurrentThread()) instanceof AsyncWorker){
+			return $worker;
+		}
+		return null;
+	}
+
 	/**
 	 * @return bool
 	 */
@@ -84,7 +89,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 		return $this->isFinished;
 	}
 
-	public function run(){
+	public function run(): void{
 		$this->result = null;
 		$this->isGarbage = false;
 
@@ -96,12 +101,12 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 				$this->onRun();
 			}catch(\Throwable $e){
 				$this->crashed = true;
-				$this->worker->handleException($e);
+				$this->getCurrentWorker()->handleException($e);
 			}
 		}
 
 		$this->isFinished = true;
-		//$this->setGarbage();
+		$this->setGarbage();
 	}
 
 	/**
@@ -115,7 +120,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @return mixed
 	 */
 	public function getResult(){
-		return $this->serialized ? unserialize($this->result) : $this->result;
+		return $this->serialized ? igbinary_unserialize($this->result) : $this->result;
 	}
 
 	public function cancelRun(){
@@ -136,11 +141,11 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 		return $this->result !== null;
 	}
 
-	/**
-	 * @param mixed $result
-	 */
-    public function setResult($result){
-        $this->result = ($this->serialized = !is_scalar($result)) ? serialize($result) : $result;
+/**
+ * @param mixed $result
+ */
+  public function setResult($result){
+    $this->result = ($this->serialized = !is_scalar($result)) ? igbinary_serialize($result) : $result;
 	}
 
 	/**
@@ -165,10 +170,10 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @return mixed
 	 */
 	public function getFromThreadStore($identifier){
-		if($this->worker === null or $this->isGarbage()){
+		if($this->getCurrentWorker() === null or $this->isGarbage()){
 			throw new \BadMethodCallException("Objects stored in AsyncWorker thread-local storage can only be retrieved during task execution");
 		}
-		return $this->worker->getFromThreadStore($identifier);
+		return $this->getCurrentWorker()->getFromThreadStore($identifier);
 	}
 
 	/**
@@ -178,10 +183,10 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @param mixed  $value
 	 */
 	public function saveToThreadStore($identifier, $value){
-		if($this->worker === null or $this->isGarbage()){
+		if($this->getCurrentWorker() === null or $this->isGarbage()){
 			throw new \BadMethodCallException("Objects can only be added to AsyncWorker thread-local storage during task execution");
 		}
-		$this->worker->saveToThreadStore($identifier, $value);
+		$this->getCurrentWorker()->saveToThreadStore($identifier, $value);
 	}
 
 	/**
@@ -190,10 +195,10 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @param string $identifier
 	 */
 	public function removeFromThreadStore(string $identifier) : void{
-		if($this->worker === null or $this->isGarbage()){
+		if($this->getCurrentWorker() === null or $this->isGarbage()){
 			throw new \BadMethodCallException("Objects can only be removed from AsyncWorker thread-local storage during task execution");
 		}
-		$this->worker->removeFromThreadStore($identifier);
+		$this->getCurrentWorker()->removeFromThreadStore($identifier);
 	}
 
 	/**
@@ -201,7 +206,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 *
 	 * @return void
 	 */
-	public abstract function onRun();
+	public abstract function onRun(): void;
 
 	/**
 	 * Actions to execute when completed (on main thread)
@@ -212,42 +217,6 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @return void
 	 */
 	public function onCompletion(Server $server){
-
-	}
-
-	/**
-	 * Call this method from {@link AsyncTask#onRun} (AsyncTask execution therad) to schedule a call to
-	 * {@link AsyncTask#onProgressUpdate} from the main thread with the given progress parameter.
-	 *
-	 * @param \Threaded|mixed $progress A Threaded object, or a value that can be safely serialize()'ed.
-	 */
-	public function publishProgress($progress){
-		$this->progressUpdates[] = serialize($progress);
-	}
-
-	/**
-	 * @internal Only call from AsyncPool.php on the main thread
-	 *
-	 * @param Server $server
-	 */
-	public function checkProgressUpdates(Server $server){
-		while($this->progressUpdates->count() !== 0){
-			$progress = $this->progressUpdates->shift();
-			$this->onProgressUpdate($server, unserialize($progress));
-		}
-	}
-
-	/**
-	 * Called from the main thread after {@link AsyncTask#publishProgress} is called.
-	 * All {@link AsyncTask#publishProgress} calls should result in {@link AsyncTask#onProgressUpdate} calls before
-	 * {@link AsyncTask#onCompletion} is called.
-	 *
-	 * @param Server          $server
-	 * @param \Threaded|mixed $progress The parameter passed to {@link AsyncTask#publishProgress}. If it is not a
-	 *                                  Threaded object, it would be serialize()'ed and later unserialize()'ed, as if it
-	 *                                  has been cloned.
-	 */
-	public function onProgressUpdate(Server $server, $progress){
 
 	}
 
@@ -268,7 +237,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @throws \BadMethodCallException if called from any thread except the main thread
 	 */
 	protected function storeLocal($complexData){
-		if($this->worker !== null and $this->worker === \Thread::getCurrentThread()){
+		if($this->getCurrentWorker() !== null and $this->getCurrentWorker() === Thread::getCurrentThread()){
 			throw new \BadMethodCallException("Objects can only be stored from the parent thread");
 		}
 
@@ -327,7 +296,7 @@ abstract class AsyncTask extends \Threaded implements \Collectable{
 	 * @throws \BadMethodCallException if called from any thread except the main thread
 	 */
 	protected function peekLocal(){
-		if($this->worker !== null and $this->worker === \Thread::getCurrentThread()){
+		if($this->getCurrentWorker() !== null and $this->getCurrentWorker() === Thread::getCurrentThread()){
 			throw new \BadMethodCallException("Objects can only be retrieved from the parent thread");
 		}
 

@@ -39,7 +39,7 @@ abstract class BasicGenerator
     //what autism is this? why are we using floating-point vectors for setting block IDs?
     protected function setBlock(ChunkManager $level, Vector3 $v, Block $b): void
     {
-        $level->setBlockIdAt((int)$v->x, (int)$v->y, (int)$v->z, $b->getId());
-        $level->setBlockDataAt((int)$v->x, (int)$v->y, (int)$v->z, $b->getVariant());
+        $level->setBlockIdAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getId());
+        $level->setBlockDataAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getVariant());
     }
 }

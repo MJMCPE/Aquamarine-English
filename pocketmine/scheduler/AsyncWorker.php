@@ -23,7 +23,8 @@ namespace pocketmine\scheduler;
 
 use pocketmine\utils\MainLogger;
 use pocketmine\utils\Utils;
-use pocketmine\Worker;
+use pocketmine\thread\{Worker, Thread};
+use ThreadedLogger;
 use function error_reporting;
 use function gc_enable;
 use function ini_set;
@@ -31,36 +32,26 @@ use function set_error_handler;
 
 class AsyncWorker extends Worker{
 	/** @var mixed[] */
-	private static $store = [];
+	private static array $store = [];
 
-	private $logger;
-	private $id;
+	private ThreadedLogger $logger;
+	private int $id;
 
 	/** @var int */
-	private $memoryLimit;
+	private int $memoryLimit;
 
-	public function __construct(\ThreadedLogger $logger, int $id, int $memoryLimit){
+	public function __construct(ThreadedLogger $logger, int $id, int $memoryLimit){
 		$this->logger = $logger;
 		$this->id = $id;
 		$this->memoryLimit = $memoryLimit;
 	}
 
-	public function run(){
-		$name = (new \ReflectionClass($this))->getShortName();
-		@cli_set_process_title("Aquamarine $name");
-		
-		error_reporting(-1);
-
-		$this->registerClassLoader();
-
-		//set this after the autoloader is registered
-		set_error_handler([Utils::class, 'errorExceptionHandler']);
+	public function onRun(): void{
+		gc_enable();
 
 		if($this->logger instanceof MainLogger){
 			$this->logger->registerStatic();
 		}
-
-		gc_enable();
 
 		if($this->memoryLimit > 0){
 			ini_set('memory_limit', $this->memoryLimit . 'M');
@@ -89,7 +80,7 @@ class AsyncWorker extends Worker{
 	/**
 	 * @return string
 	 */
-	public function getThreadName(){
+	public function getThreadName(): string{
 		return "Asynchronous Worker #" . $this->id;
 	}
 

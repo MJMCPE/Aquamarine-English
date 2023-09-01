@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -67,6 +68,7 @@ namespace pocketmine {
 
 	use pocketmine\utils\{MainLogger, ServerKiller, Terminal, Timezone, Utils};
 	use pocketmine\wizard\Installer;
+	use pocketmine\thread\{ThreadManager, Thread};
 	use raklib\RakLib;
 
 	const NAME = "Aquamarine";
@@ -75,7 +77,7 @@ namespace pocketmine {
 	const CODENAME = "vk.com/aquamarine.team";
 	const GENISYS_API_VERSION = "2.0.0";
 
-	const MIN_PHP_VERSION = "8.0.0";
+	const MIN_PHP_VERSION = "8.2.0";
 
 	/**
 	 * @param string $message
@@ -92,17 +94,17 @@ namespace pocketmine {
 	 * Enjoy it as much as I did writing it. I don't want to do it again.
 	 */
 
-	if(version_compare(MIN_PHP_VERSION, PHP_VERSION) > 0){
-		echo "[CRITICAL] " . \pocketmine\NAME . " requires PHP " . MIN_PHP_VERSION . ", but you have PHP " . PHP_VERSION . "." . PHP_EOL;
-		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
-		exit(1);
-	}
+	 if (version_compare(MIN_PHP_VERSION, PHP_VERSION) > 0) {
+ 		echo "[CRITICAL] You must use PHP >= " . MIN_PHP_VERSION . PHP_EOL;
+ 		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
+ 		exit(1);
+ 	}
 
-	if(!extension_loaded("pthreads")){
-		echo "[CRITICAL] Unable to find the pthreads extension." . PHP_EOL;
-		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
-		exit(1);
-	}
+ 	if (!extension_loaded("pmmpthread")) {
+ 		echo "[CRITICAL] Unable to find the pmmpthread extension." . PHP_EOL;
+ 		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
+ 		exit(1);
+ 	}
 
 	if(!extension_loaded("phar")){
 		echo "[CRITICAL] Unable to find the Phar extension." . PHP_EOL;
@@ -116,19 +118,16 @@ namespace pocketmine {
 		define('pocketmine\PATH', dirname(__FILE__, 3) . DIRECTORY_SEPARATOR);
 	}
 
-	if(!class_exists("ClassLoader", false)){
-		if(!is_file(\pocketmine\PATH . "src/spl/ClassLoader.php")){
-			echo "[CRITICAL] Unable to find the PocketMine-SPL library." . PHP_EOL;
-			echo "[CRITICAL] Please use provided builds or clone the repository recursively." . PHP_EOL;
+	if(!class_exists("ThreadSafeClassLoader", false)){
+		if(!is_file(\pocketmine\PATH . "src/spl/ThreadSafeClassLoader.php")){
 			exit(1);
 		}
-		require_once(\pocketmine\PATH . "src/spl/ClassLoader.php");
-		require_once(\pocketmine\PATH . "src/spl/BaseClassLoader.php");
+		require_once(\pocketmine\PATH . "src/spl/ThreadSafeClassLoader.php");
 	}
 
-	$autoloader = new \BaseClassLoader();
-	$autoloader->addPath(\pocketmine\PATH . "src");
-	$autoloader->addPath(\pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "spl");
+	$autoloader = new \ThreadSafeClassLoader();
+	$autoloader->addPath("\\", \pocketmine\PATH . "src");
+	$autoloader->addPath("\\", \pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "spl");
 	$autoloader->register(true);
 
 	error_reporting(-1);
@@ -138,12 +137,6 @@ namespace pocketmine {
 	if(!class_exists(RakLib::class)){
 		echo "[CRITICAL] Unable to find the RakLib library." . PHP_EOL;
 		echo "[CRITICAL] Please use provided builds or clone the repository recursively." . PHP_EOL;
-		exit(1);
-	}
-
-	if(version_compare(RakLib::VERSION, "0.9.0") < 0){
-		echo "[CRITICAL] RakLib version 0.9.0 is required, while you have version " . RakLib::VERSION . "." . PHP_EOL;
-		echo "[CRITICAL] Please update your submodules or use provided builds." . PHP_EOL;
 		exit(1);
 	}
 
@@ -197,9 +190,9 @@ namespace pocketmine {
 		Terminal::init();
 	}
 
-    $logger = new MainLogger(\pocketmine\DATA . "server.log");
-    $logger->registerStatic();
-
+	ThreadManager::init();
+  $logger = new MainLogger($autoloader, \pocketmine\DATA . "server.log");
+  $logger->registerStatic();
 	foreach($tzError as $e){
 		$logger->warning($e);
 	}
@@ -223,34 +216,57 @@ namespace pocketmine {
 		++$errors;
 	}
 
-	$pthreads_version = phpversion("pthreads");
-	if(substr_count($pthreads_version, ".") < 2){
-		$pthreads_version = "0.$pthreads_version";
-	}
-	if(version_compare($pthreads_version, "3.2.0") < 0){
-		$logger->critical("pthreads >= 3.2.0 is required, while you have $pthreads_version.");
+	$pmmpthread_version = phpversion("pmmpthread");
+	if(version_compare($pmmpthread_version, "6.0.0-beta1") < 0 || version_compare($pmmpthread_version, "7.0.0") >= 0){
+		$logger->critical("pmmpthread ^6.0.0 is required, while you have $pmmpthread_version.");
 		++$errors;
 	}
+	$logger->info("Running pmmpthread ".$pmmpthread_version);
+	new \pmmp\thread\ThreadSafeArray;
 
-	if(!extension_loaded("uopz")){
-		//$logger->notice("Couldn't find the uopz extension. Some functions may be limited");
+	if(extension_loaded("leveldb")){
+		$leveldb_version = phpversion("leveldb");
+		if(version_compare($leveldb_version, "0.2.0") < 0){
+			$logger->critical("php-leveldb >= 0.2.0 is required, while you have $leveldb_version");
+			++$errors;
+		}
 	}
 
 	if(extension_loaded("pocketmine")){
-		$logger->critical("The native PocketMine extension is no longer supported.");
-		++$errors;
+		if(version_compare(phpversion("pocketmine"), "0.0.1") < 0){
+			$logger->critical("You have the native PocketMine extension, but your version is lower than 0.0.1.");
+			++$errors;
+		}elseif(version_compare(phpversion("pocketmine"), "0.0.4") > 0){
+			$logger->critical("You have the native PocketMine extension, but your version is higher than 0.0.4.");
+			++$errors;
+		}
 	}
 
 	if(extension_loaded("xdebug")){
 		$logger->warning("You are running " . \pocketmine\NAME . " with xdebug enabled. This has a major impact on performance.");
 	}
 
-	if(!extension_loaded("pocketmine_chunkutils")){
+	if(!extension_loaded("chunkutils2")){
 		$logger->warning("ChunkUtils extension is missing. Anvil-format worlds will experience degraded performance.");
+	}
+
+	if(!extension_loaded("encoding")){
+		$logger->notice("Unable to find the encoding extension.");
+		//++$errors;
+	}
+
+	if(!extension_loaded("libdeflate")){
+		$logger->critical("Unable to find the libdeflate extension.");
+		++$errors;
 	}
 
 	if(!extension_loaded("curl")){
 		$logger->critical("Unable to find the cURL extension.");
+		++$errors;
+	}
+
+	if(!extension_loaded("mbstring")){
+		$logger->critical("Unable to find the Multibyte String extension.");
 		++$errors;
 	}
 
@@ -321,13 +337,12 @@ JIT_WARNING
 
 	//TODO: move this to a Server field
 	define('pocketmine\START_TIME', microtime(true));
-	ThreadManager::init();
 	new Server($autoloader, $logger, \pocketmine\DATA, \pocketmine\PLUGIN_PATH);
 
 	$logger->info("Stopping other threads");
 
 	$killer = new ServerKiller(8);
-	$killer->start(PTHREADS_INHERIT_CONSTANTS);
+	$killer->start(Thread::INHERIT_CONSTANTS);
 	usleep(10000); //Fixes ServerKiller not being able to start on single-core machines
 
 	$logger->shutdown();

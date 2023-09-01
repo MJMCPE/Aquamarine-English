@@ -59,6 +59,10 @@ class Rail extends Flowable {
 		return "Rail";
 	}
 
+	public function getFrictionFactor(){
+		return 0.01;
+	}
+
 	/**
 	 * @return bool
 	 */

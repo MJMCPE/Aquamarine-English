@@ -25,9 +25,12 @@ class BiomeSelector{
 	private $fallback;
 
 	/** @var Simplex */
-	private $temperature;
+	private Simplex $temperature;
 	/** @var Simplex */
-	private $rainfall;
+	private Simplex $rainfall;
+	private Simplex $river;
+	private Simplex $ocean;
+	private Simplex $hills;
 
 	/** @var Biome[] */
 	private $biomes = [];

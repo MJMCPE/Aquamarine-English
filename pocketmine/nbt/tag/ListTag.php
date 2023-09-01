@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -87,7 +87,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	 *
 	 * @return bool
 	 */
-	public function offsetExists($offset){
+	public function offsetExists($offset): bool{
 		return isset($this->{$offset});
 	}
 
@@ -96,7 +96,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	 *
 	 * @return null
 	 */
-	public function offsetGet($offset){
+	public function offsetGet($offset): mixed{
 		if(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
 			if($this->{$offset} instanceof ArrayAccess){
 				return $this->{$offset};
@@ -112,7 +112,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	 * @param mixed $offset
 	 * @param mixed $value
 	 */
-	public function offsetSet($offset, $value){
+	public function offsetSet($offset, $value): void{
 		if($value instanceof Tag){
 			$this->{$offset} = $value;
 		}elseif($this->{$offset} instanceof Tag){
@@ -123,7 +123,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	/**
 	 * @param mixed $offset
 	 */
-	public function offsetUnset($offset){
+	public function offsetUnset($offset): void{
 		unset($this->{$offset});
 	}
 
@@ -132,7 +132,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	 *
 	 * @return int
 	 */
-	public function count($mode = COUNT_NORMAL){
+	public function count(int $mode = COUNT_NORMAL): int{
 		$count = 0;
 		for($i = 0; isset($this->{$i}); $i++){
 			if($mode === COUNT_RECURSIVE and $this->{$i} instanceof Countable){

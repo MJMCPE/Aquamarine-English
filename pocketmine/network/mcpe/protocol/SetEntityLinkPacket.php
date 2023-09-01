@@ -40,7 +40,7 @@ class SetEntityLinkPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
         $this->from = $this->getEntityId();
         $this->to = $this->getEntityId();
         $this->type = $this->getByte();
@@ -49,7 +49,7 @@ class SetEntityLinkPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->from);
 		$this->putEntityId($this->to);
@@ -59,7 +59,7 @@ class SetEntityLinkPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "SetEntityLinkPacket";
 	}
 

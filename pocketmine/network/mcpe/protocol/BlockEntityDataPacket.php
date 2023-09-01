@@ -36,7 +36,7 @@ class BlockEntityDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->getBlockCoords($this->x, $this->y, $this->z);
 		$this->namedtag = $this->getRemaining();
 	}
@@ -44,7 +44,7 @@ class BlockEntityDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putBlockCoords($this->x, $this->y, $this->z);
 		$this->put($this->namedtag);
@@ -53,7 +53,7 @@ class BlockEntityDataPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "BlockEntityDataPacket";
 	}
 

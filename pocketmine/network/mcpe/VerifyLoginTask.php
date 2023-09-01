@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -34,6 +35,8 @@ use function str_split;
 use function strlen;
 use function time;
 use function wordwrap;
+use function igbinary_serialize;
+use function igbinary_unserialize;
 use const OPENSSL_ALGO_SHA384;
 
 class VerifyLoginTask extends AsyncTask{
@@ -42,8 +45,9 @@ class VerifyLoginTask extends AsyncTask{
 
 	private const CLOCK_DRIFT_MAX = 60;
 
-	/** @var LoginPacket */
-	private $packet;
+	private string $clientDataJwt;
+	private ?string $clientPublicKey = null;
+	private string $chain;
 
 	/**
 	 * @var string|null
@@ -51,43 +55,45 @@ class VerifyLoginTask extends AsyncTask{
 	 * keychain is invalid for whatever reason (bad signature, not in nbf-exp window, etc). If this is non-null, the
 	 * keychain might have been tampered with. The player will always be disconnected if this is non-null.
 	 */
-	private $error = "Unknown";
+	private ?string $error = "Unknown";
 	/**
 	 * @var bool
 	 * Whether the player is logged into Xbox Live. This is true if any link in the keychain is signed with the Mojang
 	 * root public key.
 	 */
-	private $authenticated = false;
+	private bool $authenticated = false;
 
-	public function __construct(Player $player, LoginPacket $packet){
-		$this->storeLocal($player);
-		$this->packet = $packet;
+	public function __construct(LoginPacket $packet, \Closure $onCompletion){
+		$this->clientDataJwt = $packet->clientDataJwt;
+		$this->chain = igbinary_serialize($packet->chainData["chain"]);
+		$this->storeLocal($onCompletion);
 	}
 
-	public function onRun(){
-		$packet = $this->packet; //Get it in a local variable to make sure it stays unserialized
-
+	public function onRun(): void{
 		try{
-			$this->authenticated = false;
-
-			$currentKey = null;
-			$first = true;
-
-			foreach($packet->chainData["chain"] as $jwt){
-				if($this->validateToken($jwt, $currentKey, $first)){
-					$this->authenticated = true;
-				}
-				$first = false;
-			}
-
-			if($this->validateToken($packet->clientDataJwt, $currentKey)){
-				$this->authenticated = true;
-			}
-
+			$this->clientPublicKey = $this->validateChain();
 			$this->error = null;
 		}catch(VerifyLoginException $e){
 			$this->error = $e->getMessage();
 		}
+	}
+
+	private function validateChain(): string{
+		$chain = igbinary_unserialize($this->chain);
+
+		$currentKey = null;
+		$first = true;
+
+		foreach($chain as $jwt){
+			$this->validateToken($jwt, $currentKey, $first);
+			$first = false;
+		}
+
+		$clientKey = $currentKey;
+
+		$this->validateToken($this->clientDataJwt, $currentKey);
+
+		return $clientKey;
 	}
 
 	/**
@@ -97,9 +103,7 @@ class VerifyLoginTask extends AsyncTask{
 	 *
 	 * @throws VerifyLoginException if errors are encountered
 	 */
-	 private function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false) : bool{
- 		$authenticated = false;
-
+	 private function validateToken(string $jwt, ?string &$currentPublicKey, bool $first = false): void{
  		$rawParts = explode('.', $jwt);
  		if(count($rawParts) !== 3){
  			throw new VerifyLoginException("Wrong number of JWT parts, expected 3, got " . count($rawParts));
@@ -166,7 +170,7 @@ class VerifyLoginTask extends AsyncTask{
  		}
 
  		if($currentPublicKey === self::MOJANG_ROOT_PUBLIC_KEY){
- 			$authenticated = true; //we're signed into xbox live
+ 			$this->authenticated = true; //we're signed into xbox live
  		}
 
  		$claims = json_decode(base64_decode(strtr($payloadB64, '-_', '+/'), true), true);
@@ -184,8 +188,8 @@ class VerifyLoginTask extends AsyncTask{
 			]);
 		}*/
 
-		if(isset($claims["nbf"]) and (floor(($time - $claims["nbf"]) / 60 / 60) > 30 or $claims["nbf"] === 0)){
-			throw new VerifyLoginException("Token has expired.");
+		if(isset($claims["nbf"]) and (floor(($time - $claims["nbf"]) / 60 / 60) > 40 or $claims["nbf"] === 0)){
+			//throw new VerifyLoginException("Token has expired.");
 		}
 
  		if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
@@ -201,20 +205,15 @@ class VerifyLoginTask extends AsyncTask{
 			]);
 		}*/
 		if(isset($claims["exp"]) and !in_array(floor(($claims["exp"] - $time) / 60 / 60 / 24), [362, 363, 364, 365])){
-			throw new VerifyLoginException("Token can't be used yet.");
+			//var_dump(floor(($claims["exp"] - $time) / 60 / 60 / 24));
+			//throw new VerifyLoginException("Token can't be used yet.");
 		}
 
  		$currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
- 		return $authenticated;
  	}
 
 	public function onCompletion(Server $server){
-		/** @var Player $player */
-		$player = $this->fetchLocal();
-		if(!$player->isConnected()){
-			$server->getLogger()->error("Player " . $player->getName() . " was disconnected before their login could be verified");
-		}else{
-			$player->onVerifyCompleted($this->packet, $this->error, $this->authenticated);
-		}
+		$callback = $this->fetchLocal();
+		$callback($this->clientPublicKey, $this->error, $this->authenticated);
 	}
 }

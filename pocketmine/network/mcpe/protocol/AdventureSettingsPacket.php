@@ -52,7 +52,7 @@ class AdventureSettingsPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->flags = $this->getUnsignedVarInt();
 		$this->userPermission = $this->getUnsignedVarInt();
 
@@ -72,7 +72,7 @@ class AdventureSettingsPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 
 		$this->flags |= ((int) $this->worldImmutable);

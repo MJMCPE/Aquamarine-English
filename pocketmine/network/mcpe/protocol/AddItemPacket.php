@@ -33,14 +33,14 @@ class AddItemPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putSlot($this->item);
 	}
@@ -48,7 +48,7 @@ class AddItemPacket extends DataPacket {
 	/**
 	 * @return AddItemPacket|string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "AddItemPacket";
 	}
 

@@ -1,23 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 /**
  * Network-related classes
@@ -36,7 +33,7 @@ interface SourceInterface{
 	/**
 	 * Performs actions needed to start the interface after it is registered.
 	 */
-	public function start();
+	public function start(): void;
 
 	/**
 	 * Sends a DataPacket to the interface, returns an unique identifier for the packet if $needACK is true
@@ -48,7 +45,7 @@ interface SourceInterface{
 	 *
 	 * @return int
 	 */
-	public function putPacket(Player $player, DataPacket $packet, bool $needACK = false, bool $immediate = true);
+	public function putPacket(int $sessionId, DataPacket $packet, bool $needACK = false, bool $immediate = true): void;
 
 	/**
 	 * Terminates the connection
@@ -57,23 +54,23 @@ interface SourceInterface{
 	 * @param string $reason
 	 *
 	 */
-	public function close(Player $player, $reason = "unknown reason");
+	public function close(int $sessionId, string $reason = "unknown reason") : void;
 
 	/**
 	 * @param string $name
 	 */
-	public function setName(string $name);
+	public function setName(string $name): void;
 
 	/**
 	 * Called every tick to process events on the interface.
 	 */
-	public function process() : void;
+	public function process(): void;
 
-	public function shutdown();
+	public function shutdown(): void;
 
 	/**
 	 * @deprecated
 	 */
-	public function emergencyShutdown();
+	public function emergencyShutdown(): void;
 
 }

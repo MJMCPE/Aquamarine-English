@@ -35,7 +35,7 @@ class ResourcePackChunkDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->packId = $this->getString();
 		$this->chunkIndex = $this->getLInt();
 		$this->progress = $this->getLLong();
@@ -45,7 +45,7 @@ class ResourcePackChunkDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putString($this->packId);
 		$this->putLInt($this->chunkIndex);

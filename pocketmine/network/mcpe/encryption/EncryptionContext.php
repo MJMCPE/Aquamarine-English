@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -28,7 +29,7 @@ class EncryptionContext{
   private const CHECKSUM_ALGO = "sha256";
 
   public static bool $ENABLED = true;
-  
+
   private string $key;
   private int $decryptCounter = 0;
   private int $encryptCounter = 0;

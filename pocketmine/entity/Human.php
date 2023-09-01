@@ -440,8 +440,8 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	/**
 	 * @return int
 	 */
-	public function getFilledXp() : int{
-		return self::getLevelXpRequirement($this->getXpLevel()) * $this->getXpProgress();
+	public function getFilledXp(): int{
+		return round(self::getLevelXpRequirement(round($this->getXpLevel())) * $this->getXpProgress());
 	}
 
 	/**

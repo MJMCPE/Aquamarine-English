@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -100,6 +101,7 @@ class PrepareEncryptionTask extends AsyncTask{
 		if($this->aesKey === null || $this->handshakeJwt === null){
 			throw new  \InvalidArgumentException("Something strange happened here ...");
 		}
-		$callback($this->aesKey, $this->handshakeJwt, $this->serverPublickey, $this->serverTokenRandom);
+		//$callback($this->aesKey, $this->handshakeJwt, $this->serverPublickey, $this->serverTokenRandom);
+		$callback($this->aesKey, $this->serverPublickey, $this->serverTokenRandom);
 	}
 }

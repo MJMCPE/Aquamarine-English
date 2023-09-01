@@ -27,16 +27,16 @@ class GameRulesChangedPacket extends DataPacket{
 
 	public array $gameRules = [];
 
-	public function decode(){
+	public function decode(): void{
 		$this->gameRules = $this->getGameRules();
 	}
 
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putGameRules($this->gameRules);
 	}
 
-	public function getName(){
+	public function getName(): string{
 		return "GameRulesChangedPacket";
 	}
 }

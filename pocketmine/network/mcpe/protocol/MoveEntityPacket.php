@@ -49,7 +49,7 @@ class MoveEntityPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId();
 		$this->getVector3f($this->x, $this->y, $this->z);
 		$this->pitch = $this->getByteRotation();
@@ -62,7 +62,7 @@ class MoveEntityPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid);
 		$this->putVector3f($this->x, $this->y, $this->z);
@@ -73,7 +73,7 @@ class MoveEntityPacket extends DataPacket {
 		$this->putBool($this->teleported);
 	}
 
-	public function getName(){
+	public function getName(): string{
 		return "MoveEntityPacket";
 	}
 

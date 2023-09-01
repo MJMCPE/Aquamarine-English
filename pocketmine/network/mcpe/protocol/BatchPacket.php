@@ -26,8 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 use pocketmine\utils\BinaryStream;
 use function get_class;
 use function strlen;
-use function zlib_encode;
-use const ZLIB_ENCODING_DEFLATE;
+use function libdeflate_zlib_compress;
 #ifndef COMPILE
 use pocketmine\utils\Binary;
 #endif
@@ -36,9 +35,9 @@ class BatchPacket extends DataPacket{
 	const NETWORK_ID = 0xfe;
 
 	/** @var string */
-	public $payload = "";
+	public string $payload = "";
 	/** @var int */
-	protected $compressionLevel = 7;
+	protected int $compressionLevel = 5;
 
 	public function canBeBatched() : bool{
 		return false;
@@ -48,13 +47,13 @@ class BatchPacket extends DataPacket{
 		return true;
 	}
 
-	public function decode(){
+	public function decode(): void{
 		$this->payload = $this->getRemaining();
 	}
 
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
-		$encoded = zlib_encode($this->payload, ZLIB_ENCODING_DEFLATE, $this->compressionLevel);
+		$encoded = libdeflate_zlib_compress($this->payload, $this->compressionLevel === -1 ? 0 : $this->compressionLevel);
 		if($encoded === false) throw new \Error("ZLIB compression failed");
 		$this->put($encoded);
 	}
@@ -62,7 +61,7 @@ class BatchPacket extends DataPacket{
 	/**
 	 * @return void
 	 */
-	public function addPacket(DataPacket $packet){
+	public function addPacket(DataPacket $packet): void{
 		if(!$packet->canBeBatched()){
 			throw new \InvalidArgumentException(get_class($packet) . " cannot be put inside a BatchPacket");
 		}
@@ -95,14 +94,14 @@ class BatchPacket extends DataPacket{
 	/**
 	 * @return void
 	 */
-	public function setCompressionLevel(int $level){
+	public function setCompressionLevel(int $level): void{
 		$this->compressionLevel = $level;
 	}
 
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "BatchPacket";
 	}
 

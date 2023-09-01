@@ -299,11 +299,14 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 				$this->player->addWindow($target->getInventory());
 			}
 		}else{
-			$player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
-			if(!$event->isCancelled()){
-				$this->mount($player);
+			if(!$this->linkedEntity){
+				$player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
+				if(!$event->isCancelled()){
+					$this->mount($player);
+				}
 			}
 		}
+		parent::onInteract($player, $item);
 	}
 
 	public function getXpDropAmount(): int{

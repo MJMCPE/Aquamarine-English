@@ -22,6 +22,7 @@ use pocketmine\block\Rail;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
 use pocketmine\item\Item;
+use pocketmine\event\Timings;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\Player;
 
@@ -39,12 +40,12 @@ class Minecart extends Vehicle {
   const STATE_OFF_RAIL = 2;
 
   public float $height = 0.7;
-	public float $width = 0.5;
-
-  public float $drag = 0.3;
-  public float $gravity = 0.3;
+	public float $width = 0.9;
 
   public float $moveSpeed = 0.4;
+
+  protected int $maxDeadTicks = 0;
+  protected float $baseOffset = 0.32;
 
   private int $state = Minecart::STATE_INITIAL;
   private int $direction = -1;
@@ -76,19 +77,14 @@ class Minecart extends Vehicle {
     return self::TYPE_NORMAL;
   }
 
-  /**
-   * @param $currentTick
-   *
-   * @return bool
-   */
   public function onUpdate(int $currentTick): bool{
       if($this->closed) {
         return false;
       }
 
-      if(($amplitude = $this->getRollingAmplitude()) > 0){
-        $this->setRollingAmplitude($amplitude - 1);
-      }
+      //if(($amplitude = $this->getRollingAmplitude()) > 0){
+        //$this->setRollingAmplitude($amplitude - 1);
+      //}
 
       if($this->isAlive()){
         if(($player = $this->getLinkedEntity()) instanceof Entity){
@@ -98,7 +94,7 @@ class Minecart extends Vehicle {
             $hasUpdate = $this->forwardOnRail($player->getDirection());
           }
         }else{
-          $this->doGravity();
+          //$this->doGravity();
           $this->doKnockback();
         }
 
@@ -106,18 +102,21 @@ class Minecart extends Vehicle {
           if($this->moovingTime > 0){
             if(($rail = $this->getCurrentRail()) !== null){
               $nextDirection = $this->getDirectionToMove($rail->getDamage(), $this->directionToMove);
-              $this->checkForVertical($rail->getDamage(), $nextDirection);
-              $direction = $this->moveVector[$nextDirection];
-              $speed = $this->moveSpeed * ($this->moovingTime / 20);
-              $this->move($direction->x * $speed, 0, $direction->z * $speed);
-              $this->directionToMove = $nextDirection;
-              $this->moovingTime--;
+              if($nextDirection !== -1){
+                $this->checkForVertical($rail->getDamage(), $nextDirection);
+                $direction = $this->moveVector[$nextDirection];
+                $speed = $this->moveSpeed * ($this->moovingTime / 20);
+                //$this->motionX += $direction->x * $speed;
+                //$this->motionZ += $direction->z * $speed;
+                $this->move($direction->x * $speed, 0, $direction->z * $speed);
+                $this->updateMovement();
+                $this->directionToMove = $nextDirection;
+                $this->moovingTime--;
+              }
             }else{
               $this->directionToMove = -1;
             }
           }else{
-            $this->motionZ = 0;
-            $this->motionX = 0;
             $this->directionToMove = -1;
           }
         }
@@ -126,33 +125,45 @@ class Minecart extends Vehicle {
       return parent::onUpdate($currentTick);
   }
 
-  public function getDirectionFromEntity(Entity $entity): int{//TODO
-    //$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
-		//$this->motionX = $motion->x * $base;
-		//$this->motionZ = $motion->z * $base;
-
-    /*$this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);
-    $this->moveVector[Entity::SOUTH] = new Vector3(1, 0, 0);
-    $this->moveVector[Entity::EAST] = new Vector3(0, 0, -1);
-    $this->moveVector[Entity::WEST] = new Vector3(0, 0, 1);*/
+  public function getDirectionToEntity(Entity $entity): int{
+    $diff = $this->subtract($entity);
+    if(abs($diff->x) > abs($diff->z)){
+      if($diff->x < 0){
+        return Entity::NORTH;
+      }else{
+        return Entity::SOUTH;
+      }
+    }else{
+      if($diff->z < 0){
+        return Entity::EAST;
+      }else{
+        return Entity::WEST;
+      }
+    }
   }
 
   public function doKnockback(){
-    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.15, 0.15, 0.15), $this) as $entity){
+    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.12, 0.12, 0.12), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human or $entity instanceof Vehicle){
         if(($rail = $this->getCurrentRail()) !== null){
-          $nextDirection = $this->getDirectionToMove($rail->getDamage(), $entity->getDirection());
+          $nextDirection = $this->getDirectionToMove($rail->getDamage(), $this->getDirectionToEntity($entity));
           $this->directionToMove = $nextDirection;
           $this->moovingTime = 20;
         }else{
-          $this->collisionKnockback($entity, 0.1);
-  				$this->move($this->motionX, 0, $this->motionZ);
+          $this->getLevel()->getServer()->addAsyncCollision([
+      			"eid" => $this->getId(),
+      			"levelId" => $this->getLevel()->getId(),
+      			"bb" => $this->boundingBox,
+            "power" => 0.13,
+      		]);
+          $this->yaw = $entity->yaw + 90;
+          //$this->collisionKnockback($entity, 0.13);
         }
 			}
 		}
   }
 
-  public function doGravity(){
+  /*protected function tryChangeMovement(){
     $friction = 1 - $this->drag;
 		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
 			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
@@ -161,20 +172,28 @@ class Minecart extends Vehicle {
 		$this->motionX *= $friction;
 		$this->motionZ *= $friction;
 
+
+
+
+		$friction = 1 - $this->drag;
+
     if($this->getCurrentRail() === null){
       if($this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z))->getBoundingBox() !== null){
   			$this->motionY = 0;
   		}else{
-  			$this->motionY -= 0.05;
+  			$this->motionY -= $this->gravity;
   		}
 
       if($this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() !== null){
   			$this->motionY = 0.1;
   		}
+      $friction *= $this->level->getBlock($this->floor()->subtract(0, 1, 0))->getFrictionFactor();
     }
 
-    $this->move($this->motionX, $this->motionY, $this->motionZ);
-	}
+		$this->motionY *= $friction;
+		$this->motionX *= $friction;
+		$this->motionZ *= $friction;
+	}*/
 
   public function checkifOffRail(){
     $block = $this->getLevel()->getBlock(new Vector3($this->x + $this->motionX, $this->y, $this->z + $this->motionZ));

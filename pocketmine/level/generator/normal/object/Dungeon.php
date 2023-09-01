@@ -18,6 +18,7 @@ namespace pocketmine\level\generator\normal\object;
 
 use pocketmine\level\generator\normal\populator\helper\PopulatorHelpers;
 use pocketmine\level\generator\Generator;
+use pocketmine\thread\ThreadSafeClosure;
 use pocketmine\nbt\tag\{CompoundTag, IntTag, StringTag};
 use pocketmine\block\Block;
 use pocketmine\level\ChunkManager;
@@ -86,9 +87,9 @@ class Dungeon{
 
 		$chunk->setBlockId($x, $levelY, $z, Block::MONSTER_SPAWNER);
 
-    $mobs = [34, 35, 32];
-		$entityId = $mobs[array_rand($mobs)];
-		$this->generator->addClosure(function($level) use ($levelX, $levelY, $levelZ, $entityId){
+		$this->generator->addClosure(new ThreadSafeClosure(function($level) use ($levelX, $levelY, $levelZ){
+			$mobs = [34, 35, 32];
+			$entityId = $mobs[array_rand($mobs)];
 			Tile::createTile(Tile::MOB_SPAWNER, $level, new CompoundTag("", [
 				new StringTag("id", Tile::MOB_SPAWNER),
 				new IntTag("x", (int) $levelX),
@@ -96,7 +97,7 @@ class Dungeon{
 				new IntTag("z", (int) $levelZ),
 				new IntTag("EntityId", $entityId)
 			]));
-		});
+		}));
 
     //chests
 		$chests = mt_rand(0, 10) === 0 ? 1 : 2;
@@ -107,7 +108,7 @@ class Dungeon{
 			$zz = round($zSide[array_rand($zSide)]);
 			$levelX = ($this->chunkX << 4) + $xx;
 			$levelZ = ($this->chunkZ << 4) + $zz;
-			$this->generator->addClosure(function($level) use ($levelX, $levelY, $levelZ){
+			$this->generator->addClosure(new ThreadSafeClosure(function($level) use ($levelX, $levelY, $levelZ){
 				$chest = Tile::createTile(Tile::CHEST, $level, new CompoundTag("", [
 					new StringTag("id", Tile::CHEST),
 					new IntTag("x", (int) $levelX),
@@ -135,7 +136,7 @@ class Dungeon{
 					$item = array_rand($items);
 					$chest->getInventory()->setItem(mt_rand(0, 27), Item::get($items[$item], 0, 1));
 				}
-			});
+			}));
 			$chunk->setBlockId($xx, $levelY, $zz, Block::CHEST);
 		}
 	}

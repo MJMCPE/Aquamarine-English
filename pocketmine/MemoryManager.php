@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -250,7 +251,7 @@ class MemoryManager {
 		}
 
 
-		$identifier = spl_object_hash($object) . ":" . get_class($object);
+		$identifier = spl_object_id($object) . ":" . get_class($object);
 
 		if(isset($this->leakInfo[$identifier])){
 			return $this->leakInfo["id"];
@@ -449,7 +450,7 @@ class MemoryManager {
 		--$maxNesting;
 
 		if(is_object($from)){
-			if(!isset($objects[$hash = spl_object_hash($from)])){
+			if(!isset($objects[$hash = spl_object_id($from)])){
 				$objects[$hash] = $from;
 				$refCounts[$hash] = 0;
 			}

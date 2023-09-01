@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -22,6 +23,8 @@
 namespace pocketmine\entity;
 
 use InvalidArgumentException;
+use pocketmine\thread\EntityHelperWorker;
+use pocketmine\scheduler\AsyncClosureTask;
 use pocketmine\block\Block;
 use pocketmine\block\Fire;
 use pocketmine\block\Portal;
@@ -75,19 +78,19 @@ use pocketmine\Server;
 use pocketmine\utils\Binary;
 use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
 use pocketmine\entity\passive\{Villager, Cow, Pig, Mooshroom, Chicken, Sheep, Horse};
-use pocketmine\entity\neutral\{Enderman, Spider};
+use pocketmine\entity\neutral\{Enderman, Spider, ZombiePigman};
 use pocketmine\entity\boss\{Wither};
 use pocketmine\entity\hostile\{
 	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
-	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime,
+	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime, MagmaCube,
 };
 use pocketmine\entity\Item as DroppedItem;
+use stdClass;
 
 abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public const MOTION_THRESHOLD = 0.00001;
-
-	protected const STEP_CLIP_MULTIPLIER = 0.4;
+	public const STEP_CLIP_MULTIPLIER = 0.4;
 
 	const NETWORK_ID = -1;
 
@@ -255,6 +258,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public bool $canCollide = true;
 	public bool $onGround;
 	public bool $inBlock = false;
+	public float $ySize = 0;
 	public int $noDamageTicks = 0;
 	public int $attackCooldown = 0;
 	public int $ticksLived = 0;
@@ -265,6 +269,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public ?float $lastX = 0;
 	public ?float $lastY = 0;
 	public ?float $lastZ = 0;
+	public float $stepHeight = 0;
 	public float $motionX = 0;
 	public float $motionY = 0;
 	public float $motionZ = 0;
@@ -299,10 +304,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	protected int $age = 0;
 	protected int $id;
 	protected int $dataFlags = 0;
-	protected int $ySize = 0;
 	protected ?int $linkedType = null; /** 0  - no linked. 1 - linked other. 2 - was linked */
 	protected float $baseOffset = 0.0;
-	protected float $stepHeight = 0;
 	protected float $gravity = 0.08;
 	protected float $drag = 0.02;
 	protected array $hasSpawned = [];
@@ -828,9 +831,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 
 		if($count > 0){
-			$r = ($color[0] / $count) & 0xff;
-			$g = ($color[1] / $count) & 0xff;
-			$b = ($color[2] / $count) & 0xff;
+			$r = round($color[0] / $count) & 0xff;
+			$g = round($color[1] / $count) & 0xff;
+			$b = round($color[2] / $count) & 0xff;
 
 			$this->setDataProperty(Entity::DATA_POTION_COLOR, Entity::DATA_TYPE_INT, 0xff000000 | ($r << 16) | ($g << 8) | $b);
 			$this->setDataProperty(Entity::DATA_POTION_AMBIENT, Entity::DATA_TYPE_BYTE, $ambient ? 1 : 0);
@@ -1420,8 +1423,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	public function collisionKnockback($entity, $base = 0.4){
 		$motion = (new Vector3($this->x - $entity->x, $this->y - $entity->y, $this->z - $entity->z))->normalize();
-		$this->motionX = $motion->x * $base;
-		$this->motionZ = $motion->z * $base;
+		$this->motionX += $motion->x * $base;
+		$this->motionZ += $motion->z * $base;
  }
 
 	public function updateMovement(bool $teleport = false){
@@ -1542,11 +1545,16 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return (new Vector2(-cos(deg2rad($this->yaw) - M_PI_2), -sin(deg2rad($this->yaw) - M_PI_2)))->normalize();
 	}
 
+	public bool $canUpdate = true;
+
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}
 		if($this->chunk === null){
+			return true;
+		}
+		if(!$this->canUpdate){
 			return true;
 		}
 
@@ -1591,7 +1599,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 
-			$this->updateMovement();
+			if($this instanceof Player){
+				$this->updateMovement();
+			}
 			$this->forceMovementUpdate = false;
 		}
 
@@ -1778,7 +1788,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 * @param $distanceThisTick
 	 * @param $onGround
 	 */
-	protected function updateFallState($distanceThisTick, $onGround){
+	public function updateFallState($distanceThisTick, $onGround){
 		if($onGround){
 			if($this->fallDistance > 0){
 				if($this instanceof Living or $this instanceof MinecartTNT){
@@ -1951,7 +1961,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @return bool
 	 */
-	public function isInsideOfWater(){
+	public function isInsideOfWater(): bool{
 		if($this->getLevel() === null) return false;
 		$block = $this->getLevel()->getBlockAt(Math::floorFloat($this->x), Math::floorFloat($y = ($this->y + $this->getEyeHeight())), Math::floorFloat($this->z));
 
@@ -2046,7 +2056,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return true;
 	}
 
-	public function setPositionTo(int $x, int $y, int $z) : bool{
+	public function setPositionTo(float $x, float $y, float $z) : bool{
 		if($this->closed){
 			return false;
 		}
@@ -2064,10 +2074,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return true;
 	}
 
-	public function move($dx, $dy, $dz){
-		$this->blocksAround = null;
 
-		Timings::$entityMoveTimer->startTiming();
+	public function moveNormal(float $dx, float $dy, float $dz): void{
+		$this->blocksAround = null;
 
 		$movX = $dx;
 		$movY = $dy;
@@ -2078,7 +2087,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}else{
 			$this->ySize *= self::STEP_CLIP_MULTIPLIER;
 			$axisalignedbb = clone $this->boundingBox;
-			assert(abs($dx) <= 20 and abs($dy) <= 20 and abs($dz) <= 20, "Movement distance is excessive: dx=$dx, dy=$dy, dz=$dz");
+			//assert(abs($dx) <= 20 and abs($dy) <= 20 and abs($dz) <= 20, "Movement distance is excessive: dx=$dx, dy=$dy, dz=$dz");
 
 			$list = $this->getLevel()->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
 			foreach($list as $bb){
@@ -2159,8 +2168,45 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($movZ != $dz){
 			$this->motionZ = 0;
 		}
+	}
 
-		Timings::$entityMoveTimer->stopTiming();
+	public function moveAsync(float $dx, float $dy, float $dz): void{
+		$this->blocksAround = null;
+		if($this->keepMovement){
+			$this->boundingBox->offset($dx, $dy, $dz);
+			return;
+		}
+		$this->canUpdate = false;
+
+		$this->server->addAsyncMovement([
+			"eid" => $this->getId(),
+			"levelId" => $this->getLevel()->getId(),
+			"boundingBox" => $this->boundingBox,
+			"movX" => $dx,
+			"movY" => $dy,
+			"movZ" => $dz,
+			"dx" => $dx,
+			"dy" => $dy,
+			"dz" => $dz,
+			"ySize" => $this->ySize,
+			//"chunk" => $this->chunk,
+			"chunk" => $this->chunk->fastSerialize(),
+			"onGround" => $this->onGround,
+			"stepHeight" => $this->stepHeight
+		]);
+	}
+
+	public function move(float $dx, float $dy, float $dz): void{
+		Timings::$entityMoveTimer->startTiming();
+		try{
+			if($this instanceof Player){
+				$this->moveNormal($dx, $dy, $dz);
+			}else{
+				$this->moveAsync($dx, $dy, $dz);
+			}
+		}finally{
+			Timings::$entityMoveTimer->stopTiming();
+		}
 	}
 
 	/**
@@ -2171,7 +2217,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 * @param $dy
 	 * @param $dz
 	 */
-	protected function checkGroundState($movX, $movY, $movZ, $dx, $dy, $dz){
+	public function checkGroundState($movX, $movY, $movZ, $dx, $dy, $dz){
 		$this->isCollidedVertically = $movY != $dy;
 		$this->isCollidedHorizontally = ($movX != $dx or $movZ != $dz);
 		$this->isCollided = ($this->isCollidedHorizontally or $this->isCollidedVertically);
@@ -2225,7 +2271,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return (new \ReflectionObject($this))->getShortName();
 	}
 
-	protected function checkBlockCollision(){
+	public function checkBlockCollision(){
 		$vector = $this->temporalVector->setComponents(0, 0, 0);
 
 		foreach($this->getBlocksAround() as $block){
@@ -2258,7 +2304,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return false;
 	}
 
-	protected function checkChunks(){
+	public function checkChunks(){
 		$chunkX = $this->getFloorX() >> 4;
 		$chunkZ = $this->getFloorZ() >> 4;
 		if($this->chunk === null or ($this->chunk->getX() !== $chunkX or $this->chunk->getZ() !== $chunkZ)){
@@ -2358,7 +2404,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 *
 	 * @return bool
 	 */
-	public function setMotion(Vector3 $motion){
+	public function setMotion(Vector3 $motion, bool $update = true){
 		if(!$this->justCreated){
 			$this->server->getPluginManager()->callEvent($ev = new EntityMotionEvent($this, $motion));
 			if($ev->isCancelled()){
@@ -2370,7 +2416,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->motionY = $motion->y;
 		$this->motionZ = $motion->z;
 
-		if(!$this->justCreated){
+		if(!$this->justCreated and $update){
 			$this->updateMovement();
 		}
 
@@ -2736,6 +2782,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(Human::class, true);
 
 		Entity::registerEntity(Blaze::class);
+		Entity::registerEntity(ZombiePigman::class);
+		Entity::registerEntity(MagmaCube::class);
 		Entity::registerEntity(CaveSpider::class);
 		Entity::registerEntity(Creeper::class);
 		Entity::registerEntity(Endermite::class);

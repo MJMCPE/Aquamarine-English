@@ -61,7 +61,7 @@ class Normal extends Generator{
 	private $noiseBase;
 
 	/** @var BiomeSelector */
-	private $selector;
+	private BiomeSelector $selector;
 
 
 	/** @var Simplex */
@@ -96,6 +96,13 @@ class Normal extends Generator{
 	private $landHeightRange = 18; // 36 / 2
 	private $mountainHeight = 13; // 26 / 2
 	private $basegroundHeight = 3;
+
+	private NoiseGeneratorOctaves $scaleNoise;
+
+	private NoiseGeneratorOctaves $depthNoise;
+
+	private float $localSeed1;
+	private float $localSeed2;
 
 	public function getName(){
 		return "normal";

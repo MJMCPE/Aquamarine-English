@@ -19,13 +19,12 @@
  *
 */
 
-declare(strict_types=1);
-
 namespace pocketmine\level;
 
 use pocketmine\block\Block;
 use pocketmine\level\format\Chunk;
 use pocketmine\math\Vector3;
+use pocketmine\math\AxisAlignedBB;
 
 class SimpleChunkManager implements ChunkManager {
 
@@ -33,7 +32,6 @@ class SimpleChunkManager implements ChunkManager {
 	protected $chunks = [];
 
 	protected $seed;
-	protected $waterHeight = 0;
 	protected $worldHeight;
 
 	/**
@@ -42,17 +40,39 @@ class SimpleChunkManager implements ChunkManager {
 	 * @param     $seed
 	 * @param int $waterHeight
 	 */
-	public function __construct($seed, $waterHeight = 0, int $worldHeight = Level::Y_MAX){
+	public function __construct($seed, int $worldHeight = Level::Y_MAX){
 		$this->seed = $seed;
-		$this->waterHeight = $waterHeight;
 		$this->worldHeight = $worldHeight;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getWaterHeight() : int{
-		return $this->waterHeight;
+	public function getCollisionCubes(AxisAlignedBB $bb): array{
+		$minX = (int) floor($bb->minX - 1);
+		$minY = (int) floor($bb->minY - 1);
+		$minZ = (int) floor($bb->minZ - 1);
+		$maxX = (int) floor($bb->maxX + 1);
+		$maxY = (int) floor($bb->maxY + 1);
+		$maxZ = (int) floor($bb->maxZ + 1);
+
+		$collides = [];
+
+		for($z = $minZ; $z <= $maxZ; ++$z){
+			for($x = $minX; $x <= $maxX; ++$x){
+				for($y = $minY; $y <= $maxY; ++$y){
+					$block = Block::get($this->getBlockIdAt($x, $y, $z));
+					$block->x = $x;
+					$block->y = $y;
+					$block->z = $z;
+					if(!$block->canPassThrough()){
+						foreach($block->getCollisionBoxes() as $blockBB){
+							if($blockBB->intersectsWith($bb)){
+								$collides[] = $blockBB;
+							}
+						}
+					}
+				}
+			}
+		}
+		return $collides;
 	}
 
 	/**
@@ -205,7 +225,7 @@ class SimpleChunkManager implements ChunkManager {
 			/** @var Vector3 $node */
 			$node = $lightPropagationQueue->dequeue();
 
-			$lightLevel = $this->getBlockLightAt($node->x, $node->y, $node->z) - (int) Block::$lightFilter[$this->getBlockIdAt($node->x, $node->y, $node->z)];
+			$lightLevel = $this->getBlockLightAt($node->getFloorX(), $node->getFloorY(), $node->getFloorZ()) - (int) Block::$lightFilter[$this->getBlockIdAt($node->getFloorX(), $node->getFloorY(), $node->getFloorZ())];
 
 			if($lightLevel >= 1){
 				$this->computeSpreadBlockLight($node->x - 1, $node->y, $node->z, $lightLevel, $lightPropagationQueue, $visited);
@@ -256,7 +276,7 @@ class SimpleChunkManager implements ChunkManager {
 	 * @param \SplQueue $queue
 	 * @param array     $visited
 	 */
-	private function computeSpreadBlockLight($x, $y, $z, $currentLight, \SplQueue $queue, array &$visited){
+	private function computeSpreadBlockLight(int $x, int $y, int $z, $currentLight, \SplQueue $queue, array &$visited){
 		$current = $this->getBlockLightAt($x, $y, $z);
 
 		if($current < $currentLight){

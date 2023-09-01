@@ -60,7 +60,7 @@ class PlayerActionPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->eid = $this->getEntityId();
 		$this->action = $this->getVarInt();
 		$this->getBlockCoords($this->x, $this->y, $this->z);
@@ -70,7 +70,7 @@ class PlayerActionPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid);
 		$this->putVarInt($this->action);

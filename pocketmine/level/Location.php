@@ -36,7 +36,7 @@ class Location extends Position {
 	 * @param float $pitch
 	 * @param Level $level
 	 */
-	public function __construct($x = 0, $y = 0, $z = 0, $yaw = 0.0, $pitch = 0.0, Level $level = null){
+	public function __construct(float $x = 0, float $y = 0, float $z = 0, float $yaw = 0.0, float $pitch = 0.0, Level $level = null){
 		parent::__construct($x, $y, $z, $level);
 		$this->yaw = $yaw;
 		$this->pitch = $pitch;

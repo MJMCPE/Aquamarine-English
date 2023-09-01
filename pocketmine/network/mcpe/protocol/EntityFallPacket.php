@@ -35,7 +35,7 @@ class EntityFallPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->entityRuntimeId = $this->getEntityId();
 		$this->fallDistance = $this->getLFloat();
 		$this->bool1 = $this->getBool();
@@ -44,7 +44,7 @@ class EntityFallPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->entityRuntimeId);
 		$this->putLFloat($this->fallDistance);

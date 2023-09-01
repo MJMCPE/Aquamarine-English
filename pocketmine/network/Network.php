@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -113,7 +114,7 @@ use pocketmine\Player;
 use pocketmine\Server;
 use SplFixedArray;
 use UnexpectedValueException;
-use function spl_object_hash;
+use function spl_object_id;
 use function strlen;
 use function substr;
 use function zlib_decode;
@@ -138,8 +139,6 @@ class Network {
 	private $download = 0;
 
 	private $name;
-
-	public int $packetLimit = 750;
 
 	/** @var int[] string (address) => int (unblock time) */
 	public array $block = [];
@@ -212,7 +211,7 @@ class Network {
 		$this->server->getPluginManager()->callEvent($ev = new NetworkInterfaceRegisterEvent($interface));
 		if(!$ev->isCancelled()){
 			$interface->start();
-			$this->interfaces[$hash = spl_object_hash($interface)] = $interface;
+			$this->interfaces[$hash = spl_object_id($interface)] = $interface;
 			if($interface instanceof AdvancedSourceInterface){
 				$this->advancedInterfaces[$hash] = $interface;
 				$interface->setNetwork($this);
@@ -226,7 +225,7 @@ class Network {
 	 */
 	public function unregisterInterface(SourceInterface $interface){
 		$this->server->getPluginManager()->callEvent(new NetworkInterfaceUnregisterEvent($interface));
-		unset($this->interfaces[$hash = spl_object_hash($interface)], $this->advancedInterfaces[$hash]);
+		unset($this->interfaces[$hash = spl_object_id($interface)], $this->advancedInterfaces[$hash]);
 	}
 
 	/**
@@ -343,15 +342,6 @@ class Network {
 		}else{
 			return false;
 		}
-	}
-
-	/**
-	 * Sets the total package limit for each player
-	 *
-	 * @param int $limit
-	 */
-	public function setPacketLimit(int $limit){
-		$this->packetLimit = $limit;
 	}
 
 	private function registerPackets(){

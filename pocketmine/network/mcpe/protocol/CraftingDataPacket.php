@@ -48,7 +48,7 @@ class CraftingDataPacket extends DataPacket {
 	/**
 	 * @return $this
 	 */
-	public function clean(){
+	public function clean(): DataPacket{
 		$this->entries = [];
 
 		return parent::clean();
@@ -57,7 +57,7 @@ class CraftingDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$entries = [];
 		$recipeCount = $this->getUnsignedVarInt();
 		for($i = 0; $i < $recipeCount && !$this->feof(); ++$i){
@@ -224,7 +224,7 @@ class CraftingDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putUnsignedVarInt(count($this->entries));
 
@@ -247,7 +247,7 @@ class CraftingDataPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "CraftingDataPacket";
 	}
 

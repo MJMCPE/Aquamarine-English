@@ -22,19 +22,18 @@ class Ender extends Generator {
 	public const CENTER_Z = 0;
 	public const ISLAND_RADIUS = 100;
 
-  private int $waterHeight = 0;
   private int $emptyHeight = 32;
   private int $emptyAmplitude = 1;
   private float $density = 0.6;
 	private array $populators = [];
   private Simplex $noiseBase;
+  private ChunkManager $level;
+  private Random $random;
+  private Simplex $islandNoise;
+  private Simplex $noiseBaseLands;
 
   public function getName(): string{
     return "Ender";
-  }
-
-  public function getWaterHeight(): int{
-    return $this->waterHeight;
   }
 
   public function getSettings(): array{
@@ -52,9 +51,11 @@ class Ender extends Generator {
     $this->islandNoise = new Simplex($this->random, 4, 1 / 16, 1 / 64);
     for($i = 0; $i < 10; ++$i) {
         $this->populators[] = new EnderPilar(
-          (int) (42 * cos(2 * (-M_PI + (M_PI / 10) * $i))),
-          (int) (42 * sin(2 * (-M_PI + (M_PI / 10) * $i))),
-          2 + $i / 3, 76 + $i * 3, $i === 1 or $i === 5
+          round(42 * cos(2 * (-M_PI + (M_PI / 10) * $i))),
+          round(42 * sin(2 * (-M_PI + (M_PI / 10) * $i))),
+          round(2 + $i / 3),
+          round(76 + $i * 3),
+          $i === 1 or $i === 5
         );
     }
     $this->populators[] = new EndIsland;

@@ -100,15 +100,30 @@ class EnchantInventory extends TemporaryInventory{
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
 		if(count($floatingContents) === 2){
-			if($floatingContents[0]->getId() === Item::AIR or $floatingContents[1]->getId() === Item::AIR){
+			$firstItem = null;
+			$secondItem = null;
+			foreach($floatingContents as $unknownItem){
+				if(!$unknownItem instanceof Item){
+					continue;
+				}
+				if($firstItem === null){
+					$firstItem = $unknownItem;
+				}elseif($secondItem === null){
+					$secondItem = $unknownItem;
+				}
+			}
+			if($firstItem === null or $secondItem === null){
 				return;
 			}
-			if($floatingContents[0]->getId() === Item::DYE and $floatingContents[0]->getDamage() === 4){ //slot 0 is lapis
-				$before = $floatingContents[1];
-				$lapis = $floatingContents[0];
+			if($firstItem->getId() === Item::AIR or $secondItem->getId() === Item::AIR){
+				return;
+			}
+			if($firstItem->getId() === Item::DYE and $firstItem->getDamage() === 4){ //slot 0 is lapis
+				$before = $secondItem;
+				$lapis = $firstItem;
 			}else{
-				$before = $floatingContents[0];
-				$lapis = $floatingContents[1];
+				$before = $firstItem;
+				$lapis = $secondItem;
 			}
 			if($before->isTool() or $before->isArmor() or $before->getId() === Item::BOOK){
 				if($this->onEnchant($player, $before, $item, $slot)){

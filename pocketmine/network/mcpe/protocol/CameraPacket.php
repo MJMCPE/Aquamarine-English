@@ -37,7 +37,7 @@ class CameraPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->cameraUniqueId = $this->getEntityId();
 		$this->playerUniqueId = $this->getEntityId();
 	}
@@ -45,7 +45,7 @@ class CameraPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->cameraUniqueId);
 		$this->putEntityId($this->playerUniqueId);
@@ -54,7 +54,7 @@ class CameraPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "CameraPacket";
 	}
 

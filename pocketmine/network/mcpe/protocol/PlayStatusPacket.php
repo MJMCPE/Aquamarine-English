@@ -42,7 +42,7 @@ class PlayStatusPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->status = $this->getInt();
 	}
 
@@ -53,7 +53,7 @@ class PlayStatusPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putInt($this->status);
 	}

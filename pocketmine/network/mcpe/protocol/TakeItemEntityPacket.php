@@ -34,14 +34,14 @@ class TakeItemEntityPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->target);
 		$this->putEntityId($this->eid);
@@ -50,7 +50,7 @@ class TakeItemEntityPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "TakeItemEntityPacket";
 	}
 

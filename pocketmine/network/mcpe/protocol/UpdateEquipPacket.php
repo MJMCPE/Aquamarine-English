@@ -2,8 +2,7 @@
 
 namespace pocketmine\network\mcpe\protocol;
 
-class UpdateEquipPacket extends DataPacket
-{
+class UpdateEquipPacket extends DataPacket{
 
 	public const NETWORK_ID = ProtocolInfo::UPDATE_EQUIP_PACKET;
 
@@ -16,8 +15,7 @@ class UpdateEquipPacket extends DataPacket
 	/**
 	 * @inheritDoc
 	 */
-	public function decode()
-	{
+	public function decode(): void{
 		$this->windowId = $this->getByte();
 		$this->windowType = $this->getByte();
 		$this->unknownVarint = $this->getVarInt();
@@ -28,8 +26,7 @@ class UpdateEquipPacket extends DataPacket
 	/**
 	 * @inheritDoc
 	 */
-	public function encode()
-	{
+	public function encode(): void{
 		$this->reset();
 
 		$this->putByte($this->windowId);

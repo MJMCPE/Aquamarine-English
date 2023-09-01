@@ -35,14 +35,14 @@ class PluginLogger implements \AttachableLogger {
 	 * @param \LoggerAttachment $attachment
 	 */
 	public function addAttachment(\LoggerAttachment $attachment){
-		$this->attachments[spl_object_hash($attachment)] = $attachment;
+		$this->attachments[spl_object_id($attachment)] = $attachment;
 	}
 
 	/**
 	 * @param \LoggerAttachment $attachment
 	 */
 	public function removeAttachment(\LoggerAttachment $attachment){
-		unset($this->attachments[spl_object_hash($attachment)]);
+		unset($this->attachments[spl_object_id($attachment)]);
 	}
 
 	public function removeAttachments(){

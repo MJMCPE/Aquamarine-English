@@ -7,10 +7,17 @@ use pocketmine\entity\Entity;
 use pocketmine\math\Vector3;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
+use pocketmine\thread\ThreadSafeClosure;
 use pocketmine\utils\Random;
 use pocketmine\level\generator\Generator;
 
 class EnderPilar extends Populator{
+
+	private int $centerX;
+	private int $centerZ;
+	private int $radius;
+	private int $height;
+	private bool $guarded;
 
 	public function __construct(int $centerX, int $centerZ, int $radius, int $height, bool $guarded){
 		$this->centerX = $centerX;
@@ -29,13 +36,13 @@ class EnderPilar extends Populator{
 		$centerX = $this->centerX;
 		$height = $this->height;
 		$centerZ = $this->centerZ;
-		$generator->addClosure(function($level) use ($centerX, $height, $centerZ){
+		$generator->addClosure(new ThreadSafeClosure(function($level) use ($centerX, $height, $centerZ){
 			$nbt = Entity::createBaseNBT(new Vector3($centerX + 0.5, $height + 1, $centerZ + 0.5), new Vector3(0, 0, 0), 0, 0);
 			$crystal = Entity::createEntity("EnderCrystal", $level, $nbt);
 			if($crystal instanceof Entity){
 				$crystal->spawnToAll();
 			}
-		});
+		}));
 	}
 
 	public function place(ChunkManager $level): void{

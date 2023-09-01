@@ -68,7 +68,7 @@ abstract class DataPacket extends BinaryStream{
 	 */
 	abstract public function decode();
 
-	public function reset(){
+	public function reset(): void{
 		$this->buffer = chr($this::NETWORK_ID);
 		$this->offset = 0;
 	}
@@ -76,7 +76,7 @@ abstract class DataPacket extends BinaryStream{
 	/**
 	 * @return $this
 	 */
-	public function clean(){
+	public function clean(): DataPacket{
 		$this->buffer = null;
 		$this->isEncoded = false;
 		$this->offset = 0;
@@ -125,7 +125,7 @@ abstract class DataPacket extends BinaryStream{
     return $rules;
   }
 
-	public function putGameRules(array $rules){
+	public function putGameRules(array $rules): void{
     $this->putUnsignedVarInt(count($rules));
     foreach($rules as $name => $rule){
       $this->putString($name);
@@ -149,7 +149,7 @@ abstract class DataPacket extends BinaryStream{
 	 *
 	 * @return array
 	 */
-	public function getEntityMetadata(bool $types = true) : array{
+	public function getEntityMetadata(bool $types = true): array{
 		$count = $this->getUnsignedVarInt();
 		$data = [];
 		for($i = 0; $i < $count && !$this->feof(); ++$i){
@@ -209,11 +209,14 @@ abstract class DataPacket extends BinaryStream{
 	/**
 	 * @param array $metadata
 	 */
-	public function putEntityMetadata(array $metadata){
+	public function putEntityMetadata(array $metadata): void{
 		$this->putUnsignedVarInt(count($metadata));
 		foreach($metadata as $key => $d){
 			$this->putUnsignedVarInt($key); //data key
 			$this->putUnsignedVarInt($d[0]); //data type
+			if(!isset($d[1])){
+				continue;
+			}
 			switch($d[0]){
 				case Entity::DATA_TYPE_BYTE:
 					$this->putByte($d[1]);
@@ -250,18 +253,15 @@ abstract class DataPacket extends BinaryStream{
 		}
 	}
 
-	public function getByteRotation() : float{
+	public function getByteRotation(): float{
 		return (float) ($this->getByte() * (360 / 256));
 	}
 
-	public function putByteRotation(float $rotation){
+	public function putByteRotation(float $rotation): void{
 		$this->putByte((int) ($rotation / (360 / 256)));
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName(){
+	public function getName(): string{
 		return "DataPacket";
 	}
 }

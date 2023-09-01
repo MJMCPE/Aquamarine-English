@@ -36,7 +36,7 @@ class DropItemPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->type = $this->getByte();
 		$this->item = $this->getSlot();
 	}
@@ -44,7 +44,7 @@ class DropItemPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putByte($this->type);
 		$this->putSlot($this->item);
@@ -53,7 +53,7 @@ class DropItemPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "DropItemPacket";
 	}
 

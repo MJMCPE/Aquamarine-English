@@ -179,7 +179,7 @@ class DarkOakTree extends CustomTree
 
     public function setDirtAt(ChunkManager $level, Vector3 $pos): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, Block::DIRT);
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), Block::DIRT);
     }
 
     protected function placeLogAt(ChunkManager $worldIn, Vector3 $pos): void
@@ -191,8 +191,8 @@ class DarkOakTree extends CustomTree
 
     public function setBlockAndNotifyAdequately(ChunkManager $level, Vector3 $pos, Block $block): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, $block->getId());
-        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, $block->getDamage());
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getId());
+        $level->setBlockDataAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $block->getDamage());
     }
 
     protected function placeLeafAt(ChunkManager $worldIn, int $x, int $y, int $z): void

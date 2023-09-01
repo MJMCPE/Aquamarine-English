@@ -17,7 +17,7 @@ class SpawnExperienceOrbPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->getVector3f($this->x, $this->y, $this->z);
 		$this->amount = $this->getVarInt();
 	}
@@ -25,7 +25,7 @@ class SpawnExperienceOrbPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVector3f($this->x, $this->y, $this->z);
 		$this->putVarInt($this->amount);
@@ -34,7 +34,7 @@ class SpawnExperienceOrbPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "SpawnExperienceOrbPacket";
 	}
 

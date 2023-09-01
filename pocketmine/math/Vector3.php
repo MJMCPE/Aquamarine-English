@@ -39,9 +39,9 @@ class Vector3{
 	const SIDE_WEST = 4;
 	const SIDE_EAST = 5;
 
-	public $x;
-	public $y;
-	public $z;
+	public float $x;
+	public float $y;
+	public float $z;
 
 	/**
 	 * Vector3 constructor.
@@ -50,7 +50,7 @@ class Vector3{
 	 * @param int $y
 	 * @param int $z
 	 */
-	public function __construct($x = 0, $y = 0, $z = 0){
+	public function __construct(float $x = 0, float $y = 0, float $z = 0){
 		$this->x = $x;
 		$this->y = $y;
 		$this->z = $z;
@@ -289,7 +289,7 @@ class Vector3{
 
 	/**
 	 * Return a Vector3 instance
-	 * 
+	 *
 	 * @return Vector3
 	 */
 	public function asVector3() : Vector3{

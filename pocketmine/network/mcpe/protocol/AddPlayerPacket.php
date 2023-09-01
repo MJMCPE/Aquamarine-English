@@ -43,14 +43,14 @@ class AddPlayerPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putUUID($this->uuid);
 		$this->putString($this->username);
@@ -68,7 +68,7 @@ class AddPlayerPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "AddPlayerPacket";
 	}
 

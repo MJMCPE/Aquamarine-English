@@ -69,7 +69,7 @@ class BigMushroom extends BasicGenerator
         $flag = true;
 
         if ($position->getY() >= 1 && $position->getY() + $i + 1 < 256) {
-            for ($j = $position->getFloorY(); $j <= $position->getY() + 1 + $i; ++$j) {
+            for ($j = $position->y; $j <= $position->getY() + 1 + $i; ++$j) {
                 $k = 3;
 
                 if ($j <= $position->getY() + 3) {
@@ -78,8 +78,8 @@ class BigMushroom extends BasicGenerator
 
                 $pos = new Vector3();
 
-                for ($l = $position->getFloorX() - $k; $l <= $position->getX() + $k && $flag; ++$l) {
-                    for ($i1 = $position->getFloorZ() - $k; $i1 <= $position->getZ() + $k && $flag; ++$i1) {
+                for ($l = $position->x - $k; $l <= $position->x + $k && $flag; ++$l) {
+                    for ($i1 = $position->z - $k; $i1 <= $position->z + $k && $flag; ++$i1) {
                         if ($j >= 0 && $j < 256) {
                             $pos->setComponents($l, $j, $i1);
                             $material = $level->getBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
@@ -103,7 +103,7 @@ class BigMushroom extends BasicGenerator
                 if ($block1 !== Block::DIRT && $block1 !== Block::GRASS && $block1 !== Block::MYCELIUM) {
                     return false;
                 } else {
-                    $k2 = $position->getFloorY() + $i;
+                    $k2 = $position->y + $i;
 
                     if ($block === self::RED) {
                         $k2 = $position->getFloorY() + $i - 3;
@@ -120,10 +120,10 @@ class BigMushroom extends BasicGenerator
                             $j3 = 3;
                         }
 
-                        $k3 = $position->getFloorX() - $j3;
-                        $l3 = $position->getFloorX() + $j3;
-                        $j1 = $position->getFloorZ() - $j3;
-                        $k1 = $position->getFloorZ() + $j3;
+                        $k3 = $position->x - $j3;
+                        $l3 = $position->x + $j3;
+                        $j1 = $position->z - $j3;
+                        $k1 = $position->z + $j3;
 
                         for ($l1 = $k3; $l1 <= $l3; ++$l1) {
                             for ($i2 = $j1; $i2 <= $k1; ++$i2) {
@@ -188,7 +188,7 @@ class BigMushroom extends BasicGenerator
                                 if ($position->getY() >= $position->getY() + $i - 1 || $meta !== self::ALL_INSIDE) {
                                     $blockPos = new Vector3($l1, $l2, $i2);
 
-                                    if (!(Block::get($level->getBlockIdAt($blockPos->x, $blockPos->y, $blockPos->z))->isSolid())) {
+                                    if (!(Block::get($level->getBlockIdAt($blockPos->getFloorX(), $blockPos->getFloorY(), $blockPos->getFloorZ()))->isSolid())) {
                                         $this->setBlockAndNotifyAdequately($level, $blockPos, $mushroom);
                                     }
                                 }

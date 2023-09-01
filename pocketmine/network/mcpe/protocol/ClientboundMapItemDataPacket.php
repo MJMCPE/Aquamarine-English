@@ -47,7 +47,7 @@ class ClientboundMapItemDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->mapId = $this->getEntityId();
 		$this->type = $this->getUnsignedVarInt();
 		if(($this->type & self::BITFLAG_ENTITY_UPDATE) !== 0){
@@ -87,7 +87,7 @@ class ClientboundMapItemDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->mapId); //entity unique ID, signed var-int
 		$type = 0;

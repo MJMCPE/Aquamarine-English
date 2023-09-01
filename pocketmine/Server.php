@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -81,7 +82,7 @@ use pocketmine\network\{
   mcpe\protocol\ProtocolInfo,
   mcpe\protocol\PlayerListPacket,
   query\QueryHandler,
-  mcpe\RakLibInterface,
+  mcpe\raklib\RakLibInterface,
   rcon\RCON,
   upnp\UPnP,
 };
@@ -107,7 +108,7 @@ use pocketmine\utils\{
   VersionString,
 };
 use pocketmine\block\Block;
-use pocketmine\entity\Entity;
+use pocketmine\entity\{Entity, Living, EntityMoveHandler};
 use pocketmine\entity\ThrownPotion;
 use pocketmine\entity\ThrownExpBottle;
 use pocketmine\inventory\{CraftingManager, InventoryType, Recipe};
@@ -118,6 +119,8 @@ use pocketmine\resourcepacks\ResourcePackManager;
 use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
 use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
+use pocketmine\thread\{Thread, EntityThread};
+use stdClass;
 
 /**
  * The class that manages everything
@@ -279,6 +282,13 @@ class Server{
   private $tickSleeper;
 
 	protected PacketMaker $packetMaker;
+	protected SleeperNotifier $packetMakerSleeper;
+
+	protected EntityThread $entityThread;
+	protected SleeperNotifier $entityMoveSleeper;
+
+	private array $entitiesToMove = [];
+	private array $entitiesToCollide = [];
 
     /**
 	 * @return string
@@ -994,7 +1004,7 @@ class Server{
 	 * @param Player $player
 	 */
 	public function removePlayer(Player $player){
-		unset($this->players[spl_object_hash($player)]);
+		unset($this->players[spl_object_id($player)]);
 	}
 
 	/**
@@ -1612,34 +1622,36 @@ class Server{
 	}
 
 	public function about(){
-	  $title = "
-    ___                                          _
-   /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
-  / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
- / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
-/_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+$title = "§5
+
+_______                                              _____
+___    |_____ ____  _______ _______ _________ __________(_)___________
+__  /| |  __ `/  / / /  __ `/_  __ `__ \  __ `/_  ___/_  /__  __ \  _ \
+_  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
+/_/  |_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/    /_/  /_/ /_/\___/
          /_/
 
-§fИспользуется ядро §d{$this->getName()} {$this->getPocketMineVersion()}
-§fMCPE версия: " . $this->getVersion() . "
-§fИспользуется php: §e" . PHP_VERSION . "
-§fOS: §6" . PHP_OS ."
-§fАвтор: §bvk.com/aquamarine.team §f(§bvk.com/maruselplay§f)
-
-§aЯдро НЕ распространяется под открытой лицензией
+ §4Version: §d{$this->getPocketMineVersion()}
+ §4MCPE versions: §d" . $this->getVersion() . "
+ §4PHP version: §e" . PHP_VERSION . "
+ §4OS: §6" . PHP_OS ."
+ §4PMMPThread Version: §e" . phpversion("pmmpthread") ."
+ §4Main developer contacts:
+   §f- §bhttps://vk.com/maruselplay
+   §f- §bhttps://github.com/MaruselPlay
 
 ";
 		$this->getLogger()->info($title);
 	}
 
 	/**
-	 * @param \ClassLoader    $autoloader
+	 * @param \ThreadSafeClassLoader    $autoloader
 	 * @param \ThreadedLogger $logger
 	 * @param string          $dataPath
 	 * @param string          $pluginPath
 	 * @param string          $defaultLang
 	 */
-	public function __construct(\ClassLoader $autoloader, \ThreadedLogger $logger, $dataPath, $pluginPath, $defaultLang = "unknown"){
+	public function __construct(\ThreadSafeClassLoader $autoloader, \ThreadedLogger $logger, $dataPath, $pluginPath, $defaultLang = "unknown"){
 		if(self::$instance !== null){
 			throw new \InvalidStateException("Only one server instance can exist at once");
 		}
@@ -1788,11 +1800,7 @@ class Server{
 
 			ServerScheduler::$WORKERS = $poolSize;
 
-			if($this->getProperty("network.batch-threshold", 256) >= 0){
-				Network::$BATCH_THRESHOLD = (int) $this->getProperty("network.batch-threshold", 256);
-			}else{
-				Network::$BATCH_THRESHOLD = -1;
-			}
+			Network::$BATCH_THRESHOLD = (int) $this->getProperty("network.batch-threshold", 256);
 
 			$this->networkCompressionLevel = (int) $this->getProperty("network.compression-level", 6);
 			if($this->networkCompressionLevel < -1 or $this->networkCompressionLevel > 9){
@@ -1810,7 +1818,7 @@ class Server{
 			$this->tickSleeper->addNotifier($consoleNotifier, function() : void{
 				$this->checkConsole();
       });
-			$this->console->start(PTHREADS_INHERIT_CONSTANTS);
+			$this->console->start(Thread::INHERIT_CONSTANTS);
 
 			if($this->getConfigBoolean("enable-rcon", false)){
 				try{
@@ -1927,11 +1935,17 @@ class Server{
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
 			$this->packetMakerSleeper = new SleeperNotifier();
-			$this->packetMaker = new PacketMaker($this->getLoader(), $this->packetMakerSleeper, $this->getLogger());
+			$this->packetMaker = new PacketMaker($this->packetMakerSleeper, $this->getLogger());
 			$this->getTickSleeper()->addNotifier($this->packetMakerSleeper, function() : void{
 				$this->processPacketMakerPacket();
 			});
-			$this->packetMaker->start(PTHREADS_INHERIT_CONSTANTS);
+			$this->packetMaker->start();
+
+			$this->entityMoveSleeper = new SleeperNotifier();
+			$this->entityThread = new EntityThread($this->entityMoveSleeper, $this->getLogger());
+			$this->getTickSleeper()->addNotifier($this->entityMoveSleeper, function() : void{
+				$this->processEntityMoveResponce();
+			});
 
 			register_shutdown_function([$this, "crashDump"]);
 
@@ -2044,8 +2058,8 @@ class Server{
 		while(($packet = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
 			if($packet->id === PacketMaker::ENCODE_PACKET){
 				foreach($packet->targets as $hash){
-					if(isset($this->getAllPlayers()[$hash])){
-						$player = $this->getAllPlayers()[$hash];
+					if(isset($this->players[$hash])){
+						$player = $this->players[$hash];
 						$player->dataPacket($packet->packet);
 					}
 				}
@@ -2059,6 +2073,88 @@ class Server{
 					}
 				}
 			}
+		}
+	}
+
+	public function addAsyncCollision(array $parameters): void{
+		$this->entitiesToCollide[$parameters["levelId"]][] = $parameters;
+	}
+
+	public function addAsyncMovement(array $parameters): void{
+		$this->entitiesToMove[] = $parameters;
+	}
+
+	public function processEntityMoveResponce(): void{
+		Timings::$processEntityMoveResponce->startTiming();
+		while(($response = $this->entityThread->readThreadToMain()) !== null){
+			$id = $response["responceID"];
+      unset($response["responceID"]);
+      match($id){
+        EntityMoveHandler::HANDLE_MOVEMENT => $this->handleMovementCallback($response),
+        EntityMoveHandler::HANDLE_COLLISION => $this->handleCollisionCallback($response)
+      };
+		}
+		Timings::$processEntityMoveResponce->stopTiming();
+	}
+
+	public function handleCollisionCallback(array $parameters): void{
+		foreach($parameters as $result){
+			$level = $this->getLevel($result["levelId"]);
+			if($level === null){
+				continue;
+			}
+			$entity = $level->getEntity($result["eid"]);
+			if($entity === null){
+				continue;
+			}
+			$collidesWith = $level->getEntity($result["collidesWith"]);
+			if($collidesWith === null){
+				continue;
+			}
+			$entity->collisionKnockback($collidesWith, $result["power"]);
+		}
+	}
+
+	public function handleMovementCallback(array $parameters): void{
+		foreach($parameters as $result){
+			$level = $this->getLevel($result["levelId"]);
+			if($level === null){
+				continue;
+			}
+			$entity = $level->getEntity($result["eid"]);
+			if($entity === null){
+				continue;
+			}
+			$entity->boundingBox = $result["boundingBox"];
+			$entity->canUpdate = true;
+
+			$entity->ySize = $result["ySize"];
+
+			$entity->x = ($entity->boundingBox->minX + $entity->boundingBox->maxX) / 2;
+			$entity->y = $entity->boundingBox->minY - $entity->ySize;
+			$entity->z = ($entity->boundingBox->minZ + $entity->boundingBox->maxZ) / 2;
+
+			$entity->checkChunks();
+			$entity->checkBlockCollision();
+			$entity->checkGroundState($result["movX"], $result["movY"], $result["movZ"], $result["dx"], $result["dy"], $result["dz"]);
+			if($entity->isGliding()){
+				$entity->resetFallDistance();
+			}
+			$entity->updateFallState($result["dy"], $entity->onGround);
+
+			if($result["movX"] != $result["dx"]){
+				$entity->motionX = 0;
+			}
+
+			if($result["movY"] != $result["dy"]){
+				$entity->motionY = 0;
+			}
+
+			if($result["movZ"] != $result["dz"]){
+				$entity->motionZ = 0;
+			}
+
+			$entity->updateMovement();
 		}
 	}
 
@@ -2108,7 +2204,7 @@ class Server{
 
 			foreach($this->pluginManager->getPermissionSubscriptions(self::BROADCAST_CHANNEL_USERS) as $permissible){
 				if($permissible instanceof Player and $permissible->hasPermission(self::BROADCAST_CHANNEL_USERS)){
-					$recipients[spl_object_hash($permissible)] = $permissible; // do not send messages directly, or some might be repeated
+					$recipients[spl_object_id($permissible)] = $permissible; // do not send messages directly, or some might be repeated
 				}
 			}
 		}
@@ -2134,7 +2230,7 @@ class Server{
 
 			foreach($this->pluginManager->getPermissionSubscriptions(self::BROADCAST_CHANNEL_USERS) as $permissible){
 				if($permissible instanceof Player and $permissible->hasPermission(self::BROADCAST_CHANNEL_USERS)){
-					$recipients[spl_object_hash($permissible)] = $permissible; // do not send messages directly, or some might be repeated
+					$recipients[spl_object_id($permissible)] = $permissible; // do not send messages directly, or some might be repeated
 				}
 			}
 		}
@@ -2164,7 +2260,7 @@ class Server{
 
 			foreach($this->pluginManager->getPermissionSubscriptions(self::BROADCAST_CHANNEL_USERS) as $permissible){
 				if($permissible instanceof Player and $permissible->hasPermission(self::BROADCAST_CHANNEL_USERS)){
-					$recipients[spl_object_hash($permissible)] = $permissible; // do not send messages directly, or some might be repeated
+					$recipients[spl_object_id($permissible)] = $permissible; // do not send messages directly, or some might be repeated
 				}
 			}
 		}
@@ -2189,7 +2285,7 @@ class Server{
 		foreach(explode(";", $permissions) as $permission){
 			foreach($this->pluginManager->getPermissionSubscriptions($permission) as $permissible){
 				if($permissible instanceof CommandSender and $permissible->hasPermission($permission)){
-					$recipients[spl_object_hash($permissible)] = $permissible; // do not send messages directly, or some might be repeated
+					$recipients[spl_object_id($permissible)] = $permissible; // do not send messages directly, or some might be repeated
 				}
 			}
 		}
@@ -2249,12 +2345,12 @@ class Server{
 					$pk->encode();
 					$pk->isEncoded = true;
 				}
-				foreach($players as $i){
+				foreach($targets as $i){
 					$i->dataPacket($pk, false, $immediate);
 				}
 				return;
 			}
-			$this->compressBatch($pk, $players);
+			$this->compressBatch($pk, $targets);
 		}
 
 		Timings::$playerNetworkTimer->stopTiming();
@@ -2263,9 +2359,9 @@ class Server{
 	public function compressBatch(BatchPacket $pk, array $players){
 		$targets = [];
 		foreach($players as $player){
-			$targets[] = spl_object_hash($player);
+			$targets[] = spl_object_id($player);
 		}
-		$packet = new \stdClass();
+		$packet = new stdClass();
 		$packet->packet = $pk;
 		$packet->targets = $targets;
 		$packet->id = PacketMaker::ENCODE_PACKET;
@@ -2682,7 +2778,7 @@ class Server{
 	 * @return void
 	 */
 	public function addPlayer(Player $player){
-		$this->players[spl_object_hash($player)] = $player;
+		$this->players[spl_object_id($player)] = $player;
 	}
 
 	/**
@@ -2917,9 +3013,9 @@ class Server{
 
 		++$this->tickCounter;
 
-		Timings::$connectionTimer->startTiming();
+		/*Timings::$connectionTimer->startTiming();
 		$this->network->processInterfaces();
-		Timings::$connectionTimer->stopTiming();
+		Timings::$connectionTimer->stopTiming();*/
 
 		Timings::$schedulerTimer->startTiming();
 		$this->scheduler->mainThreadHeartbeat($this->tickCounter);
@@ -2929,6 +3025,33 @@ class Server{
 
 		foreach($this->players as $player){
 			$player->checkNetwork();
+		}
+
+		if(count($this->entitiesToMove) > 0){
+			$this->entitiesToMove["requestID"] = EntityMoveHandler::HANDLE_MOVEMENT;
+			$this->entityThread->pushMainToThread($this->entitiesToMove);
+			$this->entitiesToMove = [];
+		}
+
+		if(count($this->entitiesToCollide) > 0){
+			$entityList = [];
+			foreach($this->getLevels() as $level){
+				if(isset($this->entitiesToCollide[$level->getId()])){
+					foreach($level->getEntities() as $entity){
+						if(!$entity instanceof Living){
+							continue;
+						}
+						$entityList[$level->getId()][] = [
+							"eid" => $entity->getId(),
+							"bb" => $entity->boundingBox
+						];
+					}
+				}
+			}
+			$this->entitiesToCollide["entityList"] = $entityList;
+			$this->entitiesToCollide["requestID"] = EntityMoveHandler::HANDLE_COLLISION;
+			$this->entityThread->pushMainToThread($this->entitiesToCollide);
+			$this->entitiesToCollide = [];
 		}
 
 		if(($this->tickCounter % 20) === 0){
@@ -2947,12 +3070,12 @@ class Server{
 			$this->network->updateName();
 			//$this->network->resetStatistics();
 
-            if($this->dserverConfig["enable"] and $this->dserverConfig["motdPlayers"]){
-			    $max = $this->getDServerMaxPlayers();
-			    $online = $this->getDServerOnlinePlayers();
-			    $name = $this->getNetwork()->getName().'['.$online.'/'.$max.']';
-			    $this->getNetwork()->setName($name);
-			    //TODO: (Проверить, заполнен ли он, разные цвета статуса) 检测是否爆满,不同状态颜色
+      if($this->dserverConfig["enable"] and $this->dserverConfig["motdPlayers"]){
+		    $max = $this->getDServerMaxPlayers();
+		    $online = $this->getDServerOnlinePlayers();
+		    $name = $this->getNetwork()->getName().'['.$online.'/'.$max.']';
+		    $this->getNetwork()->setName($name);
+		    //TODO: (Проверить, заполнен ли он, разные цвета статуса) 检测是否爆满,不同状态颜色
 			}
 		}
 

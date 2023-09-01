@@ -54,7 +54,7 @@ class AcaciaTree extends CustomTree
                         if ($j >= 0 && $j < 256) {
 
                             $vector3->setComponents($l, $j, $i1);
-                            if (!$this->canOverride(Block::get($level->getBlockIdAt((int)$vector3->x, (int)$vector3->y, (int)$vector3->z)))) {
+                            if (!$this->canOverride(Block::get($level->getBlockIdAt($vector3->getFloorX(), $vector3->getFloorY(), $vector3->getFloorZ())))) {
                                 $flag = false;
                             }
                         } else {
@@ -179,17 +179,17 @@ class AcaciaTree extends CustomTree
 
     private function placeLogAt(ChunkManager $level, Vector3 $pos): void
     {
-        $level->setBlockIdAt($pos->x, $pos->y, $pos->z, $this->trunkBlock);
-        $level->setBlockDataAt($pos->x, $pos->y, $pos->z, $this->blockMeta);
+        $level->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $this->trunkBlock);
+        $level->setBlockDataAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $this->blockMeta);
     }
 
     private function placeLeafAt(ChunkManager $worldIn, Vector3 $pos): void
     {
-        $material = $worldIn->getBlockIdAt($pos->x, $pos->y, $pos->z);
+        $material = $worldIn->getBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
 
         if ($material === Block::AIR || $material === Block::LEAVES) {
-            $worldIn->setBlockIdAt($pos->x, $pos->y, $pos->z, $this->leafBlock);
-            $worldIn->setBlockDataAt($pos->x, $pos->y, $pos->z, $this->blockMeta);
+            $worldIn->setBlockIdAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $this->leafBlock);
+            $worldIn->setBlockDataAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $this->blockMeta);
         }
     }
 

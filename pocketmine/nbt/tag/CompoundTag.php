@@ -77,7 +77,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	 *
 	 * @return bool
 	 */
-	public function offsetExists($offset){
+	public function offsetExists($offset): bool{
 		return isset($this->{$offset}) and $this->{$offset} instanceof Tag;
 	}
 
@@ -86,7 +86,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	 *
 	 * @return null
 	 */
-	public function offsetGet($offset){
+	public function offsetGet($offset): mixed{
 		if(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
 			if($this->{$offset} instanceof ArrayAccess){
 				return $this->{$offset};
@@ -102,7 +102,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	 * @param mixed $offset
 	 * @param mixed $value
 	 */
-	public function offsetSet($offset, $value){
+	public function offsetSet($offset, $value): void{
 		if($value instanceof Tag){
 			$this->{$offset} = $value;
 		}elseif(isset($this->{$offset}) and $this->{$offset} instanceof Tag){
@@ -113,14 +113,14 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	/**
 	 * @param mixed $offset
 	 */
-	public function offsetUnset($offset){
+	public function offsetUnset($offset): void{
 		unset($this->{$offset});
 	}
 
 	/**
 	 * @return int
 	 */
-	public function getType(){
+	public function getType(): int{
 		return NBT::TAG_Compound;
 	}
 
@@ -186,23 +186,23 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 		return $str . "}";
 	}
 
-	public function jsonSerialize(){
-	    $result = [
-            "tag" => get_class($this),
-	        "name" => $this->getName(),
-            "value" => []
-        ];
+	public function jsonSerialize(): array{
+		$result = [
+			"tag" => get_class($this),
+			"name" => $this->getName(),
+			"value" => []
+		];
 
-        foreach($this as $tag){
-            if($this instanceof Tag){
-                $result["value"][] = $tag;
-            }
-	    }
+		foreach($this as $tag){
+			if($this instanceof Tag){
+				$result["value"][] = $tag;
+			}
+		}
 
-        return $result;
-    }
+		return $result;
+	}
 
-    public function __clone(){
+  public function __clone(){
 		foreach($this as $key => $tag){
 			if($tag instanceof Tag){
 				$this->{$key} = clone $tag;

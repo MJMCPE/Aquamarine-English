@@ -30,18 +30,11 @@ use pocketmine\Player;
 class Boat extends Vehicle {
 	const NETWORK_ID = 90;
 
-	public float $height = 0.7;
-	public float $width = 1.6;
+	public float $height = 0.5;
+	public float $width = 1.4;
 
-	public float $gravity = 0.5;
-	public float $drag = 0.1;
+	protected float $baseOffset = 0.365;
 
-	/**
-	 * Boat constructor.
-	 *
-	 * @param Level       $level
-	 * @param CompoundTag $nbt
-	 */
 	public function __construct(Level $level, CompoundTag $nbt){
 		if(!isset($nbt->WoodID)){
 			$nbt->WoodID = new IntTag("WoodID", 0);
@@ -56,19 +49,10 @@ class Boat extends Vehicle {
 		parent::initEntity();
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getWoodID() : int{
+	public function getWoodID(): int{
 		return (int) $this->namedtag["WoodID"];
 	}
 
-	/**
-	 * @param float             $damage
-	 * @param EntityDamageEvent $source
-	 *
-	 * @return bool|void
-	 */
 	public function attack(EntityDamageEvent $source): bool{
 		parent::attack($source);
 
@@ -78,62 +62,40 @@ class Boat extends Vehicle {
 		return true;
 	}
 
-	/**
-	 * @param $currentTick
-	 *
-	 * @return bool
-	 */
 	public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}
 
-		if($this->linkedEntity === null){
-			$this->doGravity();
+		if($this->linkedEntity === null and $this->isAlive()){
 			$this->doKnockback();
+		}
+
+		$block = $this->level->getBlock(new Vector3($this->x, $this->y - 0.43, $this->z));
+    if($block->getBoundingBox() !== null or $block instanceof Water){
+			$this->motionY = 0.08;
 		}
 
 		return $hasUpdate;
 	}
 
-	public function doKnockback(){
-    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.10, 0.10, 0.10), $this) as $entity){
+	public function doKnockback(): void{
+    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(-0.08, -0.08, -0.08), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human or $entity instanceof Vehicle){
-        $this->collisionKnockback($entity, 0.01);
-				$this->move($this->motionX, 0, $this->motionZ);
+        $this->getLevel()->getServer()->addAsyncCollision([
+    			"eid" => $this->getId(),
+    			"levelId" => $this->getLevel()->getId(),
+    			"bb" => $this->boundingBox,
+          "power" => 0.02,
+    		]);
+        //$this->collisionKnockback($entity, 0.13);
 			}
 		}
   }
 
-  public function doGravity(){
-    $friction = 1 - $this->drag;
-		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
-			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
-		}
 
-		$this->motionX *= $friction;
-		$this->motionZ *= $friction;
-
-		$block = $this->level->getBlock(new Vector3($this->x, $this->y - 0.45, $this->z));
-    if($block->getBoundingBox() !== null or $block instanceof Water){
-			$this->motionY = 0;
-		}else{
-			$this->motionY -= 0.05;
-		}
-
-    if($this->level->getBlock(new Vector3($this->x, $this->y - 0.35, $this->z))->getBoundingBox() !== null){
-			$this->motionY = 0.1;
-		}
-
-    $this->move($this->motionX, $this->motionY, $this->motionZ);
-	}
-
-
-	/**
-	 * @return array
-	 */
-	public function getDrops(){
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::BOAT, (int) $this->namedtag["WoodID"], 1)
 		];

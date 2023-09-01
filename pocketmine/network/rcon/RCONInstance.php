@@ -1,31 +1,29 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 declare(strict_types=1);
 
 namespace pocketmine\network\rcon;
 
 use pocketmine\snooze\SleeperNotifier;
-use pocketmine\Thread;
+use pocketmine\thread\Thread;
 use pocketmine\utils\Binary;
+use ThreadedLogger;
 use function count;
 use function ltrim;
 use function microtime;
@@ -45,7 +43,6 @@ use function str_replace;
 use function strlen;
 use function substr;
 use function trim;
-use const PTHREADS_INHERIT_NONE;
 use const SO_KEEPALIVE;
 use const SO_LINGER;
 use const SOCKET_ECONNRESET;
@@ -54,30 +51,30 @@ use const SOL_SOCKET;
 class RCONInstance extends Thread{
 
 	/** @var string */
-	public $cmd;
+	public string $cmd;
 	/** @var string */
-	public $response;
+	public string $response;
 
 	/** @var bool */
-	private $stop;
+	private bool $stop;
 	/** @var resource */
 	private $socket;
 	/** @var string */
-	private $password;
+	private string $password;
 	/** @var int */
-	private $maxClients;
-	/** @var \ThreadedLogger */
-	private $logger;
+	private int $maxClients;
+	/** @var ThreadedLogger */
+	private ThreadedLogger $logger;
 	/** @var resource */
 	private $ipcSocket;
 	/** @var SleeperNotifier|null */
-	private $notifier;
+	private ?SleeperNotifier $notifier;
 
 	/**
 	 * @param resource             $socket
 	 * @param resource             $ipcSocket
 	 */
-	public function __construct($socket, string $password, int $maxClients, \ThreadedLogger $logger, $ipcSocket, ?SleeperNotifier $notifier){
+	public function __construct($socket, string $password, int $maxClients, ThreadedLogger $logger, $ipcSocket, ?SleeperNotifier $notifier){
 		$this->stop = false;
 		$this->cmd = "";
 		$this->response = "";
@@ -88,7 +85,7 @@ class RCONInstance extends Thread{
 		$this->ipcSocket = $ipcSocket;
 		$this->notifier = $notifier;
 
-		$this->start(PTHREADS_INHERIT_CONSTANTS);
+		$this->start();
 	}
 
 	/**
@@ -162,9 +159,7 @@ class RCONInstance extends Thread{
 	/**
 	 * @return void
 	 */
-	public function run(){
-		$this->registerClassLoader();
-
+	public function onRun(): void{
 		/** @var resource[] $clients */
 		$clients = [];
 		/** @var bool[] $authenticated */
@@ -206,6 +201,7 @@ class RCONInstance extends Thread{
 					}else{
 						$p = $this->readPacket($sock, $requestID, $packetType, $payload);
 						if($p === false){
+							$disconnect[$id] = $sock;
 							continue;
 						}
 
@@ -276,7 +272,7 @@ class RCONInstance extends Thread{
 		$this->logger->info("Disconnected client: /$ip:$port");
 	}
 
-	public function getThreadName(){
+	public function getThreadName(): string{
 		return "RCON";
 	}
 }

@@ -118,18 +118,18 @@ class PopulatorHelpers{
    */
   public static function walls(ChunkManager $level, Vector3 $pos1, Vector3 $pos2, Block $block){
     list($pos1, $pos2) = self::minmax($pos1, $pos2);
-    for($y = $pos1->y; $y >= $pos2->y; $y --) {
-      for($x = $pos1->x; $x >= $pos2->x; $x --) {
-        $level->setBlockIdAt($x, $y, $pos1->z, $block->getId ());
-        $level->setBlockDataAt($x, $y, $pos1->z, $block->getDamage ());
-        $level->setBlockIdAt($x, $y, $pos2->z, $block->getId ());
-        $level->setBlockDataAt($x, $y, $pos2->z, $block->getDamage ());
+    for($y = $pos1->getFloorY(); $y >= $pos2->getFloorY(); $y --) {
+      for($x = $pos1->getFloorX(); $x >= $pos2->getFloorX(); $x --) {
+        $level->setBlockIdAt($x, $y, $pos1->getFloorZ(), $block->getId ());
+        $level->setBlockDataAt($x, $y, $pos1->getFloorZ(), $block->getDamage ());
+        $level->setBlockIdAt($x, $y, $pos2->getFloorZ(), $block->getId ());
+        $level->setBlockDataAt($x, $y, $pos2->getFloorZ(), $block->getDamage ());
       }
-      for($z = $pos1->z; $z >= $pos2->z; $z --) {
-        $level->setBlockIdAt($pos1->x, $y, $z, $block->getId ());
-        $level->setBlockDataAt($pos1->x, $y, $z, $block->getDamage ());
-        $level->setBlockIdAt($pos2->x, $y, $z, $block->getId ());
-        $level->setBlockDataAt($pos2->x, $y, $z, $block->getDamage ());
+      for($z = $pos1->getFloorZ(); $z >= $pos2->getFloorZ(); $z --) {
+        $level->setBlockIdAt($pos1->getFloorX(), $y, $z, $block->getId ());
+        $level->setBlockDataAt($pos1->getFloorX(), $y, $z, $block->getDamage ());
+        $level->setBlockIdAt($pos2->getFloorX(), $y, $z, $block->getId ());
+        $level->setBlockDataAt($pos2->getFloorX(), $y, $z, $block->getDamage ());
       }
     }
   }
@@ -164,14 +164,14 @@ class PopulatorHelpers{
   public static function corners(ChunkManager $level, Vector3 $pos1, Vector3 $pos2, Block $block){
     list($pos1, $pos2) = self::minmax($pos1, $pos2);
     for($y = $pos1->y; $y >= $pos2->y; $y --) {
-      $level->setBlockIdAt($pos1->x, $y, $pos1->z, $block->getId ());
-      $level->setBlockDataAt($pos1->x, $y, $pos1->z, $block->getDamage ());
-      $level->setBlockIdAt($pos2->x, $y, $pos1->z, $block->getId ());
-      $level->setBlockDataAt($pos2->x, $y, $pos1->z, $block->getDamage ());
-      $level->setBlockIdAt($pos1->x, $y, $pos2->z, $block->getId ());
-      $level->setBlockDataAt($pos1->x, $y, $pos2->z, $block->getDamage ());
-      $level->setBlockIdAt($pos2->x, $y, $pos2->z, $block->getId ());
-      $level->setBlockDataAt($pos2->x, $y, $pos2->z, $block->getDamage ());
+      $level->setBlockIdAt($pos1->getFloorX(), $y, $pos1->getFloorZ(), $block->getId ());
+      $level->setBlockDataAt($pos1->getFloorX(), $y, $pos1->getFloorZ(), $block->getDamage ());
+      $level->setBlockIdAt($pos2->getFloorX(), $y, $pos1->getFloorZ(), $block->getId ());
+      $level->setBlockDataAt($pos2->getFloorX(), $y, $pos1->getFloorZ(), $block->getDamage ());
+      $level->setBlockIdAt($pos1->getFloorX(), $y, $pos2->getFloorZ(), $block->getId ());
+      $level->setBlockDataAt($pos1->getFloorX(), $y, $pos2->getFloorZ(), $block->getDamage ());
+      $level->setBlockIdAt($pos2->getFloorX(), $y, $pos2->getFloorZ(), $block->getId ());
+      $level->setBlockDataAt($pos2->getFloorX(), $y, $pos2->getFloorZ(), $block->getDamage ());
     }
   }
 
@@ -208,11 +208,11 @@ class PopulatorHelpers{
     $yBounded = $random->nextBoundedInt(3) - 1;
     $zBounded = $random->nextBoundedInt(3) - 1;
     $pos = $pos->round ();
-    for($x = $pos->x - ($infos->x / 2); $x <= $pos->x + ($infos->x / 2); $x ++) {
-      for($y = $pos->y - ($infos->y / 2); $y <= $pos->y + ($infos->y / 2); $y ++) {
-        for($z = $pos->z - ($infos->z / 2); $z <= $pos->z + ($infos->z / 2); $z ++) {
-          // if(abs((abs($x) - abs($pos->x)) ** 2 + ($y - $pos->y) ** 2 + (abs($z) - abs($pos->z)) ** 2) < (abs($infos->x / 2 + $xBounded) + abs($infos->y / 2 + $yBounded) + abs($infos->z / 2 + $zBounded)) ** 2
-          if (abs((abs($x) - abs($pos->x)) ** 2 + ($y - $pos->y) ** 2 + (abs($z) - abs($pos->z)) ** 2) < ((($infos->x / 2 - $xBounded) + ($infos->y / 2 - $yBounded) + ($infos->z / 2 - $zBounded)) / 3) ** 2 && $y > 0 && ! in_array($level->getBlockIdAt($x, $y, $z), self::TO_NOT_OVERWRITE) && ! in_array($level->getBlockIdAt($x, $y + 1, $z), self::TO_NOT_OVERWRITE)) {
+    for($x = $pos->getFloorX() - ($infos->getFloorX() / 2); $x <= $pos->getFloorX() + ($infos->getFloorX() / 2); $x ++) {
+      for($y = $pos->getFloorY() - ($infos->getFloorY() / 2); $y <= $pos->getFloorY() + ($infos->getFloorY() / 2); $y ++) {
+        for($z = $pos->getFloorZ() - ($infos->getFloorZ() / 2); $z <= $pos->getFloorZ() + ($infos->getFloorZ() / 2); $z ++) {
+          // if(abs((abs($x) - abs($pos->x)) ** 2 + ($y - $pos->y) ** 2 + (abs($z) - abs($pos->z)) ** 2) < (abs($infos->getFloorX() / 2 + $xBounded) + abs($infos->getFloorY() / 2 + $yBounded) + abs($infos->getFloorZ() / 2 + $zBounded)) ** 2
+          if (abs((abs($x) - abs($pos->x)) ** 2 + ($y - $pos->y) ** 2 + (abs($z) - abs($pos->z)) ** 2) < ((($infos->getFloorX() / 2 - $xBounded) + ($infos->getFloorY() / 2 - $yBounded) + ($infos->getFloorZ() / 2 - $zBounded)) / 3) ** 2 && $y > 0 && ! in_array($level->getBlockIdAt($x, $y, $z), self::TO_NOT_OVERWRITE) && ! in_array($level->getBlockIdAt($x, $y + 1, $z), self::TO_NOT_OVERWRITE)) {
             $level->setBlockIdAt($x, $y, $z, $block->getId ());
             $level->setBlockDataAt($x, $y, $z, $block->getDamage ());
           }
@@ -229,8 +229,8 @@ class PopulatorHelpers{
    * @return array
    */
   protected static function minmax(Vector3 $pos1, Vector3 $pos2): array{
-    $v1 = new Vector3(max($pos1->x, $pos2->x), max($pos1->y, $pos2->y), max($pos1->z, $pos2->z));
-    $v2 = new Vector3(min($pos1->x, $pos2->x), min($pos1->y, $pos2->y), min($pos1->z, $pos2->z));
+    $v1 = new Vector3(max($pos1->getFloorX(), $pos2->getFloorX()), max($pos1->getFloorY(), $pos2->getFloorY()), max($pos1->getFloorZ(), $pos2->getFloorZ()));
+    $v2 = new Vector3(min($pos1->getFloorX(), $pos2->getFloorX()), min($pos1->getFloorY(), $pos2->getFloorY()), min($pos1->getFloorZ(), $pos2->getFloorZ()));
     return [$v1, $v2];
   }
 

@@ -2,11 +2,11 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
  * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -15,7 +15,7 @@
  *
  * @author PocketMine Team
  * @link http://www.pocketmine.net/
- * 
+ *
  *
 */
 
@@ -35,15 +35,15 @@ class SetTitlePacket extends DataPacket {
 	const TYPE_TIMES = 5;
 
 	public $type;
-	public $title;
-	public $fadeInDuration;
-	public $duration;
-	public $fadeOutDuration;
+	public $title = "";
+	public $fadeInDuration = 0;
+	public $duration = 0;
+	public $fadeOutDuration = 0;
 
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->type = $this->getVarInt();
 		$this->title = $this->getString();
 		$this->fadeInDuration = $this->getVarInt();
@@ -54,7 +54,7 @@ class SetTitlePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->type);
 		$this->putString($this->title);
@@ -66,7 +66,7 @@ class SetTitlePacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "SetTitlePacket";
 	}
 

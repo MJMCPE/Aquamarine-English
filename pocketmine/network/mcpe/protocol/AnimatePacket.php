@@ -42,7 +42,7 @@ class AnimatePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 		$this->action = $this->getVarInt();
 		$this->eid = $this->getEntityId();
 		if($this->action === self::ACTION_ROW_RIGHT or $this->action === self::ACTION_ROW_LEFT){
@@ -53,7 +53,7 @@ class AnimatePacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->action);
 		$this->putEntityId($this->eid);

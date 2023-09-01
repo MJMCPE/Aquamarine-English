@@ -35,14 +35,14 @@ class FullChunkDataPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putVarInt($this->chunkX);
 		$this->putVarInt($this->chunkZ);
@@ -52,7 +52,7 @@ class FullChunkDataPacket extends DataPacket {
 	/**
 	 * @return string Current packet name
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "FullChunkDataPacket";
 	}
 

@@ -25,7 +25,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\Player;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\Utils;
-use pocketmine\ThreadManager;
+use pocketmine\thread\ThreadManager;
 
 class StatusCommand extends VanillaCommand {
 
@@ -155,8 +155,16 @@ class StatusCommand extends VanillaCommand {
 		}
 
 		$sender->sendMessage(TextFormat::GOLD . "Threads:");
+		$asynchronousWorkerCount = 0;
 		foreach(ThreadManager::getInstance()->getAll() as $thread){
-			$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
+			if(str_contains($thread->getThreadName(), "Asynchronous Worker")){
+				$asynchronousWorkerCount++;
+			}else{
+				$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
+			}
+		}
+		if($asynchronousWorkerCount > 0){
+			$sender->sendMessage(TextFormat::GREEN . "- " . "Asynchronous Workers ($asynchronousWorkerCount)");
 		}
 
 		return true;

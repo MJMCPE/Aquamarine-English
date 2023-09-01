@@ -31,41 +31,37 @@ use pocketmine\nbt\tag\{CompoundTag};
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
-class MinecartTNT extends Minecart {
+class MinecartTNT extends Minecart{
 	const NETWORK_ID = 97;
 
-	private $step = 0.3;
-	private $owner = null;
+  public function initEntity(): void{
+    $this->setMaxHealth(6);
+    $this->setHealth($this->getMaxHealth());
+    parent::initEntity();
+  }
 
-    public function initEntity(){
-      $this->setMaxHealth(6);
-      $this->setHealth($this->getMaxHealth());
-      parent::initEntity();
-    }
-
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string{
 		return "Minecart TNT";
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getType(): int{
 		return self::TYPE_TNT;
 	}
 
-	public function setOwner(Player $owner){
-		$this->owner = $owner;
+	public function onInteract(Player $player, ItemItem $item){
+		if($item->getId() === ItemItem::FLINT_AND_STEEL){
+			$this->explode();
+			$this->close();
+      $item->setDamage($item->getDamage() + 1);
+      if($item->getDamage() >= $item->getMaxDurability()){
+        $item = ItemItem::get(ItemItem::AIR, 0, 0);
+      }
+			$player->getInventory()->setItemInHand($item);
+    }
+		parent::onInteract($player, $item);
 	}
 
-	public function getOwner(){
-		return $this->owner;
-	}
-
-	public function explode(){
+	public function explode(): void{
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 5, true));
 		if(!$ev->isCancelled()){
 			$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
@@ -83,10 +79,9 @@ class MinecartTNT extends Minecart {
 		}
 
 		if($source instanceof EntityDamageByChildEntityEvent){
-			$damager = $source->getDamager();
-			if($damager instanceof Player){
-				$item = $damager->getInventory()->getItemInHand();
-				if($item->getId() === 261 and $item->getEnchantment(Enchantment::TYPE_BOW_FLAME) !== null){
+			$damager = $source->getChild();
+			if($damager instanceof Arrow){
+				if($damager->isOnFire()){
 					$this->explode();
 					$this->close();
 				}
@@ -98,7 +93,7 @@ class MinecartTNT extends Minecart {
 		return true;
 	}
 
-	public function getDrops(){
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::MINECART, 0, 1),
 			ItemItem::get(Block::TNT, 0, 1),

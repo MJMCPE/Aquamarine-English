@@ -62,9 +62,6 @@ abstract class Tile extends Position {
 
 	public $name;
 	public $id;
-	public $x;
-	public $y;
-	public $z;
 	public $closed = false;
 	public $namedtag;
 	protected $lastUpdate;

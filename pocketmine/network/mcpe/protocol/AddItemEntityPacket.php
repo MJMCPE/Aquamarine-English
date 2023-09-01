@@ -41,14 +41,14 @@ class AddItemEntityPacket extends DataPacket {
 	/**
 	 *
 	 */
-	public function decode(){
+	public function decode(): void{
 
 	}
 
 	/**
 	 *
 	 */
-	public function encode(){
+	public function encode(): void{
 		$this->reset();
 		$this->putEntityId($this->eid); //EntityUniqueID
 		$this->putEntityId($this->eid); //EntityRuntimeID
@@ -61,7 +61,7 @@ class AddItemEntityPacket extends DataPacket {
 	/**
 	 * @return AddItemEntityPacket|string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "AddItemEntityPacket";
 	}
 

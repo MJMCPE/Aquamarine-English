@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\command;
 
 use pocketmine\snooze\SleeperNotifier;
-use pocketmine\Thread;
+use pmmp\thread\{Thread, ThreadSafeArray};
 use function fclose;
 use function fgets;
 use function fopen;
@@ -46,22 +46,19 @@ class CommandReader extends Thread{
 	/** @var resource */
 	private static $stdin;
 
-	/** @var \Threaded */
-	protected $buffer;
+	/** @var ThreadSafeArray */
+	protected ThreadSafeArray $buffer;
 	/** @var bool */
-	private $shutdown = false;
+	private bool $shutdown = false;
 	/** @var int */
-	private $type = self::TYPE_STREAM;
+	private int $type = self::TYPE_STREAM;
 
-    /** @var SleeperNotifier|null */
-    private $notifier;
+	private ?SleeperNotifier $notifier;
 
 	public function __construct(?SleeperNotifier $notifier = null){
-		$this->buffer = new \Threaded;
+		$this->buffer = new ThreadSafeArray;
 		$this->notifier = $notifier;
-
-		$this->setClassLoader();
-    }
+  }
 
     /**
 	 * @return void
@@ -144,8 +141,8 @@ class CommandReader extends Thread{
 		if($line !== ""){
 			$this->buffer[] = preg_replace("#\\x1b\\x5b([^\\x1b]*\\x7e|[\\x40-\\x50])#", "", $line);
 			if($this->notifier !== null){
-			    $this->notifier->wakeupSleeper();
-            }
+				$this->notifier->wakeupSleeper();
+			}
 		}
 
 		return true;
@@ -156,7 +153,7 @@ class CommandReader extends Thread{
 	 *
 	 * @return string|null
 	 */
-	public function getLine(){
+	public function getLine(): ?string{
 		if($this->buffer->count() !== 0){
 			return $this->buffer->shift();
 		}
@@ -164,8 +161,7 @@ class CommandReader extends Thread{
 		return null;
 	}
 
-	public function run(){
-		$this->registerClassLoader();
+	public function run(): void{
 
 		while(!$this->shutdown and $this->readLine()) ;
 
@@ -175,7 +171,7 @@ class CommandReader extends Thread{
 	/**
 	 * @return string
 	 */
-	public function getThreadName(){
+	public function getThreadName(): string{
 		return "Console";
 	}
 }
