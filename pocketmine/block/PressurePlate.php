@@ -61,7 +61,6 @@ class PressurePlate extends RedstoneSource {
 				$this->getLevel()->setBlock($this, $this, true, false);
 				$this->getLevel()->addSound(new GenericSound($this, 1000));
 				$this->getLevel()->scheduleUpdate($this, 2);
-				$this->getLevel()->redstoneTask->pushMainToThread($this);
 			}
 		}
 	}
@@ -93,7 +92,6 @@ class PressurePlate extends RedstoneSource {
 				if(!$this->isCollided()){
 					$this->meta = 0;
 					$this->getLevel()->setBlock($this, $this, true, false);
-					$this->getLevel()->redstoneTask->pushMainToThread($this);
 					return Level::BLOCK_UPDATE_SCHEDULED;
 				}else{
 					$this->getLevel()->scheduleUpdate($this, 2);
@@ -124,7 +122,6 @@ class PressurePlate extends RedstoneSource {
 	public function onBreak(Item $item = null){
 		if($this->isActivated()){
 			$this->meta = 0;
-			$this->getLevel()->redstoneTask->pushMainToThread($this);
 		}
 		$this->canActivate = false;
 		parent::onBreak();

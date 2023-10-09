@@ -171,7 +171,7 @@ class BanList {
 		$fp = @fopen($this->file, "w");
 		if(is_resource($fp)){
 			if($flag){
-				fwrite($fp, "# Updated " . strftime("%x %H:%M", time()) . " by " . Server::getInstance()->getName() . " " . Server::getInstance()->getPocketMineVersion() . "\n");
+				fwrite($fp, "# Updated " . date("Y-m-d H:i:s") . " by " . Server::getInstance()->getName() . " " . Server::getInstance()->getPocketMineVersion() . "\n");
 				fwrite($fp, "# victim name | ban date | banned by | banned until | reason\n\n");
 			}
 

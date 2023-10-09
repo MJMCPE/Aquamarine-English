@@ -768,6 +768,11 @@ class Level implements ChunkManager, Metadatable{
               }
             }elseif($this->getName() === $this->getServer()->netherName){
               if($this->getServer()->spawnMobsNether){
+								for($y = 0; $y < 256; $y++){
+	                if($this->getBlockAt($x, $y, $z)->getId() === Block::AIR){
+	                  break;
+	                }
+	              }
                 if(mt_rand(0, 10) === 0){
                   $mobs[] = "Enderman";
                 }
@@ -1167,19 +1172,19 @@ class Level implements ChunkManager, Metadatable{
 	 * @return void
 	 */
     public function clearCache(bool $force = false) {
-        if($force){
-            $this->chunkCache = [];
-            $this->blockCache = [];
-        }else{
-            $count = 0;
-			foreach($this->blockCache as $list){
-				$count += count($list);
-				if($count > 2048){
-					$this->blockCache = [];
-					break;
+			if($force){
+				$this->chunkCache = [];
+				$this->blockCache = [];
+			}else{
+				$count = 0;
+				foreach($this->blockCache as $list){
+					$count += count($list);
+					if($count > 2048){
+						$this->blockCache = [];
+						break;
+					}
 				}
-            }
-        }
+			}
     }
 
     /**

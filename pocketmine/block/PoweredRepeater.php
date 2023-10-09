@@ -152,7 +152,6 @@ class PoweredRepeater extends RedstoneSource {
 		if($meta > 15) $this->meta = $this->meta % 4;
 		else $this->meta = $meta;
 		$this->getLevel()->setBlock($this, $this, true, false);
-		$this->getLevel()->redstoneTask->pushMainToThread($this);
 		return true;
 	}
 

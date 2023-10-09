@@ -118,9 +118,7 @@ class Lava extends Liquid {
 		$ProtectL = 0;
 		if(!$entity->hasEffect(Effect::FIRE_RESISTANCE)){
 			$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_LAVA, 2);
-			if($entity->attack($ev)){
-				$ev->useArmors();
-			}
+			$entity->attack($ev);
 			$ProtectL = $ev->getFireProtectL();
 		}
 

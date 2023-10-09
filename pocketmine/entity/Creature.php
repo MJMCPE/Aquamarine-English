@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,8 +9,9 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -83,8 +85,8 @@ abstract class Creature extends Living {
 		return false;
 	}
 
-	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
-		parent::knockBack($attacker, $damage, $x, $z, $base);
+	public function knockBack(float $x, float $z, float $force = self::DEFAULT_KNOCKBACK_FORCE, ?float $verticalLimit = self::DEFAULT_KNOCKBACK_VERTICAL_LIMIT): void{
+		parent::knockBack($x, $z, $force, $verticalLimit);
 		$this->knockbackTicks = 10;
 	}
 
@@ -121,7 +123,7 @@ abstract class Creature extends Living {
 			Timings::$timerEntityAI->stopTiming();
 		}
 
-		return parent::onUpdate($currentTick);
+		return parent::onUpdate($currentTick) or $this->currentBehavior !== null;
 	}
 
 	public function checkCollision(){
@@ -129,7 +131,7 @@ abstract class Creature extends Living {
 			"eid" => $this->getId(),
 			"levelId" => $this->getLevel()->getId(),
 			"bb" => $this->boundingBox,
-			"power" => 0.3,
+			"power" => 0.15,
 		]);
 		/*foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
 			if($entity instanceof Living){

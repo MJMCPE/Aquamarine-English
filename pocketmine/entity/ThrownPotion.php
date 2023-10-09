@@ -36,29 +36,19 @@ class ThrownPotion extends Projectile {
 	protected float $gravity = 0.1;
 	protected float $drag = 0.05;
 
-	private $hasSplashed = false;
+	private bool $hasSplashed = false;
 
-	/**
-	 * ThrownPotion constructor.
-	 *
-	 * @param Level       $level
-	 * @param CompoundTag $nbt
-	 * @param Entity|null $shootingEntity
-	 */
-	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
-		if(!isset($nbt->PotionId)){
-			$nbt->PotionId = new ShortTag("PotionId", Potion::AWKWARD);
+	protected function initEntity(){
+		parent::initEntity();
+
+		if(!isset($this->namedtag->PotionId)){
+			$this->namedtag->PotionId = new ShortTag("PotionId", Potion::AWKWARD);
 		}
-
-		parent::__construct($level, $nbt, $shootingEntity);
 
 		unset($this->dataProperties[self::DATA_SHOOTER_ID]);
 		$this->setDataProperty(self::DATA_POTION_ID, self::DATA_TYPE_SHORT, $this->getPotionId());
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getPotionId() : int{
 		return (int) $this->namedtag["PotionId"];
 	}

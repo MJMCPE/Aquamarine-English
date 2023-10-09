@@ -46,9 +46,7 @@ class SleeperHandler{
 	private int $nextSleeperId = 0;
 
 	public function __construct(){
-		var_dump(0);
 		$this->sharedObject = new ThreadSafeArray;
-		var_dump(1);
 	}
 
 	/**

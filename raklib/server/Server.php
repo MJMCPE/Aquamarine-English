@@ -220,6 +220,7 @@ class Server implements ServerInterface{
 
 		if(isset($this->ipSec[$addressIp])){
 			if(++$this->ipSec[$addressIp] >= $this->packetLimit){
+				$this->logger->notice("Too many packets received from $addressIp");
 				$this->blockAddress($addressIp);
 				return true;
 			}

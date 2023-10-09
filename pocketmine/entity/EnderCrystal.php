@@ -31,10 +31,7 @@ class EnderCrystal extends Entity{
 
   public float $height = 1;
   public float $width = 1;
-  public float $gravity = 0.5;
-  public float $drag = 0.1;
-	private $dropItem = true;
-	private int $chain = 0;
+	private bool $dropItem = true;
 
   public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
@@ -62,7 +59,7 @@ class EnderCrystal extends Entity{
 
 		$count = 0;
 		foreach($this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4)->getEntities() as $entity){
-			if($entity instanceof EnderCrystal){
+			if($entity instanceof EnderCrystal and $entity->getId() !== $this->getId()){
 				$count++;
 				if($count < 15){
 					$entity->explode();

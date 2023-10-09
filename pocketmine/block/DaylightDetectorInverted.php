@@ -30,7 +30,6 @@ class DaylightDetectorInverted extends DaylightDetector {
 	public function onActivate(Item $item, Player $player = null): bool{
 		$this->getLevel()->setBlock($this, new DaylightDetector(), true, true);
 		$this->getTile()->onUpdate();
-		$this->getLevel()->redstoneTask->pushMainToThread($this);
 		return true;
 	}
 }

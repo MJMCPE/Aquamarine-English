@@ -113,6 +113,8 @@ class LoginPacket extends DataPacket {
 		$this->clientDataJwt = $buffer->get($buffer->getLInt());
 		$this->clientData = Utils::decodeJWT($this->clientDataJwt);
 
+		$this->clientData["GameEdition"] = $this->gameEdition;
+
 		$this->clientId = $this->clientData["ClientRandomId"] ?? 0;
 		$this->serverAddress = $this->clientData["ServerAddress"] ?? "";
 

@@ -58,7 +58,7 @@ abstract class RedstoneSource extends Block{
 	}
 
 	public function canCalc(): bool{
-		return $this->getLevel()->getServer()->redstoneEnabled;
+		return false;
 	}
 
 	public function onRestoneDeactivate(): void{}
@@ -66,29 +66,21 @@ abstract class RedstoneSource extends Block{
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		if($this->canCalc()){
-			$this->getLevel()->redstoneTask->pushMainToThread($this);
 		}
 	}
 
 	public function onBreak(Item $item = null){
 		$this->getLevel()->setBlock($this, new Air(), true, true);
 		if($this->canCalc()){
-			$this->getLevel()->redstoneTask->pushMainToThread($this, true);
 		}
 	}
 
 	public function activateInTheread(): void{
-		if(!$this->activated){
-			$this->activated = true;
-			$this->task->pushThreadToMain($this);
-		}
+
 	}
 
 	public function deactivateInTheread(): void{
-		if($this->activated){
-			$this->activated = false;
-			$this->task->pushThreadToMain($this);
-		}
+
 	}
 
 	public function getHighestSignalAround(bool $setSource = false): int{

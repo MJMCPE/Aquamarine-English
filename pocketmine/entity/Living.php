@@ -33,11 +33,21 @@ use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 
-abstract class Living extends Entity implements Damageable {
+abstract class Living extends Entity implements Damageable{
 
-	protected $invisible = false;
+	/**
+	 * The default knockback multiplier when an entity is hit by another entity.
+	 * Larger values knock the entity back with increased velocity.
+	 */
+	public const DEFAULT_KNOCKBACK_FORCE = 0.2;
+	/**
+	 * Limit of an entity's vertical knockback velocity when hit by another entity. Without this limit, the entity
+	 * may be knocked far up into the air with large knockback forces.
+	 */
+	public const DEFAULT_KNOCKBACK_VERTICAL_LIMIT = 0.4;
 
-	protected $jumpVelocity = 0.4;
+	protected bool $invisible = false;
+	protected float $jumpVelocity = 0.4;
 
 	protected function initEntity(){
 		parent::initEntity();
@@ -122,18 +132,15 @@ abstract class Living extends Entity implements Damageable {
 		if($source instanceof EntityDamageByChildEntityEvent and $source->getKnockBack() > 0){
 			$e = $source->getChild();
 			if($e !== null){
-				$deltaX = $this->x - $e->x;
-				$deltaZ = $this->z - $e->z;
-				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
-				$this->knockBack($e, $source->getDamage(), $deltaX, $deltaZ, $source->getKnockBack());
+				$motion = $e->getMotion();
+				$this->knockBack($motion->x, $motion->z, $source->getKnockBack());
 			}
 		}elseif($source instanceof EntityDamageByEntityEvent and $source->getKnockBack() > 0){
 			$e = $source->getDamager();
 			if($e !== null){
 			  $deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
-				//$this instanceof Player ? $this->knockBack($e, $damage, $deltaX, $deltaZ, $source->getKnockBack()) : $this->mobKnockBack($e);
-				$this->knockBack($e, $source->getDamage(), $deltaX, $deltaZ, $source->getKnockBack());
+				$this->knockBack($deltaX, $deltaZ, $source->getKnockBack());
 			}
 		}
 
@@ -144,23 +151,7 @@ abstract class Living extends Entity implements Damageable {
 		return true;
 	}
 
-	/**
-	 * @param Entity $attacker
-	 * @param        $damage
-	 * @param        $x
-	 * @param        $z
-	 * @param float  $base
-	 */
-
-	public function mobKnockBack($damager, $base = 0.4){
-		$this->knockback = 7;
-		$motion = (new Vector3($this->x - $damager->x, $this->y - $damager->y, $this->z - $damager->z))->normalize();
-		$this->motionX = $motion->x * $base;
-		$this->motionZ = $motion->z * $base;
-		$this->motionY = $base / 1.5;
-	}
-
-	public function knockBack(Entity $attacker, $damage, $x, $z, $base = 0.2){
+	public function knockBack(float $x, float $z, float $force = self::DEFAULT_KNOCKBACK_FORCE, ?float $verticalLimit = self::DEFAULT_KNOCKBACK_VERTICAL_LIMIT): void{
 		$f = sqrt($x * $x + $z * $z);
 		if($f <= 0){
 			return;
@@ -168,20 +159,19 @@ abstract class Living extends Entity implements Damageable {
 		if(mt_rand() / mt_getrandmax() > $this->getAttributeMap()->getAttribute(Attribute::KNOCKBACK_RESISTANCE)->getValue()){
 			$f = 1 / $f;
 
-			$motion = new Vector3($this->motionX, $this->motionY, $this->motionZ);
+			$motionX = $this->motionX / 2;
+			$motionY = $this->motionY / 2;
+			$motionZ = $this->motionZ / 2;
+			$motionX += $x * $f * $force;
+			$motionY += $force;
+			$motionZ += $z * $f * $force;
 
-			$motion->x /= 2;
-			$motion->y /= 2;
-			$motion->z /= 2;
-			$motion->x += $x * $f * $base;
-			$motion->y += $base;
-			$motion->z += $z * $f * $base;
-
-			if($motion->y > $base){
-				$motion->y = $base;
+			$verticalLimit ??= $force;
+			if($motionY > $verticalLimit){
+				$motionY = $verticalLimit;
 			}
 
-			$this->setMotion($motion);
+			$this->setMotion(new Vector3($motionX, $motionY, $motionZ));
 		}
 	}
 

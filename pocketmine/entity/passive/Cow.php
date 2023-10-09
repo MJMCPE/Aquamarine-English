@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -22,6 +22,7 @@ namespace pocketmine\entity\passive;
 
 use pocketmine\event\entity\{EntityDamageByEntityEvent, EntityDamageEvent};
 use pocketmine\item\enchantment\Enchantment;
+use pocketmine\level\sound\MilkSound;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 

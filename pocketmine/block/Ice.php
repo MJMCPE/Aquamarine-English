@@ -81,7 +81,7 @@ class Ice extends Transparent{
 
 	public function onUpdate($type){
 		if($type === Level::BLOCK_UPDATE_RANDOM){
-			if($this->level->getHighestAdjacentBlockLight($this->x, $this->y, $this->z) >= 12){
+			if($this->getLevel()->getDimension() !== Level::DIMENSION_NETHER and $this->level->getHighestAdjacentBlockLight($this->x, $this->y, $this->z) >= 12){
 				$this->level->useBreakOn($this);
 
 				return $type;

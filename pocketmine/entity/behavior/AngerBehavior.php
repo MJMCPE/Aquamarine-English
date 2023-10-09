@@ -138,16 +138,19 @@ class AngerBehavior extends Behavior{
     $entity = $this->entity;
     $finalX = $this->target->x - $entity->x;
 	  $finalZ = $this->target->z - $entity->z;
+	  $finalY = $this->target->y - $entity->y;
 	  if(sqrt($finalX ** 2 + $finalZ ** 2) < $this->entity->getMaxAttackDistance()){
       //$entity->motionX = 0;
       //$entity->motionZ = 0;
+      if(sqrt($finalX ** 2 + $finalZ ** 2 + $finalY ** 2) < $this->entity->getMaxAttackDistance()){
+        if($entity->isShooting()){
+          $this->tryToShoot($this->target);
+        }else{
+          $this->tryToAttack($this->target);
+        }
+      }
       $entity->lookAt($this->target);
       $entity->updateMovement();
-      if($entity->isShooting()){
-        $this->tryToShoot($this->target);
-      }else{
-        $this->tryToAttack($this->target);
-      }
 			return;
 		}elseif($entity instanceof Creeper){
       $entity->deIgnite();

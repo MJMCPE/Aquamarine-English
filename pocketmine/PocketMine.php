@@ -72,7 +72,7 @@ namespace pocketmine {
 	use raklib\RakLib;
 
 	const NAME = "Aquamarine";
-	const VERSION = "1.1.0-private release";
+	const VERSION = "1.1.1-private release";
 	const API_VERSION = "3.0.1";
 	const CODENAME = "vk.com/aquamarine.team";
 	const GENISYS_API_VERSION = "2.0.0";
@@ -222,7 +222,6 @@ namespace pocketmine {
 		++$errors;
 	}
 	$logger->info("Running pmmpthread ".$pmmpthread_version);
-	new \pmmp\thread\ThreadSafeArray;
 
 	if(extension_loaded("leveldb")){
 		$leveldb_version = phpversion("leveldb");

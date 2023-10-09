@@ -738,9 +738,10 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 				$this->level->broadcastLevelEvent($this, LevelEventPacket::EVENT_SOUND_TOTEM);
 
 				$this->removeAllEffects();
-				$this->setHealth($this->getHealth() + 4);
-				$this->addEffect(Effect::getEffect(Effect::REGENERATION)->setDuration(20 * 40)->setAmplifier(1));
+				$this->setHealth($this->getHealth() + 1);
+				$this->addEffect(Effect::getEffect(Effect::REGENERATION)->setDuration(20 * 40)->setAmplifier(2));
 				$this->addEffect(Effect::getEffect(Effect::FIRE_RESISTANCE)->setDuration(20 * 40)->setAmplifier(1));
+				$this->addEffect(Effect::getEffect(Effect::ABSORPTION)->setDuration(20 * 5)->setAmplifier(2));
 
 				if($isInOffhand){
 					$this->getOffhandInventory()->setItemInOffhand(ItemItem::get(ItemIds::AIR));

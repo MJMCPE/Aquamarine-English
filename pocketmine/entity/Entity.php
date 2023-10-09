@@ -1024,6 +1024,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		){
 			$this->hasSpawned[$player->getLoaderId()] = $player;
 		}
+		if(!$this instanceof Player){
+			$this->scheduleUpdate();
+		}
 	}
 
 	/**
@@ -1089,6 +1092,11 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$pk->eid = $this->getId();
 			$player->dataPacket($pk);
 		}
+		if(count($this->getViewers()) === 0 and !$this instanceof Player){
+			if(isset($this->getLevel()->updateEntities[$this->getId()])){
+				unset($this->getLevel()->updateEntities[$this->getId()]);
+			}
+		}
 	}
 
 	/**
@@ -1108,15 +1116,18 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				or $source->getCause() === EntityDamageEvent::CAUSE_LAVA)
 		){
 			$source->setCancelled();
+			return false;
 		}
 		if(in_array($source->getCause(), [EntityDamageEvent::CAUSE_CONTACT, EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE]) and $this->server->getTick() % 10 !== 0){
 			$source->setCancelled();
+			return false;
 		}
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
 			$damager = $source->getDamager();
 			if($damager instanceof Living){
-				if($this->distance($source->getDamager()) > 3.38){ //3.38 is max distance normal player can attack
+				if($this->distance($source->getDamager()) > 3.4){ //3.38 is max distance normal player can attack
 					$source->setCancelled();
+					return false;
 				}
 			}
 		}
@@ -1137,6 +1148,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			}
 		}else{
 			$this->setHealth($this->getHealth() - round($source->getFinalDamage()));
+		}
+
+		if($this instanceof Player){
+			$source->useArmors();
 		}
 
 		return true;
@@ -1599,9 +1614,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 
-			if($this instanceof Player){
-				$this->updateMovement();
-			}
 			$this->forceMovementUpdate = false;
 		}
 
@@ -1611,14 +1623,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		$shouldUpdate = false;
-		if(!$hasUpdate and !$this->forceMovementUpdate){
-			if(count($this->getViewers()) > 0){
-				$shouldUpdate = true;
-			}
-		}
-
-		return $this->forceMovementUpdate or $hasUpdate or $shouldUpdate;
+		return $this->hasMovementUpdate() or $hasUpdate;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{
@@ -1702,7 +1707,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public final function scheduleUpdate(){
 		if($this->closed){
 			return;
-			throw new \InvalidStateException("Cannot schedule update on garbage entity " . get_class($this));
 		}
 
 		$this->getLevel()->updateEntities[$this->getId()] = $this;
@@ -2199,8 +2203,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public function move(float $dx, float $dy, float $dz): void{
 		Timings::$entityMoveTimer->startTiming();
 		try{
-			if($this instanceof Player){
+			if($this instanceof Player or $this instanceof Arrow or $this instanceof FallingSand){
 				$this->moveNormal($dx, $dy, $dz);
+				$this->updateMovement();
 			}else{
 				$this->moveAsync($dx, $dy, $dz);
 			}

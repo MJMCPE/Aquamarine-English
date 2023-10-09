@@ -116,10 +116,6 @@ class Item extends Entity {
           return false;
  				}
  			}
-
-			if($this->age % 200 === 0 and !$this->hasMovementUpdate()){
-				return false;
-			}
  		}
 
  		return $hasUpdate;

@@ -231,6 +231,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public array $selectedLev = [];
 	public array $selectedPos = [];
   public array $windowIndex = [];
+  public array $clientData = [];
 	public PacketLimiter $packetBatchLimiter;
 	public PacketLimiter $gamePacketLimiter;
 	public ?SourceInterface $interface = null;
@@ -308,10 +309,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public function linkHookToPlayer(FishingHook $entity): bool{
 		if($entity->isAlive()){
 			$this->setFishingHook($entity);
-			$pk = new EntityEventPacket();
-			$pk->eid = $this->getFishingHook()->getId();
-			$pk->event = EntityEventPacket::FISH_HOOK_POSITION;
-			$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
+
 			return true;
 		}
 		return false;
@@ -1860,11 +1858,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
   }
 
-	public $foodTick = 0;
+	public int $foodTick = 0;
 
-	public $starvationTick = 0;
+	public int $starvationTick = 0;
 
-	public $foodUsageTime = 0;
+	public int $foodUsageTime = 0;
 
 	/**
 	 * @return void
@@ -2585,6 +2583,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->deviceOS = $packet->deviceOS;
 				$this->languageCode = $packet->languageCode;
 				$this->guiScale = $packet->guiScale;
+
+        $this->clientData = $packet->clientData;
 
 				if(count($this->server->getOnlinePlayers()) >= $this->server->getMaxPlayers() and $this->kick("disconnectionScreen.serverFull", false)){
 					break;
@@ -3327,13 +3327,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   								$thornsEvent = new EntityDamageByEntityEvent($target, $this, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $ev->getThornsDamage(), 0);
   								if(!$thornsEvent->isCancelled()){
   									if($this->attack($thornsEvent)){
-  										$thornsEvent->useArmors();
   										$ev->setThornsArmorUse();
   									}
   								}
   							}
   						}
-  						$ev->useArmors();
   					}
 
   					if(!$this->isSprinting() and !$this->isFlying() and $this->fallDistance > 0 and !$this->hasEffect(Effect::BLINDNESS) and !$this->isInsideOfWater()){

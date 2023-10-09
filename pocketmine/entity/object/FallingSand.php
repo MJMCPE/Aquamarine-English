@@ -38,6 +38,7 @@ class FallingSand extends Entity {
 	const NETWORK_ID = self::FALLING_BLOCK;
 
 	public bool $canCollide = false;
+	public bool $keepMovement = true;
 	public float $width = 0.98;
 	public float $height = 0.98;
 
@@ -90,13 +91,18 @@ class FallingSand extends Entity {
 	}
 
 	public function onUpdate(int $currentTick): bool{
-    if($this->closed or !parent::onUpdate($currentTick)){
+    if($this->closed){
       return false;
     }
 
-    $pos = Position::fromObject($this->add(-$this->width / 2, $this->height - 0.5, -$this->width / 2)->floor(), $this->getLevel());
-
+		$pos = Position::fromObject($this->add(-$this->width / 2, $this->height - 0.5, -$this->width / 2)->floor(), $this->getLevel());
     $this->block->position($pos);
+
+		if($this->keepMovement and ($this->y - $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) < 2 or $this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0, 0.2, 0), $this) > 0)){
+			$this->keepMovement = false;
+		}
+
+		$hasUpdate = parent::onUpdate($currentTick);
 
 		$this->anvilDamage = $this->fallDistance > $this->anvilDamage ? $this->fallDistance : $this->anvilDamage;
 
@@ -104,6 +110,7 @@ class FallingSand extends Entity {
       $block = $this->level->getBlock($pos);
 
       if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced()){
+			//if(!$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
         //FIXME: anvils are supposed to destroy torches
         $this->getLevel()->dropItem($this, ItemItem::get($this->getBlock(), $this->getDamage()));
       }else{
@@ -131,7 +138,7 @@ class FallingSand extends Entity {
 			return false;
     }
 
-    return !$this->onGround;
+    return $hasUpdate or !$this->onGround;
   }
 
   public function getBlock(){

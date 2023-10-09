@@ -34,12 +34,11 @@ use pocketmine\math\Vector3;
 class Arrow extends Projectile {
 	const NETWORK_ID = 80;
 
-	public float $width = 0.25;
-	public float $height = 0.25;
+	public float $width = 0.45;
+	public float $height = 0.45;
 
 	protected float $gravity = 0.02;
 	protected float $drag = 0.01;
-	protected bool $collided = true;
 
 	protected float $damage = 2.0;
 
@@ -65,23 +64,14 @@ class Arrow extends Projectile {
 		$this->bow = $bow;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function isCritical() : bool{
 		return $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_CRITICAL);
 	}
 
-	/**
-	 * @return void
-	 */
 	public function setCritical(bool $value = true) : void{
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_CRITICAL, $value);
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getResultDamage() : int{
 		$base = parent::getResultDamage();
 		if($this->isCritical()){
@@ -91,9 +81,6 @@ class Arrow extends Projectile {
 		}
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getPotionId() : int{
 		return $this->potionId;
 	}
@@ -107,9 +94,6 @@ class Arrow extends Projectile {
 
 	public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
-		if(!$this->isAlive() or !$hasUpdate){
-			return false;
-		}
 
 		if($this->potionId !== 0){
 			if(!$this->onGround or ($this->onGround and ($currentTick % 4) == 0)){

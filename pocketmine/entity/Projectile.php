@@ -37,6 +37,7 @@ abstract class Projectile extends Entity{
 	const DATA_SHOOTER_ID = 17;
 
 	protected float $damage = 0.0;
+	protected int $maxDeadTicks = 0;
 
 	public bool $hadCollision = false;
 
@@ -69,7 +70,7 @@ abstract class Projectile extends Entity{
 	}
 
 	public function canCollideWith(Entity $entity){
-		return ($entity instanceof Living and !$this->onGround) or ($entity instanceof Minecart);
+		return ($entity instanceof Living or $entity instanceof Vehicle) and !$this->isCollided;
 	}
 
 	public function getResultDamage(): int{
@@ -93,7 +94,6 @@ abstract class Projectile extends Entity{
 					$entity->addEffect($effect->setDuration($effect->getDuration()));
 				}
 			}
-			$ev->useArmors();
 		}
 
 		$this->hadCollision = true;
@@ -137,16 +137,14 @@ abstract class Projectile extends Entity{
 	}
 
 	public function onUpdate(int $currentTick): bool{
-		if(!$this->isAlive() or $this->closed){
+		if($this->closed or !parent::onUpdate($currentTick)){
 			return false;
 		}
 
 		if($this->hasMovementUpdate() or !$this->hadCollision){
-			$this->checkBlockCollision();
-
-			$list = $this->getLevel()->getCollidingEntities($this->boundingBox->expandedCopy(0.07, 0.07, 0.07), $this);
+			$list = $this->getLevel()->getCollidingEntities($this->boundingBox->expandedCopy(0.1, 0.1, 0.1), $this);
 			foreach($list as $entity){
-				if($entity->getId() === $this->getOwningEntityId() and $this->age < 10){
+				if($entity->getId() === $this->getOwningEntityId() and $this->age < 20){
 					continue;
 				}
 
@@ -161,6 +159,27 @@ abstract class Projectile extends Entity{
 				$this->motionY = 0;
 				$this->motionZ = 0;
 
+				$bb = $this->boundingBox->expandedCopy(0.05, 0.05, 0.05);
+				$minX = (int) floor($bb->minX);
+				$minY = (int) floor($bb->minY);
+				$minZ = (int) floor($bb->minZ);
+				$maxX = (int) floor($bb->maxX);
+				$maxY = (int) floor($bb->maxY);
+				$maxZ = (int) floor($bb->maxZ);
+
+				for($z = $minZ; $z <= $maxZ; ++$z){
+					for($x = $minX; $x <= $maxX; ++$x){
+						for($y = $minY; $y <= $maxY; ++$y){
+							$block = $this->getLevel()->getBlockAt($x, $y, $z);
+							if($block->hasEntityCollision()){
+								$block->onEntityCollide($this);
+								$this->close();
+								return false;
+							}
+						}
+					}
+				}
+
 				$this->onHit(new ProjectileHitEvent($this));
 			}elseif(!$this->isCollided and $this->hadCollision){ //Previously collided with block, but block later removed
 				$this->hadCollision = false;
@@ -170,10 +189,9 @@ abstract class Projectile extends Entity{
 				$f = sqrt(($this->motionX ** 2) + ($this->motionZ ** 2));
 				$this->yaw = (atan2($this->motionX, $this->motionZ) * 180 / M_PI);
 				$this->pitch = (atan2($this->motionY, $f) * 180 / M_PI);
-				$hasUpdate = true;
 			}
 		}
 
-		return parent::onUpdate($currentTick);
+		return !($this->hadCollision and $this->isCollided);
 	}
 }

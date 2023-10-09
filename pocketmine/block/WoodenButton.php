@@ -53,7 +53,6 @@ class WoodenButton extends RedstoneSource {
 				$this->getLevel()->setBlock($this, $this, true, false);
 				$this->getLevel()->addSound(new ButtonClickSound($this));
 				if($this->canCalc()){
-					$this->getLevel()->redstoneTask->pushMainToThread($this);
 				}
 			}
 			return Level::BLOCK_UPDATE_SCHEDULED;
@@ -115,7 +114,6 @@ class WoodenButton extends RedstoneSource {
 			$this->getLevel()->addSound(new ButtonClickSound($this));
 			$this->getLevel()->scheduleUpdate($this, 30);
 			if($this->canCalc()){
-				$this->getLevel()->redstoneTask->pushMainToThread($this);
 			}
 		}
 		return true;

@@ -20,8 +20,12 @@ declare(strict_types=1);
 
 namespace pocketmine\entity\hostile;
 
-use pocketmine\entity\FlyingAnimal;
+use pocketmine\Player;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\item\enchantment\Enchantment;
+use pocketmine\item\Item as ItemItem;
 
 class Ghast extends Hostile {
 	const NETWORK_ID = self::GHAST;
@@ -59,4 +63,18 @@ class Ghast extends Hostile {
   public function getXpDropAmount(): int{
     return 5;
   }
+
+	public function getDrops(): array{
+		$cause = $this->lastDamageCause;
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player){
+				if($damager->isAlive()){
+					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+				}
+			}
+		}
+		return [ItemItem::get(ItemItem::GHAST_TEAR, 0, mt_rand(1, 2 + $lootingL))];
+	}
 }
