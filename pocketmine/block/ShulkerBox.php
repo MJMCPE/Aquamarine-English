@@ -142,25 +142,19 @@ class ShulkerBox extends Transparent{
      * @return bool
      */
     public function onActivate(Item $item, Player $player = null): bool{
-        if(!($player instanceof Player)){
-            return false;
-        }
-        $t = $this->getLevel()->getTile($this);
-        $sb = null;
-        if($t instanceof TileShulkerBox){
-            $sb = $t;
-        }else{
-            $nbt = new CompoundTag("", [
-                new ListTag("Items", []),
-                new StringTag("id", Tile::SHULKER_BOX),
-                new IntTag("x", $this->x),
-                new IntTag("y", $this->y),
-                new IntTag("z", $this->z)
-            ]);
-            $sb = Tile::createTile(Tile::SHULKER_BOX, $this->getLevel(), $nbt);
-        }
-        $player->addWindow($sb->getInventory());
-        return true;
+      $tile = $this->getLevel()->getTile($this);
+      if(!$tile instanceof TileShulkerBox or $tile->isClosed()){
+        $nbt = new CompoundTag("", [
+          new ListTag("Items", []),
+          new StringTag("id", Tile::SHULKER_BOX),
+          new IntTag("x", $this->x),
+          new IntTag("y", $this->y),
+          new IntTag("z", $this->z)
+        ]);
+        $tile = Tile::createTile(Tile::SHULKER_BOX, $this->getLevel(), $nbt);
+      }
+      $player->addWindow($tile->getInventory());
+      return true;
     }
 
     /**
