@@ -1,9 +1,9 @@
 <?php
 
 /*
- * _      _ _        _____               
- *| |    (_) |      / ____|              
- *| |     _| |_ ___| |     ___  _ __ ___ 
+ * _      _ _        _____
+ *| |    (_) |      / ____|
+ *| |     _| |_ ___| |     ___  _ __ ___
  *| |    | | __/ _ \ |    / _ \| '__/ _ \
  *| |____| | ||  __/ |___| (_) | | |  __/
  *|______|_|\__\___|\_____\___/|_|  \___|
@@ -81,12 +81,15 @@ class ShulkerBox extends Spawnable implements InventoryHolder, Container, Nameab
     }
 
     public function saveNBT(){
-        parent::saveNBT();
-        $this->namedtag->Items = new ListTag("Items", []);
-        $this->namedtag->Items->setTagType(NBT::TAG_Compound);
-        for($index = 0; $index < $this->getSize(); ++$index){
-            $this->setItem($index, $this->inventory->getItem($index));
-        }
+      if($this->closed){
+        return;
+      }
+      parent::saveNBT();
+      $this->namedtag->Items = new ListTag("Items", []);
+      $this->namedtag->Items->setTagType(NBT::TAG_Compound);
+      for($index = 0; $index < $this->getSize(); ++$index){
+          $this->setItem($index, $this->inventory->getItem($index));
+      }
     }
 
     /**

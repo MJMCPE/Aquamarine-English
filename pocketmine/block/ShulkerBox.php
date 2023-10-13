@@ -121,15 +121,15 @@ class ShulkerBox extends Transparent{
      */
     public function onBreak(Item $item = null): bool{
         $t = $this->getLevel()->getTile($this);
-        if($t instanceof TileShulkerBox) {
-            $t->getInventory()->removeAllViewers(true);
-            $item = Item::get(Block::SHULKER_BOX, $this->meta, 1);
-            $itemNBT = new CompoundTag("", []);
-            $itemNBT->Items = $t->namedtag->Items;
-            $item->setNamedTag($itemNBT);
-            $this->getLevel()->dropItem($this->asVector3(), $item);
-            $t->getInventory()->clearAll();
-            $t->close();
+        if($t instanceof TileShulkerBox and !$t->isClosed()){
+          $t->getInventory()->removeAllViewers(true);
+          $item = Item::get(Block::SHULKER_BOX, $this->meta, 1);
+          $itemNBT = new CompoundTag("", []);
+          $itemNBT->Items = $t->namedtag->Items;
+          $item->setNamedTag($itemNBT);
+          $this->getLevel()->dropItem($this->asVector3(), $item);
+          $t->getInventory()->clearAll();
+          $t->close();
         }
         $this->getLevel()->setBlock($this, Block::get(Block::AIR));
 

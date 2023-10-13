@@ -68,32 +68,37 @@ class EnderCrystal extends Item {
 	 * @return bool
 	 */
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-		if(in_array($target->getId(), [Block::OBSIDIAN, Block::BEDROCK])){
-			$nbt = new CompoundTag();
-			$nbt->Pos = new ListTag("Pos", [
-				new DoubleTag("", $target->getX() + 0.5),
-				new DoubleTag("", $target->getY() + 1),
-				new DoubleTag("", $target->getZ() + 0.5)
-			]);
-			$nbt->Motion = new ListTag("Motion", [
-				new DoubleTag("", 0),
-				new DoubleTag("", 0),
-				new DoubleTag("", 0)
-			]);
-			$nbt->Rotation = new ListTag("Rotation", [
-				new FloatTag("", 0),
-				new FloatTag("", 0)
-			]);
-			$entity = new EnderCrystalEntity($level, $nbt);
-			if(count($level->getCollidingEntities($entity->getBoundingBox())) > 1){
-				$entity->close();
-			}elseif($entity->isInsideOfSolid()){
-				$entity->close();
-			}else{
-				$entity->spawnToAll();
-			}
-			return true;
+		if(!in_array($target->getId(), [Block::OBSIDIAN, Block::BEDROCK])){
+			return false;
 		}
-		return false;
+
+		$nbt = new CompoundTag();
+		$nbt->Pos = new ListTag("Pos", [
+			new DoubleTag("", $target->getX() + 0.5),
+			new DoubleTag("", $target->getY() + 1),
+			new DoubleTag("", $target->getZ() + 0.5)
+		]);
+		$nbt->Motion = new ListTag("Motion", [
+			new DoubleTag("", 0),
+			new DoubleTag("", 0),
+			new DoubleTag("", 0)
+		]);
+		$nbt->Rotation = new ListTag("Rotation", [
+			new FloatTag("", 0),
+			new FloatTag("", 0)
+		]);
+
+		$entity = new EnderCrystalEntity($level, $nbt);
+		if(count($level->getCollidingEntities($entity->getBoundingBox())) > 1){
+			$entity->close();
+			return false;
+		}
+		if($entity->isInsideOfSolid()){
+			$entity->close();
+			return false;
+		}
+
+		$entity->spawnToAll();
+		return true;
 	}
 }
