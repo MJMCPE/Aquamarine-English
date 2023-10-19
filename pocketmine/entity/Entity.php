@@ -261,7 +261,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public float $ySize = 0;
 	public int $noDamageTicks = 0;
 	public int $attackCooldown = 0;
-	public int $ticksLived = 0;
 	public int $deadTicks = 0;
 	public int $lastUpdate;
 	public int $fireTicks = 0;
@@ -393,6 +392,11 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 		$this->onGround = $this->namedtag["OnGround"] > 0 ? true : false;
 
+		if(!isset($this->namedtag->IsCollided)){
+			$this->namedtag->IsCollided = new ByteTag("IsCollided", 0);
+		}
+		$this->isCollided = $this->namedtag["IsCollided"] > 0 ? true : false;
+
 		if(!isset($this->namedtag->Invulnerable)){
 			$this->namedtag->Invulnerable = new ByteTag("Invulnerable", 0);
 		}
@@ -457,6 +461,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 */
 	public function getLength(){
 		return $this->length;
+	}
+
+	public function getTicksLived(): int|float{
+		return $this->age;
 	}
 
 	/**
@@ -947,6 +955,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->namedtag->Fire = new ShortTag("Fire", $this->fireTicks);
 		$this->namedtag->Air = new ShortTag("Air", $this->getDataProperty(self::DATA_AIR));
 		$this->namedtag->OnGround = new ByteTag("OnGround", $this->onGround ? 1 : 0);
+		$this->namedtag->IsCollided = new ByteTag("IsCollided", $this->isCollided ? 1 : 0);
 		$this->namedtag->Invulnerable = new ByteTag("Invulnerable", $this->invulnerable ? 1 : 0);
 		$this->namedtag->Scale = new FloatTag("Scale", $this->getScale());
 
@@ -1025,6 +1034,12 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->hasSpawned[$player->getLoaderId()] = $player;
 		}
 		if(!$this instanceof Player){
+			if($this instanceof DroppedItem and $this->getLevel()->getServer()->getTickUsageAverage() > 90){
+				return;
+			}
+			if($this instanceof Creature and $this->getLevel()->getServer()->getTicksPerSecondAverage() < 18){
+				return;
+			}
 			$this->scheduleUpdate();
 		}
 	}

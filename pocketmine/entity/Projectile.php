@@ -31,6 +31,7 @@ use pocketmine\Player;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\DoubleTag;
 use pocketmine\nbt\tag\ShortTag;
+use pocketmine\nbt\tag\ByteTag;
 
 abstract class Projectile extends Entity{
 
@@ -66,6 +67,10 @@ abstract class Projectile extends Entity{
 
 		if(isset($this->namedtag->damage)){
 			$this->damage = $this->namedtag["damage"];
+		}
+
+		if(isset($this->namedtag->HadCollision)){
+			$this->hadCollision = $this->namedtag["HadCollision"];
 		}
 	}
 
@@ -130,6 +135,7 @@ abstract class Projectile extends Entity{
 
 		$this->namedtag->Age = new ShortTag("Age", $this->age);
 		$this->namedtag->damage = new DoubleTag("damage", $this->damage);
+		$this->namedtag->HadCollision = new ByteTag("HadCollision", $this->hadCollision ? 1 : 0);
 	}
 
 	protected function applyDragBeforeGravity() : bool{

@@ -171,92 +171,96 @@ class RCONInstance extends Thread{
 		$nextClientId = 0;
 
 		while(!$this->stop){
-			$r = $clients;
-			$r["main"] = $this->socket; //this is ugly, but we need to be able to mass-select()
-			$r["ipc"] = $this->ipcSocket;
-			$w = null;
-			$e = null;
+			try{
+				$r = $clients;
+				$r["main"] = $this->socket; //this is ugly, but we need to be able to mass-select()
+				$r["ipc"] = $this->ipcSocket;
+				$w = null;
+				$e = null;
 
-			$disconnect = [];
+				$disconnect = [];
 
-			if(socket_select($r, $w, $e, 5, 0) > 0){
-				foreach($r as $id => $sock){
-					if($sock === $this->socket){
-						if(($client = socket_accept($this->socket)) !== false){
-							if(count($clients) >= $this->maxClients){
-								@socket_close($client);
-							}else{
-								socket_set_nonblock($client);
-								socket_set_option($client, SOL_SOCKET, SO_KEEPALIVE, 1);
-
-								$id = $nextClientId++;
-								$clients[$id] = $client;
-								$authenticated[$id] = false;
-								$timeouts[$id] = microtime(true) + 5;
-							}
-						}
-					}elseif($sock === $this->ipcSocket){
-						//read dummy data
-						socket_read($sock, 65535);
-					}else{
-						$p = $this->readPacket($sock, $requestID, $packetType, $payload);
-						if($p === false){
-							$disconnect[$id] = $sock;
-							continue;
-						}
-
-						switch($packetType){
-							case 3: //Login
-								if($authenticated[$id]){
-									$disconnect[$id] = $sock;
-									break;
-								}
-								if($payload === $this->password){
-									socket_getpeername($sock, $addr, $port);
-									$this->logger->info("Successful Rcon connection from: /$addr:$port");
-									$this->writePacket($sock, $requestID, 2, "");
-									$authenticated[$id] = true;
+				if(socket_select($r, $w, $e, 5, 0) > 0){
+					foreach($r as $id => $sock){
+						if($sock === $this->socket){
+							if(($client = socket_accept($this->socket)) !== false){
+								if(count($clients) >= $this->maxClients){
+									@socket_close($client);
 								}else{
-									$disconnect[$id] = $sock;
-									$this->writePacket($sock, -1, 2, "");
+									socket_set_nonblock($client);
+									socket_set_option($client, SOL_SOCKET, SO_KEEPALIVE, 1);
+
+									$id = $nextClientId++;
+									$clients[$id] = $client;
+									$authenticated[$id] = false;
+									$timeouts[$id] = microtime(true) + 5;
 								}
-								break;
-							case 2: //Command
-								if(!$authenticated[$id]){
-									$disconnect[$id] = $sock;
+							}
+						}elseif($sock === $this->ipcSocket){
+							//read dummy data
+							socket_read($sock, 65535);
+						}else{
+							$p = $this->readPacket($sock, $requestID, $packetType, $payload);
+							if($p === false){
+								$disconnect[$id] = $sock;
+								continue;
+							}
+
+							switch($packetType){
+								case 3: //Login
+									if($authenticated[$id]){
+										$disconnect[$id] = $sock;
+										break;
+									}
+									if($payload === $this->password){
+										socket_getpeername($sock, $addr, $port);
+										$this->logger->info("Successful Rcon connection from: /$addr:$port");
+										$this->writePacket($sock, $requestID, 2, "");
+										$authenticated[$id] = true;
+									}else{
+										$disconnect[$id] = $sock;
+										$this->writePacket($sock, -1, 2, "");
+									}
 									break;
-								}
-								if($payload !== ""){
-									$this->cmd = ltrim($payload);
-									$this->synchronized(function() : void{
-										$this->notifier->wakeupSleeper();
-										$this->wait();
-									});
-									$this->writePacket($sock, $requestID, 0, str_replace("\n", "\r\n", trim($this->response)));
-									$this->response = "";
-									$this->cmd = "";
-								}
-								break;
+								case 2: //Command
+									if(!$authenticated[$id]){
+										$disconnect[$id] = $sock;
+										break;
+									}
+									if($payload !== ""){
+										$this->cmd = ltrim($payload);
+										$this->synchronized(function() : void{
+											$this->notifier->wakeupSleeper();
+											$this->wait();
+										});
+										$this->writePacket($sock, $requestID, 0, str_replace("\n", "\r\n", trim($this->response)));
+										$this->response = "";
+										$this->cmd = "";
+									}
+									break;
+							}
 						}
 					}
 				}
-			}
 
-			foreach($authenticated as $id => $status){
-				if(!isset($disconnect[$id]) and !$authenticated[$id] and $timeouts[$id] < microtime(true)){ //Timeout
-					$disconnect[$id] = $clients[$id];
+				foreach($authenticated as $id => $status){
+					if(!isset($disconnect[$id]) and !$authenticated[$id] and $timeouts[$id] < microtime(true)){ //Timeout
+						$disconnect[$id] = $clients[$id];
+					}
 				}
-			}
 
-			foreach($disconnect as $id => $client){
+				foreach($disconnect as $id => $client){
+					$this->disconnectClient($client);
+					unset($clients[$id], $authenticated[$id], $timeouts[$id]);
+				}
+			}catch(\Throwable $e){}
+		}
+
+		try{
+			foreach($clients as $client){
 				$this->disconnectClient($client);
-				unset($clients[$id], $authenticated[$id], $timeouts[$id]);
 			}
-		}
-
-		foreach($clients as $client){
-			$this->disconnectClient($client);
-		}
+		}catch(\Throwable $e){}
 	}
 
 	/**
