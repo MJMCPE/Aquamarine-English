@@ -32,6 +32,7 @@ class EnderCrystal extends Entity{
   public float $height = 1;
   public float $width = 1;
 	private bool $dropItem = true;
+	private bool $needExplode = false;
 
   public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
@@ -45,39 +46,39 @@ class EnderCrystal extends Entity{
 	}
 
 	public function onUpdate(int $currentTick): bool{
+		if($this->needExplode){
+			$this->explode();
+			$this->close();
+		}
 		return false;
 	}
 
 	public function attack(EntityDamageEvent $source): bool{
+		parent::attack($source);
+
 		if($source->isCancelled()){
 			return false;
 		}
 
-		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION and $source->getDamager() instanceof EnderCrystal){
+		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION and $source->getDamager()->getId() === $this->getId()){
 			return false;
 		}
 
-		$count = 0;
-		foreach($this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4)->getEntities() as $entity){
-			if($entity instanceof EnderCrystal and $entity->getId() !== $this->getId()){
-				$count++;
-				if($count < 15){
-					$entity->explode();
-				}
-				$entity->close();
-			}
-		}
-		$this->explode();
-		$this->close();
+		$this->needExplode = true;
+		$this->scheduleUpdate();
 
-		return parent::attack($source);
+		return true;
 	}
 
 	public function explode(){
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
-		$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
-		$explosion->explodeA();
-		$explosion->explodeB();
+		if(!$ev->isCancelled()){
+			$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
+			if($ev->isBlockBreaking()){
+				$explosion->explodeA();
+			}
+			$explosion->explodeB();
+		}
 	}
 
   public function spawnTo(Player $player){
