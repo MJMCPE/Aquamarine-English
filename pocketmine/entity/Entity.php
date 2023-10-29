@@ -256,7 +256,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public bool $isCollidedVertically = false;
 	public bool $keepMovement = false;
 	public bool $canCollide = true;
-	public bool $onGround;
+	public bool $onGround = true;
 	public bool $inBlock = false;
 	public float $ySize = 0;
 	public int $noDamageTicks = 0;
@@ -1033,7 +1033,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		){
 			$this->hasSpawned[$player->getLoaderId()] = $player;
 		}
-		if(!$this instanceof Player){
+		if(!$this instanceof Player and $this->hasMovementUpdate()){
 			if($this instanceof DroppedItem and $this->getLevel()->getServer()->getTickUsageAverage() > 90){
 				return;
 			}
@@ -1584,7 +1584,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($this->chunk === null){
 			return true;
 		}
-		if(!$this->canUpdate){
+		if(!$this->canUpdate or $this->server->getTicksPerSecond() <= 10){
 			return true;
 		}
 

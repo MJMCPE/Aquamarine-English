@@ -99,7 +99,7 @@ class LevelDB extends BaseLevelProvider {
 		]);
 
 		if(isset($this->levelData->StorageVersion) and $this->levelData->StorageVersion->getValue() > self::CURRENT_STORAGE_VERSION){
-			throw new LevelException("Specified LevelDB world format version is newer than the version supported by the server");
+			//throw new LevelException("Specified LevelDB world format version is newer than the version supported by the server");
 		}
 
 		if(!isset($this->levelData->generatorName)){

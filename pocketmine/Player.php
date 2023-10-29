@@ -1639,8 +1639,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($item instanceof Item){
 						$add = false;
-						if(!$this->server->allowInventoryCheats and !$this->isCreative()){
-							if(!$this->getFloatingInventory()->canAddItem($item) or !$this->inventory->canAddItem($item)){
+						if(!$this->isCreative()){
+							if(!$this->inventory->canAddItem($item)){
 								continue;
 							}
 							$add = true;
@@ -1667,7 +1667,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->server->broadcastPacket($entity->getViewers(), $pk);
 
 						if($add){
-							$this->getFloatingInventory()->addItem(clone $item);
+							$this->getInventory()->addItem(clone $item);
 						}
 						$entity->close();
 					}
@@ -2765,6 +2765,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if($this->offhandInventory !== null){
 						$transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item, [], Transaction::TYPE_NORMAL, true);
 						$this->getTransactionQueue()->addTransaction($transaction);
+            $this->getTransactionQueue()->execute();
 					}
 					break;
 				}
@@ -2784,6 +2785,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($this->spawned === false or !$this->isAlive()){
 					break;
 				}
+
+        print_r($packet);
 
 				$blockVector = new Vector3($packet->x, $packet->y, $packet->z);
 
@@ -3497,6 +3500,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				$this->getTransactionQueue()->addTransaction(new DropItemTransaction($packet->item));
+        $this->getTransactionQueue()->execute();
 				break;
 			case ProtocolInfo::COMMAND_STEP_PACKET:
 				/** @var CommandStepPacket $packet */
@@ -3856,46 +3860,51 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}
 
-        if($this->craftingType === self::CRAFTING_ANVIL){
-          $inventory = null;
-          foreach($this->windowIndex as $window){
-            if($window instanceof AnvilInventory){
-              $inventory = $window;
-              break;
-            }
-          }
-          if($inventory === null){
-            $this->craftingType = 0;
-            break;
-          }
-          $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
-        }elseif($this->craftingType === self::CRAFTING_ENCHANT){
-          $inventory = null;
-          foreach($this->windowIndex as $window){
-            if($window instanceof EnchantInventory){
-              $inventory = $window;
-              break;
-            }
-          }
-          if($inventory === null){
-            $this->craftingType = 0;
-            break;
-          }
-          $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
-        }
-
         if($packet->windowid === 0){ //Our inventory
 					if($packet->slot >= $this->inventory->getSize()){
 						break;
 					}
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot, $packet->item);
+          $this->getTransactionQueue()->addTransaction($transaction);
+          $this->getTransactionQueue()->execute();
+
+          if($this->craftingType === self::CRAFTING_ANVIL){
+            $inventory = null;
+            foreach($this->windowIndex as $window){
+              if($window instanceof AnvilInventory){
+                $inventory = $window;
+                break;
+              }
+            }
+            if($inventory === null){
+              $this->craftingType = 0;
+              break;
+            }
+            $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+          }elseif($this->craftingType === self::CRAFTING_ENCHANT){
+            $inventory = null;
+            foreach($this->windowIndex as $window){
+              if($window instanceof EnchantInventory){
+                $inventory = $window;
+                break;
+              }
+            }
+            if($inventory === null){
+              $this->craftingType = 0;
+              break;
+            }
+            $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+          }
+
 				}elseif($packet->windowid === ContainerSetContentPacket::SPECIAL_ARMOR){ //Our armor
 					if($packet->slot >= 4){
 						break;
 					}
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item);
+          $this->getTransactionQueue()->addTransaction($transaction);
+          $this->getTransactionQueue()->execute();
 				}elseif(isset($this->windowIndex[$packet->windowid])){
 					//Transaction for non-player-inventory window, such as anvil, chest, etc.
 
@@ -3907,12 +3916,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 
 					$transaction = new BaseTransaction($inv, $packet->slot, $packet->item, $achievements);
+          $this->getTransactionQueue()->addTransaction($transaction);
+          $this->getTransactionQueue()->execute();
 				}else{
 					//Client sent a transaction for a window which the server doesn't think they have open
 					break;
 				}
-
-				$this->getTransactionQueue()->addTransaction($transaction);
 
 				break;
 			case ProtocolInfo::BLOCK_ENTITY_DATA_PACKET:
@@ -3938,7 +3947,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 			case ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET:
 			    $radius = $packet->radius;
-			    if ($radius <= 80 and $radius >= 4) {
+          $this->setViewDistance($radius);
+			    /*if ($radius <= 80 and $radius >= 4) {
 						if ($this->getDeviceOS() === 1 or $this->getDeviceOS() === 2) {
 			    		if ($radius > 22) {
 			    			$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
@@ -3947,7 +3957,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			    	$this->setViewDistance($radius);
 			    }else{
 			    	$this->server->getNetwork()->blockAddress($this->getAddress(), 1201);
-			    }
+			    }*/
 				break;
 			case ProtocolInfo::SET_PLAYER_GAME_TYPE_PACKET:
 				if(!$this->isOp() and $packet->gamemode !== $this->gamemode){

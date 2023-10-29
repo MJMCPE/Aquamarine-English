@@ -70,7 +70,7 @@ abstract class Projectile extends Entity{
 		}
 
 		if(isset($this->namedtag->HadCollision)){
-			$this->hadCollision = $this->namedtag["HadCollision"];
+			$this->hadCollision = $this->namedtag["HadCollision"] > 0 ? true : false;
 		}
 	}
 

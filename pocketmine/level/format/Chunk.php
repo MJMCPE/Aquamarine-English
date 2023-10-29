@@ -112,9 +112,11 @@ class Chunk{
      * @param int[]               $heightMap
      * @phpstan-param list<int> $heightMap
      */
-    public function __construct(int $chunkX, int $chunkZ, array $subChunks = [], array $entities = [], array $tiles = [], string $biomeIds = "", array $heightMap = []){
+    public function __construct(int $chunkX, int $chunkZ, array $subChunks = [], array $entities = [], array $tiles = [], string $biomeIds = "", array $heightMap = [], array $extraData = []){
         $this->x = $chunkX;
         $this->z = $chunkZ;
+
+        $this->extraData = $extraData;
 
         $this->height = Chunk::MAX_SUBCHUNKS; //TODO: add a way of changing this
 

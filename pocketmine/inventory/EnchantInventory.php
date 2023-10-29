@@ -163,7 +163,14 @@ class EnchantInventory extends TemporaryInventory{
 		}
 
 		foreach($item->getEnchantments() as $enchantment){
+			if($enchantment->getLevel() > Enchantment::getEnchantMaxLevel($enchantment->getId())){
+				Server::getInstance()->getLogger()->notice("Tried to enchant id {$enchantment->getId()} on item {$item->getName()} of level {$enchantment->getLevel()} when max level is " . Enchantment::getEnchantMaxLevel($enchantment->getId()));
+				return false;
+			}
 			if(!in_array($enchantment->getId(), $possible)){
+				return false;
+			}
+			if($enchantment->getLevel() === Enchantment::getEnchantMaxLevel($enchantment->getId()) and $this->bookshelfAmount < 15){
 				return false;
 			}
 		}
