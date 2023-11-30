@@ -24,8 +24,8 @@
 
 namespace pocketmine\block;
 
-use pocketmine\item\Item;
-use pocketmine\item\Tool;
+use pocketmine\item\{Item, Tool};
+use pocketmine\Player;
 
 class Purpur extends Solid {
 
@@ -68,6 +68,22 @@ class Purpur extends Solid {
 		];
 
 		return $names[$this->meta & 0x0f] ?? "Purpur Block"; //TODO fix properly;
+	}
+
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+		$faces = [
+			0 => 0,
+			1 => 0,
+			2 => 0b1000,
+			3 => 0b1000,
+			4 => 0b0100,
+			5 => 0b0100,
+		];
+
+		$this->meta = ($this->meta & 0x03) | $faces[$face];
+		$this->getLevel()->setBlock($block, $this, true, true);
+
+		return true;
 	}
 
 	/**

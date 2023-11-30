@@ -2765,7 +2765,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if($this->offhandInventory !== null){
 						$transaction = new BaseTransaction($this->offhandInventory, 0, $packet->item, [], Transaction::TYPE_NORMAL, true);
 						$this->getTransactionQueue()->addTransaction($transaction);
-            $this->getTransactionQueue()->execute();
 					}
 					break;
 				}
@@ -2785,8 +2784,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($this->spawned === false or !$this->isAlive()){
 					break;
 				}
-
-        print_r($packet);
 
 				$blockVector = new Vector3($packet->x, $packet->y, $packet->z);
 
@@ -3500,7 +3497,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				$this->getTransactionQueue()->addTransaction(new DropItemTransaction($packet->item));
-        $this->getTransactionQueue()->execute();
 				break;
 			case ProtocolInfo::COMMAND_STEP_PACKET:
 				/** @var CommandStepPacket $packet */
@@ -3867,7 +3863,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot, $packet->item);
           $this->getTransactionQueue()->addTransaction($transaction);
-          $this->getTransactionQueue()->execute();
 
           if($this->craftingType === self::CRAFTING_ANVIL){
             $inventory = null;
@@ -3904,7 +3899,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					$transaction = new BaseTransaction($this->inventory, $packet->slot + $this->inventory->getSize(), $packet->item);
           $this->getTransactionQueue()->addTransaction($transaction);
-          $this->getTransactionQueue()->execute();
 				}elseif(isset($this->windowIndex[$packet->windowid])){
 					//Transaction for non-player-inventory window, such as anvil, chest, etc.
 
@@ -3917,7 +3911,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					$transaction = new BaseTransaction($inv, $packet->slot, $packet->item, $achievements);
           $this->getTransactionQueue()->addTransaction($transaction);
-          $this->getTransactionQueue()->execute();
 				}else{
 					//Client sent a transaction for a window which the server doesn't think they have open
 					break;
@@ -3947,8 +3940,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 			case ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET:
 			    $radius = $packet->radius;
-          $this->setViewDistance($radius);
-			    /*if ($radius <= 80 and $radius >= 4) {
+			    if ($radius <= 80 and $radius >= 4) {
 						if ($this->getDeviceOS() === 1 or $this->getDeviceOS() === 2) {
 			    		if ($radius > 22) {
 			    			$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
@@ -3957,7 +3949,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			    	$this->setViewDistance($radius);
 			    }else{
 			    	$this->server->getNetwork()->blockAddress($this->getAddress(), 1201);
-			    }*/
+			    }
 				break;
 			case ProtocolInfo::SET_PLAYER_GAME_TYPE_PACKET:
 				if(!$this->isOp() and $packet->gamemode !== $this->gamemode){

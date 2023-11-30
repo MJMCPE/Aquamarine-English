@@ -50,6 +50,7 @@ use pocketmine\level\{
 	generator\hell\Nether,
 	generator\normal\Normal,
 	generator\VoidGenerator,
+	generator\BarrierGenerator,
 	PacketMakerEntry,
 	PacketMaker,
 	Level,
@@ -1916,6 +1917,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			Generator::addGenerator(Nether::class, "hell");
 			Generator::addGenerator(Nether::class, "nether");
 			Generator::addGenerator(VoidGenerator::class, "void");
+			Generator::addGenerator(BarrierGenerator::class, "barrier");
 			Generator::addGenerator(Ender::class, "ender");
 
 			$this->craftingManager = new CraftingManager();
@@ -2939,7 +2941,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	 *
 	 * TODO: move this to Network
 	 */
-	public function handlePacket(AdvancedSourceInterface $interface, string $address, int $port, string $payload){
+	public function handlePacket(AdvancedSourceInterface $interface, string $address, int $port, string $payload){ //TODO: query need to be fixed
 		Timings::$serverRawPacketTimer->startTiming();
 		try{
 			if(strlen($payload) > 2 and substr($payload, 0, 2) === "\xfe\xfd" and $this->queryHandler instanceof QueryHandler){

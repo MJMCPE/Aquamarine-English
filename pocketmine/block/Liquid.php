@@ -247,7 +247,7 @@ abstract class Liquid extends Transparent{
 			$this->checkForHarden();
 			$this->level->scheduleDelayedBlockUpdate($this, $this->tickRate());
 
-		    return $type;
+		   return $type;
 		}elseif($type === Level::BLOCK_UPDATE_SCHEDULED){
 			$decay = $this->getFlowDecay($this);
 			$multiplier = $this->getFlowDecayPerBlock();

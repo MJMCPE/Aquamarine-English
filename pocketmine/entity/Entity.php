@@ -23,8 +23,6 @@
 namespace pocketmine\entity;
 
 use InvalidArgumentException;
-use pocketmine\thread\EntityHelperWorker;
-use pocketmine\scheduler\AsyncClosureTask;
 use pocketmine\block\Block;
 use pocketmine\block\Fire;
 use pocketmine\block\Portal;
@@ -247,8 +245,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	const EAST = 3;
 
 	public static int $entityCount = 1;
-	private static array $knownEntities = [];
-	private static array $shortNames = [];
+	public static array $knownEntities = [];
+	public static array $knownEntitiesId = [];
+	public static array $shortNames = [];
 
 	public bool $isCollided = false;
 	public bool $closed = false;
@@ -262,7 +261,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public int $noDamageTicks = 0;
 	public int $attackCooldown = 0;
 	public int $deadTicks = 0;
-	public int $lastUpdate;
+	public int $lastUpdate = -1;
 	public int $fireTicks = 0;
 	public int $swimmingTicks = 0;
 	public ?float $lastX = 0;
@@ -319,7 +318,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		//self::DATA_BOUNDING_BOX_WIDTH => [self::DATA_TYPE_FLOAT, 0.6],
 		//self::DATA_BOUNDING_BOX_HEIGHT => [self::DATA_TYPE_FLOAT, 1.8],
 	];
-	protected Server $server;
+	public Server $server;
 	protected TimingsHandler $timings;
 	protected AttributeMap $attributeMap;
 	protected ?Entity $linkedEntity = null;
@@ -354,11 +353,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->namedtag->Rotation[1]
 		);
 
-		$this->chunk = $level->getChunkAtPosition($this, true);
-		if($this->chunk === null){
-			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
-		}
-
 		if(isset($this->namedtag->Motion)){
 			$this->setMotion($this->temporalVector->setComponents($this->namedtag["Motion"][0], $this->namedtag["Motion"][1], $this->namedtag["Motion"][2]));
 		}else{
@@ -366,8 +360,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 
 		$this->resetLastMovements();
-
-		assert(!is_nan($this->x) and !is_infinite($this->x) and !is_nan($this->y) and !is_infinite($this->y) and !is_nan($this->z) and !is_infinite($this->z));
 
 		if(!isset($this->namedtag->FallDistance)){
 			$this->namedtag->FallDistance = new FloatTag("FallDistance", 0.0);
@@ -403,10 +395,20 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->invulnerable = $this->namedtag["Invulnerable"] > 0 ? true : false;
 
 		$this->attributeMap = new AttributeMap();
-		$this->addAttributes();
 
 		$this->initEntity();
+		if($this->closed){
+			return;
+		}
 
+		$this->chunk = $level->getChunkAtPosition($this, true);
+		if($this->chunk === null){
+			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
+		}
+		$this->addToLevel();
+	}
+
+	public function addToLevel(){
 		$this->chunk->addEntity($this);
 		$this->getLevel()->addEntity($this);
 
@@ -414,7 +416,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->server->getPluginManager()->callEvent(new EntitySpawnEvent($this));
 
 		$this->scheduleUpdate();
-
 	}
 
 	public function setAirTick($val){
@@ -862,7 +863,14 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public static function createEntity($type, Level $level, CompoundTag $nbt, ...$args){
 		if(isset(self::$knownEntities[$type])){
 			$class = self::$knownEntities[$type];
-			return new $class($level, $nbt, ...$args);
+
+			try{
+				$entity = new $class($level, $nbt, ...$args);
+			}catch(\Throwable $exception){
+				Server::getInstance()->getLogger()->logException($exception);
+				$entity = null;
+			}
+			return $entity;
 		}
 
 		return null;
@@ -884,6 +892,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			}
 
 			self::$knownEntities[$class->getShortName()] = $className;
+			self::$knownEntitiesId[$class->getShortName()] = $className::NETWORK_ID;
 			self::$shortNames[$className] = $class->getShortName();
 
 			return true;
@@ -1587,11 +1596,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if(!$this->canUpdate or $this->server->getTicksPerSecond() <= 10){
 			return true;
 		}
+		if($this->lastUpdate === -1){
+			$this->close();
+			return false;
+		}
 
 		$tickDiff = $currentTick - $this->lastUpdate;
 		if($tickDiff <= 0 and !$this->justCreated){
 			$this->server->getLogger()->debug("Expected tick difference of at least 1, got $tickDiff for " . get_class($this));
-			return false;
+			return true;
 		}
 		$this->lastUpdate = $currentTick;
 
@@ -1638,7 +1651,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		return $this->hasMovementUpdate() or $hasUpdate;
+		return ($this->hasMovementUpdate() or $hasUpdate) and $this->getViewers() > 0;;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{
