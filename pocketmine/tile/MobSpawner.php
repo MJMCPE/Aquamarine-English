@@ -36,8 +36,6 @@ use pocketmine\Player;
 
 class MobSpawner extends Spawnable {
 
-	private int $tick = 0;
-
 	/**
 	 * MobSpawner constructor.
 	 *
@@ -48,6 +46,12 @@ class MobSpawner extends Spawnable {
 		if(!isset($nbt->EntityId) or !($nbt->EntityId instanceof IntTag)){
 			$nbt->EntityId = new IntTag("EntityId", 0);
 		}
+		if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
+			$id = $nbt->SpawnPotentials[0]->Entity["id"];
+			if(!is_numeric($id)){
+				$nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
+			}
+		}
 		if(!isset($nbt->SpawnCount) or !($nbt->SpawnCount instanceof IntTag)){
 			$nbt->SpawnCount = new IntTag("SpawnCount", 4);
 		}
@@ -55,10 +59,20 @@ class MobSpawner extends Spawnable {
 			$nbt->SpawnRange = new IntTag("SpawnRange", 4);
 		}
 		if(!isset($nbt->MinSpawnDelay) or !($nbt->MinSpawnDelay instanceof IntTag)){
-			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 5);
+			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 200);
 		}
 		if(!isset($nbt->MaxSpawnDelay) or !($nbt->MaxSpawnDelay instanceof IntTag)){
-			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 80);
+			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 400);
+		}
+		if($nbt["MinSpawnDelay"] < 200){
+			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 200);
+		}
+		if($nbt["MaxSpawnDelay"] > 400){
+			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 400);
+		}
+		if($nbt["MaxSpawnDelay"] < $nbt["MinSpawnDelay"]){
+			$nbt->MinSpawnDelay = new IntTag("MinSpawnDelay", 200);
+			$nbt->MaxSpawnDelay = new IntTag("MaxSpawnDelay", 400);
 		}
 		if(!isset($nbt->Delay) or !($nbt->Delay instanceof IntTag)){
 			$nbt->Delay = new IntTag("Delay", mt_rand($nbt->MinSpawnDelay->getValue(), $nbt->MaxSpawnDelay->getValue()));
@@ -165,82 +179,86 @@ class MobSpawner extends Spawnable {
 	/**
 	 * @return bool
 	 */
-	public function canUpdate() : bool{
-		$this->tick++;
-		if($this->tick % 20 !== 0) return false;
-		if($this->getEntityId() === 0) return false;
+	public function canUpdate(): bool{
 		$hasPlayer = false;
+		foreach($this->getLevel()->getPlayers() as $player){
+			if($player->distance($this) <= 25){
+				$hasPlayer = true;
+				break;
+			}
+		}
+		if(!$hasPlayer){
+			return false;
+		}
+
 		$count = 0;
-		foreach($this->getLevel()->getEntities() as $e){
-			if($e->distance($this->getBlock()) <= 25){
-				if($e instanceof Player){
-					$hasPlayer = true;
-				}
-				if($e::NETWORK_ID === $this->getEntityId()){
-					$count++;
+		foreach($this->getLevel()->getEntities() as $entity){
+			if($entity->distance($this) <= 10 and $entity::NETWORK_ID === $this->getEntityId()){
+				$count++;
+				if($count > 8){
+					return false;
 				}
 			}
 		}
-		if($hasPlayer and $count < 15){ // Spawn limit = 15
-			return true;
-		}
-		return false;
+		return true;
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function onUpdate(){
 		if($this->closed){
 			return false;
 		}
 
+		if($this->getDelay() > 0){
+			$this->setDelay($this->getDelay() - 1);
+			return true;
+		}
+
 		$this->timings->startTiming();
 
-		if($this->canUpdate()){
-			if($this->getDelay() <= 0){
-				$success = 0;
-				for($i = 0; $i < $this->getSpawnCount(); $i++){
-					$pos = $this->add(mt_rand() / mt_getrandmax() * $this->getSpawnRange(), mt_rand(-1, 1), mt_rand() / mt_getrandmax() * $this->getSpawnRange());
-					$target = $this->getLevel()->getBlock($pos);
-					$ground = $target->getSide(Vector3::SIDE_DOWN);
-					if($target->getId() == Item::AIR && $ground->isTopFacingSurfaceSolid()){
-						$success++;
-						$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new EntityGenerateEvent($pos, $this->getEntityId(), EntityGenerateEvent::CAUSE_MOB_SPAWNER));
-						if(!$ev->isCancelled()){
-							$nbt = new CompoundTag("", [
-								"Pos" => new ListTag("Pos", [
-									new DoubleTag("", $pos->x),
-									new DoubleTag("", $pos->y),
-									new DoubleTag("", $pos->z)
-								]),
-								"Motion" => new ListTag("Motion", [
-									new DoubleTag("", 0),
-									new DoubleTag("", 0),
-									new DoubleTag("", 0)
-								]),
-								"Rotation" => new ListTag("Rotation", [
-									new FloatTag("", mt_rand() / mt_getrandmax() * 360),
-									new FloatTag("", 0)
-								]),
-							]);
-							$entity = Entity::createEntity($this->getEntityId(), $this->getLevel(), $nbt);
-							if($entity instanceof Entity){
-								$entity->spawnToAll();
-							}
-						}
+		if(!$this->canUpdate()){
+			$this->setDelay(mt_rand($this->getMinSpawnDelay(), $this->getMaxSpawnDelay()));
+			$this->timings->stopTiming();
+			return true;
+		}
+
+		$success = 0;
+		for($i = 0; $i < $this->getSpawnCount(); $i++){
+			$pos = $this->add(mt_rand() / mt_getrandmax() * $this->getSpawnRange(), mt_rand(-1, 1), mt_rand() / mt_getrandmax() * $this->getSpawnRange());
+			$target = $this->getLevel()->getBlock($pos);
+			$ground = $target->getSide(Vector3::SIDE_DOWN);
+			if(!$target->isSolid() && $ground->isTopFacingSurfaceSolid()){
+				$success++;
+				$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new EntityGenerateEvent($pos, $this->getEntityId(), EntityGenerateEvent::CAUSE_MOB_SPAWNER));
+				if(!$ev->isCancelled()){
+					$nbt = new CompoundTag("", [
+						"Pos" => new ListTag("Pos", [
+							new DoubleTag("", $pos->x),
+							new DoubleTag("", $pos->y),
+							new DoubleTag("", $pos->z)
+						]),
+						"Motion" => new ListTag("Motion", [
+							new DoubleTag("", 0),
+							new DoubleTag("", 0),
+							new DoubleTag("", 0)
+						]),
+						"Rotation" => new ListTag("Rotation", [
+							new FloatTag("", mt_rand() / mt_getrandmax() * 360),
+							new FloatTag("", 0)
+						]),
+					]);
+					$entity = Entity::createEntity($this->getEntityId(), $this->getLevel(), $nbt);
+					if($entity instanceof Entity){
+						$entity->spawnToAll();
+						$entity->scheduleUpdate();
 					}
 				}
-				if($success > 0){
-					$this->setDelay(mt_rand($this->getMinSpawnDelay(), $this->getMaxSpawnDelay()));
-				}
-			}else{
-				$this->setDelay($this->getDelay() - 1);
 			}
+		}
+		if($success > 0){
+			$this->setDelay(mt_rand($this->getMinSpawnDelay(), $this->getMaxSpawnDelay()));
 		}
 
 		$this->timings->stopTiming();
-
 		return true;
 	}
 

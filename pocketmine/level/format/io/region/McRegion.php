@@ -14,8 +14,6 @@
  *
  */
 
-declare(strict_types=1);
-
 namespace pocketmine\level\format\io\region;
 
 use pocketmine\level\format\Chunk;
@@ -32,6 +30,7 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntArrayTag;
 use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\LongTag;
 use pocketmine\nbt\tag\StringTag;
@@ -64,6 +63,10 @@ class McRegion extends BaseLevelProvider{
 	protected $regions = [];
 
 	protected function nbtSerialize(Chunk $chunk) : string{
+		return self::chunkSerialize($chunk);
+	}
+
+	public static function chunkSerialize(Chunk $chunk) : string{
 		$nbt = new CompoundTag("Level", []);
 		$nbt->xPos = new IntTag("xPos", $chunk->getX());
 		$nbt->zPos = new IntTag("zPos", $chunk->getZ());
@@ -276,7 +279,7 @@ class McRegion extends BaseLevelProvider{
 			"SpawnZ" => new IntTag("SpawnZ", $spawn->z),
 			"version" => new IntTag("version", static::getPcWorldFormatVersion()),
 			"DayTime" => new IntTag("DayTime", 0),
-			"LastPlayed" => new LongTag("LastPlayed", microtime(true) * 1000),
+			"LastPlayed" => new FloatTag("LastPlayed", microtime(true) * 1000),
 			"RandomSeed" => new LongTag("RandomSeed", $seed),
 			"SizeOnDisk" => new LongTag("SizeOnDisk", 0),
 			"Time" => new LongTag("Time", 0),
@@ -325,7 +328,7 @@ class McRegion extends BaseLevelProvider{
 	/**
 	 * @return RegionLoader|null
 	 */
-	protected function getRegion(int $regionX, int $regionZ){
+	public function getRegion(int $regionX, int $regionZ){
 		return $this->regions[Level::chunkHash($regionX, $regionZ)] ?? null;
 	}
 
@@ -339,7 +342,7 @@ class McRegion extends BaseLevelProvider{
 	/**
 	 * @return void
 	 */
-	protected function loadRegion(int $regionX, int $regionZ){
+	public function loadRegion(int $regionX, int $regionZ){
 		if(!isset($this->regions[$index = Level::chunkHash($regionX, $regionZ)])){
 			$path = $this->pathToRegion($regionX, $regionZ);
 

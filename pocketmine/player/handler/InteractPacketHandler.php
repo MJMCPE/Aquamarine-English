@@ -90,9 +90,16 @@ class InteractPacketHandler extends PacketHandler{
 				$this->player->removeInteractiveTag();
 			}
 		}
+		elseif($target instanceof MinecartChest && $target->distance($this->player) <= 4){
+			if(!$this->player->isSneaking()){
+				$this->player->setInteractiveTag(new TextContainer("action.interact.opencontainer"));
+			}else{
+				$this->player->removeInteractiveTag();
+			}
+		}
 		//назвать биркой
 		elseif($item->getId() == 421 and !$target instanceof Player and $target instanceof Entity and $target->distance($this->player) <= 4 and $item->hasCustomName()){
-			$this->player->setInteractiveTag(new TextContainer("Назвать"));
+			$this->player->setInteractiveTag(new TextContainer("action.interact.name"));
 		}
 		//подоить корову)
 		elseif($target instanceof Cow and $item->getId() == 325 and $item->getDamage() == 0 and $target->distance($this->player) <= 4){

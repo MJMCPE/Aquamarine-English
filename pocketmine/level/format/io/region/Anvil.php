@@ -43,6 +43,10 @@ class Anvil extends McRegion {
 	 * @return string
 	 */
 	protected function nbtSerialize(Chunk $chunk) : string{
+		return self::chunkSerialize($chunk);
+	}
+
+	public static function chunkSerialize(Chunk $chunk) : string{
 		$nbt = new CompoundTag("Level", []);
 		$nbt->xPos = new IntTag("xPos", $chunk->getX());
 		$nbt->zPos = new IntTag("zPos", $chunk->getZ());

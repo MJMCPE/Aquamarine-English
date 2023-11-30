@@ -1,38 +1,37 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 /**
  * Implementation of MCPE-style chunks with subchunks with XZY ordering.
  */
-declare(strict_types = 1);
 
 namespace pocketmine\level\format;
 
 use pocketmine\block\Block;
+use pocketmine\item\Item;
 use pocketmine\entity\Entity;
 use pocketmine\entity\XPOrb;
+use pocketmine\math\Vector3;
 use pocketmine\level\format\io\ChunkException;
 use pocketmine\level\Level;
+use pocketmine\item\enchantment\{Enchantment, EnchantmentLevelTable};
 use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
 use pocketmine\Player;
 use pocketmine\tile\Spawnable;
 use pocketmine\tile\Tile;
@@ -87,6 +86,8 @@ class Chunk{
 
     /** @var Entity[] */
     protected $entities = [];
+
+    public array $possibleItemFrames = [];
 
     /**
      * @var \SplFixedArray|int[]
@@ -723,6 +724,21 @@ class Chunk{
             $level->timings->syncChunkLoadEntitiesTimer->startTiming();
             foreach($this->NBTentities as $nbt){
                 if($nbt instanceof CompoundTag){
+                  if($nbt["id"] === "ItemFrame" and $nbt["Item"]["id"] === "minecraft:elytra"){
+                    $meta = 0;
+                    if(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.03125){
+                      $meta = 4;
+                    }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.03125){
+                      $meta = 2;
+                    }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.96875){
+                      $meta = 3;
+                    }elseif(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.96875){
+                      $meta = 1;
+                    }
+
+                    $this->possibleItemFrames[] = ["pos" => new Vector3($nbt["TileX"], $nbt["TileY"], $nbt["TileZ"]), "meta" => $meta];
+                    continue;
+                  }
                     if(!isset($nbt->id)){
                         $changed = true;
                         continue;
@@ -744,27 +760,58 @@ class Chunk{
 
             $level->timings->syncChunkLoadTileEntitiesTimer->startTiming();
             foreach($this->NBTtiles as $nbt){
-                if($nbt instanceof CompoundTag){
-                    if(!isset($nbt->id)){
-                        $changed = true;
-                        continue;
-                    }
-
-                    if(($nbt["x"] >> 4) !== $this->x or ($nbt["z"] >> 4) !== $this->z){
-                        $changed = true;
-                        continue; //Fixes tiles allocated in wrong chunks.
-                    }
-
-                    try{
-                      $tile = Tile::createTile($nbt["id"], $level, $nbt);
-                    }catch(\Throwable $e){
-                      $tile = null;
-                    }
-                    if($tile === null){
-                        $changed = true;
-                        continue;
-                    }
+              if($nbt instanceof CompoundTag){
+                if(!isset($nbt->id)){
+                  $changed = true;
+                  continue;
                 }
+
+                if(($nbt["x"] >> 4) !== $this->x or ($nbt["z"] >> 4) !== $this->z){
+                  $changed = true;
+                  continue; //Fixes tiles allocated in wrong chunks.
+                }
+
+                if($nbt["id"] === Tile::CHEST){
+                  if(isset($nbt->LootTable)){
+                    if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
+                      try{
+                        if($this->fillChest($nbt)){
+                          $nbt->wasFilled = new ByteTag("wasFilled", 1);
+                        }
+                      }catch(\Throwable $e){
+                        $level->getServer()->getLogger()->logException($e);
+                      }
+                    }
+                  }
+                }
+
+                try{
+                  $tile = Tile::createTile($nbt["id"], $level, $nbt);
+                  if($nbt["id"] === Tile::MOB_SPAWNER){
+                    if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
+                      if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
+                        $id = $nbt->SpawnPotentials[0]->Entity["id"];
+                        if(!is_numeric($id)){
+                          $tile->setEntityId(Entity::$knownEntitiesId[$id]);
+                          $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
+                        }
+                      }
+                      if($tile->getEntityId() === 0){
+                        if($level->getDimension() === Level::DIMENSION_NETHER){
+                          $tile->setEntityId(Entity::BLAZE);
+                          $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
+                        }
+                      }
+                    }
+                  }
+                }catch(\Throwable $e){
+                  $tile = null;
+                }
+                if($tile === null){
+                  $changed = true;
+                  continue;
+                }
+              }
             }
 
             $this->NBTtiles = [];
@@ -774,6 +821,76 @@ class Chunk{
 
             $this->isInit = true;
         }
+    }
+
+    public function fillChest(CompoundTag $nbt): bool{
+      $lootTable = explode("/", $nbt["LootTable"])[1];
+      $file = dirname(__FILE__, 3) . DIRECTORY_SEPARATOR . "resources" . DIRECTORY_SEPARATOR . "loot_tables" . DIRECTORY_SEPARATOR . "chests" . DIRECTORY_SEPARATOR . $lootTable . ".json";
+      if(!file_exists($file)){
+        return false;
+      }
+      $table = json_decode(file_get_contents($file), true);
+      $items = [];
+      foreach($table["pools"] as $data){
+        $total = 0;
+        foreach($data["entries"] as $item){
+          $total += $item["weight"];
+        }
+        $multiplier = count($data["entries"]) / ($total * count($data["entries"])) * 100;
+        $randomItems = [];
+        foreach($data["entries"] as $index => $item){
+          $randomItems = array_merge($randomItems, array_fill(0, round($item["weight"] * $multiplier * 100), $index));
+        }
+
+        if(is_array($data["rolls"])){
+          $rolls = mt_rand($data["rolls"]["min"], $data["rolls"]["max"]);
+        }else{
+          $rolls = $data["rolls"];
+        }
+        for($i = 0; $i < $rolls; $i++){
+          if(count($items) === 27){
+            return true;
+          }
+          do{
+            $slot = mt_rand(0, 26);
+          }while(isset($items[$slot]));
+          $itemData = $data["entries"][$randomItems[array_rand($randomItems)]];
+          $item = Item::get(Item::AIR, 0);
+          if($itemData["type"] === "item"){
+            $item = Item::fromString($itemData["name"]);
+          }
+          if(isset($itemData["functions"])){
+            foreach($itemData["functions"] as $function){
+              switch($function["function"]){
+                case "set_count":
+                  $item->setCount(mt_rand($function["count"]["min"], $function["count"]["max"]));
+                  break;
+                case "enchant_randomly":
+                case "enchant_with_levels":
+                  $possible = EnchantmentLevelTable::getPossibleEnchantmentsNoConflict($item);
+                  $enchantments = mt_rand(1, 6);
+                  if($enchantments > 4){
+                    $enchantments = mt_rand(1, 3); //гкод чтобы уменьшить шансы на сразу 4 разных чар
+                  }
+                  for($i = 0; $i < $enchantments; $i++){
+                    $enchantmentId = $possible[array_rand($possible)];
+                    $enchantment = Enchantment::getEnchantment($enchantmentId);
+                    $enchantment->setLevel(mt_rand(1, Enchantment::getEnchantMaxLevel($enchantmentId)));
+                    $item->addEnchantment($enchantment);
+                  }
+                  break;
+              }
+            }
+          }
+          $items[$slot] = $item;
+        }
+      }
+      $nbt->Items = new ListTag("Items", []);
+  		$nbt->Items->setTagType(NBT::TAG_Compound);
+      foreach($items as $slot => $item){
+        $nbt->Items[$slot] = $item->nbtSerialize($slot);
+      }
+      return true;
     }
 
     public function getBiomeIdArray() : string{

@@ -10,7 +10,7 @@
  *
  * Author - MaruselPlay
  * VK - https://vk.com/maruselplay
- * 
+ *
  *
  */
 
@@ -40,6 +40,10 @@ class PMAnvil extends Anvil {
 	 * @return string
 	 */
 	public function nbtSerialize(Chunk $chunk) : string{
+		return self::chunkSerialize($chunk);
+	}
+
+	public static function chunkSerialize(Chunk $chunk) : string{
 		$nbt = new CompoundTag("Level", []);
 		$nbt->xPos = new IntTag("xPos", $chunk->getX());
 		$nbt->zPos = new IntTag("zPos", $chunk->getZ());
