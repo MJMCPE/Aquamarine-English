@@ -69,11 +69,10 @@ class Item extends Entity {
 			return;
 		}
 
-		assert($this->namedtag->Item instanceof CompoundTag);
-
 		$this->item = ItemItem::nbtDeserialize($this->namedtag->Item);
 		if($this->item->isNull()){
-			throw new \UnexpectedValueException("Item for " . get_class($this) . " is invalid");
+			$this->close();
+			return;
 		}
 
 		$this->server->getPluginManager()->callEvent(new ItemSpawnEvent($this));

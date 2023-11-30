@@ -48,8 +48,8 @@ class FallingSand extends Entity {
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;
 
-  protected int $blockId;
-  protected int $damage;
+  protected int $blockId = 0;
+  protected int $damage = 0;
   protected Block $block;
 
   protected function initEntity(){
@@ -98,7 +98,7 @@ class FallingSand extends Entity {
 		$pos = Position::fromObject($this->add(-$this->width / 2, $this->height - 0.5, -$this->width / 2)->floor(), $this->getLevel());
     $this->block->position($pos);
 
-		if($this->keepMovement and ($this->y - $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) < 2 or $this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0, 0.2, 0), $this) > 0)){
+		if($this->keepMovement and ($this->y - $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) < 2.5 or $this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0, 0.2, 0), $this) > 0)){
 			$this->keepMovement = false;
 		}
 

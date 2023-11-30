@@ -10,7 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -18,23 +19,64 @@
 namespace pocketmine\entity;
 
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\inventory\entity\MinecartChestInventory;
+use pocketmine\inventory\InventoryHolder;
+use pocketmine\level\Level;
+use pocketmine\nbt\NBT;
+use pocketmine\nbt\tag\{ListTag, CompoundTag};
 use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\block\Block;
 
-class MinecartChest extends Minecart {
+class MinecartChest extends Minecart implements InventoryHolder{
 	const NETWORK_ID = 98;
 
-	/**
-	 * @return string
-	 */
+	public ?MinecartChestInventory $inventory = null;
+
+	public function __construct(Level $level, CompoundTag $nbt){
+		parent::__construct($level, $nbt);
+		/*$this->inventory = new MinecartChestInventory($this);
+
+		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
+			$this->namedtag->Items = new ListTag("Items", []);
+			$this->namedtag->Items->setTagType(NBT::TAG_Compound);
+		}
+
+		for($i = 0; $i < $this->getSize(); ++$i){
+			$this->inventory->setItem($i, $this->getItem($i), false);
+		}*/
+	}
+
+	public function getSize(){
+		return 27;
+	}
+
+	public function close(){
+		parent::close();
+		/*if(!$this->closed){
+			$this->inventory->removeAllViewers(true);
+			$this->inventory = null;
+			parent::close();
+		}*/
+	}
+
+	public function saveNBT(){
+		parent::saveNBT();
+		/*$this->namedtag->Items = new ListTag("Items", []);
+		$this->namedtag->Items->setTagType(NBT::TAG_Compound);
+		for($index = 0; $index < $this->getSize(); ++$index){
+			$this->setItem($index, $this->inventory->getItem($index));
+		}*/
+	}
+
+	public function getInventory(): MinecartChestInventory{
+		return $this->inventory;
+	}
+
 	public function getName() : string{
 		return "Minecart Chest";
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getType(): int{
 		return self::TYPE_CHEST;
 	}
@@ -44,6 +86,51 @@ class MinecartChest extends Minecart {
 			ItemItem::get(ItemItem::MINECART, 0, 1),
 			ItemItem::get(Block::CHEST, 0, 1),
 		];
+	}
+
+	public function onInteract(Player $player, ItemItem $item){
+		//$player->addWindow($this->getInventory());
+		parent::onInteract($player, $item);
+	}
+
+	protected function getSlotIndex($index){
+		foreach($this->namedtag->Items as $i => $slot){
+			if((int) $slot["Slot"] === (int) $index){
+				return (int) $i;
+			}
+		}
+
+		return -1;
+	}
+
+	public function getItem($index){
+		$i = $this->getSlotIndex($index);
+		if($i < 0){
+			return ItemItem::get(ItemItem::AIR, 0, 0);
+		}else{
+			return ItemItem::nbtDeserialize($this->namedtag->Items[$i]);
+		}
+	}
+
+	public function setItem($index, ItemItem $item){
+		$i = $this->getSlotIndex($index);
+
+    if($item->isNull()){
+			if($i >= 0){
+				unset($this->namedtag->Items[$i]);
+			}
+		}elseif($i < 0){
+			for($i = 0; $i <= $this->getSize(); ++$i){
+				if(!isset($this->namedtag->Items[$i])){
+					break;
+				}
+			}
+			$this->namedtag->Items[$i] = $item->nbtSerialize($index);
+		}else{
+			$this->namedtag->Items[$i] = $item->nbtSerialize($index);
+		}
+
+		return true;
 	}
 
 

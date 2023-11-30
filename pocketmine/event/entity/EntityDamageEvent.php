@@ -111,6 +111,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 		//TODO: add zombie
 		if($entity instanceof Player and $entity->getInventory() instanceof PlayerInventory){
 			switch($cause){
+				case self::CAUSE_FIRE_TICK:
 				case self::CAUSE_CONTACT:
 				case self::CAUSE_ENTITY_ATTACK:
 				case self::CAUSE_PROJECTILE:
@@ -137,6 +138,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 							$spe_Prote = Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION;
 							break;
 						case self::CAUSE_FIRE:
+						case self::CAUSE_FIRE_TICK:
 						case self::CAUSE_LAVA:
 							$spe_Prote = Enchantment::TYPE_ARMOR_FIRE_PROTECTION;
 							break;
@@ -168,7 +170,6 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 						$this->EPF += 3 * $i->getEnchantmentLevel(Enchantment::TYPE_ARMOR_FALL_PROTECTION);
 					}
 					break;
-				case self::CAUSE_FIRE_TICK:
 				case self::CAUSE_SUFFOCATION:
 				case self::CAUSE_DROWNING:
 				case self::CAUSE_VOID:
@@ -316,7 +317,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 			$this->thornsArmor = array_rand($this->thornsLevel);
 			$thornsL = $this->thornsLevel[$this->thornsArmor];
 			if(mt_rand(1, 100) < $thornsL * 15){
-				//$this->thornsDamage = mt_rand(1, 4); 
+				//$this->thornsDamage = mt_rand(1, 4);
 				$this->thornsDamage = 0; //Delete When #321 Is Fixed And Add In The Normal Damage
 			}
 		}

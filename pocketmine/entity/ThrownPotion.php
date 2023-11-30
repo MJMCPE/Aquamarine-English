@@ -79,10 +79,6 @@ class ThrownPotion extends Projectile {
 			return false;
 		}
 
-		$hasUpdate = parent::onUpdate($currentTick);
-
-		$this->age++;
-
 		if($this->isCollided){
 			$this->splash();
 			return false;
@@ -93,7 +89,7 @@ class ThrownPotion extends Projectile {
 			return false;
 		}
 
-		return $hasUpdate;
+		return parent::onUpdate($currentTick);
 	}
 
 	/**

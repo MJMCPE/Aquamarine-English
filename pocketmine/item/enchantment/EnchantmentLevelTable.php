@@ -190,8 +190,6 @@ class EnchantmentLevelTable {
 	 * @return Enchantment[]
 	 */
 	public static function getPossibleEnchantments(Item $item){
-		$result = [];
-
 		$enchantmentIds = [];
 
 		if($item->getId() == Item::BOOK){
@@ -237,11 +235,72 @@ class EnchantmentLevelTable {
 
 		}
 
-		if($item->isTool() || $item->isArmor()){
+		if($item->isTool() or $item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_MINING_DURABILITY;
 		}
 
 		return $enchantmentIds;
 	}
 
+	public static function getPossibleEnchantmentsNoConflict(Item $item){
+		$enchantmentIds = [];
+
+		if($item->getId() == Item::BOOK){
+			$enchantmentIds = array_keys(self::$map);
+		}elseif($item->isArmor()){
+			$random = mt_rand(0, 2);
+			if($random === 0){
+				$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROTECTION;
+			}elseif($random === 1){
+				$enchantmentIds[] = Enchantment::TYPE_ARMOR_FIRE_PROTECTION;
+			}elseif($random === 2){
+				$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROJECTILE_PROTECTION;
+			}
+			$enchantmentIds[] = Enchantment::TYPE_ARMOR_THORNS;
+
+			if($item->isBoots()){
+				$enchantmentIds[] = Enchantment::TYPE_ARMOR_FALL_PROTECTION;//TODO: frost walker
+				$enchantmentIds[] = Enchantment::TYPE_WATER_SPEED;
+			}
+
+			if($item->isHelmet()){
+				$enchantmentIds[] = Enchantment::TYPE_WATER_BREATHING;
+				$enchantmentIds[] = Enchantment::TYPE_WATER_AFFINITY;
+			}
+		}elseif($item->isSword()){
+			$random = mt_rand(0, 2);
+			if($random === 0){
+				$enchantmentIds[] = Enchantment::TYPE_WEAPON_SHARPNESS;
+			}elseif($random === 1){
+				$enchantmentIds[] = Enchantment::TYPE_WEAPON_ARTHROPODS;
+			}elseif($random === 2){
+				$enchantmentIds[] = Enchantment::TYPE_WEAPON_SMITE;
+			}
+			$enchantmentIds[] = Enchantment::TYPE_WEAPON_KNOCKBACK;
+			$enchantmentIds[] = Enchantment::TYPE_WEAPON_FIRE_ASPECT;
+			$enchantmentIds[] = Enchantment::TYPE_WEAPON_LOOTING;
+		}elseif($item->isTool()){
+			if(mt_rand(0, 1) === 0){
+				$enchantmentIds[] = Enchantment::TYPE_MINING_FORTUNE;
+			}else{
+				$enchantmentIds[] = Enchantment::TYPE_MINING_SILK_TOUCH;
+			}
+			$enchantmentIds[] = Enchantment::TYPE_MINING_EFFICIENCY;
+		}elseif($item->getId() == Item::BOW){
+			$enchantmentIds[] = Enchantment::TYPE_BOW_POWER;
+			$enchantmentIds[] = Enchantment::TYPE_BOW_KNOCKBACK;
+			$enchantmentIds[] = Enchantment::TYPE_BOW_FLAME;
+			$enchantmentIds[] = Enchantment::TYPE_BOW_INFINITY;
+
+		}elseif($item->getId() == Item::FISHING_ROD){
+			$enchantmentIds[] = Enchantment::TYPE_FISHING_FORTUNE;
+			$enchantmentIds[] = Enchantment::TYPE_FISHING_LURE;
+		}
+
+		if($item->isTool() or $item->isArmor()){
+			$enchantmentIds[] = Enchantment::TYPE_MINING_DURABILITY;
+		}
+
+		return $enchantmentIds;
+	}
 }
