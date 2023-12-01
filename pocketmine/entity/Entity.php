@@ -2360,10 +2360,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				}
 			}
 
-			if($this->chunk === null){
-				return;
-			}
-
 			$this->chunk->addEntity($this);
 		}
 	}

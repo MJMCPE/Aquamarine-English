@@ -4926,10 +4926,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 			}
 
-			if($this->chunk === null){
-				return;
-			}
-
 			$this->chunk->addEntity($this);
 		}
 	}

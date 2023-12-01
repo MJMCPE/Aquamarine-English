@@ -296,7 +296,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 			$this->eat($item);
 		}elseif($player->isSneaking()){
 			if($this->isTamed()){
-				$this->player->addWindow($target->getInventory());
+				$player->addWindow($target->getInventory());
 			}
 		}else{
 			if(!$this->linkedEntity){
