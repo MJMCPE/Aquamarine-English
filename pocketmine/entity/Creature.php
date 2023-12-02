@@ -30,7 +30,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 abstract class Creature extends Living {
 
-	protected int $knockbackTicks = 0;
+	public int $knockbackTicks = 0;
 	protected array $behaviors = [];
 	public ?Behavior $currentBehavior = null;
 	protected bool $behaviorEnabled = false;
@@ -99,6 +99,7 @@ abstract class Creature extends Living {
 
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed) return false;
+
 		if($this->isAlive()){
 			Timings::$timerEntityAI->startTiming();
 			$tickDiff = $currentTick - $this->lastUpdate;
@@ -108,22 +109,24 @@ abstract class Creature extends Living {
 			}
 
 			if($this->knockbackTicks > 0){
-				$this->knockbackTicks -= $tickDiff;
-			}else{
-				if($this->behaviorEnabled){
-					$this->currentBehavior = $this->checkBehavior($tickDiff);
-					if($this->currentBehavior !== null){
-						$this->currentBehavior->onTick();
-					}
-					Timings::$timerEntityAICollision->startTiming();
-					$this->checkCollision();
-					Timings::$timerEntityAICollision->stopTiming();
+				$this->knockbackTicks--;
+			}
+
+			if($this->behaviorEnabled){
+				$this->currentBehavior = $this->checkBehavior($tickDiff);
+				if($this->currentBehavior !== null){
+					$this->currentBehavior->onTick();
 				}
+				Timings::$timerEntityAICollision->startTiming();
+				$this->checkCollision();
+				Timings::$timerEntityAICollision->stopTiming();
 			}
 			Timings::$timerEntityAI->stopTiming();
 		}
 
-		return parent::onUpdate($currentTick) or $this->currentBehavior !== null;
+		parent::onUpdate($currentTick);
+
+		return count($this->getViewers()) > 0;
 	}
 
 	public function checkCollision(){

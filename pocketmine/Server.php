@@ -3111,7 +3111,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		$this->currentTPS = min(20, 1 / max(0.001, $now - $tickTime));
 		$this->currentUse = min(1, ($now - $tickTime) / 0.05);
 
-		//TimingsHandler::tick($this->currentTPS <= $this->profilingTickRate);
+		TimingsHandler::tick($this->currentTPS <= $this->profilingTickRate);
 
 		$idx = $this->tickCounter % 20;
 		$this->tickAverage[$idx] = $this->currentTPS;

@@ -1881,7 +1881,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	public function onUpdate(int $currentTick): bool{
-		if(!$this->loggedIn){
+		if(!$this->spawned){
 			return false;
 		}
 

@@ -46,7 +46,7 @@ class StrollBehavior extends Behavior{
   }
 
   public function shouldStart(): bool{
-    return mt_rand(0, 90) === 0 and $this->entity->currentBehavior === null;
+    return mt_rand(0, 200) === 0 and $this->entity->currentBehavior === null;
   }
 
   public function canContinue(): bool{
@@ -54,12 +54,15 @@ class StrollBehavior extends Behavior{
   }
 
   public function onTick(){
+    $entity = $this->entity;
+    if($entity->knockbackTicks > 0){
+      return;
+    }
     $speedFactor = (float) ($this->speed * 0.7 * ($this->entity->isSwimming() ? 0.5 : 1.0));
   	$level = $this->entity->getLevel();
   	$coordinates = $this->entity->getPosition();
   	$direction = $this->entity->getDirectionVector();
   	$direction->y = 0;
-  	$entity = $this->entity;
 
   	$blockDown = $level->getBlock($coordinates->add(0, -1, 0));
   	if($blockDown instanceof Water){
@@ -77,7 +80,7 @@ class StrollBehavior extends Behavior{
   		$motion = $direction->multiply($speedFactor);
   		$pm = $entity->getMotion();
 
-  		$entity->setMotion($pm->add($motion->x - $pm->x, 0, $motion->z - $pm->z));
+  		$entity->setMotion($pm->add($motion->x - $pm->x, 0, $motion->z - $pm->z), false);
   	}else{
   		if(($block->isSolid() and !in_array($block->getId(), [85, 183, 184, 185, 186, 187])) and !$blockUp->isSolid() and ($entity->getHeight() <= 1 or !$blockUpUp->isSolid())){
         if($entity->motionY <= 0){

@@ -15,7 +15,7 @@
  *
  *
  */
- 
+
 namespace pocketmine\inventory;
 
 use pocketmine\entity\Entity;
@@ -350,10 +350,12 @@ abstract class BaseInventory implements Inventory {
 	 * @return bool
 	 */
 	public function canAddItem(Item $item){
-		$item = clone $item;
+    $item = clone $item;
+		$checkDamage = !$item->hasAnyDamageValue();
+		$checkTags = $item->hasCompoundTag();
 		for($i = 0; $i < $this->getSize(); ++$i){
 			$slot = $this->getItem($i);
-			if($item->equals($slot)){
+			if($item->equals($slot, $checkDamage, $checkTags)){
 				if(($diff = $slot->getMaxStackSize() - $slot->getCount()) > 0){
 					$item->setCount($item->getCount() - $diff);
 				}

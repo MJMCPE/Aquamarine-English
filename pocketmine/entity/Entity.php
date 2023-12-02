@@ -1651,7 +1651,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		return ($this->hasMovementUpdate() or $hasUpdate) and $this->getViewers() > 0;;
+		return ($this->hasMovementUpdate() or $hasUpdate) and count($this->getViewers()) > 0;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{

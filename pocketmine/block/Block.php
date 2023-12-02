@@ -63,6 +63,8 @@ class Block extends Position implements BlockIds, Metadatable{
     /** @var \SplFixedArray */
 	public static $blastResistance = null;
 
+	public static $hasEntityCollision = null;
+
 	protected int $id;
 	protected $meta = 0;
 
@@ -83,6 +85,7 @@ class Block extends Position implements BlockIds, Metadatable{
 			self::$transparent = new \SplFixedArray(256);
       self::$diffusesSkyLight = new \SplFixedArray(256);
       self::$blastResistance = new \SplFixedArray(256);
+			self::$hasEntityCollision = new \SplFixedArray(256);
 
 			self::registerBlock(new AcaciaDoor());
 			self::registerBlock(new AcaciaWoodStairs());
@@ -326,6 +329,7 @@ class Block extends Position implements BlockIds, Metadatable{
 		self::$lightFilter[$id] = $block->getLightFilter() + 1; //opacity plus 1 standard light filter
 		self::$diffusesSkyLight[$id] = $block->diffusesSkyLight();
 		self::$blastResistance[$id] = $block->getResistance();
+		self::$hasEntityCollision[$id] = $block->hasEntityCollision();
 	}
 
 	public static function isInit() : bool{

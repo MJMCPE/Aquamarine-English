@@ -95,6 +95,24 @@ class Item extends Entity {
 		return false;
 	}
 
+	public function onUpdate(int $currentTick): bool{
+		$hasUpdate = parent::onUpdate($currentTick);
+		if($currentTick % 20 === 0 or !$hasUpdate){
+			$changed = false;
+			foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){
+				if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item)){
+					$this->item->setCount($this->item->getCount() + $entity->getItem()->getCount());
+					$changed = true;
+					$entity->close();
+				}
+			}
+			if($changed){
+				$this->respawnToAll();
+			}
+		}
+		return $hasUpdate;
+	}
+
 	public function entityBaseTick(int $tickDiff = 1): bool{
  		$hasUpdate = parent::entityBaseTick($tickDiff);
 
