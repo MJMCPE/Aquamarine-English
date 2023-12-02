@@ -54,7 +54,7 @@ class ClosureTask extends Task{
 		return Utils::getNiceClosureName($this->closure);
 	}
 
-	public function onRun($currentTick){
+	public function onRun(int $currentTick): void{
 		($this->closure)($currentTick);
 	}
 }

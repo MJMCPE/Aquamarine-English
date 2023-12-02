@@ -193,11 +193,16 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 5);
+			$player->close("", "Internal server error");
 		}
 	}
 
 	public function handleBatchPacket(BatchPacket $packet, Player $player){
-		$player->packetBatchLimiter->decrement();
+		if($player->packetBatchLimiter->isSpamming()){
+			$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
+			$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 4);
+			return;
+		}
 
 		$rawLen = strlen($packet->payload);
 		if($rawLen === 0){
@@ -214,7 +219,11 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$stream = new BinaryStream($str);
 		$count = 0;
 		while(!$stream->feof()){
-			$player->gamePacketLimiter->decrement();
+			if($player->gamePacketLimiter->isSpamming()){
+				$this->server->getLogger()->notice("Exceeded rate of game packets for " . $player->getName());
+				$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 4);
+				return;
+			}
 
 			if($this->network->isBlockedAddress($player->getAddress())){
 				break;
@@ -222,7 +231,8 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 			if(++$count >= 150){
 				$this->server->getLogger()->notice("Too many packets in a single batch for player " . $player->getName());
-				break;
+				$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 2);
+				return;
 			}
 
 			$buf = $stream->getString();
@@ -232,7 +242,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				}
 
 				if($pk->buffer === "\x21\x04\x00"){
-					return;
+					continue;
 				}
 
 				$pk->setBuffer($buf, 1);
@@ -242,86 +252,6 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 					$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
 				}
 				$player->handleDataPacket($pk);
-			}
-		}
-	}
-
-	public function handleEncapsulated(string $identifier, EncapsulatedPacket $packet, int $flags) : void{
-		if(isset($this->players[$identifier])){
-			//get this now for blocking in case the player was closed before the exception was raised
-			$player = $this->players[$identifier];
-			$address = $player->getAddress();
-			try{
-				$player->packetBatchLimiter->decrement();
-
-				if($packet->buffer !== ""){
-					$cipher = $player->getCipher();
-					if($cipher !== null){
-						$packet->buffer = substr($packet->buffer, 1);
-						$packet->buffer = $cipher->decrypt($packet->buffer);
-						$packet->buffer = self::MCPE_RAKNET_PACKET_ID . $packet->buffer;
-					}
-
-			    $pk = $this->getPacket($packet->buffer);
-					if($this->packetLogger !== null){
-						$this->packetLogger->putPacket($address, $packet->buffer);
-					}
-
-					$pk->decode();
-					$rawLen = strlen($pk->payload);
-			 		if($rawLen === 0){
-			 			throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
-			 		}elseif($rawLen < 3){
-			 			throw new \InvalidArgumentException("Not enough bytes, expected zlib header");
-			 		}
-
-			 		$str = zlib_decode($pk->payload, 1024 * 1024 * 2); //Max 2MB
-			    if($str === ""){
-			 			throw new \InvalidStateException("Decoded BatchPacket payload is empty");
-			 		}
-
-			 		$stream = new BinaryStream($str);
-			 		$count = 0;
-			 		while(!$stream->feof()){
-						$player->gamePacketLimiter->decrement();
-
-			 			if($this->network->isBlockedAddress($address)){
-			 				break;
-			 			}
-			 			if(++$count >= 100){
-			 				throw new \UnexpectedValueException("Too many packets in a single batch");
-			 			}
-
-			 			$buf = $stream->getString();
-			 			if(($pk = $this->network->getPacket(ord($buf[0]))) !== null){
-			 				if(!$pk->canBeBatched()){
-			 					throw new \UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
-			 				}
-
-							if($pk->buffer === "\x21\x04\x00"){
-								return;
-							}
-
-			 				$pk->setBuffer($buf, 1);
-			 				$pk->decode();
-			 				if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
-			 					$remains = substr($pk->buffer, $pk->offset);
-			 					$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
-			 				}
-			 				$player->handleDataPacket($pk);
-			 			}
-			 		}
-				}
-			}catch(\Throwable $e){
-				$logger = $this->server->getLogger();
-				$logger->debug("Packet " . (isset($pk) ? get_class($pk) : "unknown") . ": " . base64_encode($packet->buffer));
-				$logger->logException($e);
-				if($e instanceof PacketLimitExeption){
-					$player->close("", $e->getMessage());
-				}else{
-					$player->close($player->getLeaveMessage(), "Internal server error");
-				}
-				$this->interface->blockAddress($address, 5);
 			}
 		}
 	}

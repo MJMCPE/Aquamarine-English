@@ -25,7 +25,7 @@ class DServerTask extends AsyncTask {
 		$this->autotimes = $autotimes;
 	}
 
-	public function onRun(){
+	public function onRun(): void{
 		$re = [0, 0];
 		foreach($this->data as $d){
 			$data = $this->getInfo($d);

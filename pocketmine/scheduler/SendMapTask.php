@@ -49,7 +49,7 @@ class SendMapTask extends AsyncTask{
         $this->levelPath = $levelPath;
     }
 
-    public function onRun(){
+    public function onRun(): void{
         /** @var LevelProvider $provider */
         $provider = new $this->providerClass($this->levelPath);
 

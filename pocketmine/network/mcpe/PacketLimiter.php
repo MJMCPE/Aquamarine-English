@@ -44,14 +44,15 @@ final class PacketLimiter{
 	/**
 	 * @throws PacketHandlingException if the rate limit has been exceeded
 	 */
-	public function decrement(int $amount = 1) : void{
+	public function isSpamming(int $amount = 1) : bool{
 		if($this->budget <= 0){
 			$this->update();
 			if($this->budget <= 0){
-				throw new PacketLimitExeption("Exceeded rate of $this->name");
+				return true;
 			}
 		}
 		$this->budget -= $amount;
+		return false;
 	}
 
 	public function update() : void{
