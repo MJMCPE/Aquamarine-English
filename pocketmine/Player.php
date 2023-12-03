@@ -1881,7 +1881,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	public function onUpdate(int $currentTick): bool{
-		if(!$this->spawned){
+		if(!$this->spawned or $this->closed){
 			return false;
 		}
 
@@ -1956,6 +1956,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			}
 
 			$this->processMostRecentMovements();
+      if($this->closed){
+        return false;
+      }
 			$this->motionX = $this->motionY = $this->motionZ = 0; //TODO: HACK! (Fixes player knockback being messed up)
 			if($this->onGround){
 				$this->inAirTicks = 0;
