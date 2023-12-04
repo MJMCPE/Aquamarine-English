@@ -69,7 +69,7 @@ class Parrot extends FlyingAnimal {
     /**
      * @return mixed
      */
-    public function getName(){
+    public function getName(): string{
         return "Parrot";
     }
 

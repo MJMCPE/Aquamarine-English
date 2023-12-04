@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 use pocketmine\Player;
 
@@ -49,6 +50,10 @@ class Redstone extends RedstoneSource {
 		return true;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	public function getHardness(): float{
 		return 5;
 	}
@@ -74,7 +79,7 @@ class Redstone extends RedstoneSource {
 	}
 
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe()){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::REDSTONE_BLOCK, 0, 1),
 			];

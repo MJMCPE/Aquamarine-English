@@ -1816,17 +1816,24 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->fallDistance = 0.0;
 	}
 
-	/**
-	 * @param $distanceThisTick
-	 * @param $onGround
-	 */
-	public function updateFallState($distanceThisTick, $onGround){
-		if($onGround){
+	public function updateFallState(float $distanceThisTick, bool $onGround){
+		if($onGround === true){
 			if($this->fallDistance > 0){
-				if($this instanceof Living or $this instanceof MinecartTNT){
-					$this->fall($this->fallDistance);
+				$bb = clone $this->boundingBox;
+				$bb->minY = $this->y - 0.01;
+				$bb->maxY = $this->y + 0.01;
+
+				$blocksBelow = $this->level->getCollisionBlocks($bb);
+				foreach($blocksBelow as $blockBelow){
+					if($blockBelow->hasEntityCollision()){
+						$blockBelow->onLanded($this);
+					}
 				}
-				$this->resetFallDistance();
+
+				if($this->fallDistance > 0){
+					$this->fall($this->fallDistance);
+					$this->resetFallDistance();
+				}
 			}
 		}elseif($distanceThisTick < $this->fallDistance){
 			//we've fallen some distance (distanceThisTick is negative)
@@ -1859,10 +1866,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		);
 	}
 
-	/**
-	 * @param $fallDistance
-	 */
-	public function fall($fallDistance){
+	public function fall(float $fallDistance){
 		if($this instanceof Player and $this->isSpectator()){
 			return;
 		}
@@ -1876,7 +1880,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		//Get the block directly beneath the player's feet, check if it is a slime block
 		if($this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0)) instanceof SlimeBlock){
-			$damage = 0;
+			//$damage = 0;
 		}
 		if($damage > 0){
 			$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FALL, $damage);

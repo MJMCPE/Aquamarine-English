@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class NetherBrick extends Solid {
@@ -49,6 +50,10 @@ class NetherBrick extends Solid {
 		return "Nether Bricks";
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @return int
 	 */
@@ -62,7 +67,7 @@ class NetherBrick extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::NETHER_BRICKS, 0, 1),
 			];

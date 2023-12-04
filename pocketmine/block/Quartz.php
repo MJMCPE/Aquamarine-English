@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 use pocketmine\Player;
 
@@ -49,6 +50,10 @@ class Quartz extends Solid {
 	 */
 	public function getHardness(): float{
 		return 0.8;
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
 	}
 
 	/**
@@ -106,7 +111,7 @@ class Quartz extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::QUARTZ_BLOCK, $this->meta & 0x03, 1),
 			];

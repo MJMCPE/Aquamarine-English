@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class IronOre extends Solid {
@@ -49,6 +50,10 @@ class IronOre extends Solid {
 		return Tool::TYPE_PICKAXE;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @return int
 	 */
@@ -62,7 +67,7 @@ class IronOre extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 3){
+		if($item->isPickaxe() >= Tool::TIER_STONE){
 			return [
 				Item::get(Item::IRON_ORE, 0, 1),
 			];

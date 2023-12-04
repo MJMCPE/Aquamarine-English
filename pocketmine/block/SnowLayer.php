@@ -24,8 +24,10 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 use pocketmine\item\Tool;
 use pocketmine\level\Level;
+use pocketmine\item\Shovel;
+use pocketmine\item\TieredTool;
 use pocketmine\Player;
-use pocketmine\math\Vector3;
+use pocketmine\math\{Vector3, AxisAlignedBB};
 
 class SnowLayer extends Flowable{
 
@@ -52,6 +54,20 @@ class SnowLayer extends Flowable{
 	 */
 	public function canBeReplaced(): bool{
 		return $this->meta < 7; //8 snow layers
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
+	protected function recalculateBoundingBox(){
+		$bb = AxisAlignedBB::one();
+		if($this->meta < 7 and $this->meta >= 3){
+			$bb->maxY -= 0.5;
+		}else{
+			$bb->maxY -= 1.0;
+		}
+		return $bb;
 	}
 
 	/**
@@ -120,13 +136,19 @@ class SnowLayer extends Flowable{
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item = null) : array{
-		if($item->isShovel() !== false){
-			return [
-				Item::get(Item::SNOWBALL, 0, 1),
-			];
-		}
-
-		return [];
-	}
+	 public function getDrops(Item $item = null) : array{
+ 		if($item->isShovel() >= Tool::TIER_WOODEN){
+ 			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
+ 				return [
+ 					Item::get(Item::SNOW_LAYER, 0, 1),
+ 				];
+ 			}else{
+ 				return [
+ 					Item::get(Item::SNOWBALL, 0, 1),
+ 				];
+ 			}
+ 		}else{
+ 			return [];
+ 		}
+ 	}
 }

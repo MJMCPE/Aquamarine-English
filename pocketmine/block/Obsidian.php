@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 use pocketmine\math\Vector3;
 
@@ -63,6 +64,10 @@ class Obsidian extends Solid {
 		return 35; //50 in PC
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_DIAMOND;
+	}
+
 	/**
 	 * @return float
 	 */
@@ -76,7 +81,7 @@ class Obsidian extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 5){
+		if($item->isPickaxe() >= Tool::TIER_DIAMOND){
 			return [
 				Item::get(Item::OBSIDIAN, 0, 1),
 			];

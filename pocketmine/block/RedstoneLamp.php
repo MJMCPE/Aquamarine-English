@@ -21,7 +21,7 @@ use pocketmine\item\Item;
 use pocketmine\item\Tool;
 use pocketmine\Player;
 
-class RedstoneLamp extends RedstoneSource {
+class RedstoneLamp extends Solid {
 	protected int $id = self::REDSTONE_LAMP;
 
 	public function __construct(int $meta = 0){

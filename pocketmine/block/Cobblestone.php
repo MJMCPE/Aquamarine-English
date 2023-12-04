@@ -21,7 +21,7 @@
 
 namespace pocketmine\block;
 
-use pocketmine\item\Item;
+use pocketmine\item\{Item, TieredTool};
 use pocketmine\item\Tool;
 
 class Cobblestone extends Solid {
@@ -44,6 +44,10 @@ class Cobblestone extends Solid {
 		return Tool::TYPE_PICKAXE;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @return string
 	 */
@@ -64,7 +68,7 @@ class Cobblestone extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item !== null and $item->isPickaxe() >= 1){
+		if($item !== null and $item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::COBBLESTONE, 0, 1),
 			];

@@ -58,7 +58,7 @@ class Piston extends RedstoneSource{
 		return Tool::TYPE_AXE;
 	}
 
-	public function getName(){
+	public function getName(): string{
 		return "Piston";
 	}
 

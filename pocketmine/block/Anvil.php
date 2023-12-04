@@ -22,8 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\inventory\AnvilInventory;
-use pocketmine\item\Item;
-use pocketmine\item\Tool;
+use pocketmine\item\{Tool, Item, TieredTool};
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\Player;
 use pocketmine\network\mcpe\protocol\LevelEventPacket;
@@ -129,6 +128,10 @@ class Anvil extends Fallable {
 		return true;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @param Item        $item
 	 * @param Block       $block
@@ -153,13 +156,13 @@ class Anvil extends Fallable {
 	 *
 	 * @return array
 	 */
-	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
-			return [
-				Item::get($this->id, $this->meta & 0x0c, 1),
-			];
-		}else{
-			return [];
-		}
-	}
+	public function getDrops(Item $item = null): array{
+ 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
+ 			return [
+				Item::get($this->id, $this->meta & 0x0c, 1)
+ 			];
+ 		}else{
+ 			return [];
+ 		}
+ 	}
 }

@@ -61,9 +61,13 @@ class Cobweb extends Flowable {
 	/**
 	 * @return int
 	 */
-	public function getToolType(): int{
-		return Tool::TYPE_SHEARS;
-	}
+	public function getToolType() : int{
+ 		return BlockToolType::TYPE_SWORD | BlockToolType::TYPE_SHEARS;
+ 	}
+
+ 	public function getToolHarvestLevel() : int{
+ 		return 1;
+ 	}
 
 	/**
 	 * @param Entity $entity

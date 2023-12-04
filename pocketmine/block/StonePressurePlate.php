@@ -21,6 +21,8 @@
 
 namespace pocketmine\block;
 
+use pocketmine\item\TieredTool;
+
 class StonePressurePlate extends PressurePlate {
 	protected int $id = self::STONE_PRESSURE_PLATE;
 
@@ -29,5 +31,9 @@ class StonePressurePlate extends PressurePlate {
 	 */
 	public function getName() : string{
 		return "Stone Pressure Plate";
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
 	}
 }

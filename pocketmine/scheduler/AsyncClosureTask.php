@@ -16,12 +16,6 @@
  *
  */
 
- /*
- 	*
-	* NOT YET COMPLETE!
-	*
-	*/
-
 namespace pocketmine\scheduler;
 
 use pocketmine\Server;

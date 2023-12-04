@@ -49,7 +49,7 @@ class YellowGlazedTerracotta extends Solid {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "Yellow Glazed Terracotta";
 	}
 

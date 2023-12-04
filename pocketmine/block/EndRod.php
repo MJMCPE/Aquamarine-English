@@ -89,7 +89,7 @@ class EndRod extends Flowable {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "End Rod";
 	}
 

@@ -1,5 +1,21 @@
 <?php
 
+/**
+ *
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
+ *
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
+ *
+ *
+ */
+
 namespace pocketmine\event\inventory;
 
 use pocketmine\event\Cancellable;
@@ -23,7 +39,7 @@ class AnvilProcessEvent extends InventoryEvent implements Cancellable {
 	/**
 	 * @return EventName|string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "AnvilProcessEvent";
 	}
 }

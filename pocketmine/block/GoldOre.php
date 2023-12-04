@@ -56,13 +56,17 @@ class GoldOre extends Solid {
 		return Tool::TYPE_PICKAXE;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_IRON;
+	}
+
 	/**
 	 * @param Item $item
 	 *
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item !== null and $item->isPickaxe() >= 4){
+		if($item !== null and $item->isPickaxe() >= Tool::TIER_IRON){
 			return [
 				Item::get(Item::GOLD_ORE, 0, 1),
 			];

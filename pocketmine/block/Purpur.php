@@ -25,6 +25,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\{Item, Tool};
+use pocketmine\item\TieredTool;
 use pocketmine\Player;
 
 class Purpur extends Solid {
@@ -45,6 +46,10 @@ class Purpur extends Solid {
 	 */
 	public function getHardness(): float{
 		return 1.5;
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
 	}
 
 	public function getResistance(): float{

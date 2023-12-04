@@ -2,66 +2,56 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____  
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \ 
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/ 
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_| 
+ *                            __  __ _
+ *     /\                    |  \/  (_)
+ *    /  \   __ _ _   _  __ _| \  / |_ _ __   ___
+ *   / /\ \ / _` | | | |/ _` | |\/| | | '_ \ / _ \
+ *  / ____ \ (_| | |_| | (_| | |  | | | | | |  __/
+ * /_/    \_\__, |\__,_|\__,_|_|  |_|_|_| |_|\___|
+ *             | |
+ *             |_|
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * This program is private software. No license required.
+ * Publication of this program is forbidden and will be punished.
  *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
- * 
+ * @author GreenWix Project
+ * @link https://www.greenwix.fun
+ *
  *
 */
 
+declare(strict_types=1);
+
 namespace pocketmine\block;
 
-
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
-class BrickStairs extends Stair {
+class BrickStairs extends Stair{
 
 	protected int $id = self::BRICK_STAIRS;
 
-	/**
-	 * BrickStairs constructor.
-	 *
-	 * @param int $meta
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getHardness(): float{
 		return 2;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getResistance(): float{
+	public function getBlastResistance() : float{
 		return 30;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
+	public function getName(): string{
 		return "Brick Stairs";
 	}
 

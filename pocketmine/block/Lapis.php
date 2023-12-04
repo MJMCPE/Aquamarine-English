@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class Lapis extends Solid {
@@ -58,13 +59,17 @@ class Lapis extends Solid {
 		return 3;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_STONE;
+	}
+
 	/**
 	 * @param Item $item
 	 *
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 3){
+		if($item->isPickaxe() >= Tool::TIER_STONE){
 			return [
 				Item::get(Item::LAPIS_BLOCK, 0, 1),
 			];

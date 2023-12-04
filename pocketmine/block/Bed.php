@@ -61,6 +61,14 @@ class Bed extends Transparent{
 		return 0.2;
 	}
 
+	public function getBounceMotionMultiplier() : float{
+		return 0.66;
+	}
+
+	public function getBounceFallDistanceMultiplier() : float{
+		return 0.5;
+	}
+
 	/**
 	 * @return string
 	 */

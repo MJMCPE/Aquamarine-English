@@ -49,7 +49,7 @@ class WetSponge extends Solid {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "Wet Sponge";
 	}
 }

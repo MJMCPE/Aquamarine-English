@@ -23,6 +23,7 @@ namespace pocketmine\block;
 
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class Snow extends Solid {
@@ -49,6 +50,10 @@ class Snow extends Solid {
 		return Tool::TYPE_SHOVEL;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @return string
 	 */
@@ -62,7 +67,7 @@ class Snow extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isShovel() !== false){
+		if($item->isShovel() >= Tool::TIER_WOODEN){
 			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
 				return [
 					Item::get(Item::SNOW_BLOCK, 0, 1),

@@ -21,8 +21,8 @@
 
 namespace pocketmine\block;
 
-use pocketmine\entity\monster\walking\IronGolem;
-use pocketmine\entity\monster\walking\SnowGolem;
+use pocketmine\entity\monster\utility\IronGolem;
+use pocketmine\entity\monster\utility\SnowGolem;
 use pocketmine\item\Item;
 use pocketmine\item\Tool;
 use pocketmine\nbt\tag\CompoundTag;

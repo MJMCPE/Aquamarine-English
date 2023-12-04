@@ -58,7 +58,7 @@ class SkullBlock extends Flowable {
 	/**
 	 * @return bool
 	 */
-	public function getName() : bool{
+	public function getName() : string{
 		return "Mob Head";
 	}
 

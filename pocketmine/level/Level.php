@@ -3127,7 +3127,7 @@ class Level implements ChunkManager, Metadatable{
 			$this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
 
 			if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
-				$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
+				//$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
 			}
 
 			if ($this->isChunkInUse($x, $z)) {

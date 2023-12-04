@@ -71,7 +71,7 @@ class Netherrack extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::NETHERRACK, 0, 1),
 			];

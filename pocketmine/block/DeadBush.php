@@ -45,6 +45,14 @@ class DeadBush extends Flowable {
 		return "Dead Bush";
 	}
 
+	public function getToolHarvestLevel() : int{
+		return 1;
+	}
+	
+	public function getToolType() : int{
+		return BlockToolType::TYPE_SHEARS;
+	}
+
 	/**
 	 * @param Item        $item
 	 * @param Block       $block

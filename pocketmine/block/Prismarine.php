@@ -22,6 +22,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class Prismarine extends Solid {
@@ -46,6 +47,10 @@ class Prismarine extends Solid {
 	 */
 	public function getHardness(): float{
 		return 1.5;
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
 	}
 
 	/**

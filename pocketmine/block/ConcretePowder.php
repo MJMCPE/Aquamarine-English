@@ -63,7 +63,7 @@ class ConcretePowder extends Fallable {
 	/**
 	 * @return mixed
 	 */
-	public function getName(){
+	public function getName(): string{
 		static $names = [
 			0 => "White Concrete Powder",
 			1 => "Orange Concrete Powder",

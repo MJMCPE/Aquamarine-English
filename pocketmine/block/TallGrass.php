@@ -123,6 +123,10 @@ class TallGrass extends Flowable {
 		return Tool::TYPE_SHEARS;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return 1;
+	}
+
 	/**
 	 * @param Item $item
 	 *

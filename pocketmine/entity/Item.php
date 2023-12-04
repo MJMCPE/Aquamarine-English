@@ -10,8 +10,8 @@
  *          /_/
  *
  * @author - MaruselPlay
- * @link https://github.com/MaruselPlay/Aquamarine-Private
- * VK - https://vk.com/maruselplay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
  */
@@ -81,6 +81,8 @@ class Item extends Entity {
 	public function getName() : string{
 		return "Item";
 	}
+
+	public function fall(float $fallDistance){}
 
 	public function attack(EntityDamageEvent $source): bool{
 		if(

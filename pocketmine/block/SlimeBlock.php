@@ -55,4 +55,12 @@ class SlimeBlock extends Solid {
 	public function getName() : string{
 		return "Slime Block";
 	}
+
+	public function getBounceMotionMultiplier() : float{
+		return 1.0;
+	}
+
+	public function getBounceFallDistanceMultiplier() : float{
+		return 0.0;
+	}
 }

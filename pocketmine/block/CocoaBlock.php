@@ -2,160 +2,43 @@
 
 /*
  *
- *  _____   _____   __   _   _   _____  __    __  _____
- * /  ___| | ____| |  \ | | | | /  ___/ \ \  / / /  ___/
- * | |     | |__   |   \| | | | | |___   \ \/ /  | |___
- * | |  _  |  __|  | |\   | | | \___  \   \  /   \___  \
- * | |_| | | |___  | | \  | | |  ___| |   / /     ___| |
- * \_____/ |_____| |_|  \_| |_| /_____/  /_/     /_____/
+ *                            __  __ _
+ *     /\                    |  \/  (_)
+ *    /  \   __ _ _   _  __ _| \  / |_ _ __   ___
+ *   / /\ \ / _` | | | |/ _` | |\/| | | '_ \ / _ \
+ *  / ____ \ (_| | |_| | (_| | |  | | | | | |  __/
+ * /_/    \_\__, |\__,_|\__,_|_|  |_|_|_| |_|\___|
+ *             | |
+ *             |_|
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * This program is private software. No license required.
+ * Publication of this program is forbidden and will be punished.
  *
- * @author iTX Technologies
- * @link https://itxtech.org
+ * @author GreenWix Project
+ * @link https://www.greenwix.fun
  *
- */
+ *
+*/
+
+declare(strict_types=1);
 
 namespace pocketmine\block;
 
-use pocketmine\event\block\BlockGrowEvent;
 use pocketmine\item\Item;
-use pocketmine\level\Level;
-use pocketmine\Player;
-use pocketmine\Server;
 
-class CocoaBlock extends Transparent{
+class CocoaBlock extends Solid{
 
 	protected int $id = self::COCOA_BLOCK;
 
-	/**
-	 * CocoaBlock constructor.
-	 *
-	 * @param int $meta
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string{
 		return "Cocoa Block";
 	}
 
-	/**
-	 * @return float
-	 */
-	public function getHardness(): float{
-		return 0.2;
-	}
-
-	/**
-	 * @return int
-	 */
-	public function getResistance(): float{
-		return 15;
-	}
-
-	/**
-	 * @param Item        $item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
-		if($item->getId() === Item::DYE and $item->getDamage() === 0x0F){
-			$block = clone $this;
-			if($block->meta > 7){
-				return false;
-			}
-			$block->meta += 4;
-			Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this, $block));
-			if(!$ev->isCancelled()){
-				$this->getLevel()->setBlock($this, $ev->getNewState(), true, true);
-			}
-            $item->pop();
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * @param int $type
-	 *
-	 * @return bool|int
-	 */
-	public function onUpdate($type){
-		if($type === Level::BLOCK_UPDATE_NORMAL){
-			$faces = [3, 4, 2, 5, 3, 4, 2, 5, 3, 4, 2, 5];
-			if($this->getSide($faces[$this->meta])->isTransparent()){
-				$this->getLevel()->useBreakOn($this);
-				return Level::BLOCK_UPDATE_NORMAL;
-			}
-		}elseif($type === Level::BLOCK_UPDATE_RANDOM){
-			if(mt_rand(0, 45) === 1){
-				if($this->meta <= 7){
-					$block = clone $this;
-					$block->meta += 4;
-					Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this, $block));
-					if(!$ev->isCancelled()){
-						$this->getLevel()->setBlock($this, $ev->getNewState(), true, true);
-					}else{
-						return Level::BLOCK_UPDATE_RANDOM;
-					}
-				}
-			}else{
-				return Level::BLOCK_UPDATE_RANDOM;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		if($target->getId() === Block::WOOD and $target->getDamage() === 3){
-			if($face !== 0 and $face !== 1){
-				$faces = [
-					2 => 0,
-					3 => 2,
-					4 => 3,
-					5 => 1,
-				];
-				$this->meta = $faces[$face];
-				$this->getLevel()->setBlock($block, Block::get(Item::COCOA_BLOCK, $this->meta), true);
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function getDrops(Item $item = null) : array{
-		$drops = [];
-		if($this->meta >= 8){
-			$drops[] = Item::get(Item::DYE, 3, 3);
-		}else{
-			$drops[] = Item::get(Item::DYE, 3, 1);
-		}
-		return $drops;
+	public function getPickedItem() : Item{
+		return Item::get(Item::DYE, 3);
 	}
 }

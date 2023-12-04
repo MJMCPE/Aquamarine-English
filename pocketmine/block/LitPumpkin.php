@@ -21,8 +21,8 @@
 
 namespace pocketmine\block;
 
-use pocketmine\entity\monster\walking\IronGolem;
-use pocketmine\entity\monster\walking\SnowGolem;
+use pocketmine\entity\utility\IronGolem;
+use pocketmine\entity\utility\SnowGolem;
 use pocketmine\item\Item;
 use pocketmine\level\particle\DestroyBlockParticle;
 use pocketmine\item\Tool;

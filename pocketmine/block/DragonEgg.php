@@ -39,7 +39,7 @@ class DragonEgg extends Fallable {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "Dragon Egg";
 	}
 

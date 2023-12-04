@@ -107,6 +107,10 @@ class BrewingStand extends Transparent {
 		return 1;
 	}
 
+	public function getToolType(): int{
+		return Tool::TYPE_PICKAXE;
+	}
+
 	/**
 	 * @return string
 	 */

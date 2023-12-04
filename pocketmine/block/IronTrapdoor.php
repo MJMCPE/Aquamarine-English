@@ -2,47 +2,48 @@
 
 /*
  *
- *  _____   _____   __   _   _   _____  __    __  _____
- * /  ___| | ____| |  \ | | | | /  ___/ \ \  / / /  ___/
- * | |     | |__   |   \| | | | | |___   \ \/ /  | |___
- * | |  _  |  __|  | |\   | | | \___  \   \  /   \___  \
- * | |_| | | |___  | | \  | | |  ___| |   / /     ___| |
- * \_____/ |_____| |_|  \_| |_| /_____/  /_/     /_____/
+ *                            __  __ _
+ *     /\                    |  \/  (_)
+ *    /  \   __ _ _   _  __ _| \  / |_ _ __   ___
+ *   / /\ \ / _` | | | |/ _` | |\/| | | '_ \ / _ \
+ *  / ____ \ (_| | |_| | (_| | |  | | | | | |  __/
+ * /_/    \_\__, |\__,_|\__,_|_|  |_|_|_| |_|\___|
+ *             | |
+ *             |_|
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * This program is private software. No license required.
+ * Publication of this program is forbidden and will be punished.
  *
- * @author iTX Technologies
- * @link https://itxtech.org
+ * @author GreenWix Project
+ * @link https://www.greenwix.fun
  *
- */
+ *
+*/
+
+declare(strict_types=1);
 
 namespace pocketmine\block;
 
-class IronTrapdoor extends Trapdoor {
+use pocketmine\item\TieredTool;
+use pocketmine\item\Tool;
+
+class IronTrapdoor extends Trapdoor{
+
 	protected int $id = self::IRON_TRAPDOOR;
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string{
 		return "Iron Trapdoor";
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getHardness(): float{
 		return 5;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getResistance(): float{
-		return 25;
+	public function getToolType(): int{
+		return Tool::TYPE_PICKAXE;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
 }

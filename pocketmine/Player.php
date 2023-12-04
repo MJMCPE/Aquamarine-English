@@ -3295,9 +3295,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             $this->attackCooldown = 5;
 
   					$item = $this->inventory->getItemInHand();
-  					$damage = [
-  						EntityDamageEvent::MODIFIER_BASE => $item->getModifyAttackDamage($target),
-  					];
 
   					if(!$this->canInteract($target, 8) or $this->isSpectator()){
   						$cancelled = true;
@@ -3309,12 +3306,21 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   						}
   					}
 
-  					$ev = new EntityDamageByEntityEvent($this, $target, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $damage, 0.4 + $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_KNOCKBACK) * 0.15);
-  					if($cancelled){
-  						$ev->setCancelled();
-  					}
+            $knockback = 0.4;
+            if($this->isSprinting()){
+              $knockback = 0.52;
+            }
 
-  					if($target->attack($ev)){
+            $ev = new EntityDamageByEntityEvent($this, $target, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $item->getModifyAttackDamage($target), $knockback);
+            if($cancelled){
+            	$ev->setCancelled();
+            }
+
+            if(!$this->isFlying() and $this->fallDistance > 0 and !$this->hasEffect(Effect::BLINDNESS) and !$this->isInsideOfWater()){
+            	$ev->setDamage($ev->getDamage() / 2, EntityDamageEvent::MODIFIER_CRITICAL);
+            }
+
+            if($target->attack($ev)){
   						$fireAspectL = $item->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT);
   						if($fireAspectL > 0){
   							$fireEv = new EntityCombustByEntityEvent($this, $target, $fireAspectL * 4, $ev->getFireProtectL());
@@ -3337,18 +3343,16 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   						}
   					}
 
-  					if(!$this->isSprinting() and !$this->isFlying() and $this->fallDistance > 0 and !$this->hasEffect(Effect::BLINDNESS) and !$this->isInsideOfWater()){
-  						$ev->setDamage($ev->getFinalDamage() / 2, EntityDamageEvent::MODIFIER_CRITICAL);
-  					}
+            if($ev->isCancelled()){
+            	if($item->isTool() and $this->isSurvival()){
+            		$this->inventory->sendContents($this);
+            	}
+            	return;
+            }
 
-  					if($ev->isCancelled()){
-  						if($item->isTool() and $this->isSurvival()){
-  							$this->inventory->sendContents($this);
-  						}
-  						break;
-  					}
+            $this->setSprinting(false);
 
-  					if($ev->getDamage(EntityDamageEvent::MODIFIER_CRITICAL) > 0){
+            if($ev->getDamage(EntityDamageEvent::MODIFIER_CRITICAL) > 0){
   						$pk = new AnimatePacket();
   						$pk->action = AnimatePacket::ACTION_CRITICAL_HIT;
   						$pk->eid = $target->getId();
@@ -3358,17 +3362,17 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
   						}
   					}
 
-  					if($this->isSurvival()){
-  						if($item->isTool()){
-  							if($item->useOn($target) and $item->getDamage() >= $item->getMaxDurability()){
-  								$this->inventory->setItemInHand(Item::get(Item::AIR, 0, 1));
-  							}else{
-  								$this->inventory->setItemInHand($item);
-  							}
-  						}
+            if($this->isSurvival()){
+            	if($item->isTool()){
+            		if($item->useOn($target) and $item->getDamage() >= $item->getMaxDurability()){
+            			$this->inventory->setItemInHand(Item::get(Item::AIR, 0, 1));
+            		}else{
+            			$this->inventory->setItemInHand($item);
+            		}
+            	}
 
-  						$this->exhaust(0.3, PlayerExhaustEvent::CAUSE_ATTACK);
-  					}
+            	$this->exhaust(0.3, PlayerExhaustEvent::CAUSE_ATTACK);
+            }
           }
 				}
 

@@ -69,7 +69,7 @@ class Bricks extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(Item::BRICKS_BLOCK, 0, 1),
 			];

@@ -25,6 +25,7 @@
 namespace pocketmine\block;
 
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
 class EndStoneBricks extends Solid {
@@ -54,6 +55,10 @@ class EndStoneBricks extends Solid {
 		return Tool::TYPE_PICKAXE;
 	}
 
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
+	}
+
 	/**
 	 * @return string
 	 */
@@ -67,7 +72,7 @@ class EndStoneBricks extends Solid {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 1){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
 				Item::get(self::END_STONE_BRICKS, $this->meta & 0x03, 1),
 			];

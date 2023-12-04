@@ -1,26 +1,20 @@
 <?php
 
-/*
+/**
  *
- *  _____            _               _____
- * / ____|          (_)             |  __ \
- *| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___
- *| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \
- *| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- * \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/
- *                         __/ |
- *                        |___/
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author GenisysPro
- * @link https://github.com/GenisysPro/GenisysPro
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 /**
  * All the Item classes
@@ -1283,12 +1277,46 @@ class Item implements ItemIds, JsonSerializable {
 		return false;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getAttackDamage(){
-		return 1;
+	public function getLeatherArmorPoints() : int{
+		return 0x00 + ($this->hasEnchantment(Enchantment::PROTECTION) ? $this->getEnchantment(Enchantment::PROTECTION)->getLevel() : 0);
 	}
+
+	public function getChainArmorPoints() : int{
+		return 0x100 + ($this->hasEnchantment(Enchantment::PROTECTION) ? $this->getEnchantment(Enchantment::PROTECTION)->getLevel() : 0);
+	}
+
+	public function getIronArmorPoints() : int{
+		return 0x200 + ($this->hasEnchantment(Enchantment::PROTECTION) ? $this->getEnchantment(Enchantment::PROTECTION)->getLevel() : 0);
+	}
+
+	public function getDiamondArmorPoints() : int{
+		return 0x300 + ($this->hasEnchantment(Enchantment::PROTECTION) ? $this->getEnchantment(Enchantment::PROTECTION)->getLevel() : 0);
+	}
+
+
+	public function getAttackPoints() : int{
+      return 1;
+  }
+
+  public function getArmorPoints() : int{
+      return 0;
+  }
+
+  public function getArmorHash() : int{
+      return 0;
+  }
+
+  public function getBlockToolType() : int{
+      return Tool::TYPE_NONE;
+  }
+
+  public function getBlockToolHarvestLevel() : int{
+      return 0;
+  }
+
+  public function getMiningEfficiency(Block $block) : float{
+      return 1;
+  }
 
 	/**
 	 * @param Entity $target
@@ -1296,7 +1324,7 @@ class Item implements ItemIds, JsonSerializable {
 	 * @return float|int
 	 */
 	public function getModifyAttackDamage(Entity $target){
-		$rec = $this->getAttackDamage();
+		$rec = $this->getAttackPoints();
 		$sharpL = $this->getEnchantmentLevel(Enchantment::TYPE_WEAPON_SHARPNESS);
 		if($sharpL > 0){
 			$rec += 0.5 * ($sharpL + 1);

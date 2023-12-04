@@ -56,7 +56,7 @@ class Concrete extends Solid {
 	/**
 	 * @return mixed
 	 */
-	public function getName(){
+	public function getName(): string{
 		static $names = [
 			0 => "White Concrete",
 			1 => "Orange Concrete",

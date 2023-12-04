@@ -26,6 +26,7 @@ namespace pocketmine\block;
 
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\nbt\tag\CompoundTag;
@@ -67,6 +68,10 @@ class EnderChest extends Transparent {
 	 */
 	public function getLightLevel(){
 		return 7;
+	}
+
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_WOODEN;
 	}
 
 	/**
@@ -175,14 +180,16 @@ class EnderChest extends Transparent {
 	 * @return array
 	 */
 	public function getDrops(Item $item = null) : array{
-		if($item->hasEnchantment(Enchantment::TYPE_MINING_SILK_TOUCH)){
+		if($item->isPickaxe() >= Tool::TIER_WOODEN){
+			if($item->hasEnchantment(Enchantment::TYPE_MINING_SILK_TOUCH)){
+				return [
+					Item::get(Item::ENDER_CHEST, 0, 1),
+				];
+			}
 			return [
-				Item::get(Item::ENDER_CHEST, 0, 1),
+				Item::get(Item::OBSIDIAN, 0, 8),
 			];
 		}
-		return [
-			Item::get(Item::OBSIDIAN, 0, 8),
-		];
+		return [];
 	}
-
 }

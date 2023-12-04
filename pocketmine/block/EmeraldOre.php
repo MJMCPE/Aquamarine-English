@@ -2,81 +2,61 @@
 
 /*
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *                            __  __ _
+ *     /\                    |  \/  (_)
+ *    /  \   __ _ _   _  __ _| \  / |_ _ __   ___
+ *   / /\ \ / _` | | | |/ _` | |\/| | | '_ \ / _ \
+ *  / ____ \ (_| | |_| | (_| | |  | | | | | |  __/
+ * /_/    \_\__, |\__,_|\__,_|_|  |_|_|_| |_|\___|
+ *             | |
+ *             |_|
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * This program is private software. No license required.
+ * Publication of this program is forbidden and will be punished.
  *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author GreenWix Project
+ * @link https://www.greenwix.fun
  *
  *
 */
 
+declare(strict_types=1);
+
 namespace pocketmine\block;
 
-use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item;
+use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
 
-class EmeraldOre extends Solid {
+class EmeraldOre extends Solid{
 
 	protected int $id = self::EMERALD_ORE;
 
-	/**
-	 * EmeraldOre constructor.
-	 */
 	public function __construct($meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string{
 		return "Emerald Ore";
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getHardness(): float{
 		return 3;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function getDrops(Item $item = null) : array{
-		if($item->isPickaxe() >= 4){
-			if($item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) > 0){
-				return [
-					Item::get(Item::EMERALD_ORE, 0, 1),
-				];
-			}else{
-				$fortunel = $item->getEnchantmentLevel(Enchantment::TYPE_MINING_FORTUNE);
-				$fortunel = $fortunel > 3 ? 3 : $fortunel;
-				$times = [1, 1, 2, 3, 4];
-				$time = $times[mt_rand(0, $fortunel + 1)];
-				return [
-					Item::get(Item::EMERALD, 0, $time),
-				];
-			}
+	public function getToolHarvestLevel() : int{
+		return TieredTool::TIER_IRON;
+	}
+
+	public function getDrops(Item $item = null): array{
+		if($item->isPickaxe() >= Tool::TIER_IRON){
+			return [
+				[Item::EMERALD, 0, 1],
+			];
 		}else{
 			return [];
 		}

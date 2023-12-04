@@ -45,7 +45,7 @@ class VoidGenerator extends Generator {
 	/**
 	 * @return string
 	 */
-	public function getName(){
+	public function getName(): string{
 		return "Void";
 	}
 

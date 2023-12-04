@@ -37,16 +37,12 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\Player;
 use pocketmine\utils\Random;
 
-class TNT extends RedstoneSource{
+class TNT extends Solid{
 
 	protected int $id = self::TNT;
 
 	public function __construct(int $meta = 0){
 		$this->meta = $meta;
-	}
-
-	public function isSolid(): bool{
-		return true;
 	}
 
 	public function getName() : string{
