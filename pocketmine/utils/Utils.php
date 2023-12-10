@@ -114,6 +114,12 @@ class Utils{
 		}
 	}
 
+	public static function stringifyKeys(array $array) : \Generator{
+		foreach($array as $key => $value){ // @phpstan-ignore-line - this is where we fix the stupid bullshit with array keys :)
+			yield (string) $key => $value;
+		}
+	}
+
 	public static function decodeJWT(string $token) : array{
 		[$headB64, $payloadB64, $sigB64] = explode(".", $token);
 

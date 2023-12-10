@@ -143,13 +143,12 @@ class TimingsCommand extends VanillaCommand {
 				$data = substr($data, curl_getinfo($ch, CURLINFO_HEADER_SIZE));
 				curl_close($ch);
 				if(!is_array($response = json_decode($data, true)) or !isset($response["id"])){
+					print_r($response);
 					$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.pasteError"));
 
 					return true;
 				}
 
-
-				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsUpload", ["https://{$host}/?id=" . $response["id"]]));
 				$sender->sendMessage(new TranslationContainer("pocketmine.command.timings.timingsRead", ["https://{$host}/?id=" . $response["id"]]));
 				fclose($fileTimings);
 			}else{

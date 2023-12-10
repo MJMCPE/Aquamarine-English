@@ -30,6 +30,7 @@ class TimingsHandler {
 
 	/** @var TimingsHandler[] */
 	private static $HANDLERS = [];
+	public static $peaks = [];
 
 	private $name;
 	/** @var TimingsHandler */
@@ -42,6 +43,7 @@ class TimingsHandler {
 	private $totalTime = 0;
 	private $curTickTotal = 0;
 	private $violations = 0;
+	private $peak = 0;
 
 	/**
 	 * @param string         $name
@@ -63,15 +65,14 @@ class TimingsHandler {
 		fwrite($fp, "Minecraft" . PHP_EOL);
 
 		foreach(self::$HANDLERS as $timings){
-			$time = $timings->totalTime;
-			$count = $timings->count;
-			if($count === 0){
+			if($timings->count === 0){
 				continue;
 			}
 
-			$avg = $time / $count;
+			$avg = $timings->totalTime / $timings->count;
 
-			fwrite($fp, "    " . $timings->name . " Time: " . round($time * 1000000000) . " Count: " . $count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . PHP_EOL);
+			fwrite($fp, "    " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . PHP_EOL);
+			self::$peaks[$timings->name] = $timings->peak;
 		}
 
 		fwrite($fp, "# Version " . Server::getInstance()->getVersion() . PHP_EOL);
@@ -144,6 +145,9 @@ class TimingsHandler {
 			}
 
 			$diff = microtime(true) - $this->start;
+			if($diff > $this->peak){
+				$this->peak = $diff;
+			}
 			$this->totalTime += $diff;
 			$this->curTickTotal += $diff;
 			++$this->curCount;
@@ -163,6 +167,7 @@ class TimingsHandler {
 		$this->totalTime = 0;
 		$this->start = 0;
 		$this->timingDepth = 0;
+		self::$peaks = [];
 	}
 
 	public function remove(){

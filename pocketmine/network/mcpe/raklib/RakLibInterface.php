@@ -174,12 +174,13 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			return;
 		}
 
+		$player = $this->players[$sessionId];
+
 		try{
 			if($buffer[0] !== self::MCPE_RAKNET_PACKET_ID){
 				throw new \UnexpectedValueException("Unexpected non-FE packet");
 			}
 
-			$player = $this->players[$sessionId];
 			$cipher = $player->getCipher();
 			if($cipher !== null){
 				$buffer = substr($buffer, 1);
@@ -192,7 +193,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			$this->handleBatchPacket($pk, $player);
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
-			$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 5);
+			$this->interface->blockAddress($player->getAddress(), 5);
 			$player->close("", "Internal server error");
 		}
 	}
@@ -200,7 +201,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	public function handleBatchPacket(BatchPacket $packet, Player $player){
 		if($player->packetBatchLimiter->isSpamming()){
 			$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
-			$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 4);
+			$this->interface->blockAddress($player->getAddress(), 4);
 			return;
 		}
 
@@ -219,19 +220,19 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$stream = new BinaryStream($str);
 		$count = 0;
 		while(!$stream->feof()){
-			if($player->gamePacketLimiter->isSpamming()){
-				$this->server->getLogger()->notice("Exceeded rate of game packets for " . $player->getName());
-				$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 4);
-				return;
-			}
-
 			if($this->network->isBlockedAddress($player->getAddress())){
 				break;
 			}
 
+			if($player->gamePacketLimiter->isSpamming()){
+				$this->server->getLogger()->notice("Exceeded rate of game packets for " . $player->getName());
+				$this->interface->blockAddress($player->getAddress(), 4);
+				return;
+			}
+
 			if(++$count >= 150){
 				$this->server->getLogger()->notice("Too many packets in a single batch for player " . $player->getName());
-				$this->interface->blockAddress($this->players[$sessionId]->getAddress(), 2);
+				$this->interface->blockAddress($player->getAddress(), 2);
 				return;
 			}
 
