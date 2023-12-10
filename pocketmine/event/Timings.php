@@ -30,108 +30,54 @@ use pocketmine\tile\Tile;
 use function dechex;
 
 abstract class Timings{
-	/** @var bool */
-	private static $initialized = false;
+	private static bool $initialized = false;
 
-	/** @var TimingsHandler */
-	public static $fullTickTimer;
-	/** @var TimingsHandler */
-	public static $serverTickTimer;
-	/** @var TimingsHandler */
-	public static $memoryManagerTimer;
-	/** @var TimingsHandler */
-	public static $garbageCollectorTimer;
-	/** @var TimingsHandler */
-	public static $titleTickTimer;
-	/** @var TimingsHandler */
-	public static $serverRawPacketTimer;
-	/** @var TimingsHandler */
-	public static $playerListTimer;
-	/** @var TimingsHandler */
-	public static $playerNetworkTimer;
-	/** @var TimingsHandler */
-	public static $playerNetworkReceiveTimer;
-	/** @var TimingsHandler */
-	public static $playerChunkOrderTimer;
-	/** @var TimingsHandler */
-	public static $playerChunkSendTimer;
-	/** @var TimingsHandler */
-	public static $connectionTimer;
-	/** @var TimingsHandler */
-	public static $tickablesTimer;
-	/** @var TimingsHandler */
-	public static $schedulerTimer;
-	/** @var TimingsHandler */
-	public static $chunkIOTickTimer;
-	/** @var TimingsHandler */
-	public static $timeUpdateTimer;
-	/** @var TimingsHandler */
-	public static $serverCommandTimer;
-	/** @var TimingsHandler */
-	public static $worldLoadTimer;
-	/** @var TimingsHandler */
-	public static $worldSaveTimer;
-	/** @var TimingsHandler */
-	public static $generationTimer;
-	/** @var TimingsHandler */
-	public static $populationTimer;
-	/** @var TimingsHandler */
-	public static $generationCallbackTimer;
-	/** @var TimingsHandler */
-	public static $permissibleCalculationTimer;
-	/** @var TimingsHandler */
-	public static $permissionDefaultTimer;
-
-	/** @var TimingsHandler */
-	public static $entityMoveTimer;
-	/** @var TimingsHandler */
-	public static $playerCheckNearEntitiesTimer;
-	/** @var TimingsHandler */
-	public static $tickEntityTimer;
-	/** @var TimingsHandler */
-	public static $activatedEntityTimer;
-	/** @var TimingsHandler */
-	public static $tickTileEntityTimer;
-
-	/** @var TimingsHandler */
-	public static $timerEntityBaseTick;
-	/** @var TimingsHandler */
-	public static $entityProccessMove;
-	/** @var TimingsHandler */
-	public static $timerLivingEntityBaseTick;
-	/** @var TimingsHandler */
-	public static $timerEntityAI;
-	/** @var TimingsHandler */
-	public static $timerEntityAICollision;
-	/** @var TimingsHandler */
-	public static $timerEntityAIMove;
-	/** @var TimingsHandler */
-	public static $timerEntityTickRest;
-
-	/** @var TimingsHandler */
-	public static $schedulerSyncTimer;
-	/** @var TimingsHandler */
-	public static $schedulerAsyncTimer;
-
-	/** @var TimingsHandler */
-	public static $playerCommandTimer;
-
-	/** @var TimingsHandler */
-	public static $craftingDataCacheRebuildTimer;
-
-	/** @var TimingsHandler[] */
-	public static $entityTypeTimingMap = [];
-	/** @var TimingsHandler[] */
-	public static $tileEntityTypeTimingMap = [];
-	/** @var TimingsHandler[] */
-	public static $packetReceiveTimingMap = [];
-	/** @var TimingsHandler[] */
-	public static $packetSendTimingMap = [];
-	/** @var TimingsHandler[] */
-	public static $pluginTaskTimingMap = [];
-	/** @var TimingsHandler */
-	public static $queryUpdate;
-	/** @var TimingsHandler */
+	public static TimingsHandler $fullTickTimer;
+	public static TimingsHandler $serverTickTimer;
+	public static TimingsHandler $memoryManagerTimer;
+	public static TimingsHandler $garbageCollectorTimer;
+	public static TimingsHandler $titleTickTimer;
+	public static TimingsHandler $serverRawPacketTimer;
+	public static TimingsHandler $playerListTimer;
+	public static TimingsHandler $playerNetworkTimer;
+	public static TimingsHandler $playerNetworkReceiveTimer;
+	public static TimingsHandler $playerChunkOrderTimer;
+	public static TimingsHandler $playerChunkSendTimer;
+	public static TimingsHandler $connectionTimer;
+	public static TimingsHandler $tickablesTimer;
+	public static TimingsHandler $schedulerTimer;
+	public static TimingsHandler $chunkIOTickTimer;
+	public static TimingsHandler $timeUpdateTimer;
+	public static TimingsHandler $serverCommandTimer;
+	public static TimingsHandler $worldLoadTimer;
+	public static TimingsHandler $worldSaveTimer;
+	public static TimingsHandler $generationTimer;
+	public static TimingsHandler $populationTimer;
+	public static TimingsHandler $generationCallbackTimer;
+	public static TimingsHandler $permissibleCalculationTimer;
+	public static TimingsHandler $permissionDefaultTimer;
+	public static TimingsHandler $entityMoveTimer;
+	public static TimingsHandler $playerCheckNearEntitiesTimer;
+	public static TimingsHandler $tickEntityTimer;
+	public static TimingsHandler $activatedEntityTimer;
+	public static TimingsHandler $tickTileEntityTimer;
+	public static TimingsHandler $timerEntityBaseTick;
+	public static TimingsHandler $entityProccessMove;
+	public static TimingsHandler $timerLivingEntityBaseTick;
+	public static TimingsHandler $timerEntityAI;
+	public static TimingsHandler $timerEntityAICollision;
+	public static TimingsHandler $timerEntityAIMove;
+	public static TimingsHandler $timerEntityTickRest;
+	public static TimingsHandler $schedulerSyncTimer;
+	public static TimingsHandler $schedulerAsyncTimer;
+	public static TimingsHandler $playerCommandTimer;
+	public static TimingsHandler $craftingDataCacheRebuildTimer;
+	public static array $entityTypeTimingMap = [];
+	public static array $tileEntityTypeTimingMap = [];
+	public static array $packetReceiveTimingMap = [];
+	public static array $packetSendTimingMap = [];
+	public static array $pluginTaskTimingMap = [];
+	public static TimingsHandler $queryUpdate;
 	public static TimingsHandler $connection;
 	public static TimingsHandler $processEntityMoveResponce;
 
@@ -166,19 +112,19 @@ abstract class Timings{
 		self::$permissibleCalculationTimer = new TimingsHandler("Permissible Calculation");
 		self::$permissionDefaultTimer = new TimingsHandler("Default Permission Calculation");
 
-		self::$entityMoveTimer = new TimingsHandler("** entityMove");
 		self::$playerCheckNearEntitiesTimer = new TimingsHandler("** checkNearEntities");
 		self::$tickEntityTimer = new TimingsHandler("** tickEntity");
+		self::$entityMoveTimer = new TimingsHandler("** entityMove", self::$tickEntityTimer);
 		self::$activatedEntityTimer = new TimingsHandler("** activatedTickEntity");
 		self::$tickTileEntityTimer = new TimingsHandler("** tickTileEntity");
 
-		self::$timerEntityBaseTick = new TimingsHandler("** entityBaseTick");
-		self::$entityProccessMove = new TimingsHandler("** entityProccessMove");
+		self::$timerEntityBaseTick = new TimingsHandler("** entityBaseTick", self::$tickEntityTimer);
+		self::$entityProccessMove = new TimingsHandler("** entityProccessMove", self::$tickEntityTimer);
 		self::$queryUpdate = new TimingsHandler("** queryUpdate");
-		self::$timerLivingEntityBaseTick = new TimingsHandler("** livingEntityBaseTick");
-		self::$timerEntityAI = new TimingsHandler("** livingEntityAI");
-		self::$timerEntityAICollision = new TimingsHandler("** livingEntityAICollision");
-		self::$timerEntityAIMove = new TimingsHandler("** livingEntityAIMove");
+		self::$timerLivingEntityBaseTick = new TimingsHandler("** livingEntityBaseTick", self::$tickEntityTimer);
+		self::$timerEntityAI = new TimingsHandler("** livingEntityAI", self::$entityMoveTimer);
+		self::$timerEntityAICollision = new TimingsHandler("** livingEntityAICollision", self::$entityMoveTimer);
+		self::$timerEntityAIMove = new TimingsHandler("** livingEntityAIMove", self::$entityMoveTimer);
 		self::$timerEntityTickRest = new TimingsHandler("** livingEntityTickRest");
 
 		self::$schedulerSyncTimer = new TimingsHandler("** Scheduler - Sync Tasks");

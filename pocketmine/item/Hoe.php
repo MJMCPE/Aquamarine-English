@@ -20,21 +20,6 @@ declare(strict_types=1);
 
 namespace pocketmine\item;
 
-use pocketmine\block\Block;
-use pocketmine\block\BlockToolType;
-use pocketmine\entity\Entity;
-
-class Hoe extends TieredTool{
-
-  public function getBlockToolType() : int{
-    return Tool::TYPE_HOE;
-  }
-
-  public function getBlockToolHarvestLevel() : int{
-		return $this->tier;
-	}
-
-  public function isHoe(){
-		return $this->tier;
-	}
+class Hoe extends Item{
+  //ну типа все мотыги одинаковые же...
 }
