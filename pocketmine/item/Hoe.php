@@ -20,6 +20,6 @@ declare(strict_types=1);
 
 namespace pocketmine\item;
 
-class Hoe extends Item{
+class Hoe extends TieredTool{
   //ну типа все мотыги одинаковые же...
 }

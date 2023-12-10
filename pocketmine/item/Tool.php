@@ -51,7 +51,7 @@ abstract class Tool extends Item {
 
 	public function getMiningEfficiency(Block $block) : float{
 		$efficiency = 1;
-		if(($block->getToolType() & $this->getBlockToolType()) !== 0){
+		if($block->getToolType() === $this->getBlockToolType()){
 			$efficiency = $this->getBaseMiningEfficiency();
 			if(($enchantment = $this->getEnchantment(Enchantment::TYPE_MINING_EFFICIENCY)) !== null){
 				$efficiency += $enchantment->getLevel() ** 2 + 1;
