@@ -909,7 +909,7 @@ class Level implements ChunkManager, Metadatable{
       $this->weather->calcWeather($currentTick);
 
 			$this->processChunkRequestQueue();
-      $this->unloadChunks();
+      //$this->unloadChunks();
 
       if(++$this->providerGarbageCollectionTicker >= 6000){
         $this->provider->doGarbageCollection();
