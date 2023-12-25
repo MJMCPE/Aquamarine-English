@@ -153,7 +153,7 @@ class MemoryManager {
 	 * @param int  $triggerCount
 	 */
 	public function trigger($memory, $limit, $global = false, $triggerCount = 0){
-		$this->server->getLogger()->debug("[Memory Manager] " . ($global ? "Global " : "") . "Low memory triggered, limit " . round(($limit / 1024) / 1024, 2) . "MB, using " . round(($memory / 1024) / 1024, 2) . "MB");
+		/*$this->server->getLogger()->debug("[Memory Manager] " . ($global ? "Global " : "") . "Low memory triggered, limit " . round(($limit / 1024) / 1024, 2) . "MB, using " . round(($memory / 1024) / 1024, 2) . "MB");
 
 		if($this->lowMemClearWorldCache){
 			foreach($this->server->getLevels() as $level){
@@ -175,11 +175,12 @@ class MemoryManager {
 			$cycles = $this->triggerGarbageCollector();
 		}
 
-		$this->server->getLogger()->debug("[Memory Manager] Freed " . round(($ev->getMemoryFreed() / 1024) / 1024, 2) . "MB, $cycles cycles");
+		$this->server->getLogger()->debug("[Memory Manager] Freed " . round(($ev->getMemoryFreed() / 1024) / 1024, 2) . "MB, $cycles cycles");*/
 	}
 
 	public function check(){
-		Timings::$memoryManagerTimer->startTiming();
+		/*Timings::$memoryManagerTimer->startTiming();
+
 
 		if(($this->memoryLimit > 0 or $this->globalMemoryLimit > 0) and ++$this->checkTicker >= $this->checkRate){
 			$this->checkTicker = 0;
@@ -209,23 +210,23 @@ class MemoryManager {
 
 		if($this->garbageCollectionPeriod > 0 and ++$this->garbageCollectionTicker >= $this->garbageCollectionPeriod){
 			$this->garbageCollectionTicker = 0;
-			$this->triggerGarbageCollector();
+			//$this->triggerGarbageCollector();
 		}
 
-		Timings::$memoryManagerTimer->stopTiming();
+		Timings::$memoryManagerTimer->stopTiming();*/
 	}
 
 	/**
 	 * @return int
 	 */
 	public function triggerGarbageCollector(){
-		Timings::$garbageCollectorTimer->startTiming();
+		/*Timings::$garbageCollectorTimer->startTiming();
 
 		if($this->garbageCollectionAsync){
-			/*$servScheduler = $this->server->getScheduler();
+			$servScheduler = $this->server->getScheduler();
 			if(($w = $servScheduler->downUnusedWorkers()) > 0){
 				$this->server->getLogger()->debug("Shut down $w idle async pool workers");
-			}*/
+			}
 			$size = $this->server->getScheduler()->getAsyncTaskPoolSize();
 			for($i = 0; $i < $size; ++$i){
 				$this->server->getScheduler()->scheduleAsyncTaskToWorker(new GarbageCollectionTask(), $i);
@@ -237,7 +238,7 @@ class MemoryManager {
 
 		Timings::$garbageCollectorTimer->stopTiming();
 
-		return $cycles;
+		return $cycles;*/
 	}
 
 	/**

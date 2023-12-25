@@ -80,6 +80,8 @@ abstract class Timings{
 	public static TimingsHandler $queryUpdate;
 	public static TimingsHandler $connection;
 	public static TimingsHandler $processEntityMoveResponce;
+	public static TimingsHandler $processPacketHandler;
+	public static TimingsHandler $processChunkLoadResult;
 
 	public static function init(){
 		if(self::$initialized){
@@ -134,6 +136,8 @@ abstract class Timings{
 		self::$craftingDataCacheRebuildTimer = new TimingsHandler("** craftingDataCacheRebuild");
 		self::$connection = new TimingsHandler("** RakLibInterface");
 		self::$processEntityMoveResponce = new TimingsHandler("** processEntityMoveResponce");
+		self::$processPacketHandler = new TimingsHandler("** processPacketHandler");
+		self::$processChunkLoadResult = new TimingsHandler("** processChunkLoadResult");
 	}
 
 	/**

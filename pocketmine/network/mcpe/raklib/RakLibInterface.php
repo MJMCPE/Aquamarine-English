@@ -27,6 +27,7 @@ use pocketmine\network\Network;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\snooze\SleeperNotifier;
+use pocketmine\thread\entries\DecodeBatchEntry;
 use pocketmine\utils\BinaryStream;
 use raklib\generic\DisconnectReason;
 use raklib\protocol\EncapsulatedPacket;
@@ -36,15 +37,11 @@ use raklib\server\ipc\RakLibToUserThreadMessageReceiver;
 use raklib\server\ipc\UserToRakLibThreadMessageSender;
 use raklib\utils\InternetAddress;
 use pmmp\thread\ThreadSafeArray;
-use pmmp\thread\Thread as NativeThread;
 
 use function addcslashes;
-use function base64_encode;
 use function get_class;
 use function implode;
 use function rtrim;
-use function spl_object_id;
-use function unserialize;
 
 class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	/**
@@ -166,15 +163,17 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$this->server->addPlayer($player);
 	}
 
+  public function getPlayerBySessionId(int $sessionId): ?Player{
+    return $this->players[$sessionId] ?? null;
+  }
+
 	public function onPacketReceive(int $sessionId, string $buffer): void{
-		if(!isset($this->players[$sessionId])){
+		if(($player = $this->getPlayerBySessionId($sessionId)) === null){
 			return;
 		}
 		if($buffer === ""){
 			return;
 		}
-
-		$player = $this->players[$sessionId];
 
 		try{
 			if($buffer[0] !== self::MCPE_RAKNET_PACKET_ID){
@@ -188,72 +187,17 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				$buffer = self::MCPE_RAKNET_PACKET_ID . $buffer;
 			}
 
-			$pk = $this->getPacket($buffer);
-			$pk->decode();
-			$this->handleBatchPacket($pk, $player);
+      if($player->packetBatchLimiter->isSpamming()){
+        $this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
+        $this->interface->blockAddress($player->getAddress(), 4);
+        return;
+      }
+
+      Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($player->getAddress(), 5);
 			$player->close("", "Internal server error");
-		}
-	}
-
-	public function handleBatchPacket(BatchPacket $packet, Player $player){
-		if($player->packetBatchLimiter->isSpamming()){
-			$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
-			$this->interface->blockAddress($player->getAddress(), 4);
-			return;
-		}
-
-		$rawLen = strlen($packet->payload);
-		if($rawLen === 0){
-			throw new \InvalidArgumentException("BatchPacket payload is empty or packet decode error");
-		}elseif($rawLen < 3){
-			throw new \InvalidArgumentException("Not enough bytes, expected zlib header");
-		}
-
-		$str = zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
-		if($str === ""){
-			throw new \InvalidStateException("Decoded BatchPacket payload is empty");
-		}
-
-		$stream = new BinaryStream($str);
-		$count = 0;
-		while(!$stream->feof()){
-			if($this->network->isBlockedAddress($player->getAddress())){
-				break;
-			}
-
-			if($player->gamePacketLimiter->isSpamming()){
-				$this->server->getLogger()->notice("Exceeded rate of game packets for " . $player->getName());
-				$this->interface->blockAddress($player->getAddress(), 4);
-				return;
-			}
-
-			if(++$count >= 150){
-				$this->server->getLogger()->notice("Too many packets in a single batch for player " . $player->getName());
-				$this->interface->blockAddress($player->getAddress(), 2);
-				return;
-			}
-
-			$buf = $stream->getString();
-			if(($pk = $this->network->getPacket(ord($buf[0]))) !== null){
-				if(!$pk->canBeBatched()){
-					throw new \UnexpectedValueException("Received invalid " . get_class($pk) . " inside BatchPacket");
-				}
-
-				if($pk->buffer === "\x21\x04\x00"){
-					continue;
-				}
-
-				$pk->setBuffer($buf, 1);
-				$pk->decode();
-				if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
-					$remains = substr($pk->buffer, $pk->offset);
-					$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
-				}
-				$player->handleDataPacket($pk);
-			}
 		}
 	}
 
@@ -266,7 +210,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	}
 
 	public function onRawPacketReceive(string $address, int $port, string $payload): void{
-		$this->server->handlePacket($address, $port, $payload);
+		$this->server->handlePacket($this, $address, $port, $payload);
 	}
 
 	public function sendRawPacket(string $address, int $port, string $payload): void{
@@ -343,9 +287,9 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		}
 	}
 
-	private function getPacket($buffer){
+	private function getPacket(string $buffer): ?BatchPacket{
 		$pid = ord($buffer[0]);
-		if(($data = $this->network->getPacket($pid)) === null){
+		if(($data = Network::getPacket($pid)) === null){
 			return null;
 		}
 		$data->setBuffer($buffer, 1);

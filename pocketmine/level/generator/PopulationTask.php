@@ -129,12 +129,12 @@ class PopulationTask extends AsyncTask{
 				$chunk = $this->{"chunk$i"};
 				if($chunk !== null){
 					$chunk = Chunk::fastDeserialize($chunk);
-					$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
+					$level->getChunkStorage()->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
 				}
 			}
 
 			$chunk = Chunk::fastDeserialize($this->chunk);
-			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
+			$level->getChunkStorage()->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
 
 			if($this->onCompletionClosures !== null){
 				while(($closure = $this->onCompletionClosures->shift()) !== null){

@@ -100,11 +100,13 @@ class Chunk{
 
     protected $extraData = [];
 
-    /** @var CompoundTag[] */
-    protected $NBTtiles = [];
+    public bool $nbtSaved = false;
 
     /** @var CompoundTag[] */
-    protected $NBTentities = [];
+    public $NBTtiles = [];
+
+    /** @var CompoundTag[] */
+    public $NBTentities = [];
 
     /**
      * @param SubChunkInterface[] $subChunks

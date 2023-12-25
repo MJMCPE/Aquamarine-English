@@ -33,7 +33,7 @@ interface LevelProvider {
      * @param string $path
      * @param LevelTimings|null $timings
      */
-	public function __construct(string $path, LevelTimings $timings = null);
+	public function __construct(string $path);
 
 	/**
 	 * Returns the full provider name, like "anvil" or "mcregion", will be used to find the correct format.
@@ -41,6 +41,8 @@ interface LevelProvider {
 	 * @return string
 	 */
 	public static function getProviderName() : string;
+
+	public function saveLevelData();
 
 	/**
 	 * Gets the build height limit of this world

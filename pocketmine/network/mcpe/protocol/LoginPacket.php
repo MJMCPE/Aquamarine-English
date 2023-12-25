@@ -75,7 +75,7 @@ class LoginPacket extends DataPacket {
 			$this->gameEdition = $this->getByte();
 			$this->decodeConnectionRequest();
 		}else{
-			$this->buffer = null;
+			$this->buffer = "";
 		}
 	}
 

@@ -51,8 +51,6 @@ use pocketmine\level\{
 	generator\normal\Normal,
 	generator\VoidGenerator,
 	generator\BarrierGenerator,
-	PacketMakerEntry,
-	PacketMaker,
 	Level,
 	LevelException,
 };
@@ -75,7 +73,6 @@ use pocketmine\nbt\{
 };
 use pocketmine\network\{
   AdvancedSourceInterface,
-  CompressBatchedTask,
   Network,
 	mcpe\encryption\EncryptionContext,
   mcpe\protocol\BatchPacket,
@@ -95,6 +92,7 @@ use pocketmine\plugin\{
   PluginManager,
   ScriptPluginLoader,
 };
+use pocketmine\thread\entries\EncodePacketEntry;
 use pocketmine\utils\{
   Binary,
   Color,
@@ -120,9 +118,7 @@ use pocketmine\resourcepacks\ResourcePackManager;
 use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
 use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
-use pocketmine\thread\{Thread, EntityThread};
-use stdClass;
-
+use pocketmine\thread\{Thread, EntityThread, PacketHandlerThread};
 /**
  * The class that manages everything
  */
@@ -282,8 +278,8 @@ class Server{
   /** @var SleeperHandler */
   private $tickSleeper;
 
-	protected PacketMaker $packetMaker;
-	protected SleeperNotifier $packetMakerSleeper;
+	protected PacketHandlerThread $packetHandler;
+	protected SleeperNotifier $packetHandlerSleeper;
 
 	protected EntityThread $entityThread;
 	protected SleeperNotifier $entityMoveSleeper;
@@ -620,8 +616,8 @@ class Server{
 		return $this->getConfigInt("difficulty", 1);
 	}
 
-	public function getPacketMaker(): PacketMaker{
-		return $this->packetMaker;
+	public function getPacketHandler(): PacketHandlerThread{
+		return $this->packetHandler;
 	}
 
 	/**
@@ -1007,6 +1003,10 @@ class Server{
 	public function removePlayer(Player $player){
 		unset($this->players[spl_object_id($player)]);
 	}
+
+  public function getPlayerByHash(string $hash) : ?Player{
+    return $this->players[$hash] ?? null;
+  }
 
 	/**
 	 * @return Level[]
@@ -1930,16 +1930,20 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->profilingTickRate = (float) $this->getProperty("settings.profile-report-trigger", 20);
 			$this->pluginManager->registerInterface(PharPluginLoader::class);
 			if($this->folderpluginloader) {
-                $this->pluginManager->registerInterface(FolderPluginLoader::class);
-            }
+        $this->pluginManager->registerInterface(FolderPluginLoader::class);
+      }
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
-			$this->packetMakerSleeper = new SleeperNotifier();
-			$this->packetMaker = new PacketMaker($this->packetMakerSleeper, $this->getLogger());
-			$this->getTickSleeper()->addNotifier($this->packetMakerSleeper, function() : void{
-				$this->processPacketMakerPacket();
+			$this->packetHandlerSleeper = new SleeperNotifier();
+			$this->packetHandler = new PacketHandlerThread($this->packetHandlerSleeper, $this->getLogger());
+			$this->getTickSleeper()->addNotifier($this->packetHandlerSleeper, function() : void{
+				Timings::$processPacketHandler->startTiming();
+        while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
+          $entry->onComplition($this);
+        }
+        Timings::$processPacketHandler->stopTiming();
 			});
-			$this->packetMaker->start();
+			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
 
 			$this->entityMoveSleeper = new SleeperNotifier();
 			$this->entityThread = new EntityThread($this->entityMoveSleeper, $this->getLogger());
@@ -2051,28 +2055,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->start();
 		}catch(\Throwable $e){
 			$this->exceptionHandler($e);
-		}
-	}
-
-	public function processPacketMakerPacket(){
-		while(($packet = $this->getPacketMaker()->readThreadToMainPacket()) !== null){
-			if($packet->id === PacketMaker::ENCODE_PACKET){
-				foreach($packet->targets as $hash){
-					if(isset($this->players[$hash])){
-						$player = $this->players[$hash];
-						$player->dataPacket($packet->packet);
-					}
-				}
-			}elseif($packet->id === PacketMaker::CHUNK_PACKET){
-				$level = $this->getLevel($packet->levelId);
-				if($level instanceof Level){
-					foreach($packet->chunks as $chunk){
-						$batch = new BatchPacket($chunk->buffer);
-						$batch->isEncoded = true;
-						$level->chunkRequestCallback($chunk->x, $chunk->z, $batch);
-					}
-				}
-			}
 		}
 	}
 
@@ -2350,6 +2332,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				}
 				return;
 			}
+      
 			$this->compressBatch($pk, $targets);
 		}
 
@@ -2361,11 +2344,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		foreach($players as $player){
 			$targets[] = spl_object_id($player);
 		}
-		$packet = new stdClass();
-		$packet->packet = $pk;
-		$packet->targets = $targets;
-		$packet->id = PacketMaker::ENCODE_PACKET;
-		$this->getPacketMaker()->pushMainToThreadPacket($packet);
+		$this->getPacketHandler()->pushMainToThread(new EncodePacketEntry($pk, $targets));
 	}
 
 
@@ -2844,7 +2823,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	private function checkTickUpdates(int $currentTick, float $tickTime) : void{
 		foreach($this->players as $p){
 			if(!$p->loggedIn and ($tickTime - $p->creationTime) >= 10){
-				//$p->close("", "Login timeout");
+				$p->close("", "Login timeout");
 			}
 		}
 
@@ -2903,7 +2882,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	/**
 	 * @return Network
 	 */
-	public function getNetwork(){
+	public function getNetwork(): Network{
 		return $this->network;
 	}
 

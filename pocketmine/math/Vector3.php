@@ -133,13 +133,6 @@ class Vector3{
 		return $this->z;
 	}
 
-	/**
-	 * @param Vector3|int $x
-	 * @param int         $y
-	 * @param int         $z
-	 *
-	 * @return Vector3
-	 */
 	public function add($x, $y = 0, $z = 0){
 		if($x instanceof Vector3){
 			return new Vector3($this->x + $x->x, $this->y + $x->y, $this->z + $x->z);
@@ -329,25 +322,15 @@ class Vector3{
 	 *
 	 * @return float
 	 */
-	public function distance(Vector3 $pos){
+	public function distance(Vector3 $pos): float{
 		return sqrt($this->distanceSquared($pos));
 	}
 
-	/**
-	 * @param Vector3 $pos
-	 *
-	 * @return number
-	 */
-	public function distanceSquared(Vector3 $pos){
+	public function distanceSquared(Vector3 $pos): float{
 		return (($this->x - $pos->x) ** 2) + (($this->y - $pos->y) ** 2) + (($this->z - $pos->z) ** 2);
 	}
 
-	/**
-	 * @param int $x
-	 * @param int $z
-	 *
-	 * @return mixed
-	 */
+
 	public function maxPlainDistance($x, $z = 0) : float{
 		if($x instanceof Vector3){
 			return $this->maxPlainDistance($x->x, $x->z);

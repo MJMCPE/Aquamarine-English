@@ -43,28 +43,27 @@ abstract class BaseLevelProvider implements LevelProvider {
     /** @var LevelTimings|null */
     protected $timings;
 
-    public function __construct(string $path, LevelTimings $timings = null){
-		$this->path = $path;
-		if(!file_exists($this->path)){
-			mkdir($this->path, 0777, true);
-		}
-		$nbt = new NBT(NBT::BIG_ENDIAN);
-		$nbt->readCompressed(file_get_contents($this->getPath() . "level.dat"));
-		$levelData = $nbt->getData();
-		if($levelData->Data instanceof CompoundTag){
-			$this->levelData = $levelData->Data;
-		}else{
-			throw new LevelException("Invalid level.dat");
-		}
+    public function __construct(string $path){
+      $this->path = $path;
+      if(!file_exists($this->path)){
+        mkdir($this->path, 0777, true);
+      }
+      $nbt = new NBT(NBT::BIG_ENDIAN);
+      $nbt->readCompressed(file_get_contents($this->getPath() . "level.dat"));
+      $levelData = $nbt->getData();
+      if($levelData->Data instanceof CompoundTag){
+        $this->levelData = $levelData->Data;
+      }else{
+        throw new LevelException("Invalid level.dat");
+      }
 
-		if(!isset($this->levelData->generatorName)){
-			$this->levelData->generatorName = new StringTag("generatorName", Generator::getGenerator("DEFAULT"));
-		}
+      if(!isset($this->levelData->generatorName)){
+        $this->levelData->generatorName = new StringTag("generatorName", Generator::getGenerator("DEFAULT"));
+      }
 
-		if(!isset($this->levelData->generatorOptions)){
-			$this->levelData->generatorOptions = new StringTag("generatorOptions", "");
-		}
-        $this->timings = $timings;
+      if(!isset($this->levelData->generatorOptions)){
+        $this->levelData->generatorOptions = new StringTag("generatorOptions", "");
+      }
     }
 
 	/**

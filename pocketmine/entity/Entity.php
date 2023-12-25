@@ -41,7 +41,6 @@ use pocketmine\event\entity\EntitySpawnEvent;
 use pocketmine\event\entity\EntityTeleportEvent;
 use pocketmine\event\Timings;
 use pocketmine\event\TimingsHandler;
-use pocketmine\item\Elytra;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\level\Level;
@@ -83,7 +82,6 @@ use pocketmine\entity\hostile\{
 	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime, MagmaCube,
 };
 use pocketmine\entity\Item as DroppedItem;
-use stdClass;
 
 abstract class Entity extends Location implements Metadatable, EntityIds {
 
@@ -278,7 +276,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public float $lastPitch = 0;
 	public float $height = 0;
 	public float $width = 0;
-	public float $length = 0;
 	public float $fallDistance = 0.0;
 	public ?float $eyeHeight = null;
 	public Vector3 $temporalVector;
@@ -401,14 +398,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			return;
 		}
 
-		$this->chunk = $level->getChunkAtPosition($this, true);
-		if($this->chunk === null){
-			throw new \InvalidStateException("Cannot create entities in unloaded chunks");
-		}
-		$this->addToLevel();
+		$this->chunk = $level->getChunkAtPosition($this);
+    if($this->chunk !== null){
+      $this->addToLevel();
+    }elseif($this->isPlayer){
+      $level->getChunkStorage()->loadChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4);
+    }
 	}
 
-	public function addToLevel(){
+	public function addToLevel(): void{
 		$this->chunk->addEntity($this);
 		$this->getLevel()->addEntity($this);
 
@@ -418,8 +416,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->scheduleUpdate();
 	}
 
-	public function setAirTick($val){
-		$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $val, false);
+	public function setAirTick($val): void{
+		$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $val);
 	}
 
 	public static function createBaseNBT(Vector3 $position, Vector3 $motion, float $yaw, float $pitch) : CompoundTag{
@@ -446,22 +444,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @return mixed
 	 */
-	public function getHeight(){
+	public function getHeight(): float{
 		return $this->height;
 	}
 
 	/**
 	 * @return mixed
 	 */
-	public function getWidth(){
+	public function getWidth(): float{
 		return $this->width;
-	}
-
-	/**
-	 * @return mixed
-	 */
-	public function getLength(){
-		return $this->length;
 	}
 
 	public function getTicksLived(): int|float{
@@ -1224,11 +1215,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->savedWithChunk = $value;
 	}
 
-	/**
-	 * Sets the health of the Entity. This won't send any update to the players
-	 *
-	 * @param float $amount
-	 */
 	public function setHealth(float $amount){
 		if($amount === $this->health){
 			return;
@@ -1298,7 +1284,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 *
 	 * @return bool
 	 */
-	protected function checkObstruction($x, $y, $z){ // TODO: сделать мобам умных обход блоков
+	protected function checkObstruction(float $x, float $y, float $z): bool{
 		if(count($this->getLevel()->getCollisionCubes($this, $this->getBoundingBox(), false)) === 0){
 			return false;
 		}
@@ -2348,12 +2334,16 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
-			$this->chunk = $this->getLevel()->getChunk($chunkX, $chunkZ, true);
+			$this->chunk = $this->getLevel()->getChunk($chunkX, $chunkZ);
+      if($this->chunk === null){
+        return;
+      }
 
 			if(!$this->justCreated){
 				$newChunk = $this->getLevel()->getViewersForPosition($this);
 				foreach($this->hasSpawned as $player){
 					if(!isset($newChunk[$player->getLoaderId()])){
+            var_dump(1);
 						$this->despawnFrom($player);
 					}else{
 						unset($newChunk[$player->getLoaderId()]);

@@ -72,7 +72,7 @@ abstract class Living extends Entity implements Damageable{
 	/**
 	 * @param int $amount
 	 */
-	public function setHealth($amount){
+	public function setHealth(float $amount){
 		$wasAlive = $this->isAlive();
 		parent::setHealth((float) $amount);
 		if($this->isAlive() and !$wasAlive){

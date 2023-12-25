@@ -73,23 +73,28 @@ class PMAnvil extends Anvil {
 		$nbt->Biomes = new ByteArrayTag("Biomes", $chunk->getBiomeIdArray());
 		$nbt->HeightMap = new IntArrayTag("HeightMap", $chunk->getHeightMapArray());
 
-		$entities = [];
-
-		foreach($chunk->getEntities() as $entity){
-			if(!($entity instanceof Player) and !$entity->closed){
-				$entity->saveNBT();
-				$entities[] = $entity->namedtag;
-			}
-		}
+		if($chunk->nbtSaved){
+      $entities = $chunk->NBTentities;
+    }else{
+      $entities = [];
+      foreach($chunk->getSavableEntities() as $entity){
+        $entity->saveNBT();
+        $entities[] = $entity->namedtag;
+      }
+    }
 
 		$nbt->Entities = new ListTag("Entities", $entities);
 		$nbt->Entities->setTagType(NBT::TAG_Compound);
 
-		$tiles = [];
-		foreach($chunk->getTiles() as $tile){
-			$tile->saveNBT();
-			$tiles[] = $tile->namedtag;
-		}
+		if($chunk->nbtSaved){
+      $tiles = $chunk->NBTtiles;
+    }else{
+      $tiles = [];
+      foreach($chunk->getTiles() as $tile){
+        $tile->saveNBT();
+        $tiles[] = $tile->namedtag;
+      }
+    }
 
 		$nbt->TileEntities = new ListTag("TileEntities", $tiles);
 		$nbt->TileEntities->setTagType(NBT::TAG_Compound);

@@ -95,7 +95,7 @@ namespace pocketmine {
 	 */
 
 	 if (version_compare(MIN_PHP_VERSION, PHP_VERSION) > 0) {
- 		echo "[CRITICAL] You must use PHP >= " . MIN_PHP_VERSION . PHP_EOL;
+ 		echo "[CRITICAL] You must use PHP >= " . MIN_PHP_VERSION . ", wwhile you have " . PHP_VERSION . PHP_EOL;
  		echo "[CRITICAL] Please use the installer provided on the homepage." . PHP_EOL;
  		exit(1);
  	}

@@ -158,7 +158,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		}
 	}
 
-	public function setHealth($amount){
+	public function setHealth(float $amount){
 		parent::setHealth($amount);
 
 		$attr = $this->attributeMap->getAttribute(Attribute::HEALTH);

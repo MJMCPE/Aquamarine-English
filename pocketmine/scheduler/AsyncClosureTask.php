@@ -19,11 +19,7 @@
 namespace pocketmine\scheduler;
 
 use pocketmine\Server;
-use pocketmine\utils\MainLogger;
-use pocketmine\thread\{ThreadSafeClosure, Worker};
-use pmmp\thread\{ThreadSafeClosure, Thread, Runnable};
-use function igbinary_serialize;
-use function igbinary_unserialize;
+use pocketmine\thread\ThreadSafeClosure;
 use Closure;
 
 class AsyncClosureTask extends AsyncTask{
@@ -31,7 +27,7 @@ class AsyncClosureTask extends AsyncTask{
 	public ThreadSafeClosure $closure;
 
 	public function __construct(Closure $asyncClosure, Closure $onCompletionClosure = null){
-		$this->closure = new ThreadSafeClosure($asyncClosure);
+		$this->closure = new ThreadSafeClosure($asyncClosure, $this);
 
 		if($onCompletionClosure !== null){
 			$onCompletionClosure = Closure::bind($onCompletionClosure, $this);

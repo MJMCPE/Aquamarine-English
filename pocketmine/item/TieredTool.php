@@ -20,10 +20,8 @@ declare(strict_types=1);
 
 namespace pocketmine\item;
 
-abstract class TieredTool extends Tool {
-
-	/** @var int */
-    protected $tier;
+abstract class TieredTool extends Tool{
+    protected int $tier;
 
     public function __construct(int $id, int $meta, int $count, string $name, int $tier){
         parent::__construct($id, $meta, $count, $name);

@@ -245,7 +245,7 @@ class Chest extends Spawnable implements InventoryHolder, Container, Nameable{
 	/**
 	 * @return Chest
 	 */
-	public function getPair(){
+	public function getPair(): ?Chest{
 		if($this->isPaired()){
 			$tile = $this->getLevel()->getTileAt($this->namedtag->pairx->getValue(), $this->y, $this->namedtag->pairz->getValue());
 			if($tile instanceof Chest){

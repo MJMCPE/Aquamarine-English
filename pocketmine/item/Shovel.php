@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace pocketmine\item;
 
-use pocketmine\block\Block;
-use pocketmine\entity\Entity;
 
 class Shovel extends TieredTool{
 
@@ -37,7 +35,7 @@ class Shovel extends TieredTool{
     return self::getBaseDamageFromTier($this->tier) - 3;
   }
 
-  public function isShovel() {
+  public function isShovel(): int{
   	return $this->tier;
   }
 }

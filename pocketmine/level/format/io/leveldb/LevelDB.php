@@ -74,9 +74,8 @@ class LevelDB extends BaseLevelProvider {
      * @param LevelTimings|null $timings
      * @noinspection PhpMissingParentConstructorInspection
      */
-	public function __construct(string $path, LevelTimings $timings = null){
+	public function __construct(string $path){
 	    $this->path = $path;
-	    $this->timings = $timings;
 
 		if(!file_exists($this->path)){
 			mkdir($this->path, 0777, true);
@@ -434,17 +433,29 @@ class LevelDB extends BaseLevelProvider {
 
 		$this->db->put($index . self::TAG_DATA_2D, pack("v*", ...$chunk->getHeightMapArray()) . $chunk->getBiomeIdArray());
 
-		$this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
-		$this->writeTags($chunk->getEntities(), $index . self::TAG_ENTITY);
+    if($chunk->nbtSaved){
+      $this->writeTagsSaved($chunk->NBTentities, $index . self::TAG_BLOCK_ENTITY);
+		  $this->writeTagsSaved($chunk->NBTtiles, $index . self::TAG_ENTITY);
+    }else{
+      $this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
+		  $this->writeTags($chunk->getEntities(), $index . self::TAG_ENTITY);
+    }
 
 		//TODO: clean up old data
 	}
 
-	/**
-	 * @param array  $targets
-	 * @param string $index
-	 */
-	private function writeTags(array $targets, string $index){
+  private function writeTagsSaved(array $targets, int $index): void{
+    $nbt = new NBT(NBT::LITTLE_ENDIAN);
+
+		if(!empty($targets)){
+			$nbt->setData($targets);
+			$this->db->put($index, $nbt->write());
+		}else{
+			$this->db->delete($index);
+		}
+  }
+	
+	private function writeTags(array $targets, string $index): void{
 		$nbt = new NBT(NBT::LITTLE_ENDIAN);
 		$out = [];
 		foreach($targets as $target){

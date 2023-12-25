@@ -28,7 +28,7 @@ use function assert;
 class Position extends Vector3{
 
 	/** @var Level */
-	public $level = null;
+	public ?Level $level = null;
 
 	/**
 	 * @param int   $x
