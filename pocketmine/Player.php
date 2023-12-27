@@ -196,7 +196,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		128 * 128 * 4 => 128,
 	];
 
-	private const STATUS_UNDEFINED = 0;
+	private const STATUS_UNDENTIFIED = 0;
 	private const STATUS_HAVE_ALL_PACKS = 1;
 	private const STATUS_LOGINED = 2;
 
@@ -211,6 +211,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	private const RESOURCE_PACK_CHUNK_SIZE = 128 * 1024; //128KB
 
+	private bool $resourcePacksInfoSend = false;
+	private bool $resourcePacksSend = false;
 	public bool $playedBefore = false;
 	public bool $awaitingTeleport = false;
 	public bool $spawned = false;
@@ -271,7 +273,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected int $spawnChunkLoadCount = 0;
 	protected int $inAirTicks = 0;
 	protected float $lastEnderPearlUse = 0;
-	protected int $loginStatus = self::STATUS_UNDEFINED;
+	protected int $loginStatus = self::STATUS_UNDENTIFIED;
 	protected float $moveRateLimit = 10 * self::MOVES_PER_TICK;
 	protected ?float $lastMovementProcess = null;
 	protected string $ip = "";
@@ -2303,6 +2305,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$pk->resourcePackEntries = $manager->getResourceStack();
 		$pk->mustAccept = $manager->resourcePacksRequired();
 		$this->dataPacket($pk);
+    $this->resourcePacksInfoSend = true;
 	}
 
 	protected function completeLoginSequence(){
@@ -2628,11 +2631,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				break;
 
 			case ProtocolInfo::RESOURCE_PACK_CLIENT_RESPONSE_PACKET:
+        if(!$this->resourcePacksInfoSend){
+          break;
+        }
 				switch($packet->status){
 					case ResourcePackClientResponsePacket::STATUS_REFUSED:
 						$this->close("", $this->server->getLanguage()->translateString("disconnectionScreen.refusedResourcePack"), true);
 						break;
 					case ResourcePackClientResponsePacket::STATUS_SEND_PACKS:
+            if($this->resourcePacksSend){
+              break;
+            }
+            $this->resourcePacksSend = true;
 						$manager = $this->server->getResourcePackManager();
 						foreach($packet->packIds as $uuid){
 							$pack = $manager->getPackById($uuid);
@@ -2654,15 +2664,17 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						break;
 					case ResourcePackClientResponsePacket::STATUS_HAVE_ALL_PACKS:
-						$this->loginStatus = self::STATUS_HAVE_ALL_PACKS;
-						$pk = new ResourcePackStackPacket();
-						$manager = $this->server->getResourcePackManager();
-						$pk->resourcePackStack = $manager->getResourceStack();
-						//we don't force here, because it doesn't have user-facing effects
-						//but it does have an annoying side-effect when true: it makes
-						//the client remove its own non-server-supplied resource packs.
-						$pk->mustAccept = false;
-						$this->dataPacket($pk);
+            if($this->loginStatus === self::STATUS_UNDENTIFIED){
+              $this->loginStatus = self::STATUS_HAVE_ALL_PACKS;
+              $pk = new ResourcePackStackPacket();
+              $manager = $this->server->getResourcePackManager();
+              $pk->resourcePackStack = $manager->getResourceStack();
+              //we don't force here, because it doesn't have user-facing effects
+              //but it does have an annoying side-effect when true: it makes
+              //the client remove its own non-server-supplied resource packs.
+              $pk->mustAccept = false;
+              $this->dataPacket($pk);
+            }
 						break;
 					case ResourcePackClientResponsePacket::STATUS_COMPLETED:
 						if($this->loginStatus === self::STATUS_HAVE_ALL_PACKS){
@@ -2686,7 +2698,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$pk->packId = $pack->getPackId();
 				$pk->chunkIndex = $packet->chunkIndex;
 				$pk->data = $pack->getPackChunk(self::RESOURCE_PACK_CHUNK_SIZE * $packet->chunkIndex, self::RESOURCE_PACK_CHUNK_SIZE);
-		        $pk->progress = (self::RESOURCE_PACK_CHUNK_SIZE * $packet->chunkIndex);
+		    $pk->progress = (self::RESOURCE_PACK_CHUNK_SIZE * $packet->chunkIndex);
 				$this->dataPacket($pk);
 				break;
 
