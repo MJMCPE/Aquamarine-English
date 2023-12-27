@@ -746,7 +746,7 @@ class Chunk{
                         continue;
                     }
 
-                    if((floor($nbt["Pos"][0]) >> 4) !== $this->x or (floor($nbt["Pos"][2]) >> 4) !== $this->z){
+                    if($nbt["Pos"] === null or (floor($nbt["Pos"][0]) >> 4) !== $this->x or (floor($nbt["Pos"][2]) >> 4) !== $this->z){
                         $changed = true;
                         continue; //Fixes entities allocated in wrong chunks.
                     }

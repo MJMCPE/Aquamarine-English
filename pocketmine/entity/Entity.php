@@ -1718,12 +1718,20 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		);
 	}
 
-	public final function scheduleUpdate(){
+	public final function scheduleUpdate(): void{
 		if($this->closed){
 			return;
 		}
 
 		$this->getLevel()->updateEntities[$this->getId()] = $this;
+	}
+
+	public final function stopUpdating(): void{
+		if($this->closed){
+			return;
+		}
+
+		unset($this->getLevel()->updateEntities[$this->getId()]);
 	}
 
 	/**

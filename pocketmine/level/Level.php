@@ -1027,7 +1027,7 @@ class Level implements ChunkManager, Metadatable{
 			}
     }
 
-    public function clearChunkBlockCache(string $chunkIndex): void{
+    public function clearChunkBlockCache(int $chunkIndex): void{
       unset($this->blockCache[$chunkIndex]);
     }
 
@@ -2206,7 +2206,8 @@ class Level implements ChunkManager, Metadatable{
       * @return int 0-15
       */
     public function getBlockSkyLightAt(int $x, int $y, int $z) : int{
-      return $this->getChunk($x >> 4, $z >> 4)->getBlockSkyLight($x & 0x0f, $y, $z & 0x0f);
+      $chunk = $this->getChunk($x >> 4, $z >> 4);
+      return $chunk !== null ? $chunk->getBlockSkyLight($x & 0x0f, $y, $z & 0x0f) : 0;
     }
 
      /**
@@ -2231,7 +2232,8 @@ class Level implements ChunkManager, Metadatable{
       * @return int 0-15
       */
     public function getBlockLightAt(int $x, int $y, int $z) : int{
-      return $this->getChunk($x >> 4, $z >> 4)->getBlockLight($x & 0x0f, $y, $z & 0x0f);
+      $chunk = $this->getChunk($x >> 4, $z >> 4);
+      return $chunk !== null ? $chunk->getBlockLight($x & 0x0f, $y, $z & 0x0f) : 0;
     }
 
      /**

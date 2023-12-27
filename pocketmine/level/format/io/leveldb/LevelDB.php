@@ -444,7 +444,7 @@ class LevelDB extends BaseLevelProvider {
 		//TODO: clean up old data
 	}
 
-  private function writeTagsSaved(array $targets, int $index): void{
+  private function writeTagsSaved(array $targets, string $index): void{
     $nbt = new NBT(NBT::LITTLE_ENDIAN);
 
 		if(!empty($targets)){

@@ -203,13 +203,25 @@ class ChunkStorage{
       return;
     }
 
+    if(isset($this->chunkPopulationLock[$index])){
+      return;
+    }
+
+    for($xx = -1; $xx <= 1; ++$xx){
+      for($zz = -1; $zz <= 1; ++$zz){
+        if(isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])){
+          return;
+        }
+      }
+    }
+
     $this->cancelUnloadChunkRequest($x, $z);
     $this->loadQueueLock[$index] = true;
     $this->loadQueue[$index] = new LoadChunkSubEntry($x, $z, $create);
   }
   
 
-  public function onChunkLoadFromProvider(?Chunk $chunk, string $index): void{
+  public function onChunkLoadFromProvider(?Chunk $chunk, int $index): void{
     unset($this->loadQueueLock[$index]);
       
     if($chunk === null){
@@ -220,11 +232,11 @@ class ChunkStorage{
       $this->populateChunk($chunk);
       return;
     }
-
+    
     $this->onChunkLoad($chunk, $index);
   }
 
-  public function onChunkLoad(Chunk $chunk, string $index, bool $overwrite = false): void{
+  public function onChunkLoad(Chunk $chunk, int $index, bool $overwrite = false): void{
     if(isset($this->chunks[$index]) and $this->chunks[$index] !== null and !$overwrite){
       throw new \InvalidStateException("Should never happen");
     }
@@ -232,9 +244,11 @@ class ChunkStorage{
     $this->chunks[$index] = $chunk;
     $this->level->clearChunkBlockCache($index);
 
-    $chunk->initChunk($this->level);
+    if(!$overwrite){
+      $chunk->initChunk($this->level);
+    }
 
-    $this->level->getServer()->getPluginManager()->callEvent(new ChunkLoadEvent($this->level, $chunk, !$chunk->isGenerated()));
+    $this->level->getServer()->getPluginManager()->callEvent(new ChunkLoadEvent($this->level, $chunk, false));
 
     if(!$chunk->isLightPopulated() and $chunk->isPopulated()){
       //$level->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($level, $chunk));
@@ -242,7 +256,11 @@ class ChunkStorage{
 
     if($this->isChunkInUse($chunk->getX(), $chunk->getZ())){
       foreach($this->level->getChunkLoaders($chunk->getX(), $chunk->getZ()) as $loader){
-        $loader->onChunkLoaded($chunk);
+        if($overwrite){
+          $loader->onChunkChanged($chunk);
+        }else{
+          $loader->onChunkLoaded($chunk);
+        }
       }
     }else{
       $this->level->getServer()->getLogger()->debug("Newly loaded chunk {$chunk->getX()} {$chunk->getZ()} has no loaders registered, will be unloaded at next available opportunity");
@@ -386,22 +404,12 @@ class ChunkStorage{
       }
     }
 
-    //$this->onChunkLoad($chunk, $index, true);
-    $this->chunks[$index] = $chunk;
+    $this->onChunkLoad($chunk, $index, true);
 
-    unset($this->level->blockCache[$index]);
     unset($this->chunkCache[$index]);
     unset($this->level->changedBlocks[$index]);
     unset($this->chunkSendTasks[$index]);
     $chunk->setChanged();
-
-    if(!$this->isChunkInUse($chunkX, $chunkZ)){
-      $this->unloadChunkRequest($chunkX, $chunkZ);
-    }else{
-      foreach ($this->getChunkLoaders($chunkX, $chunkZ) as $loader) {
-        $loader->onChunkChanged($chunk);
-      }
-    }
   }
 
   public function requestChunk(int $x, int $z, Player $player): void{
@@ -538,10 +546,6 @@ class ChunkStorage{
 
     $count = 0;
     foreach($this->chunksToPopulate as $index => $chunk){
-      if($count++ > $this->chunkPopulatePerTick){
-        break;
-      }
-
       unset($this->chunksToPopulate[$index]);
 
       $x = $chunk->getX();
@@ -563,6 +567,10 @@ class ChunkStorage{
         }
 
         $this->level->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this->level, $chunk));
+      }
+
+      if($count++ > $this->chunkPopulatePerTick){
+        break;
       }
     }
 
