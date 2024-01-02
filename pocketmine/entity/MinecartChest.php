@@ -22,11 +22,11 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\inventory\entity\MinecartChestInventory;
 use pocketmine\inventory\InventoryHolder;
 use pocketmine\level\Level;
-use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\{ListTag, CompoundTag};
+use pocketmine\nbt\tag\{ListTag, CompoundTag, IntTag, StringTag};
 use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\block\Block;
+use pocketmine\tile\Tile;
 
 class MinecartChest extends Minecart implements InventoryHolder{
 	const NETWORK_ID = 98;
@@ -35,16 +35,28 @@ class MinecartChest extends Minecart implements InventoryHolder{
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
-		/*$this->inventory = new MinecartChestInventory($this);
+		//$this->inventory = new MinecartChestInventory($this);
 
-		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
+		/*if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
 			$this->namedtag->Items = new ListTag("Items", []);
 			$this->namedtag->Items->setTagType(NBT::TAG_Compound);
-		}
-
-		for($i = 0; $i < $this->getSize(); ++$i){
-			$this->inventory->setItem($i, $this->getItem($i), false);
 		}*/
+
+    if(isset($this->namedtag->Items) and $this->namedtag->Items instanceof ListTag){
+      $pos = $this->floor();
+      $level->setBlock($pos, Block::get(Block::CHEST));
+      $chest = Tile::createTile(Tile::CHEST, $level, new CompoundTag("", [
+        new StringTag("id", Tile::CHEST),
+        new IntTag("x", $pos->x),
+        new IntTag("y", $pos->y),
+        new IntTag("z", $pos->z)
+      ]));
+
+      for($i = 0; $i < $this->getSize(); ++$i){
+        $chest->getInventory()->setItem($i, $this->getItem($i));
+      }
+      $this->close();
+    }
 	}
 
 	public function getSize(){

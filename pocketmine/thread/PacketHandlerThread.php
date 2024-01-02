@@ -21,7 +21,7 @@ namespace pocketmine\thread;
 use pocketmine\thread\entries\PacketHandlerEntry;
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
-use pocketmine\entity\Item;
+use pocketmine\item\Item;
 use pocketmine\inventory\InventoryType;
 use pocketmine\network\Network;
 use pocketmine\snooze\SleeperNotifier;
@@ -33,6 +33,8 @@ class PacketHandlerThread extends Thread{
 	private const PACKET_HANDLER_TIME_PER_TICK = 1 / self::PACKET_HANDLER_TPS;
 
 	protected bool $running = true;
+
+  private float $averageTPS = 0;
 
 	protected ThreadSafeArray $externalQueue;
 	protected ThreadSafeArray $internalQueue;
@@ -52,6 +54,9 @@ class PacketHandlerThread extends Thread{
     gc_enable();
     register_shutdown_function([$this, "shutdownHandler"]);
     Network::registerPackets();
+    Block::init();
+    InventoryType::init();
+    Item::init();
 		$this->tickProcessor();
 	}
 
@@ -96,10 +101,19 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tickProcessor(){
+    $tpsCounter = new ThreadTPSCounter();
 		while($this->running){
 			$start = microtime(true);
 			$this->tick();
 			$time = microtime(true) - $start;
+
+      $tpsCounter->updateTPS($start);
+      $tps = $tpsCounter->getTPSAverage();
+      $this->synchronized(function() use ($tps): void{
+        $this->averageTPS = $tps;
+        $this->notify();
+      });
+
 			if($time < self::PACKET_HANDLER_TIME_PER_TICK){
 				@time_sleep_until(microtime(true) + self::PACKET_HANDLER_TIME_PER_TICK - $time);
 			}
@@ -108,9 +122,17 @@ class PacketHandlerThread extends Thread{
 
 	protected function tick(): void{
 		while(($entry = $this->readMainToThread()) !== null){
-      $entry->execute();
-      $this->pushThreadToMain($entry);
+      try{
+        $entry->execute();
+        $this->pushThreadToMain($entry);
+      }catch(\Throwable $e){
+        $this->logger->logException($e);
+      }
 		}
+	}
+
+  public function getTicksPerSecondAverage(): float{
+		return $this->averageTPS;
 	}
 
 	public function quit(): void{

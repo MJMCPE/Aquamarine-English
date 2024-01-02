@@ -22,8 +22,6 @@ namespace pocketmine\thread;
 
 use pocketmine\entity\EntityMoveHandler;
 use pocketmine\snooze\SleeperNotifier;
-use pocketmine\event\Timings;
-use pocketmine\Server;
 use pmmp\thread\ThreadSafeArray;
 use ThreadedLogger;
 
@@ -33,7 +31,8 @@ class EntityThread extends Thread{
 
 	public bool $running = true;
 
-	private ThreadedLogger $logger;
+  public float $averageTPS = 0;
+
 	private SleeperNotifier $notifier;
 
 	private ThreadSafeArray $internalQueue;
@@ -48,8 +47,13 @@ class EntityThread extends Thread{
 		$this->start(Thread::INHERIT_CONSTANTS);
 	}
 
+  public function getTicksPerSecondAverage(): float{
+		return $this->averageTPS;
+	}
+
 	public function onRun(): void{
-		ini_set('memory_limit', '-1');
+		ini_set('memory_limit', '1024M');
+    gc_enable();
 		new EntityMoveHandler($this);
 	}
 

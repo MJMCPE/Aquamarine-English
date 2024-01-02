@@ -18,11 +18,8 @@
 
 declare(strict_types=1);
 
-use pocketmine\thread\Thread;
+use pmmp\thread\ThreadSafe;
 
-abstract class ThreadedLogger extends Thread implements \Logger{
+abstract class ThreadedLogger extends ThreadSafe implements \Logger{
 
-  public function getThreadName(): string{
-    return "ThreadedLogger";
-  }
 }

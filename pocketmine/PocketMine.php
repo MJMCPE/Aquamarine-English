@@ -128,7 +128,12 @@ namespace pocketmine {
 	$autoloader = new \ThreadSafeClassLoader();
 	$autoloader->addPath("\\", \pocketmine\PATH . "src");
 	$autoloader->addPath("\\", \pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "spl");
-	$autoloader->register(true);
+  $autoloader->addPath("src", \pocketmine\PATH . "src");
+  $autoloader->addPath("pocketmine", \pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "pocketmine");
+	$autoloader->addPath("raklib", \pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "raklib");
+	$autoloader->addPath("spl", \pocketmine\PATH . "src" . DIRECTORY_SEPARATOR . "spl");
+
+	$autoloader->register();
 
 	error_reporting(-1);
 
@@ -191,7 +196,7 @@ namespace pocketmine {
 	}
 
 	ThreadManager::init();
-  $logger = new MainLogger($autoloader, \pocketmine\DATA . "server.log");
+  $logger = new MainLogger(\pocketmine\DATA . "server.log");
   $logger->registerStatic();
 	foreach($tzError as $e){
 		$logger->warning($e);
@@ -345,7 +350,6 @@ JIT_WARNING
 	usleep(10000); //Fixes ServerKiller not being able to start on single-core machines
 
 	$logger->shutdown();
-	$logger->join();
 
 	echo Terminal::$FORMAT_RESET . PHP_EOL;
 

@@ -55,7 +55,7 @@ class IronBars extends Thin{
 	public function getDrops(Item $item = null): array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
-				[Item::IRON_BARS, 0, 1],
+				Item::get(Item::IRON_BARS, 0, 1),
 			];
 		}else{
 			return [];

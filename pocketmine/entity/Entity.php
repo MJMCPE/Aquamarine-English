@@ -407,6 +407,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public function addToLevel(): void{
+    if($this->chunk === null){
+      $this->chunk = $this->level->getChunkAtPosition($this);
+    }
 		$this->chunk->addEntity($this);
 		$this->getLevel()->addEntity($this);
 
@@ -2351,7 +2354,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				$newChunk = $this->getLevel()->getViewersForPosition($this);
 				foreach($this->hasSpawned as $player){
 					if(!isset($newChunk[$player->getLoaderId()])){
-            var_dump(1);
 						$this->despawnFrom($player);
 					}else{
 						unset($newChunk[$player->getLoaderId()]);

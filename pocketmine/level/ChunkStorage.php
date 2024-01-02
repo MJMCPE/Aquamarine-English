@@ -90,10 +90,10 @@ class ChunkStorage{
   }
 
   public function executeChunkLoadQueue(): void{
-    /*$queue = [];
+    $queue = [];
     $count = 0;
     foreach($this->loadQueue as $index => $chunk){
-      if($count === 10){
+      if($count === 8){
         break;
       }
       $queue[$index] = $chunk;
@@ -102,9 +102,7 @@ class ChunkStorage{
     }
     if($count > 0){
       $this->level->getProvider()->pushMainToThread(new LoadChunkEntry($queue));
-    }*/
-    $this->level->getProvider()->pushMainToThread(new LoadChunkEntry($this->loadQueue));
-    $this->loadQueue = [];
+    }
   }
 
   public function processChunkRequestQueue(): void{
@@ -228,7 +226,7 @@ class ChunkStorage{
       return;
     }
 
-    if(!$chunk->isPopulated()){
+    if(!$chunk->isGenerated()){
       $this->populateChunk($chunk);
       return;
     }
@@ -237,16 +235,10 @@ class ChunkStorage{
   }
 
   public function onChunkLoad(Chunk $chunk, int $index, bool $overwrite = false): void{
-    if(isset($this->chunks[$index]) and $this->chunks[$index] !== null and !$overwrite){
-      throw new \InvalidStateException("Should never happen");
-    }
-
     $this->chunks[$index] = $chunk;
     $this->level->clearChunkBlockCache($index);
 
-    if(!$overwrite){
-      $chunk->initChunk($this->level);
-    }
+    $chunk->initChunk($this->level);
 
     $this->level->getServer()->getPluginManager()->callEvent(new ChunkLoadEvent($this->level, $chunk, false));
 

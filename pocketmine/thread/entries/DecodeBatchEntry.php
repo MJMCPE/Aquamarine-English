@@ -45,10 +45,6 @@ class DecodeBatchEntry extends PacketHandlerEntry{
   }
 
   public function execute() : void{
-    Block::init();
-    InventoryType::init();
-    Item::init();
-
     $packet = new BatchPacket;
     $packet->setBuffer($this->buffer, 1);
     $packet->decode();

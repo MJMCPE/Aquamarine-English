@@ -148,13 +148,6 @@ abstract class Armor extends Item {
 	/**
 	 * @return bool
 	 */
-	public function getArmorValue(){
-		return false;
-	}
-
-	/**
-	 * @return bool
-	 */
 	public function isHelmet(){
 		return false;
 	}

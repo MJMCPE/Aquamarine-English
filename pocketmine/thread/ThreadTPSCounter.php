@@ -16,17 +16,20 @@
  *
  */
 
-namespace pocketmine\thread\entries;
+namespace pocketmine\thread;
 
-use pocketmine\network\mcpe\protocol\DataPacket;
+class ThreadTPSCounter{
 
-class EncodePacketSubEntry{
+  private int $tickCounter = 0;
+  private array $tickAverage = [];
 
-  public DataPacket $packet;
-  public array $targets;
+	public function updateTPS(float $startTime): void{
+    $tps = 1 / max(0.01, microtime(true) - $startTime);
+		$this->tickAverage[$this->tickCounter % 100] = $tps;
+    $this->tickCounter++;
+	}
 
-  public function __construct(DataPacket $packet, array $targets){
-    $this->packet = $packet;
-    $this->targets = $targets;
-  }
+  public function getTPSAverage(): float{
+		return round(array_sum($this->tickAverage) / count($this->tickAverage), 2);
+	}
 }

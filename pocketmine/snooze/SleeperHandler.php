@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\snooze;
 
 use pmmp\thread\ThreadSafeArray;
-use pmmp\thread\ThreadSafe;
 use Closure;
 use function count;
 use function microtime;

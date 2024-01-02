@@ -24,8 +24,7 @@ use pocketmine\block\Block;
 use pocketmine\level\SimpleChunkManager;
 use pocketmine\level\format\Chunk;
 use pocketmine\thread\EntityThread;
-use pocketmine\Server;
-use stdClass;
+use pocketmine\thread\ThreadTPSCounter;
 
 class EntityMoveHandler{
 
@@ -45,9 +44,16 @@ class EntityMoveHandler{
 	}
 
   private function tickProcessor(): void{
+    $tpsCounter = new ThreadTPSCounter;
 		while($this->thread->running){
 			$start = microtime(true);
 			$this->tick();
+      $tpsCounter->updateTPS($start);
+      $tps = $tpsCounter->getTPSAverage();
+      $this->thread->synchronized(function() use ($tps): void{
+        $this->thread->averageTPS = $tps;
+        $this->thread->notify();
+      });
 			$time = microtime(true) - $start;
 			if($time < self::ENTITY_MOVE_TIME_PER_TICK){
 				@time_sleep_until(microtime(true) + self::ENTITY_MOVE_TIME_PER_TICK - $time);

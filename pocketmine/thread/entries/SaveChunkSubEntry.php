@@ -52,13 +52,21 @@ class SaveChunkSubEntry{
     $this->heightMapArray = $chunk->getHeightMapArray();
 
     foreach($chunk->getSavableEntities() as $entity){
-      $entity->saveNBT();
-      $this->entities[] = $entity->namedtag;
+      try{
+        $entity->saveNBT();
+        $this->entities[] = $entity->namedtag;
+      }catch(\Throwable $e){
+
+      }
 		}
 
 		foreach($chunk->getTiles() as $tile){
-			$tile->saveNBT();
-			$this->tiles[] = $tile->namedtag;
+      try{
+        $tile->saveNBT();
+			  $this->tiles[] = $tile->namedtag;
+      }catch(\Throwable $e){
+        
+      }
 		}
   }
 }

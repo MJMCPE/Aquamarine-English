@@ -807,6 +807,7 @@ class Chunk{
                     }
                   }
                 }catch(\Throwable $e){
+                  $level->getServer()->getLogger()->logException($e);
                   $tile = null;
                 }
                 if($tile === null){

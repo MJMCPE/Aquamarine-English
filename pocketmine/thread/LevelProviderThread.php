@@ -48,6 +48,7 @@ class LevelProviderThread extends Thread{
 
 	private string $provider;
 	private string $path;
+	public float $averageTPS = 0;
 	private int $levelId;
 	private ?string $name = null;
 	private ?int $worldHeight = null;
@@ -78,6 +79,10 @@ class LevelProviderThread extends Thread{
   public static function getInstance(): LevelProviderThread{
     return self::$instance;
   }
+  
+  public function getTicksPerSecondAverage(): float{
+		return $this->averageTPS;
+	}
 
   public function getName(): string{
     if($this->name === null){

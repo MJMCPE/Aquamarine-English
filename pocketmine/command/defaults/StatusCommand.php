@@ -160,7 +160,11 @@ class StatusCommand extends VanillaCommand {
 			if(str_contains($thread->getThreadName(), "Asynchronous Worker")){
 				$asynchronousWorkerCount++;
 			}else{
-				$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
+        if(method_exists($thread, "getTicksPerSecondAverage")){
+          $sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName() . " (TPS: " . $thread->getTicksPerSecondAverage() . ")");
+        }else{
+          $sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
+        }
 			}
 		}
 		if($asynchronousWorkerCount > 0){

@@ -47,6 +47,8 @@ class RakLibServer extends Thread{
 	/** @var bool */
 	protected bool $ready = false;
 
+  public float $averageTPS = 0;
+
 	/** @var string */
 	protected string $mainPath;
 
@@ -76,6 +78,10 @@ class RakLibServer extends Thread{
 			}
 			$this->mainPath = $realCwd . DIRECTORY_SEPARATOR;
 		}
+	}
+
+  public function getTicksPerSecondAverage(): float{
+		return $this->averageTPS;
 	}
 
 	/**
@@ -119,7 +125,8 @@ class RakLibServer extends Thread{
 				new SimpleProtocolAcceptor($this->protocolVersion),
 				new UserToRakLibThreadMessageReceiver(new PthreadsChannelReader($this->mainToThreadBuffer)),
 				new RakLibToUserThreadMessageSender(new SnoozeAwarePthreadsChannelWriter($this->threadToMainBuffer, $this->sleeperNotifier)),
-				new ExceptionTraceCleaner($this->mainPath)
+				new ExceptionTraceCleaner($this->mainPath),
+        $this
 			);
 			$this->synchronized(function() : void{
 				$this->ready = true;

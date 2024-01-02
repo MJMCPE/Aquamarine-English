@@ -215,19 +215,11 @@ class Level implements ChunkManager, Metadatable{
         return 0;
     }
 
-    /**
-     * Returns the chunk unique hash/key
-     *
-     * @param int $x
-     * @param int $z
-     *
-     * @return string
-     */
-    public static function chunkHash(int $x, int $z){
+    public static function chunkHash(int $x, int $z): int{
         return (($x & 0xFFFFFFFF) << 32) | ($z & 0xFFFFFFFF);
     }
 
-    public static function blockHash(int $x, int $y, int $z) {
+    public static function blockHash(int $x, int $y, int $z): int{
         if($y < 0 or $y >= Level::Y_MAX){
             throw new \InvalidArgumentException("Y coordinate $y is out of range!");
         }
@@ -896,6 +888,10 @@ class Level implements ChunkManager, Metadatable{
 			//if(in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
 				$this->spawnMobs();
 			//}
+    }
+
+    public function clearChunkCache(int $x, int $z): void{
+      $this->chunkStorage->clearChunkCache($x, $z);
     }
 
 		public function addExplodingTnt(): void{
@@ -2426,7 +2422,8 @@ class Level implements ChunkManager, Metadatable{
      * @return int 0-255
      */
     public function getHighestBlockAt(int $x, int $z) : int{
-        return $this->getChunk($x >> 4, $z >> 4)->getHighestBlockAt($x & 0x0f, $z & 0x0f);
+      $chunk = $this->getChunk($x >> 4, $z >> 4);
+      return $chunk !== null ? $chunk->getHighestBlockAt($x & 0x0f, $z & 0x0f) : -1;
     }
 
     public function canBlockSeeSky(Vector3 $pos) : bool{

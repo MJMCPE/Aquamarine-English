@@ -54,52 +54,28 @@ use const PHP_EOL;
 
 class MainLogger extends AttachableThreadedLogger{
 
-	/** @var string */
-	protected string $logFile;
-	/** @var ThreadSafeArray */
-	protected ThreadSafeArray $logStream;
-	/** @var bool */
 	protected bool $shutdown = false;
-	/** @var bool */
 	protected bool $logDebug;
-	/** @var MainLogger|null */
 	public static ?MainLogger $logger = null;
-	/** @var bool */
-	private bool $syncFlush = false;
-
-	/** @var string */
-	private string $format =  "%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
-
-	/** @var bool */
+  private string $format =  "%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
 	private bool $mainThreadHasFormattingCodes = false;
-
-	/** Extra Settings */
 	protected bool $write = false;
-
-	private $consoleCallback;
-
-	/** @var string */
 	private string $timezone;
+  private MainLoggerThread $logWriterThread;
 
-	/**
-	 * @throws \RuntimeException
-	 */
-	public function __construct(ThreadSafeClassLoader $autoloader, string $logFile, bool $logDebug = false){
+	public function __construct(string $logFile, bool $logDebug = false){
 		parent::__construct();
 		if(static::$logger instanceof MainLogger){
 			throw new \RuntimeException("MainLogger has been already created");
 		}
-		touch($logFile);
-		$this->logFile = $logFile;
 		$this->logDebug = $logDebug;
-		$this->logStream = new ThreadSafeArray;
 
 		//Child threads may not inherit command line arguments, so if there's an override it needs to be recorded here
 		$this->mainThreadHasFormattingCodes = Terminal::hasFormattingCodes();
 		$this->timezone = Timezone::get();
-		$this->setClassLoader($autoloader);
 
-		$this->start(NativeThread::INHERIT_CONSTANTS);
+		$this->logWriterThread = new MainLoggerThread($logFile);
+		$this->logWriterThread->start(NativeThread::INHERIT_NONE);
 	}
 
 	public static function getLogger() : MainLogger{
@@ -127,24 +103,10 @@ class MainLogger extends AttachableThreadedLogger{
 		}
 	}
 
-	/**
-	 * Returns the current logger format used for console output.
-	 */
 	public function getFormat() : string{
 		return $this->format;
 	}
 
-	/**
-	 * Sets the logger format to use for outputting text to the console.
-	 * It should be an sprintf()able string accepting 5 string arguments:
-	 * - time
-	 * - color
-	 * - thread name
-	 * - prefix (debug, info etc)
-	 * - message
-	 *
-	 * @see http://php.net/manual/en/function.sprintf.php
-	 */
 	public function setFormat(string $format) : void{
 		$this->format = $format;
 	}
@@ -184,19 +146,10 @@ class MainLogger extends AttachableThreadedLogger{
 		$this->send($message, \LogLevel::DEBUG, "DEBUG", TextFormat::GRAY);
 	}
 
-	/**
-	 * @return void
-	 */
-	public function setLogDebug(bool $logDebug){
+	public function setLogDebug(bool $logDebug): void{
 		$this->logDebug = $logDebug;
 	}
 
-	/**
-	 * @param mixed[][]|null $trace
-	 * @phpstan-param list<array<string, mixed>>|null $trace
-	 *
-	 * @return void
-	 */
 	public function logException(\Throwable $e, $trace = null){
 		if($trace === null){
 			$trace = $e->getTrace();
@@ -297,21 +250,8 @@ class MainLogger extends AttachableThreadedLogger{
 		});
 	}
 
-	/**
-	 * @param string $message
-	 * @param string $level
-	 * @param string $prefix
-	 * @param string $color
-	 *
-	 * @return void
-	 */
-	protected function send($message, $level, $prefix, $color){
-		/** @var \DateTime|null $time */
-		static $time = null;
-		if($time === null){ //thread-local
-			$time = new \DateTime('now', new \DateTimeZone($this->timezone));
-		}
-		$time->setTimestamp(time());
+	protected function send(string $message, string $level, string $prefix, string $color): void{
+    $time = new \DateTime('now', new \DateTimeZone($this->timezone));
 
 		$thread = Thread::getCurrentThread();
 		if($thread === null){
@@ -332,98 +272,35 @@ class MainLogger extends AttachableThreadedLogger{
 			Terminal::init($this->mainThreadHasFormattingCodes); //lazy-init colour codes because we don't know if they've been registered on this thread
 		}
 
-		if(isset($this->consoleCallback)){
-			call_user_func($this->consoleCallback);
-		}
-
 		$this->synchronized(function() use ($message, $level, $time) : void{
 			Terminal::writeLine($message);
+			$this->logWriterThread->write($time->format("Y-m-d") . " " . TextFormat::clean($message) . PHP_EOL);
 
 			foreach($this->attachments as $attachment){
-				$attachment->call($level, $message);
-			}
-
-			$this->logStream[] = $time->format("Y-m-d") . " " . TextFormat::clean($message) . PHP_EOL;
-			$this->notify();
-		});
-	}
-
-	/**
-	 * @return void
-	 */
-	public function syncFlushBuffer(){
-		$this->synchronized(function() : void{
-			$this->syncFlush = true;
-			$this->notify(); //write immediately
-		});
-		$this->synchronized(function() : void{
-			while($this->syncFlush){
-				$this->wait(); //block until it's all been written to disk
+				$attachment->log($level, $message);
 			}
 		});
 	}
 
-	/**
-	 * @param resource $logResource
-	 */
-	private function writeLogStream($logResource) : void{
-		if ($this->write) {
-		    while($this->logStream->count() > 0){
-			    /** @var string $chunk */
-			    $chunk = $this->logStream->shift();
-			    fwrite($logResource, $chunk);
-			}
-		}
-
-		$this->synchronized(function() : void{
-			if($this->syncFlush){
-				$this->syncFlush = false;
-				$this->notify(); //if this was due to a sync flush, tell the caller to stop waiting
-			}
-		});
+	public function syncFlushBuffer() : void{
+		$this->logWriterThread->syncFlushBuffer();
 	}
 
-	/*public function start(int $options = NativeThread::INHERIT_NONE) : bool{
-		ThreadManager::getInstance()->add($this);
-
-		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){
-			return NativeThread::start($options);
+	public function __destruct(){
+		if(!$this->logWriterThread->isJoined() && NativeThread::getCurrentThreadId() === $this->logWriterThread->getCreatorId()){
+			$this->shutdownLogWriterThread();
 		}
-
-		return false;
-	}*/
-
-	public function onRun(): void{
-		$logResource = fopen($this->logFile, "ab");
-		if(!is_resource($logResource)){
-			throw new \RuntimeException("Couldn't open log file");
-		}
-
-		while(!$this->shutdown){
-			$this->writeLogStream($logResource);
-			$this->synchronized(function() : void{
-				if(!$this->shutdown && !$this->syncFlush){
-					$this->wait();
-				}
-			});
-		}
-
-		$this->writeLogStream($logResource);
-
-		fclose($logResource);
 	}
 
-	/**
-	 * @return void
-	 */
-	public function setWrite(bool $write){
-		$this->write = $write;
+	public function shutdownLogWriterThread() : void{
+		if(NativeThread::getCurrentThreadId() === $this->logWriterThread->getCreatorId()){
+			$this->logWriterThread->shutdown();
+		}else{
+			throw new \LogicException("Only the creator thread can shutdown the logger thread");
+		}
 	}
 
-	/**
-	 * @param $callback
-	 */
-	public function setConsoleCallback($callback){
-		$this->consoleCallback = $callback;
+	public function setWrite(bool $write): void{
+		$this->logWriterThread->setWrite($write);
 	}
 }

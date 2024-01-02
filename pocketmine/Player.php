@@ -237,6 +237,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public ?Vector3 $fromPos = null;
   public float $stepHeight = 0.6;
 
+	private bool $needSpawnPlatform = false;
 	private int $portalTime = 0;
 	private ?int $loaderId = null;
 	private float $ping = 0;
@@ -504,7 +505,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 		$this->hiddenPlayers[$player->getRawUniqueId()] = true;
-    var_dump(5);
 		$player->despawnFrom($this);
 	}
 
@@ -1931,14 +1931,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             $this->server->getPluginManager()->callEvent($event);
             if(!$event->isCancelled()){
               if($event->getTargetLevel() === $enderLevel){
-                Ender::spawnPlatform($enderLevel);
+                $this->needSpawnPlatform = true;
               }
               $this->teleport($event->getTargetLevel()->getSafeSpawn());
             }
 					}
 				}elseif($this->isInsideOfEndGateway()){
           if($this->getLevel()->getDimension() === Level::DIMENSION_END){
-            Ender::spawnPlatform($this->getLevel());
+            $this->needSpawnPlatform = true;
             $this->teleport($this->getLevel()->getSafeSpawn());
           }
         }
@@ -5147,8 +5147,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @param Chunk $chunk
 	 */
 	public function onChunkLoaded(Chunk $chunk){
-    $this->chunk = $chunk;
-    $this->addToLevel();
+    if($this->getFloorX() >> 4 === $chunk->getX() and $this->getFloorZ() >> 4 === $chunk->getZ()){
+      if($this->needSpawnPlatform){
+        Ender::spawnPlatform($this->getLevel());
+        $this->needSpawnPlatform = false;
+      }
+    }
+    
 	}
 
 	/**

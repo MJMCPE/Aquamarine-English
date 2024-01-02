@@ -1246,13 +1246,6 @@ class Item implements ItemIds, JsonSerializable {
 	/**
 	 * @return bool
 	 */
-	public function getArmorValue(){
-		return false;
-	}
-
-	/**
-	 * @return bool
-	 */
 	public function isBoots(){
 		return false;
 	}

@@ -1635,8 +1635,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
  §4Version: §d{$this->getPocketMineVersion()}
  §4MCPE versions: §d" . $this->getVersion() . "
  §4PHP version: §e" . PHP_VERSION . "
+ §4PMMPThread version: §e" . phpversion("pmmpthread") . "
  §4OS: §6" . PHP_OS ."
- §4PMMPThread Version: §e" . phpversion("pmmpthread") ."
  §4Main developer contacts:
    §f- §bhttps://vk.com/maruselplay
    §f- §bhttps://github.com/MaruselPlay
