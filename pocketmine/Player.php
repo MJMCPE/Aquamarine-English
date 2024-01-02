@@ -820,14 +820,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$index = Level::chunkHash($x, $z);
 		if(isset($this->usedChunks[$index])){
 			foreach($level->getChunkEntities($x, $z) as $entity){
-				if($entity !== $this and !$entity instanceof Player){
-				  $entity->despawnFrom($this);
+				if($entity !== $this){
+					$entity->despawnFrom($this);
 				}
 			}
 
 			unset($this->usedChunks[$index]);
 		}
-		$level->getChunkStorage()->unregisterChunkLoader($this, $x, $z);
+		$level->unregisterChunkLoader($this, $x, $z);
 		unset($this->loadQueue[$index]);
 	}
 
@@ -913,9 +913,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			++$count;
 
 			$this->usedChunks[$index] = false;
-			$this->getLevel()->getChunkStorage()->registerChunkLoader($this, $X, $Z);
+			$this->getLevel()->registerChunkLoader($this, $X, $Z, false);
+
+			if(!$this->getLevel()->populateChunk($X, $Z)){
+				continue;
+			}
+
 			unset($this->loadQueue[$index]);
-			$this->getLevel()->getChunkStorage()->requestChunk($X, $Z, $this);
+			$this->getLevel()->requestChunk($X, $Z, $this);
 		}
 
 		Timings::$playerChunkSendTimer->stopTiming();
@@ -1931,14 +1936,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             $this->server->getPluginManager()->callEvent($event);
             if(!$event->isCancelled()){
               if($event->getTargetLevel() === $enderLevel){
-                $this->needSpawnPlatform = true;
+                Ender::spawnPlatform($enderLevel);
               }
               $this->teleport($event->getTargetLevel()->getSafeSpawn());
             }
 					}
 				}elseif($this->isInsideOfEndGateway()){
           if($this->getLevel()->getDimension() === Level::DIMENSION_END){
-            $this->needSpawnPlatform = true;
+            Ender::spawnPlatform($this->getLevel());
             $this->teleport($this->getLevel()->getSafeSpawn());
           }
         }
@@ -4562,13 +4567,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			if($this->isValid()){
 			    foreach($this->usedChunks as $index => $d){
 				    Level::getXZ($index, $chunkX, $chunkZ);
-				    $this->getLevel()->getChunkStorage()->unregisterChunkLoader($this, $chunkX, $chunkZ);
+				    $this->getLevel()->unregisterChunkLoader($this, $chunkX, $chunkZ);
 				    foreach($this->getLevel()->getChunkEntities($chunkX, $chunkZ) as $entity){
 					    $entity->despawnFrom($this);
 				    }
 				    unset($this->usedChunks[$index]);
 				}
 			}
+      
 			$this->usedChunks = [];
 			$this->loadQueue = [];
 
@@ -4903,18 +4909,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 	public function checkChunks(){
-		if($this->chunk === null or $this->chunk->getX() !== ($this->getFloorX() >> 4 or $this->chunk->getZ() !== $this->getFloorZ() >> 4)){
-
-      $chunk = $this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4);
-      if($chunk === null){
-        return;
-      }
-
+		if($this->chunk === null or $this->chunk->getX() !== $this->getFloorX() >> 4 or $this->chunk->getZ() !== $this->getFloorZ() >> 4){
 			if($this->chunk !== null){
 				$this->chunk->removeEntity($this);
 			}
-
-      $this->chunk = $chunk;
+      $this->chunk = $this->getLevel()->getChunk($this->getFloorX() >> 4, $this->getFloorZ() >> 4, true);
 
 			if(!$this->justCreated){
 				$newChunk = $this->getLevel()->getViewersForPosition($this);
@@ -5147,13 +5146,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 * @param Chunk $chunk
 	 */
 	public function onChunkLoaded(Chunk $chunk){
-    if($this->getFloorX() >> 4 === $chunk->getX() and $this->getFloorZ() >> 4 === $chunk->getZ()){
-      if($this->needSpawnPlatform){
-        Ender::spawnPlatform($this->getLevel());
-        $this->needSpawnPlatform = false;
-      }
-    }
-    
+
 	}
 
 	/**

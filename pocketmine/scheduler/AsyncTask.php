@@ -298,7 +298,7 @@ abstract class AsyncTask extends Runnable{
 		}
 
 		if(self::$localObjectStorage === null or !isset(self::$localObjectStorage[$this])){
-			throw new \InvalidStateException("No complex data stored for this async task");
+			return null;
 		}
 
 		return self::$localObjectStorage[$this];

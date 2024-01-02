@@ -71,7 +71,7 @@ class EncodeChunkEntry extends PacketHandlerEntry{
       foreach($this->chunks as $chunk){
         $batch = new BatchPacket($chunk->buffer);
         $batch->isEncoded = true;
-        $level->getChunkStorage()->chunkRequestCallback($chunk->x, $chunk->z, $batch);
+        $level->chunkRequestCallback($chunk->x, $chunk->z, $batch);
       }
     }
   }

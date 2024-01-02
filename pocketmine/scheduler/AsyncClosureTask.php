@@ -40,10 +40,10 @@ class AsyncClosureTask extends AsyncTask{
 	}
 
 	public function onCompletion(Server $server): void{
-		$closure = $this->fetchLocal();
-		if($closure === null){
-			return;
-		}
-		($closure)($server);
+    $closure = $this->fetchLocal();
+    if($closure === null){
+      return;
+    }
+    ($closure)($server);
 	}
 }
