@@ -53,6 +53,7 @@ class PacketHandlerThread extends Thread{
 	public function onRun(): void{
     gc_enable();
     register_shutdown_function([$this, "shutdownHandler"]);
+    ini_set('memory_limit', '2048M');
     Network::registerPackets();
     Block::init();
     InventoryType::init();

@@ -57,7 +57,7 @@ class MakeServerCommand extends VanillaCommand {
 		}
 
 		$server = $sender->getServer();
-		$pharPath = Server::getInstance()->getPluginPath() . DIRECTORY_SEPARATOR . "Aquamarine" . DIRECTORY_SEPARATOR . $server->getName() . "_" . $server->getPocketMineVersion() . "_" . date("Y-m-d") . ".phar";
+		$pharPath = $server->getDataPath() . "Aquamarine.phar";
 		if(file_exists($pharPath)){
 			$sender->sendMessage("Phar file already exists, overwriting...");
 			@unlink($pharPath);
@@ -71,13 +71,13 @@ class MakeServerCommand extends VanillaCommand {
 			"protocol" => ProtocolInfo::CURRENT_PROTOCOL,
 			"creationDate" => time()
 		]);
-		$phar->setStub('<?php define("pocketmine\\\\PATH", "phar://". __FILE__ ."/"); require_once("phar://". __FILE__ ."/src/pocketmine/PocketMine.php");  __HALT_COMPILER();');
+		$phar->setStub('<?php require_once("phar://". __FILE__ ."/src/pocketmine/PocketMine.php");  __HALT_COMPILER();');
 		$phar->setSignatureAlgorithm(\Phar::SHA1);
 		$phar->startBuffering();
 
 		$filePath = substr(\pocketmine\PATH, 0, 7) === "phar://" ? \pocketmine\PATH : realpath(\pocketmine\PATH) . "/";
 		$filePath = rtrim(str_replace("\\", "/", $filePath), "/") . "/";
-		if(is_dir($filePath . ".git")){
+		/*if(is_dir($filePath . ".git")){
 			// Add some Git files as they are required in getting GIT_COMMIT
 			foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($filePath . ".git")) as $file){
 				$path = ltrim(str_replace(["\\", $filePath], ["/", ""], $file), "/");
@@ -87,7 +87,7 @@ class MakeServerCommand extends VanillaCommand {
 				$phar->addFile($file, $path);
 				$sender->sendMessage("[Aquamarine] Adding $path");
 			}
-		}
+		}*/
 		foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($filePath . "src")) as $file){
 			$path = ltrim(str_replace(["\\", $filePath], ["/", ""], $file), "/");
 			if($path[0] === "." or strpos($path, "/.") !== false or substr($path, 0, 4) !== "src/"){
@@ -96,22 +96,21 @@ class MakeServerCommand extends VanillaCommand {
 			$phar->addFile($file, $path);
 			$sender->sendMessage("[Aquamarine] Adding $path");
 		}
-		foreach($phar as $file => $finfo){
-			/** @var \PharFileInfo $finfo */
+		/*foreach($phar as $file => $finfo){
 			if($finfo->getSize() > (1024 * 512)){
 				$finfo->compress(\Phar::GZ);
 			}
-		}
+		}*/
 		$phar->stopBuffering();
 
 		$license = "
-		___                                          _
-   /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
-  / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
- / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
-/_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+_______                                              _____
+___    |_____ ____  _______ _______ _________ __________(_)___________
+__  /| |  __ `/  / / /  __ `/_  __ `__ \  __ `/_  ___/_  /__  __ \  _ \
+_  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
+/_/  |_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/    /_/  /_/ /_/\___/
          /_/
- ";
+";
 		$sender->sendMessage($license);
 		$sender->sendMessage($server->getName() . " " . $server->getPocketMineVersion() . " Phar file has been created on " . $pharPath);
 

@@ -226,7 +226,6 @@ namespace pocketmine {
 		$logger->critical("pmmpthread ^6.0.0 is required, while you have $pmmpthread_version.");
 		++$errors;
 	}
-	$logger->info("Running pmmpthread ".$pmmpthread_version);
 
 	if(extension_loaded("leveldb")){
 		$leveldb_version = phpversion("leveldb");
@@ -346,7 +345,7 @@ JIT_WARNING
 	$logger->info("Stopping other threads");
 
 	$killer = new ServerKiller(8);
-	$killer->start(Thread::INHERIT_CONSTANTS);
+	$killer->start(Thread::INHERIT_NONE);
 	usleep(10000); //Fixes ServerKiller not being able to start on single-core machines
 
 	$logger->shutdown();
@@ -363,9 +362,7 @@ JIT_WARNING
 
 	if(ThreadManager::getInstance()->stopAll() > 0){
 		$logger->debug("Some threads could not be stopped, performing a force-kill");
-		Utils::kill(getmypid());
-	}else{
-		exit(0);
+    Utils::kill(getmypid());
 	}
-
+  $killer->shutdown();
 }

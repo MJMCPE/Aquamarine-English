@@ -159,6 +159,7 @@ class Level implements ChunkManager, Metadatable{
     private array $entities = [];
     private array $blockCache = [];
     private array $chunkCache = [];
+    private array $netherPortals = [];
     private array $loaders = [];
     private array $loaderCounter = [];
     private array $chunkLoaders = [];
@@ -858,6 +859,24 @@ class Level implements ChunkManager, Metadatable{
         $this->server->broadcastPacket(count($targets) > 0 ? $targets : $this->players, $pk);
     }
 
+    public function addNetherPortal(NetherPortal $portal): void{
+      $this->netherPortals[$portal->getId()] = $portal;
+      $this->getChunk($portal->x >> 4, $portal->z >> 4, true)->addNetherPortal($portal);
+    }
+
+    public function removeNetherPortal(NetherPortal $portal): void{
+      unset($this->netherPortals[$portal->getId()]);
+      $this->getChunk($portal->x >> 4, $portal->z >> 4, true)->removeNetherPortal($portal);
+    }
+
+    public function getPortalById(int $id): ?NetherPortal{
+      if(isset($this->netherPortals[$id])){
+        return $this->netherPortals[$id];
+      }
+      Level::getBlockXYZ($id, $x, $y, $z);
+      return $this->getChunk($x >> 4, $z >> 4, true)->getPortalById($id);
+    }
+
     /**
      * @internal
      *
@@ -894,6 +913,16 @@ class Level implements ChunkManager, Metadatable{
       if (++$this->sendTimeTicker === 200) {
         $this->sendTime();
         $this->sendTimeTicker = 0;
+      }
+
+      foreach($this->netherPortals as $portal){
+        for($x = $portal->minX; $x <= $portal->maxX; $x += 0.2){
+          for($y = $portal->minY; $y <= $portal->maxY; $y += 0.2){
+            for($z = $portal->minZ; $z <= $portal->maxZ; $z += 0.2){
+              $this->addParticle(new \pocketmine\level\particle\RedstoneParticle(new Vector3($x, $y, $z), 1));
+            }
+          }
+        }
       }
 
       $this->weather->calcWeather($currentTick);
@@ -1051,6 +1080,7 @@ class Level implements ChunkManager, Metadatable{
           $this->setResult($entry);
         }, function(Server $server): void{
           $this->getResult()->onComplition($server);
+          $this->setResult(null);
         }));
         $this->chunkRequestQueue = [];
       }

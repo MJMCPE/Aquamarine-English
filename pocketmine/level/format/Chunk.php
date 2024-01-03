@@ -30,6 +30,7 @@ use pocketmine\math\Vector3;
 use pocketmine\level\format\io\ChunkException;
 use pocketmine\level\Level;
 use pocketmine\item\enchantment\{Enchantment, EnchantmentLevelTable};
+use pocketmine\level\NetherPortal;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
 use pocketmine\Player;
@@ -80,33 +81,30 @@ class Chunk{
     protected $emptySubChunk;
 
     /** @var Tile[] */
-    protected $tiles = [];
+    protected array $tiles = [];
     /** @var Tile[] */
-    protected $tileList = [];
+    protected array $tileList = [];
 
     /** @var Entity[] */
-    protected $entities = [];
+    protected array $entities = [];
 
     public array $possibleItemFrames = [];
 
-    /**
-     * @var \SplFixedArray|int[]
-     * @phpstan-var \SplFixedArray<int>
-     */
-	protected $heightMap;
+	  protected $heightMap;
 
-    /** @var string */
-    protected $biomeIds;
+    protected string $biomeIds;
 
-    protected $extraData = [];
+    protected array $extraData = [];
 
     public bool $nbtSaved = false;
 
     /** @var CompoundTag[] */
-    public $NBTtiles = [];
+    public array $NBTtiles = [];
 
     /** @var CompoundTag[] */
-    public $NBTentities = [];
+    public array $NBTentities = [];
+
+    public array $netherPortals = [];
 
     /**
      * @param SubChunkInterface[] $subChunks
@@ -658,14 +656,18 @@ class Chunk{
      * @return Entity[]
      */
     public function getSavableEntities() : array{
-        return array_filter($this->entities, function(Entity $entity) : bool{ return $entity->canSaveWithChunk() and !$entity->isClosed(); });
+      $entities = array_filter($this->entities, function(Entity $entity) : bool{ return $entity->canSaveWithChunk() and !$entity->isClosed(); });
+      if(count($this->netherPortals) > 0){
+        $entities = array_merge($entities, $this->netherPortals);
+      }
+      return $entities;
     }
 
     /**
      * @return Tile[]
      */
     public function getTiles() : array{
-        return $this->tiles;
+      return $this->tiles;
     }
 
     /**
@@ -714,6 +716,22 @@ class Chunk{
         }
     }
 
+    public function getNetherPortals(): array{
+      return $this->netherPortals;
+    }
+
+    public function addNetherPortal(NetherPortal $portal): void{
+      $this->netherPortals[$portal->getId()] = $portal;
+    }
+
+    public function removeNetherPortal(NetherPortal $portal): void{
+      unset($this->netherPortals[$portal->getId()]);
+    }
+
+    public function getPortalById(int $id): ?NetherPortal{
+      return $this->netherPortals[$id] ?? null;
+    }
+
     /**
      * Deserializes tiles and entities from NBT
      *
@@ -725,37 +743,42 @@ class Chunk{
 
             $level->timings->syncChunkLoadEntitiesTimer->startTiming();
             foreach($this->NBTentities as $nbt){
-                if($nbt instanceof CompoundTag){
-                  if($nbt["id"] === "ItemFrame" and $nbt["Item"]["id"] === "minecraft:elytra"){
-                    $meta = 0;
-                    if(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.03125){
-                      $meta = 4;
-                    }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.03125){
-                      $meta = 2;
-                    }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.96875){
-                      $meta = 3;
-                    }elseif(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.96875){
-                      $meta = 1;
-                    }
-
-                    $this->possibleItemFrames[] = ["pos" => new Vector3($nbt["TileX"], $nbt["TileY"], $nbt["TileZ"]), "meta" => $meta];
-                    continue;
-                  }
-                    if(!isset($nbt->id)){
-                        $changed = true;
-                        continue;
-                    }
-
-                    if($nbt["Pos"] === null or (floor($nbt["Pos"][0]) >> 4) !== $this->x or (floor($nbt["Pos"][2]) >> 4) !== $this->z){
-                        $changed = true;
-                        continue; //Fixes entities allocated in wrong chunks.
-                    }
-
-                    if(!(($entity = Entity::createEntity($nbt["id"], $level, $nbt)) instanceof Entity)){
-                        $changed = true;
-                        continue;
-                    }
+              if($nbt instanceof CompoundTag){
+                if($nbt["id"] === "Portal"){
+                  $level->addNetherPortal(new NetherPortal($nbt, $level));
+                  continue;
                 }
+
+                if($nbt["id"] === "ItemFrame" and $nbt["Item"]["id"] === "minecraft:elytra"){
+                  $meta = 0;
+                  if(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.03125){
+                    $meta = 4;
+                  }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.03125){
+                    $meta = 2;
+                  }elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.96875){
+                    $meta = 3;
+                  }elseif(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.96875){
+                    $meta = 1;
+                  }
+
+                  $this->possibleItemFrames[] = ["pos" => new Vector3($nbt["TileX"], $nbt["TileY"], $nbt["TileZ"]), "meta" => $meta];
+                  continue;
+                }
+                if(!isset($nbt->id)){
+                    $changed = true;
+                    continue;
+                }
+
+                if($nbt["Pos"] === null or (floor($nbt["Pos"][0]) >> 4) !== $this->x or (floor($nbt["Pos"][2]) >> 4) !== $this->z){
+                    $changed = true;
+                    continue; //Fixes entities allocated in wrong chunks.
+                }
+
+                if(!(($entity = Entity::createEntity($nbt["id"], $level, $nbt)) instanceof Entity)){
+                    $changed = true;
+                    continue;
+                }
+              }
             }
             $this->NBTentities = [];
             $level->timings->syncChunkLoadEntitiesTimer->stopTiming();

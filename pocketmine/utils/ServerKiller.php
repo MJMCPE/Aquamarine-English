@@ -18,7 +18,7 @@
 
 namespace pocketmine\utils;
 
-use pocketmine\thread\Thread;
+use pmmp\thread\Thread;
 use function getmypid;
 use function time;
 
@@ -38,7 +38,7 @@ class ServerKiller extends Thread{
 		$this->time = $time;
 	}
 
-	public function onRun(): void{
+	public function run(): void{
 		$start = time();
 		while(!$this->stopped){
 			if(time() - $start >= $this->time){
@@ -49,18 +49,11 @@ class ServerKiller extends Thread{
 		}
 	}
 
-	public function quit() : void{
-		$this->synchronized(function() : void{
+	public function shutdown() : void{
+    $this->synchronized(function() : void{
 			$this->stopped = true;
 			$this->notify();
 		});
-		parent::quit();
-	}
-
-	/**
-	 * @return string
-	 */
-	public function getThreadName(): string{
-		return "Server Killer";
+		$this->join();
 	}
 }

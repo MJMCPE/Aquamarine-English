@@ -23,6 +23,7 @@ use pocketmine\block\Fire;
 use pocketmine\block\Portal;
 use pocketmine\block\Solid;
 use pocketmine\level\Level;
+use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\Player;
