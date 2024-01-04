@@ -2019,7 +2019,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
     }
 
     if($currentPortal === null){
-      $currentPortal = NetherPortal::create($this, $this->yaw >= 180 ? 1 : 0);
+      $currentPortal = NetherPortal::create($this);
     }
     $this->portal = $currentPortal;
     $this->teleport(new Location($this->x * 8, 1000, $this->z * 8, $this->yaw, $this->pitch, $overworld));
@@ -2033,14 +2033,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
     if($portal === null){
       $portal = $this->portal->buildPortalInOppositeLevel();
     }
-    if($portal !== null){
-      if($portal->rotation === 0){
-        $pos = new Vector3($portal->x, $portal->y + 1, $portal->z + 2);
-      }else{
-        $pos = new Vector3($portal->x + 2, $portal->y + 1, $portal->z);
-      }
-      $this->teleport($pos);
-    }
+    $this->teleport($portal->getCenter());
 	}
 
   protected function doAirSupplyTick(int $tickDiff){

@@ -915,15 +915,21 @@ class Level implements ChunkManager, Metadatable{
         $this->sendTimeTicker = 0;
       }
 
-      foreach($this->netherPortals as $portal){
-        for($x = $portal->minX; $x <= $portal->maxX; $x += 0.2){
-          for($y = $portal->minY; $y <= $portal->maxY; $y += 0.2){
-            for($z = $portal->minZ; $z <= $portal->maxZ; $z += 0.2){
+      /*foreach($this->netherPortals as $portal){
+        $minX = $portal->minX + 0.5;
+        $minY = $portal->minY + 0.5;
+        $minZ = $portal->minZ + 0.5;
+        $maxX = $portal->maxX + 0.5;
+        $maxY = $portal->maxY + 0.5;
+        $maxZ = $portal->maxZ + 0.5;
+        for($x = $minX; $x <= $maxX; $x += 0.2){
+          for($y = $minY; $y <= $maxY; $y += 0.2){
+            for($z = $minZ; $z <= $maxZ; $z += 0.2){
               $this->addParticle(new \pocketmine\level\particle\RedstoneParticle(new Vector3($x, $y, $z), 1));
             }
           }
         }
-      }
+      }*/
 
       $this->weather->calcWeather($currentTick);
 

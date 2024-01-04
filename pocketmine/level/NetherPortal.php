@@ -63,20 +63,26 @@ class NetherPortal extends AxisAlignedBB{
     parent::__construct($nbt["PosMin"][0], $nbt["PosMin"][1], $nbt["PosMin"][2], $nbt["PosMax"][0], $nbt["PosMax"][1], $nbt["PosMax"][2]);
   }
 
-  public static function create(Position $pos, int $rotation){
+  public static function create(Position $pos){
     $bb = self::findPortalBB($pos);
     $level = $pos->getLevel();
     $pos = $pos->floor();
     if($bb === null){
       $posMin = $pos;
+      $rotation = mt_rand(0, 1);
       if($rotation === 0){
-        $posMax = $pos->add(0, 4, 2);
+        $posMax = $pos->add(0, 2, 1);
       }else{
-        $posMax = $pos->add(2, 4, 0);
+        $posMax = $pos->add(1, 2, 0);
       }
     }else{
       $posMax = new Vector3($bb->maxX, $bb->maxY, $bb->maxZ);
       $posMin = new Vector3($bb->minX, $bb->minY, $bb->minZ);
+    }
+    if($posMin->x - $posMax->x === 0){
+      $rotation = 1;
+    }else{
+      $rotation = 0;
     }
     return new NetherPortal(new CompoundTag("", [
       "Pos" => new ListTag("Pos", [
@@ -126,6 +132,13 @@ class NetherPortal extends AxisAlignedBB{
       $level = $this->level->getServer()->getDefaultLevel();
     }
     $portal = $level->getPortalById(Level::blockHash($this->linkedPortal->x, $this->linkedPortal->y, $this->linkedPortal->z));
+    if($portal === null){
+      return null;
+    }
+    if(!$portal->isValid()){
+      $level->removeNetherPortal($portal);
+      return null;
+    }
     return $portal;
   }
 
@@ -148,11 +161,11 @@ class NetherPortal extends AxisAlignedBB{
 
     $minPos = new Vector3($x, $y, $z);
     if($this->rotation === 0){
-      $minPos = $minPos->add(-1, 0, 0);
-      $maxPos = $minPos->add(2, 4, 0);
+      $minPos = $minPos->add(0, 1, 0);
+      $maxPos = $minPos->add(1, 2, 0);
     }else{
-      $minPos = $minPos->add(0, 0, -1);
-      $maxPos = $minPos->add(0, 4, 2);
+      $minPos = $minPos->add(0, 1, 0);
+      $maxPos = $minPos->add(0, 2, 1);
     }
 
     for($component = -2; $component < 2; $component++){
@@ -171,8 +184,6 @@ class NetherPortal extends AxisAlignedBB{
         }
       }
     }
-
-    print_r([$minPos, $maxPos]);
 
     $this->hasLinkedPortal = true;
     $this->linkedPortal = new Vector3($x, $y, $z);
@@ -204,6 +215,23 @@ class NetherPortal extends AxisAlignedBB{
     ]), $level);
   }
 
+  public function isValid(): bool{
+    for($z = $this->minZ; $z <= $this->maxZ; ++$z){
+      for($x = $this->minX; $x <= $this->maxX; ++$x){
+        for($y = $this->minY; $y <= $this->maxY; ++$y){
+          if($this->getLevel()->getBlockIdAt($x, $y, $z) !== Block::PORTAL){
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+
+  public function getCenter(): Position{
+    return new Position(($this->minX + $this->maxX) / 2, $this->minY - 1, ($this->minZ + $this->maxZ) / 2, $this->level);
+  }
+
   public static function getSide(Position $pos, int $side): Block{
 		return $pos->getLevel()->getBlock($pos->getSide($side, 1));
 	}
@@ -211,90 +239,88 @@ class NetherPortal extends AxisAlignedBB{
   public static function findPortalBB(Position $pos): ?AxisAlignedBB{
     $v = $pos->floor();
     $pos = new Position($v->x, $v->y, $v->z, $pos->level);
-    for($i = 0; $i <= 6; $i++){
-      if(self::getSide($pos, $i)->getId() == Block::PORTAL){
-        break;
-      }
-      if($i == 6){
-        return null;
+    $minX = $v->x - 1;
+    $minY = $v->y - 1;
+    $minZ = $v->z - 1;
+    $maxX = $v->x + 1;
+    $maxY = $v->y + 1;
+    $maxZ = $v->z + 1;
+
+    $block = null;
+    for($z = $minZ; $z <= $maxZ; ++$z){
+      for($x = $minX; $x <= $maxX; ++$x){
+        for($y = $minY; $y <= $maxY; ++$y){
+          if($pos->getLevel()->getBlockIdAt($x, $y, $z) === Block::PORTAL){
+            $block = new Vector3($x, $y, $z);
+            break;
+          }
+        }
       }
     }
-    $block = self::getSide($pos, $i);
+    if($block == null){
+      return null;
+    }
     $temporalVector = new Vector3(0, 0, 0);
 
-    $minX = 100;
-    $minY = 100;
-    $minZ = 100;
-    $maxX = -1;
-    $maxY = -1;
-    $maxZ = -1;
+    $minX = $block->x;
+    $minY = $block->y;
+    $minZ = $block->z;
+    $maxX = $block->x;
+    $maxY = $block->y;
+    $maxZ = $block->z;
 
-    if($pos->getLevel()->getBlock($temporalVector->setComponents($block->x - 1, $block->y, $block->z))->getId() == Block::PORTAL or
-      $pos->getLevel()->getBlock($temporalVector->setComponents($block->x + 1, $block->y, $block->z))->getId() == Block::PORTAL
-    ){
-      for($x = $block->x; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $block->y, $block->z))->getId() == Block::PORTAL; $x++){
-        for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $y++){
-          if($y > $maxY){
-            $maxY = $y;
-          }
-        }
-        for($y = $block->y - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $y--){
-          if($y < $minY){
-            $minY = $y;
-          }
-        }
-        if($x > $maxX){
-          $maxX = $x;
-        }
+    for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $block->z))->getId() == Block::PORTAL; $y++){
+      for($x = $block->x; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $x++){
+        self::findMinMax($x, $y, $block->z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
       }
-      for($x = $block->x - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $block->y, $block->z))->getId() == Block::PORTAL; $x--){
-        for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $y++){
-          if($y > $maxY){
-            $maxY = $y;
-          }
-        }
-        for($y = $block->y - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $y--){
-          if($y < $minY){
-            $minY = $y;
-          }
-        }
-        if($x < $minX){
-          $minX = $x;
-        }
+      for($x = $block->x; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $x--){
+        self::findMinMax($x, $y, $block->z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
       }
-    }else{
-      for($z = $block->z; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $block->y, $z))->getId() == Block::PORTAL; $z++){
-        for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $y++){
-          if($y > $maxY){
-            $maxY = $y;
-          }
-        }
-        for($y = $block->y - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $y--){
-          if($y < $minY){
-            $minY = $y;
-          }
-        }
-        if($z > $maxZ){
-          $maxZ = $z;
-        }
+      for($z = $block->z; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $z++){
+        self::findMinMax($block->x, $y, $z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
       }
-      for($z = $block->z - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $block->y, $z))->getId() == Block::PORTAL; $z--){
-        for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $y++){
-          if($y > $maxY){
-            $maxY = $y;
-          }
-        }
-        for($y = $block->y - 1; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $y--){
-          if($y < $minY){
-            $minY = $y;
-          }
-        }
-        if($z < $minZ){
-          $minZ = $z;
-        }
+      for($z = $block->z; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $z--){
+        self::findMinMax($block->x, $y, $z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
       }
     }
+    for($y = $block->y; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $block->z))->getId() == Block::PORTAL; $y--){
+      for($x = $block->x; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $x++){
+        self::findMinMax($x, $y, $block->z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
+      }
+      for($x = $block->x; $pos->getLevel()->getBlock($temporalVector->setComponents($x, $y, $block->z))->getId() == Block::PORTAL; $x--){
+        self::findMinMax($x, $y, $block->z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
+      }
+      for($z = $block->z; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $z++){
+        self::findMinMax($block->x, $y, $z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
+      }
+      for($z = $block->z; $pos->getLevel()->getBlock($temporalVector->setComponents($block->x, $y, $z))->getId() == Block::PORTAL; $z--){
+        self::findMinMax($block->x, $y, $z, $minX, $minY, $minZ, $maxX, $maxY, $maxZ);
+      }
+    }
+
     return new AxisAlignedBB($minX, $minY, $minZ, $maxX, $maxY, $maxZ);
+  }
+
+  public static function findMinMax(int $x, int $y, int $z, int &$minX, int &$minY, int &$minZ, int &$maxX, int &$maxY, int &$maxZ): void{
+    if($x < $minX){
+      $minX = $x;
+    }
+    if($y < $minY){
+      $minY = $y;
+    }
+    if($z < $minZ){
+      $minZ = $z;
+    }
+
+    if($x > $maxX){
+      $maxX = $x;
+    }
+    if($y > $maxY){
+      $maxY = $y;
+    }
+    if($z > $maxZ){
+      $maxZ = $z;
+    }
   }
 
   public function saveNBT(): void{
