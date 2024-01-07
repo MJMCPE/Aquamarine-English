@@ -108,7 +108,7 @@ class MonsterSpawner extends Transparent{
 			new IntTag("x", $block->x),
 			new IntTag("y", $block->y),
 			new IntTag("z", $block->z),
-			new IntTag("EntityId", 0),
+			new IntTag("EntityId", $item->getNamedTag()->getInt("EntityId") !== null ? $item->getNamedTag()->getInt("EntityId") : 0),
 		]);
 
 		if($item->hasCustomBlockData()){
