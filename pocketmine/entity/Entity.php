@@ -80,7 +80,10 @@ use pocketmine\entity\neutral\{Enderman, Spider, ZombiePigman};
 use pocketmine\entity\boss\{Wither};
 use pocketmine\entity\hostile\{
 	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
-	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime, MagmaCube,
+	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime, MagmaCube
+};
+use pocketmine\entity\utility\{
+	SnowGolem, IronGolem
 };
 use pocketmine\entity\Item as DroppedItem;
 use stdClass;
@@ -2839,6 +2842,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(Mooshroom::class);
 		Entity::registerEntity(Chicken::class);
 		Entity::registerEntity(Sheep::class);
+		Entity::registerEntity(IronGolem::class);
+		Entity::registerEntity(SnowGolem::class);
 
 		Attribute::init();
 		Effect::init();
