@@ -812,6 +812,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 			foreach($this->inventory->getContents() as $item){
 				$drops[] = $item;
 			}
+			$drops[] = $this->getOffhandInventory()->getItemInOffhand();
 		}
 
 		return $drops;
