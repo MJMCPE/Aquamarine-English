@@ -27,7 +27,7 @@ class ChainBoots extends Armor{
 	}
 
     public function getArmorPoints() : int{
-        return 1;
+        return 3;//1
     }
 
     public function getArmorHash() : int{
@@ -35,6 +35,6 @@ class ChainBoots extends Armor{
     }
 
 	public function getMaxDurability() : int{
-		return 196;
+		return 430;//196
 	}
 }

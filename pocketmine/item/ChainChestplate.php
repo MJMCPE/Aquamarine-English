@@ -27,7 +27,7 @@ class ChainChestplate extends Armor{
 	}
 
     public function getArmorPoints() : int{
-        return 5;
+        return 8;//5
     }
 
     public function getArmorHash() : int{
@@ -35,6 +35,6 @@ class ChainChestplate extends Armor{
     }
 
 	public function getMaxDurability() : int{
-		return 241;
+		return 529;//241
 	}
 }
