@@ -73,7 +73,7 @@ class KillCommand extends VanillaCommand {
 			if($args[0] === "@e"){
 				if($sender->isOp()){
 					foreach($sender->getLevel()->getEntities() as $entity){
-						if(!$entity instanceof Player or $entity->isSurvival()){
+						if(!$entity instanceof Player){
 							$entity->kill();
 						}
 					}
