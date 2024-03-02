@@ -58,7 +58,7 @@ class LoadChunkEntry extends LevelProviderEntry{
     Timings::$processChunkLoadResult->startTiming();
 
     foreach($this->loadedChunks as $index => $chunk){
-      $level->getChunkStorage()->onChunkLoadFromProvider($chunk, $index);
+      $level->onChunkLoadFromProvider($chunk, $index);
     }
 
 		Timings::$processChunkLoadResult->stopTiming();
