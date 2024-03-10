@@ -102,7 +102,7 @@ class Item extends Entity {
 		if($currentTick % 20 === 0 or !$hasUpdate){
 			$changed = false;
 			foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){
-				if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item)){
+				if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item) and $this->item->getMaxStackSize() >= $entity->getItem()->getCount() + $this->item->getCount()){
 					$this->item->setCount($this->item->getCount() + $entity->getItem()->getCount());
 					$changed = true;
 					$entity->close();

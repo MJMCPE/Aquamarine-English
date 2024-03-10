@@ -130,21 +130,21 @@ abstract class Creature extends Living {
 	}
 
 	public function checkCollision(){
-		$this->getLevel()->getServer()->addAsyncCollision([
+		/*$this->getLevel()->getServer()->addAsyncCollision([
 			"eid" => $this->getId(),
 			"levelId" => $this->getLevel()->getId(),
 			"bb" => $this->boundingBox,
 			"power" => 0.15,
-		]);
-		/*foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
+		]);*/
+		foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox(), $this) as $entity){
 			if($entity instanceof Living){
-				$this->collisionKnockback($entity, 0.2);
+				$this->collisionKnockback($entity, 0.15);
 			}
-		}*/
+		}
 
-		/*foreach($this->getLevel()->getChunkEntities($this->getFloorX() >> 4, $this->getFloorZ() >> 4) as $ent){
-			if($ent->canBeCollidedWith() and $ent !== $this and $this->canCollideWith($ent) and $ent->boundingBox->intersectsWith($this->boundingBox)){
-				$this->collisionKnockback($ent, 0.2);
+		/*foreach($this->getLevel()->getChunkEntities($this->getFloorX() >> 4, $this->getFloorZ() >> 4) as $entity){
+			if($entity->canBeCollidedWith() and $entity !== $this and $this->canCollideWith($entity) and $ent->boundingBox->intersectsWith($this->boundingBox)){
+				$this->collisionKnockback($entity, 0.2);
 				break;
 			}
 		}*/

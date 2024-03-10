@@ -1945,11 +1945,11 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			});
 			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
 
-			$this->entityMoveSleeper = new SleeperNotifier();
+			/*$this->entityMoveSleeper = new SleeperNotifier();
 			$this->entityThread = new EntityThread($this->entityMoveSleeper, $this->getLogger());
 			$this->getTickSleeper()->addNotifier($this->entityMoveSleeper, function() : void{
 				$this->processEntityMoveResponce();
-			});
+			});*/
 
 			register_shutdown_function([$this, "crashDump"]);
 
@@ -3007,13 +3007,13 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$player->checkNetwork();
 		}
 
-		if(count($this->entitiesToMove) > 0){
+		/*if(count($this->entitiesToMove) > 0){
 			$this->entitiesToMove["requestID"] = EntityMoveHandler::HANDLE_MOVEMENT;
 			$this->entityThread->pushMainToThread($this->entitiesToMove);
 			$this->entitiesToMove = [];
-		}
+		}*/
 
-		if(count($this->entitiesToCollide) > 0){
+		/*if(count($this->entitiesToCollide) > 0){
 			$entityList = [];
 			foreach($this->getLevels() as $level){
 				if(isset($this->entitiesToCollide[$level->getId()])){
@@ -3032,7 +3032,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->entitiesToCollide["requestID"] = EntityMoveHandler::HANDLE_COLLISION;
 			$this->entityThread->pushMainToThread($this->entitiesToCollide);
 			$this->entitiesToCollide = [];
-		}
+		}*/
 
 		if(($this->tickCounter % 20) === 0){
 			if($this->doTitleTick){

@@ -157,6 +157,8 @@ class SimpleTransactionQueue implements TransactionQueue{
 			unset($this->inventories[spl_object_id($f)]);
 		}
 
+    //$this->player->getInventory()->sendContents($this->player);
+
 		return true;
 	}
 }

@@ -150,14 +150,14 @@ class Minecart extends Vehicle {
           $this->directionToMove = $nextDirection;
           $this->moovingTime = 20;
         }else{
-          $this->getLevel()->getServer()->addAsyncCollision([
+          /*$this->getLevel()->getServer()->addAsyncCollision([
       			"eid" => $this->getId(),
       			"levelId" => $this->getLevel()->getId(),
       			"bb" => $this->boundingBox,
             "power" => 0.13,
-      		]);
+      		]);*/
           $this->yaw = $entity->yaw + 90;
-          //$this->collisionKnockback($entity, 0.13);
+          $this->collisionKnockback($entity, 0.13);
         }
 			}
 		}

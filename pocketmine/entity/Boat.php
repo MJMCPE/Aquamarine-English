@@ -34,7 +34,7 @@ class Boat extends Vehicle {
 	public float $width = 1.4;
 
 	protected float $baseOffset = 0.365;
-
+  //protected float $drag = 0.1;
 	public function __construct(Level $level, CompoundTag $nbt){
 		if(!isset($nbt->WoodID)){
 			$nbt->WoodID = new IntTag("WoodID", 0);
@@ -63,7 +63,6 @@ class Boat extends Vehicle {
 	}
 
 	public function onUpdate(int $currentTick): bool{
-		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}
@@ -73,23 +72,23 @@ class Boat extends Vehicle {
 		}
 
 		$block = $this->level->getBlock(new Vector3($this->x, $this->y - 0.43, $this->z));
-    if($block->getBoundingBox() !== null or $block instanceof Water){
+    if($block instanceof Water){
 			$this->motionY = 0.08;
 		}
 
-		return $hasUpdate;
+		return parent::onUpdate($currentTick);
 	}
 
 	public function doKnockback(): void{
-    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(-0.08, -0.08, -0.08), $this) as $entity){
+    foreach($this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0.12, 0.12, 0.12), $this) as $entity){
 			if($entity instanceof Living or $entity instanceof Human or $entity instanceof Vehicle){
-        $this->getLevel()->getServer()->addAsyncCollision([
+        /*$this->getLevel()->getServer()->addAsyncCollision([
     			"eid" => $this->getId(),
     			"levelId" => $this->getLevel()->getId(),
     			"bb" => $this->boundingBox,
           "power" => 0.02,
-    		]);
-        //$this->collisionKnockback($entity, 0.13);
+    		]);*/
+        $this->collisionKnockback($entity, 0.02);
 			}
 		}
   }

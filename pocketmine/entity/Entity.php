@@ -2238,12 +2238,14 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public function move(float $dx, float $dy, float $dz): void{
 		Timings::$entityMoveTimer->startTiming();
 		try{
-			if($this instanceof Player or $this instanceof Arrow or $this instanceof FallingSand){
+			/*if($this instanceof Player or $this instanceof Arrow or $this instanceof FallingSand){
 				$this->moveNormal($dx, $dy, $dz);
 				$this->updateMovement();
 			}else{
 				$this->moveAsync($dx, $dy, $dz);
-			}
+			}*/
+      $this->moveNormal($dx, $dy, $dz);
+			$this->updateMovement();
 		}finally{
 			Timings::$entityMoveTimer->stopTiming();
 		}

@@ -109,7 +109,7 @@ class FallingSand extends Entity {
     if($this->onGround){
       $block = $this->level->getBlock($pos);
 
-      if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced()){
+      if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
 			//if(!$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
         //FIXME: anvils are supposed to destroy torches
         $this->getLevel()->dropItem($this, ItemItem::get($this->getBlock(), $this->getDamage()));
