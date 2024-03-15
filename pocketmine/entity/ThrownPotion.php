@@ -58,7 +58,7 @@ class ThrownPotion extends Projectile {
 			$this->hasSplashed = true;
 			$color = Potion::getColor($this->getPotionId());
 			$this->getLevel()->addParticle(new SpellParticle($this, $color[0], $color[1], $color[2]));
-			$radius = 6;
+			$radius = 4;
 			foreach ($this->getLevel()->getNearbyEntities($this->getBoundingBox()->grow($radius, $radius, $radius)) as $p) {
 				foreach(Potion::getEffectsById($this->getPotionId()) as $effect){
 					$p->addEffect($effect);
@@ -69,12 +69,17 @@ class ThrownPotion extends Projectile {
 		}
 	}
 
+  public function fall(float $fallDistance){
+
+  }
+
 	/**
 	 * @param $currentTick
 	 *
 	 * @return bool
 	 */
 	public function onUpdate(int $currentTick): bool{
+    $hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}
@@ -89,7 +94,7 @@ class ThrownPotion extends Projectile {
 			return false;
 		}
 
-		return parent::onUpdate($currentTick);
+		return $hasUpdate;
 	}
 
 	/**
