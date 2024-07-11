@@ -117,16 +117,18 @@ class Lava extends Liquid {
 		$entity->fallDistance *= 0.5;
 		$ProtectL = 0;
 		if(!$entity->hasEffect(Effect::FIRE_RESISTANCE)){
-			$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_LAVA, 2);
+			$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_LAVA, 4);
 			$entity->attack($ev);
 			$ProtectL = $ev->getFireProtectL();
 		}
 
-		$ev = new EntityCombustByBlockEvent($this, $entity, 15, $ProtectL);
-		Server::getInstance()->getPluginManager()->callEvent($ev);
-		if(!$ev->isCancelled()){
-			$entity->setOnFire($ev->getDuration());
-		}
+    if(!$entity->isFireProof()){
+      $ev = new EntityCombustByBlockEvent($this, $entity, 15, $ProtectL);
+      Server::getInstance()->getPluginManager()->callEvent($ev);
+      if(!$ev->isCancelled()){
+        $entity->setOnFire($ev->getDuration());
+      }
+    }
 
 		$entity->resetFallDistance();
 	}

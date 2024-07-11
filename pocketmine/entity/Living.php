@@ -48,6 +48,7 @@ abstract class Living extends Entity implements Damageable{
 
 	protected bool $invisible = false;
 	protected float $jumpVelocity = 0.4;
+  protected int $attackTime = 0;
 
 	protected function initEntity(){
 		parent::initEntity();
@@ -98,6 +99,15 @@ abstract class Living extends Entity implements Damageable{
 		return true;
 	}
 
+  public function heal($amount, EntityRegainHealthEvent $source){
+		parent::heal($amount, $source);
+		if($source->isCancelled()){
+			return;
+		}
+
+		$this->attackTime = 0;
+	}
+
 	/**
 	 * Returns the initial upwards velocity of a jumping entity in blocks/tick, including additional velocity due to effects.
 	 * @return float
@@ -120,12 +130,16 @@ abstract class Living extends Entity implements Damageable{
 	 * @return bool|void
 	 */
 	public function attack(EntityDamageEvent $source): bool{
-		if($this->noDamageTicks > 0){
+    if($this->noDamageTicks > 0){
 			$source->setCancelled();
+		}elseif($this->attackTime > 0){
+			$lastCause = $this->getLastDamageCause();
+			if($lastCause !== null and $lastCause->getDamage() >= $source->getDamage()){
+				$source->setCancelled();
+			}
 		}
-		parent::attack($source);
 
-		if($source->isCancelled()){
+		if(!parent::attack($source) or $source->isCancelled()){
 			return false;
 		}
 
@@ -148,6 +162,9 @@ abstract class Living extends Entity implements Damageable{
 		$pk->eid = $this->getId();
 		$pk->event = $this->getHealth() <= 0 ? EntityEventPacket::DEATH_ANIMATION : EntityEventPacket::HURT_ANIMATION; //Ouch!
 		$this->broadcastPacketToViewers($pk);
+
+    $this->attackTime = 10; //0.5 seconds cooldown
+
 		return true;
 	}
 
@@ -223,6 +240,10 @@ abstract class Living extends Entity implements Damageable{
 				$this->setBreathing(true);
 				$this->setAirSupplyTicks(400);
 			}
+		}
+
+    if($this->attackTime > 0){
+			$this->attackTime -= $tickDiff;
 		}
 
 		Timings::$timerLivingEntityBaseTick->stopTiming();
