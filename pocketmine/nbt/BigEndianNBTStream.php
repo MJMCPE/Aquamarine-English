@@ -1,0 +1,87 @@
+<?php
+
+/*
+ *
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
+ * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * @author PocketMine Team
+ * @link http://www.pocketmine.net/
+ *
+ *
+*/
+
+declare(strict_types=1);
+
+namespace pocketmine\nbt;
+
+#ifndef COMPILE
+use pocketmine\utils\Binary;
+#endif
+
+#include <rules/NBT.h>
+
+class BigEndianNBTStream extends NBTStream{
+
+	public function getShort() {
+		return Binary::readShort($this->get(2));
+	}
+
+	public function getSignedShort(): int{
+		return Binary::readSignedShort($this->get(2));
+	}
+
+	public function putShort( $v) {
+		$this->buffer .= Binary::writeShort($v);
+	}
+
+	public function getInt(bool $network = false){
+		return Binary::readInt($this->get(4));
+	}
+
+	public function putInt($v, bool $network = false){
+		$this->buffer .= Binary::writeInt($v);
+	}
+
+	public function getLong(bool $network = false) : int{
+		return Binary::readLong($this->get(8));
+	}
+
+	public function putLong($v, bool $network = false){
+		$this->buffer .= Binary::writeLong($v);
+	}
+
+	public function getFloat() {
+		return Binary::readFloat($this->get(4));
+	}
+
+	public function putFloat( $v) {
+		$this->buffer .= Binary::writeFloat($v);
+	}
+
+	public function getDouble() {
+		return Binary::readDouble($this->get(8));
+	}
+
+	public function putDouble( $v) {
+		$this->buffer .= Binary::writeDouble($v);
+	}
+
+	public function getIntArray() {
+		$len = $this->getInt();
+		return array_values(unpack("N*", $this->get($len * 4)));
+	}
+
+	public function putIntArray( $array) {
+		$this->putInt(count($array));
+		$this->put(pack("N*", ...$array));
+	}
+}
