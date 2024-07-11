@@ -94,7 +94,7 @@ class Fire extends Flowable {
 	 */
 	public function onEntityCollide(Entity $entity){
 		$ProtectL = 0;
-		if(Server::getInstance()->getTick() % 10 === 0 and !$entity->hasEffect(Effect::FIRE_RESISTANCE)){
+		if(!$entity->hasEffect(Effect::FIRE_RESISTANCE)){
 			$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_FIRE, 1);
 			$entity->attack($ev);
 			$ProtectL = $ev->getFireProtectL();
