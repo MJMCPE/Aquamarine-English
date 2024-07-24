@@ -3563,9 +3563,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				 * fail and items end up stuck in the crafting inventory.
 				 */
 				foreach($this->getFloatingInventory()->getContents() as $item){
-					$this->getFloatingInventory()->removeItem($item);
 					$this->getInventory()->addItem($item);
 				}
+        $this->getFloatingInventory()->clearAll();
 				break;
 
 			case ProtocolInfo::CRAFTING_EVENT_PACKET:
