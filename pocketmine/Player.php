@@ -3015,7 +3015,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 									$ev->getProjectile()->setBow(clone $bow);
 									$ev->getProjectile()->setMotion($ev->getProjectile()->getMotion()->multiply($ev->getForce()));
 									if($this->isSurvival()){
-										if(!$bow->hasEnchantment(Enchantment::TYPE_BOW_INFINITY) and $arrow->getDamage() === 0){
+										if($arrow->getDamage() > 0){
+											$this->inventory->removeItem($arrow);
+									    }elseif(!$bow->hasEnchantment(Enchantment::TYPE_BOW_INFINITY) and $arrow->getDamage() === 0){
 									        $this->inventory->removeItem($arrow);
 										}
 									    if(($enchantment = $bow->getEnchantment(Enchantment::TYPE_MINING_DURABILITY)) !== null){
@@ -3499,8 +3501,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->server->getPluginManager()->callEvent($ev);
 					}
 					if($packet->source !== "" and $packet->source !== $this->getNameTag()){//Tregger Cheat function NameProtect(Varible)
-						$ev = new PlayerUseCheat($this, "NameProtect", "Varible", $packet);
-						$this->server->getPluginManager()->callEvent($ev);
+						/*$ev = new PlayerUseCheat($this, "NameProtect", "Varible", $packet);
+						$this->server->getPluginManager()->callEvent($ev);*/
 				    }
 					if($packet->source === ""){//Tregger Cheat function SendTextPacket(Varible)
 						$ev = new PlayerUseCheat($this, "SendTextPacket", "Varible", $packet);
@@ -3565,7 +3567,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				foreach($this->getFloatingInventory()->getContents() as $item){
 					$this->getInventory()->addItem($item);
 				}
-        $this->getFloatingInventory()->clearAll();
+				$this->getFloatingInventory()->clearAll();
 				break;
 
 			case ProtocolInfo::CRAFTING_EVENT_PACKET:
