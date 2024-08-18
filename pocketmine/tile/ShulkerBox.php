@@ -86,14 +86,14 @@ class ShulkerBox extends Spawnable implements InventoryHolder, Container, Nameab
       if($this->closed){
         return;
       }
-     if($this->inventory !== null){
-      parent::saveNBT();
-      $this->namedtag->Items = new ListTag("Items", []);
-      $this->namedtag->Items->setTagType(NBT::TAG_Compound);
-      for($index = 0; $index < $this->getSize(); ++$index){
+      if($this->inventory !== null){
+        parent::saveNBT();
+        $this->namedtag->Items = new ListTag("Items", []);
+        $this->namedtag->Items->setTagType(NBT::TAG_Compound);
+        for($index = 0; $index < $this->getSize(); ++$index){
           $this->setItem($index, $this->inventory->getItem($index));
+        }
       }
-     }
     }
 
     /**
@@ -198,19 +198,22 @@ class ShulkerBox extends Spawnable implements InventoryHolder, Container, Nameab
     public function getSpawnCompound(){
         $nbt = new CompoundTag("", [
             new StringTag("id", Tile::SHULKER_BOX),
-            $this->namedtag->facing,
             new IntTag("x", (int) $this->x),
             new IntTag("y", (int) $this->y),
             new IntTag("z", (int) $this->z)
         ]);
 
         $tile = $this->getLevel()->getTile($this->asVector3());
-        if ($tile instanceof ShulkerBox) {
-            $nbt->Items = $tile->namedtag->Items;
+        if($tile instanceof ShulkerBox){
+          $nbt->Items = $tile->namedtag->Items;
+        }
+
+        if(isset($this->namedtag->facing)){
+          $nbt->facing = $this->namedtag->facing;
         }
 
         if($this->hasName()){
-            $nbt->CustomName = $this->namedtag->CustomName;
+          $nbt->CustomName = $this->namedtag->CustomName;
         }
         return $nbt;
     }

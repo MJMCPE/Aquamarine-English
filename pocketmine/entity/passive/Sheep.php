@@ -74,7 +74,7 @@ class Sheep extends Passive implements Colorable {
     		}
         $item->setDamage($item->getDamage() + 1);
         if($item->getDamage() >= $item->getMaxDurability()){
-          $item = Item::get(Item::AIR, 0, 0);
+          $item = ItemItem::get(ItemItem::AIR, 0, 0);//пофиксил баг by lord
         }
 				$player->getInventory()->setItemInHand($item);
       }

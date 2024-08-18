@@ -61,7 +61,7 @@ class HayBale extends Solid{
 
 	public function getDrops(Item $item = null): array{
 		return [
-			[$this->id, 0, 1],
+      Item::get(self::HAY_BALE, 0, 1)
 		];
 	}
 

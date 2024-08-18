@@ -811,25 +811,29 @@ class Chunk{
                 }
 
                 try{
-                  $tile = Tile::createTile($nbt["id"], $level, $nbt);
-                  if($nbt["id"] === Tile::MOB_SPAWNER){
-                    if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
-                      if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
-                        $id = $nbt->SpawnPotentials[0]->Entity["id"];
-                        if(!is_numeric($id)){
-                          $tile->setEntityId(Entity::$knownEntitiesId[$id]);
-                          $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
+                    $tile = Tile::createTile($nbt["id"], $level, $nbt);
+                    if($nbt["id"] === Tile::MOB_SPAWNER){
+                        if(isset($nbt["EntityId"]) and $tile->getEntityId() !== $nbt->EntityId->getValue()){
+                            $tile->setEntityId($nbt->EntityId->getValue());
+                        }elseif(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
+                          if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
+                            $id = $nbt->SpawnPotentials[0]->Entity["id"];
+                            if(!is_numeric($id)){
+                              $nbt->wasFilled = new ByteTag("wasFilled", 1);                        
+                              $tile->setEntityId(Entity::$knownEntitiesId[$id]);
+                              $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
+                            }
+                          }
+                          if($tile->getEntityId() === 0){
+                            if($level->getDimension() === Level::DIMENSION_NETHER){
+                              $nbt->wasFilled = new ByteTag("wasFilled", 1);    
+                              $tile->setEntityId(Entity::BLAZE);
+                              $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
+                            }
+                          }
                         }
                       }
-                      if($tile->getEntityId() === 0){
-                        if($level->getDimension() === Level::DIMENSION_NETHER){
-                          $tile->setEntityId(Entity::BLAZE);
-                          $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
-                        }
-                      }
-                    }
-                  }
-                }catch(\Throwable $e){
+                    }catch(\Throwable $e){
                   $level->getServer()->getLogger()->logException($e);
                   $tile = null;
                 }

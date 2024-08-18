@@ -112,6 +112,19 @@ class AnvilInventory extends TemporaryInventory {
 		}
 
 		$floatingContents = $player->getFloatingInventory()->getContents();
+		$itemsToReplace = [
+			ItemIds::CHAIN_BOOTS => "Chainmail Boots",
+			ItemIds::CHAIN_LEGGINGS => "Chain Leggings",
+			ItemIds::CHAIN_CHESTPLATE => "Chain Chestplate",
+			ItemIds::CHAIN_HELMET => "Chainmail Helmet"
+		  ];
+		
+		  $customNames = [
+			ItemIds::CHAIN_BOOTS => "§rНезеритовые ботинки",
+			ItemIds::CHAIN_LEGGINGS => "§rНезеритовые поножи",
+			ItemIds::CHAIN_CHESTPLATE => "§rНезеритовая кираса",
+			ItemIds::CHAIN_HELMET => "§rНезеритовый шлем"
+		  ];
 		if(count($floatingContents) === 1){
 			$firstItem = null;
 			foreach($floatingContents as $unknownItem){
@@ -131,13 +144,16 @@ class AnvilInventory extends TemporaryInventory {
 				return;
 			}
 
-
-
 			if($this->onRename($player, $firstItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				$player->getFloatingInventory()->clearAll();
 				if($real->getId() !== Item::AIR){
-					$player->getFloatingInventory()->addItem($real);
+					if(in_array($real->getName(), $itemsToReplace)){
+						$real->setCustomName($customNames[$real->getId()]);
+						$player->getFloatingInventory()->addItem($real);
+					}else{
+					    $player->getFloatingInventory()->addItem($real);
+					}
 				}
 			}
 		}elseif(count($floatingContents) === 2){
@@ -170,13 +186,12 @@ class AnvilInventory extends TemporaryInventory {
 			if($this->onRepair($player, $firstItem, $secondItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				if($real->getId() !== Item::AIR){
-					if($this->getNoConflict($real, $real) === false){
-						print_r("\nN2=ClearConflictEnchantmentMcpe(Item1->{$firstItem->getId()} Item2->{$secondItem->getId()} {$player->getName()}");
-						//$ev = new PlayerUseCheat($player, "ClearConflictEnchantmentMcpe", "Varible");
-						//Server::getInstance()->getPluginManager()->callEvent($ev);
-						return;
+					if(in_array($real->getName(), $itemsToReplace)){
+						$real->setCustomName($customNames[$real->getId()]);
+						$player->getFloatingInventory()->addItem($real);
+					}else{
+					    $player->getFloatingInventory()->addItem($real);
 					}
-					$player->getFloatingInventory()->addItem($real);
 				}
 			}
 		}
