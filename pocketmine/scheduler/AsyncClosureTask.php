@@ -37,6 +37,7 @@ class AsyncClosureTask extends AsyncTask{
 
 	public function onRun(): void{
 		$this->closure->execute();
+    unset($this->closure);
 	}
 
 	public function onCompletion(Server $server): void{
@@ -45,5 +46,7 @@ class AsyncClosureTask extends AsyncTask{
       return;
     }
     ($closure)($server);
+    unset($closure);
+    unset($this->closure);
 	}
 }

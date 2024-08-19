@@ -736,7 +736,7 @@ class Level implements ChunkManager, Metadatable{
           foreach($this->getEntities() as $entity){
 						$t = new Vector2($entity->x, $entity->z);
 						$s = new Vector2($player->x, $player->z);
-            if($s->distance($t) < 50){
+            if($s->distance($t) < 70){
               $entities++;
             }
           }
@@ -2714,12 +2714,13 @@ class Level implements ChunkManager, Metadatable{
                     $loader->onChunkPopulated($chunk);
                 }
             }
-        }elseif(isset($this->chunkGenerationQueue[$index]) or isset($this->chunkPopulationLock[$index])){
-            unset($this->chunkGenerationQueue[$index]);
-            unset($this->chunkPopulationLock[$index]);
+        }elseif(isset($this->chunkPopulationLock[$index])){
+          unset($this->chunkPopulationLock[$index]);
+          if($chunk !== null){
             $this->setChunk($x, $z, $chunk, false);
-        }else{
-            $this->setChunk($x, $z, $chunk, false);
+          }
+        }elseif($chunk !== null){
+          $this->setChunk($x, $z, $chunk, false);
         }
         Timings::$generationCallbackTimer->stopTiming();
     }
