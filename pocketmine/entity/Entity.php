@@ -1584,17 +1584,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return (new Vector2(-cos(deg2rad($this->yaw) - M_PI_2), -sin(deg2rad($this->yaw) - M_PI_2)))->normalize();
 	}
 
-	public bool $canUpdate = true;
-
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}
 		if($this->chunk === null){
-			return true;
+			return false;
 		}
-		if(!$this->canUpdate or $this->server->getTicksPerSecond() <= 10){
-			return true;
+		if($this->server->getTicksPerSecond() <= 10){
+			return false;
 		}
 		if($this->lastUpdate === -1){
 			$this->close();
@@ -1651,7 +1649,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		return ($this->hasMovementUpdate() or $hasUpdate) and count($this->getViewers()) > 0;
+		return count($this->getViewers()) > 0;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{
@@ -2220,41 +2218,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 	}
 
-	public function moveAsync(float $dx, float $dy, float $dz): void{
-		$this->blocksAround = null;
-		if($this->keepMovement){
-			$this->boundingBox->offset($dx, $dy, $dz);
-			return;
-		}
-		$this->canUpdate = false;
-
-		$this->server->addAsyncMovement([
-			"eid" => $this->getId(),
-			"levelId" => $this->getLevel()->getId(),
-			"boundingBox" => $this->boundingBox,
-			"movX" => $dx,
-			"movY" => $dy,
-			"movZ" => $dz,
-			"dx" => $dx,
-			"dy" => $dy,
-			"dz" => $dz,
-			"ySize" => $this->ySize,
-			//"chunk" => $this->chunk,
-			"chunk" => $this->chunk->fastSerialize(),
-			"onGround" => $this->onGround,
-			"stepHeight" => $this->stepHeight
-		]);
-	}
-
 	public function move(float $dx, float $dy, float $dz): void{
 		Timings::$entityMoveTimer->startTiming();
 		try{
-			/*if($this instanceof Player or $this instanceof Arrow or $this instanceof FallingSand){
-				$this->moveNormal($dx, $dy, $dz);
-				$this->updateMovement();
-			}else{
-				$this->moveAsync($dx, $dy, $dz);
-			}*/
       $this->moveNormal($dx, $dy, $dz);
 			$this->updateMovement();
 		}finally{

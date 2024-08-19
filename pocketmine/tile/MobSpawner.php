@@ -195,9 +195,9 @@ class MobSpawner extends Spawnable {
 
 		$count = 0;
 		foreach($this->getLevel()->getEntities() as $entity){
-			if($entity->distance($this) <= 10 and $entity::NETWORK_ID === $this->getEntityId()){
+			if($entity->distance($this) <= 50 and $entity::NETWORK_ID === $this->getEntityId()){
 				$count++;
-				if($count > 8){
+				if($count > 10){
 					return false;
 				}
 			}

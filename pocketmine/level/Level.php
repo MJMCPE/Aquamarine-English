@@ -136,6 +136,7 @@ class Level implements ChunkManager, Metadatable{
 
     private bool $closed = false;
     private bool $doingTick = false;
+    private bool $allowSpawnMobs = false;
     private bool $autoSave = true;
     private bool $clearChunksOnTick;
     private int $spawnTicks = 20 * 60;
@@ -340,6 +341,14 @@ class Level implements ChunkManager, Metadatable{
         $this->chunksPerTick = (int) $this->server->getProperty("chunk-ticking.per-tick", 40);
         $this->chunkPopulationQueueSize = (int) $this->server->getProperty("chunk-generation.population-queue-size", 2);
         $this->clearChunksOnTick = (bool) $this->server->getProperty("chunk-ticking.clear-tick-list", true);
+
+        if($this->getServer()->spawnMobsEnder and $this->getName() === $this->getServer()->enderName){
+          $this->allowSpawnMobs = true;
+        }elseif($this->getServer()->spawnMobsNether and $this->getName() === $this->getServer()->netherName){
+          $this->allowSpawnMobs = true;
+        }elseif($this->getServer()->spawnMobsWorld and in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
+          $this->allowSpawnMobs = true;
+        }
 
         $this->temporalPosition = new Position(0, 0, 0, $this);
         $this->temporalVector = new Vector3(0, 0, 0);
@@ -678,31 +687,31 @@ class Level implements ChunkManager, Metadatable{
     /**
 	 * @return void
 	 */
-    public function registerChunkLoader(ChunkLoader $loader, int $chunkX, int $chunkZ, bool $autoLoad = true) {
-        $loaderId = $loader->getLoaderId();
+    public function registerChunkLoader(ChunkLoader $loader, int $chunkX, int $chunkZ, bool $autoLoad = true){
+        $hash = $loader->getLoaderId();
 
-        if(!isset($this->chunkLoaders[$chunkHash = Level::chunkHash($chunkX, $chunkZ)])){
-            $this->chunkLoaders[$chunkHash] = [];
-            $this->playerLoaders[$chunkHash] = [];
-        }elseif(isset($this->chunkLoaders[$chunkHash][$loaderId])){
+        if(!isset($this->chunkLoaders[$index = Level::chunkHash($chunkX, $chunkZ)])){
+            $this->chunkLoaders[$index] = [];
+            $this->playerLoaders[$index] = [];
+        }elseif(isset($this->chunkLoaders[$index][$hash])){
             return;
         }
 
-        $this->chunkLoaders[$chunkHash][$loaderId] = $loader;
+        $this->chunkLoaders[$index][$hash] = $loader;
         if($loader instanceof Player){
-            $this->playerLoaders[$chunkHash][$loaderId] = $loader;
+            $this->playerLoaders[$index][$hash] = $loader;
         }
 
-        if(!isset($this->loaders[$loaderId])){
-            $this->loaderCounter[$loaderId] = 1;
-            $this->loaders[$loaderId] = $loader;
+        if(!isset($this->loaders[$hash])){
+            $this->loaderCounter[$hash] = 1;
+            $this->loaders[$hash] = $loader;
         }else{
-            ++$this->loaderCounter[$loaderId];
+            ++$this->loaderCounter[$hash];
         }
 
         $this->cancelUnloadChunkRequest($chunkX, $chunkZ);
 
-        if ($autoLoad) {
+        if($autoLoad){
             $this->loadChunk($chunkX, $chunkZ);
         }
     }
@@ -716,7 +725,7 @@ class Level implements ChunkManager, Metadatable{
       return $wither;
     }
 
-    public function spawnMobs(){
+    public function spawnMobs(): void{
 			$this->timings->mobSpawn->startTiming();
       $this->spawnTicks--;
       if($this->spawnTicks <= 0){
@@ -755,27 +764,23 @@ class Level implements ChunkManager, Metadatable{
 						$y++;
 
             if($this->getName() === $this->getServer()->enderName){
-              if($this->getServer()->spawnMobsEnder){
+              $mobs[] = "Enderman";
+            }elseif($this->getName() === $this->getServer()->netherName){
+              for($y = 0; $y < 256; $y++){
+                if($this->getBlockAt($x, $y, $z)->getId() === Block::AIR){
+                  break;
+                }
+              }
+              if(mt_rand(0, 10) === 0){
                 $mobs[] = "Enderman";
               }
-            }elseif($this->getName() === $this->getServer()->netherName){
-              if($this->getServer()->spawnMobsNether){
-								for($y = 0; $y < 256; $y++){
-	                if($this->getBlockAt($x, $y, $z)->getId() === Block::AIR){
-	                  break;
-	                }
-	              }
-                if(mt_rand(0, 10) === 0){
-                  $mobs[] = "Enderman";
-                }
-                if(mt_rand(0, 3) === 0){
-                  $mobs[] = "Ghast";
-                }
-                if(mt_rand(0, 5) === 0){
-                  $mobs[] = "MagmaCube";
-                }
-                $mobs[] = "ZombiePigman";
+              if(mt_rand(0, 3) === 0){
+                $mobs[] = "Ghast";
               }
+              if(mt_rand(0, 5) === 0){
+                $mobs[] = "MagmaCube";
+              }
+              $mobs[] = "ZombiePigman";
             }elseif(in_array($this->getName(), $this->getServer()->worldsForMobsSpawn)){
               if($this->getServer()->spawnMobsWorld){
                 $time = $this->getTime() % Level::TIME_FULL;
@@ -829,17 +834,17 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->mobSpawn->stopTiming();
     }
 
-    public function unregisterChunkLoader(ChunkLoader $loader, int $chunkX, int $chunkZ) {
-        if (isset($this->chunkLoaders[$index = Level::chunkHash($chunkX, $chunkZ)][$hash = $loader->getLoaderId()])) {
+    public function unregisterChunkLoader(ChunkLoader $loader, int $chunkX, int $chunkZ){
+        if(isset($this->chunkLoaders[$index = Level::chunkHash($chunkX, $chunkZ)][$hash = $loader->getLoaderId()])){
             unset($this->chunkLoaders[$index][$hash]);
             unset($this->playerLoaders[$index][$hash]);
-            if (count($this->chunkLoaders[$index]) === 0) {
+            if(count($this->chunkLoaders[$index]) === 0){
                 unset($this->chunkLoaders[$index]);
                 unset($this->playerLoaders[$index]);
                 $this->unloadChunkRequest($chunkX, $chunkZ, true);
             }
 
-            if (--$this->loaderCounter[$hash] === 0) {
+            if(--$this->loaderCounter[$hash] === 0){
                 unset($this->loaderCounter[$hash]);
                 unset($this->loaders[$hash]);
             }
@@ -1063,9 +1068,9 @@ class Level implements ChunkManager, Metadatable{
 
       $this->chunkPackets = [];
 
-			//if(in_array($this->getFolderName(), $this->getServer()->worldsForMobsSpawn)){
-				$this->spawnMobs();
-			//}
+      if($this->allowSpawnMobs){
+        $this->spawnMobs();
+      }
     }
 
 		public function addExplodingTnt(): void{
@@ -1230,59 +1235,56 @@ class Level implements ChunkManager, Metadatable{
       return $this->randomTickBlocks;
     }
 
-    private function tickChunks() {
-        if ($this->chunksPerTick <= 0 or count($this->loaders) === 0) {
+    private function tickChunks(){
+        if($this->chunksPerTick <= 0 or count($this->loaders) === 0){
             $this->chunkTickList = [];
             return;
         }
 
-        $chunksPerLoader = min(200, max(1, (int)((($this->chunksPerTick - count($this->loaders)) / count($this->loaders)) + 0.5)));
+        $chunksPerLoader = min(200, max(1, (int) ((($this->chunksPerTick - count($this->loaders)) / count($this->loaders)) + 0.5)));
         $randRange = 3 + $chunksPerLoader / 30;
-        $randRange = (int)($randRange > $this->chunkTickRadius ? $this->chunkTickRadius : $randRange);
+        $randRange = (int) ($randRange > $this->chunkTickRadius ? $this->chunkTickRadius : $randRange);
 
-        foreach ($this->loaders as $loader) {
-            $chunkX = (int) floor($loader->getX()) >> 4;
-            $chunkZ = (int) floor($loader->getZ()) >> 4;
+        foreach($this->loaders as $loader){
+            $chunkX = $loader->getFloorX() >> 4;
+            $chunkZ = $loader->getFloorZ() >> 4;
 
             $index = Level::chunkHash($chunkX, $chunkZ);
-            $existingLoaders = max(0, isset($this->chunkTickList[$index]) ? $this->chunkTickList[$index] : 0);
+            $existingLoaders = max(0, $this->chunkTickList[$index] ?? 0);
             $this->chunkTickList[$index] = $existingLoaders + 1;
-            for ($chunk = 0; $chunk < $chunksPerLoader; ++$chunk) {
+            for($chunk = 0; $chunk < $chunksPerLoader; ++$chunk){
                 $dx = mt_rand(-$randRange, $randRange);
                 $dz = mt_rand(-$randRange, $randRange);
                 $hash = Level::chunkHash($dx + $chunkX, $dz + $chunkZ);
-                if (!isset($this->chunkTickList[$hash]) and isset($this->chunks[$hash])) {
+                if(!isset($this->chunkTickList[$hash]) and isset($this->chunks[$hash])){
                     $this->chunkTickList[$hash] = -1;
                 }
             }
         }
 
-        foreach ($this->chunkTickList as $index => $loaders) {
+        foreach($this->chunkTickList as $index => $loaders){
             Level::getXZ($index, $chunkX, $chunkZ);
 
-            for($cx = -1; $cx <= 1; ++$cx){
-                for($cz = -1; $cz <= 1; ++$cz){
-                    if(!isset($this->chunks[Level::chunkHash($chunkX + $cx, $chunkZ + $cz)])){
-                        unset($this->chunkTickList[$index]);
-                        goto skip_to_next; //no "continue 3" thanks!
-                    }
-                }
-            }
 
-            if($loaders <= 0){
+            if(!isset($this->chunks[$index]) or ($chunk = $this->getChunk($chunkX, $chunkZ, false)) === null){
+                unset($this->chunkTickList[$index]);
+                continue;
+            }elseif($loaders <= 0){
                 unset($this->chunkTickList[$index]);
             }
 
-            $chunk = $this->chunks[$index];
+            foreach($chunk->getEntities() as $entity){
+                $entity->scheduleUpdate();
+            }
 
-            foreach ($chunk->getSubChunks() as $Y => $subChunk) {
+
+            foreach($chunk->getSubChunks() as $Y => $subChunk){
                 if(!($subChunk instanceof EmptySubChunk)){
-                    $k = mt_rand(0, 0xfffffffff); //36 bits
                     for($i = 0; $i < 3; ++$i){
+                        $k = mt_rand(0, 0xfffffffff);
                         $x = $k & 0x0f;
                         $y = ($k >> 4) & 0x0f;
                         $z = ($k >> 8) & 0x0f;
-                        $k >>= 12;
 
                         $blockId = $subChunk->getBlockId($x, $y, $z);
                         if (isset($this->randomTickBlocks[$blockId])) {
@@ -1298,11 +1300,9 @@ class Level implements ChunkManager, Metadatable{
                     }
                 }
             }
-
-            skip_to_next: //dummy label to break out of nested loops
         }
 
-        if ($this->clearChunksOnTick) {
+        if($this->clearChunksOnTick){
             $this->chunkTickList = [];
         }
     }
@@ -2695,92 +2695,78 @@ class Level implements ChunkManager, Metadatable{
         return $result;
     }
 
-  public function generateChunkCallback(int $x, int $z, ?Chunk $chunk) {
-    Timings::$generationCallbackTimer->startTiming();
-    if (isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])) {
-      for ($xx = -1; $xx <= 1; ++$xx) {
-        for ($zz = -1; $zz <= 1; ++$zz) {
-          unset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)]);
-        }
-      }
-      unset($this->chunkPopulationQueue[$index]);
-      if($chunk !== null){
-				$oldChunk = $this->getChunk($x, $z, false);
-				$this->setChunk($x, $z, $chunk, false);
-				if(($oldChunk === null or !$oldChunk->isPopulated()) and $chunk->isPopulated()){
-					$this->server->getPluginManager()->callEvent(new ChunkPopulateEvent($this, $chunk));
+  public function generateChunkCallback(int $x, int $z, Chunk $chunk){
+        Timings::$generationCallbackTimer->startTiming();
+        if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])){
+            $oldChunk = $this->getChunk($x, $z, false);
+            for($xx = -1; $xx <= 1; ++$xx){
+                for($zz = -1; $zz <= 1; ++$zz){
+                    unset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)]);
+                }
+            }
+            unset($this->chunkPopulationQueue[$index]);
+            $this->setChunk($x, $z, $chunk, false);
+            $chunk = $this->getChunk($x, $z, false);
+            if($chunk !== null and ($oldChunk === null or $oldChunk->isPopulated() === false) and $chunk->isPopulated()){
+                $this->server->getPluginManager()->callEvent(new ChunkPopulateEvent($this, $chunk));
 
-					foreach($this->getChunkLoaders($x, $z) as $loader){
-						$loader->onChunkPopulated($chunk);
-					}
+                foreach($this->getChunkLoaders($x, $z) as $loader){
+                    $loader->onChunkPopulated($chunk);
+                }
+            }
+        }elseif(isset($this->chunkGenerationQueue[$index]) or isset($this->chunkPopulationLock[$index])){
+            unset($this->chunkGenerationQueue[$index]);
+            unset($this->chunkPopulationLock[$index]);
+            $this->setChunk($x, $z, $chunk, false);
+        }else{
+            $this->setChunk($x, $z, $chunk, false);
         }
-      }
-    }elseif(isset($this->chunkPopulationLock[$index])){
-      unset($this->chunkPopulationLock[$index]);
-      if($chunk !== null){
-				$this->setChunk($x, $z, $chunk, false);
-			}
-		}elseif($chunk !== null){
-      $this->setChunk($x, $z, $chunk, false);
+        Timings::$generationCallbackTimer->stopTiming();
     }
-    Timings::$generationCallbackTimer->stopTiming();
-  }
 
     /**
      * @param bool       $deleteEntitiesAndTiles Whether to delete entities and tiles on the old chunk, or transfer them to the new one
      *
      * @return void
      */
-    public function setChunk(int $chunkX, int $chunkZ, Chunk $chunk = null, bool $deleteEntitiesAndTiles = true){
-        if ($chunk === null) {
+    public function setChunk(int $chunkX, int $chunkZ, Chunk $chunk = null, bool $unload = true){
+        if($chunk === null){
             return;
         }
 
         $chunk->setX($chunkX);
         $chunk->setZ($chunkZ);
 
-        $index = Level::chunkHash($chunkX, $chunkZ);
+        $chunkHash = Level::chunkHash($chunkX, $chunkZ);
         $oldChunk = $this->getChunk($chunkX, $chunkZ, false);
-        if ($oldChunk !== null and $oldChunk !== $chunk){
-            if($deleteEntitiesAndTiles){
-                foreach($oldChunk->getEntities() as $player){
-                    if(!($player instanceof Player)){
-                        continue;
-                    }
-                    $chunk->addEntity($player);
-                    $oldChunk->removeEntity($player);
-                    $player->chunk = $chunk;
-                }
-                //TODO: this causes chunkloaders to receive false "unloaded" notifications
-                $this->unloadChunk($chunkX, $chunkZ, false, false);
-            }else{
-                foreach($oldChunk->getEntities() as $entity){
-                    $chunk->addEntity($entity);
-                    $oldChunk->removeEntity($entity);
-                    $entity->chunk = $chunk;
-                }
+        if($unload and $oldChunk !== null){
+            $this->unloadChunk($chunkX, $chunkZ, false, false);
+        }else{
+            $oldEntities = $oldChunk !== null ? $oldChunk->getEntities() : [];
+            $oldTiles = $oldChunk !== null ? $oldChunk->getTiles() : [];
 
-                foreach($oldChunk->getTiles() as $tile){
-                    $chunk->addTile($tile);
-                    $oldChunk->removeTile($tile);
-                }
+            foreach($oldEntities as $entity){
+                $chunk->addEntity($entity);
+                $oldChunk->removeEntity($entity);
+                $entity->chunk = $chunk;
+            }
+
+            foreach($oldTiles as $tile){
+                $chunk->addTile($tile);
+                $oldChunk->removeTile($tile);
             }
         }
 
-        $this->chunks[$index] = $chunk;
+        $this->chunks[$chunkHash] = $chunk;
 
-        unset($this->blockCache[$index]);
-        unset($this->chunkCache[$index]);
-        unset($this->changedBlocks[$index]);
-        if(isset($this->chunkSendTasks[$index])){ //invalidate pending caches
-          unset($this->chunkSendTasks[$index]);
-        }
+        unset($this->blockCache[$chunkHash]);
+        unset($this->chunkCache[$chunkHash]);
         $chunk->setChanged();
 
-        if (!$this->isChunkInUse($chunkX, $chunkZ)) {
+        if(!$this->isChunkInUse($chunkX, $chunkZ)){
             $this->unloadChunkRequest($chunkX, $chunkZ);
         }else{
-            foreach ($this->getChunkLoaders($chunkX, $chunkZ) as $loader) {
+            foreach($this->getChunkLoaders($chunkX, $chunkZ) as $loader){
                 $loader->onChunkChanged($chunk);
             }
         }
@@ -3112,59 +3098,59 @@ class Level implements ChunkManager, Metadatable{
      * @throws \InvalidStateException
      */
     public function loadChunk(int $x, int $z, bool $create = true) : bool{
-			if (isset($this->chunks[$index = Level::chunkHash($x, $z)])) {
-					return true;
-			}
+        if(isset($this->chunks[$chunkHash = Level::chunkHash($x, $z)])){
+            return true;
+        }
 
-			$this->timings->syncChunkLoadTimer->startTiming();
+        $this->timings->syncChunkLoadTimer->startTiming();
 
-			$this->cancelUnloadChunkRequest($x, $z);
+        $this->cancelUnloadChunkRequest($x, $z);
 
-			$this->timings->syncChunkLoadDataTimer->startTiming();
+        $this->timings->syncChunkLoadDataTimer->startTiming();
 
-			$chunk = null;
+        $chunk = null;
 
-			try{
-				$chunk = $this->provider->loadChunk($x, $z);
-			}catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
-				$logger = $this->server->getLogger();
-				$logger->critical("Failed to load chunk x=$x z=$z: " . $e->getMessage());
-			}
+        try{
+          $chunk = $this->provider->loadChunk($x, $z);
+        }catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
+          $logger = $this->server->getLogger();
+          $logger->critical("Failed to load chunk x=$x z=$z: " . $e->getMessage());
+        }
 
-			if($chunk === null and $create){
-				$chunk = new Chunk($x, $z);
-			}
+        if($chunk === null and $create){
+          $chunk = new Chunk($x, $z);
+        }
 
-			$this->timings->syncChunkLoadDataTimer->stopTiming();
+        $this->timings->syncChunkLoadDataTimer->stopTiming();
 
-			if ($chunk === null) {
-				$this->timings->syncChunkLoadTimer->stopTiming();
-					return false;
-			}
+        if($chunk === null){
+          $this->timings->syncChunkLoadTimer->stopTiming();
+          return false;
+        }
 
-			$this->chunks[$index] = $chunk;
-			unset($this->blockCache[$index]);
+        $this->chunks[$chunkHash] = $chunk;
+        unset($this->blockCache[$chunkHash]);
 
-			$chunk->initChunk($this);
+        $chunk->initChunk($this);
 
-			$this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
+        $this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
 
-			if (!$chunk->isLightPopulated() and $chunk->isPopulated()) {
-				//$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
-			}
+        if(!$chunk->isLightPopulated() and $chunk->isPopulated() and $this->getServer()->getProperty("chunk-ticking.light-updates", false)){
+            //$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
+        }
 
-			if ($this->isChunkInUse($x, $z)) {
-					foreach ($this->getChunkLoaders($x, $z) as $loader) {
-							$loader->onChunkLoaded($chunk);
-					}
-			}else{
-				$this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
-					$this->unloadChunkRequest($x, $z);
-			}
+        if($this->isChunkInUse($x, $z)){
+            foreach($this->getChunkLoaders($x, $z) as $loader){
+                $loader->onChunkLoaded($chunk);
+            }
+        }else{
+            $this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
+            $this->unloadChunkRequest($x, $z);
+        }
 
-			$this->timings->syncChunkLoadTimer->stopTiming();
+        $this->timings->syncChunkLoadTimer->stopTiming();
 
-			return true;
+        return true;
     }
 
     private function queueUnloadChunk(int $x, int $z) {
@@ -3377,45 +3363,41 @@ class Level implements ChunkManager, Metadatable{
     }
 
     public function populateChunk(int $x, int $z, bool $force = false) : bool{
-			if(count($this->chunkPopulationQueue) >= $this->chunkPopulationQueueSize and !$force){
-				return false;
-			}
-      if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])){
-        return false;
-      }
-
-      for($xx = -1; $xx <= 1; ++$xx){
-        for($zz = -1; $zz <= 1; ++$zz){
-          if(isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])){
+        if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)]) or (count($this->chunkPopulationQueue) >= $this->chunkPopulationQueueSize and !$force)){
             return false;
-          }
-        }
-      }
-			$chunk = $this->getChunk($x, $z, true);
-      if(!$chunk->isPopulated()){
-        Timings::$populationTimer->startTiming();
-        $this->chunkPopulationQueue[$index] = true;
-        for($xx = -1; $xx <= 1; ++$xx){
-          for($zz = -1; $zz <= 1; ++$zz){
-            $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
-          }
         }
 
-				/*$chunks = [];
-				foreach($this->getAdjacentChunks($chunk->getX(), $chunk->getZ()) as $i => $c){
-					$chunks[$i] = $c !== null ? $c->fastSerialize() : null;
-				}
+        $chunk = $this->getChunk($x, $z, true);
+        if(!$chunk->isPopulated()){
+            Timings::$populationTimer->startTiming();
+            $populate = true;
+            for($xx = -1; $xx <= 1; ++$xx){
+                for($zz = -1; $zz <= 1; ++$zz){
+                    if(isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])){
+                        $populate = false;
+                        break;
+                    }
+                }
+            }
 
-				$notGenerated = new stdClass;
-				$notGenerated->chunk = $chunk->fastSerialize();
-				$notGenerated->chunks = $chunks;
-				$this->generationThread->pushMainToThread(new NonThreadSafeValue($notGenerated))*/
-				$this->getServer()->getScheduler()->scheduleAsyncTask(new PopulationTask($this, $chunk));
+            if($populate){
+                if(!isset($this->chunkPopulationQueue[$index])){
+                    $this->chunkPopulationQueue[$index] = true;
+                    for($xx = -1; $xx <= 1; ++$xx){
+                        for($zz = -1; $zz <= 1; ++$zz){
+                            $this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
+                        }
+                    }
+                    $task = new PopulationTask($this, $chunk);
+                    $this->server->getScheduler()->scheduleAsyncTask($task);
+                }
+            }
 
-        Timings::$populationTimer->stopTiming();
-        return false;
-      }
-      return true;
+            Timings::$populationTimer->stopTiming();
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -3458,7 +3440,7 @@ class Level implements ChunkManager, Metadatable{
                 }
 
                 //If the chunk can't be unloaded, it stays on the queue
-                if ($this->unloadChunk($X, $Z, true)) {
+                if($this->unloadChunk($X, $Z, true)){
                     unset($this->unloadQueue[$index]);
                     --$maxUnload;
                 }

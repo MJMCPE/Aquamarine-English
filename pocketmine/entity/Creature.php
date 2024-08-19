@@ -49,7 +49,7 @@ abstract class Creature extends Living {
 		}
 	}
 
-	public function setMoving(bool $moving = true){
+	public function setMoving(bool $moving = true): void{
 		$this->behaviorEnabled = $moving;
 	}
 
@@ -124,9 +124,7 @@ abstract class Creature extends Living {
 			Timings::$timerEntityAI->stopTiming();
 		}
 
-		parent::onUpdate($currentTick);
-
-		return count($this->getViewers()) > 0;
+		return parent::onUpdate($currentTick);
 	}
 
 	public function checkCollision(){
