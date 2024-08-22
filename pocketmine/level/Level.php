@@ -994,8 +994,8 @@ class Level implements ChunkManager, Metadatable{
       //Update entities that need update
       Timings::$tickEntityTimer->startTiming();
       foreach ($this->updateEntities as $id => $entity) {
-        if ($entity->closed or !$entity->onUpdate($currentTick)) {
-          unset($this->updateEntities[$id]);
+        if(!$entity->closed){
+  				$entity->onUpdate($currentTick);
         }
       }
       Timings::$tickEntityTimer->stopTiming();
@@ -1005,8 +1005,8 @@ class Level implements ChunkManager, Metadatable{
       Timings::$tickTileEntityTimer->startTiming();
       //Update tiles that need update
       foreach($this->updateTiles as $id => $tile){
-        if($tile->closed or !$tile->onUpdate()){
-  				unset($this->updateTiles[$id]);
+        if(!$tile->closed){
+  				$tile->onUpdate();
         }
       }
       Timings::$tickTileEntityTimer->stopTiming();
@@ -1236,6 +1236,8 @@ class Level implements ChunkManager, Metadatable{
     }
 
     private function tickChunks(){
+        $this->updateEntities = [];
+        $this->updateTiles = [];
         if($this->chunksPerTick <= 0 or count($this->loaders) === 0){
             $this->chunkTickList = [];
             return;
@@ -1275,6 +1277,9 @@ class Level implements ChunkManager, Metadatable{
 
             foreach($chunk->getEntities() as $entity){
                 $entity->scheduleUpdate();
+            }
+            foreach($chunk->getTiles() as $tile){
+                $tile->scheduleUpdate();
             }
 
 
@@ -3435,7 +3440,7 @@ class Level implements ChunkManager, Metadatable{
                 if(!$force){
                     if($maxUnload <= 0){
                         break;
-                    }elseif($time > ($now - 30)){
+                    }elseif($time > ($now - 10)){
                         continue;
                     }
                 }

@@ -184,7 +184,7 @@ class MobSpawner extends Spawnable {
 	public function canUpdate(): bool{
 		$hasPlayer = false;
 		foreach($this->getLevel()->getPlayers() as $player){
-			if($player->distance($this) <= 25){
+			if($player->distance($this) <= 20){
 				$hasPlayer = true;
 				break;
 			}
