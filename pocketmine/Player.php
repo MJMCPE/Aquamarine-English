@@ -3131,7 +3131,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$ev = new PlayerUseCheat($this, "SafeWalk", "Varible", $packet);
 							$this->server->getPluginManager()->callEvent($ev);
 							$this->sneak = 0;
-						break;
+						  break;
 						}
 						$this->sneak++;
 						$ev = new PlayerToggleSneakEvent($this, false);
