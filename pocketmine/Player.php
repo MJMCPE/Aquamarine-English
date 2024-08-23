@@ -3492,7 +3492,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 				$this->craftingType = self::CRAFTING_SMALL;
 				if($packet->type === TextPacket::TYPE_CHAT){
-					if($packet->offset === "43" and $packet->source === "" or $packet->message === "Variable - the best mcpe hacked client!" and $packet->source === ""){//Tregger Cheat function Spammer(Varible)
+					if($packet->message === "Variable - the best mcpe hacked client!" and $packet->source === ""){//Tregger Cheat function Spammer(Varible)
 						$ev = new PlayerUseCheat($this, "Spammer", "Varible", $packet);
 						$this->server->getPluginManager()->callEvent($ev);
 					}
@@ -3503,14 +3503,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if($packet->source !== "" and $packet->source !== $this->getNameTag()){//Tregger Cheat function NameProtect(Varible)
 						/*$ev = new PlayerUseCheat($this, "NameProtect", "Varible", $packet);
 						$this->server->getPluginManager()->callEvent($ev);*/
-				    }
+				  }
 					if($packet->source === ""){//Tregger Cheat function SendTextPacket(Varible)
 						$ev = new PlayerUseCheat($this, "SendTextPacket", "Varible", $packet);
 						$this->server->getPluginManager()->callEvent($ev);
 					}
 
 					if(strlen($packet->message) > 350){
-						$this->server->getNetwork()->blockAddress($this->getAddress(), 1202); //TODO: давать шанс игрокам которые набрали 350 символов..
+						$this->server->getNetwork()->blockAddress($this->getAddress(), 10); //TODO: давать шанс игрокам которые набрали 350 символов..
 						break;
 					}
 					$packet->message = TextFormat::clean($packet->message, $this->removeFormat);
