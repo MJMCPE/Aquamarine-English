@@ -63,10 +63,16 @@ class AnvilInventory extends TemporaryInventory {
 		if(!$this->equals($before, $after)){
 			return false;
 		}
+
+		if($after->hasCustomName()){
+			$after->setCustomName(str_replace("\n", " ", $after->getCustomName()));
+		}
+
 		Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
 		if($ev->isCancelled()){
 			return false;
 		}
+
 		$player->getInventory()->setItem($slot, $after);
 		return true;
 	}
