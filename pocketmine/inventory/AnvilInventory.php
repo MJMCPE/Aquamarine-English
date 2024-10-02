@@ -72,7 +72,7 @@ class AnvilInventory extends TemporaryInventory {
 		if($ev->isCancelled()){
 			return false;
 		}
-
+		
 		$player->getInventory()->setItem($slot, $after);
 		return true;
 	}
