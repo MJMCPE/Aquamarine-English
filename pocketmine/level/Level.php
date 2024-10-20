@@ -1231,13 +1231,23 @@ class Level implements ChunkManager, Metadatable{
     /**
      * @phpstan-return \SplFixedArray<Block|null>
      */
-    public function getRandomTickedBlocks() : \SplFixedArray{
+    public function getRandomTickedBlocks() : array{
       return $this->randomTickBlocks;
     }
 
     private function tickChunks(){
         $this->updateEntities = [];
         $this->updateTiles = [];
+
+        foreach($this->chunks as $chunk){
+          foreach($chunk->getEntities() as $entity){
+            $entity->scheduleUpdate();
+          }
+          foreach($chunk->getTiles() as $tile){
+            $tile->scheduleUpdate();
+          }
+        }
+
         if($this->chunksPerTick <= 0 or count($this->loaders) === 0){
             $this->chunkTickList = [];
             return;
@@ -1273,13 +1283,6 @@ class Level implements ChunkManager, Metadatable{
                 continue;
             }elseif($loaders <= 0){
                 unset($this->chunkTickList[$index]);
-            }
-
-            foreach($chunk->getEntities() as $entity){
-                $entity->scheduleUpdate();
-            }
-            foreach($chunk->getTiles() as $tile){
-                $tile->scheduleUpdate();
             }
 
 
