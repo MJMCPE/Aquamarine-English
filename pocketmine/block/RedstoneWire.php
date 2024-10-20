@@ -35,7 +35,7 @@ class RedstoneWire extends RedstoneSource {
 		$this->meta = $meta;
 	}
 
-  public function getHardness(): float{
+    public function getHardness(): float{
 		return 0;
 	}
 

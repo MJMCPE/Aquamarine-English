@@ -1,0 +1,82 @@
+{
+  "tiers": [
+    {
+      "trades": [
+        {
+          "reward_exp": false,
+          "wants": [
+            {
+              "item": "287",
+              "quantity": {
+                "min": 15,
+                "max": 20
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "388"
+            }
+          ]
+        },
+        {
+          "wants": [
+            {
+              "item": "388"
+            }
+          ],
+          "gives": [
+            {
+              "item": "262",
+              "quantity": {
+                "min": 8,
+                "max": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trades": [
+        {
+          "wants": [
+            {
+              "item": "13",
+              "quantity": 10
+            },
+            {
+              "item": "388",
+              "quantity": 1
+            }
+          ],
+          "gives": [
+            {
+              "item": "318",
+              "quantity": {
+                  "min": 6,
+                  "max": 10
+                }
+            }
+          ]
+        },
+        {
+          "wants": [
+            {
+              "item": "388",
+              "quantity": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "261"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

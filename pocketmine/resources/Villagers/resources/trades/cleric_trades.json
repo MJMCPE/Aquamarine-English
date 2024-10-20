@@ -1,0 +1,133 @@
+{
+  "tiers": [
+    {
+      "trades": [
+        {
+          "reward_exp": false,
+          "wants": [
+            {
+              "item": "367",
+              "quantity": {
+                "min": 36,
+                "max": 40
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "388"
+            }
+          ]
+        },
+        {
+          "wants": [
+            {
+              "item": "266",
+              "quantity": {
+                "min": 8,
+                "max": 10
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "388"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trades": [
+        {
+          "wants": [
+            {
+              "item": "388"
+            }
+          ],
+          "gives": [
+            {
+              "item": "331",
+              "quantity": {
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "wants": [
+            {
+              "item": "388"
+            }
+          ],
+          "gives": [
+            {
+              "item": "351:4",
+              "quantity": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trades": [
+        {
+          "wants": [
+            {
+              "item": "388"
+            }
+          ],
+          "gives": [
+            {
+              "item": "89",
+              "quantity": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "wants": [
+            {
+              "item": "388",
+              "quantity": {
+                "min": 4,
+                "max": 7
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "368"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trades": [
+        {
+          "wants": [
+            {
+              "item": "388",
+              "quantity": {
+                "min": 3,
+                "max": 11
+              }
+            }
+          ],
+          "gives": [
+            {
+              "item": "384"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
