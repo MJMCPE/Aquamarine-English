@@ -35,6 +35,10 @@ class RedstoneWire extends RedstoneSource {
 		$this->meta = $meta;
 	}
 
+  public function getHardness(): float{
+		return 0;
+	}
+
 	public function getName() : string{
 		return "Redstone Wire";
 	}
@@ -64,7 +68,6 @@ class RedstoneWire extends RedstoneSource {
 
 	public function setSignalStrength(int $strength): void{
 		$this->meta = $strength;
-		$this->task->pushThreadToMain($this);
 	}
 
 	public function emitsSignal(): bool{
