@@ -1,5 +1,5 @@
 <?php
-
+/*
 namespace pocketmine\level\generator\hell\structure;
 
 use pocketmine\Server;
