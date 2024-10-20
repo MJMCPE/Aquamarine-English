@@ -216,7 +216,7 @@
         },
         {
           "type": "item",
-          "name": "minecraft:golden_rail",
+          "name": "minecraft:POWERED_RAIL",
           "functions": [
             {
               "function": "set_count",
