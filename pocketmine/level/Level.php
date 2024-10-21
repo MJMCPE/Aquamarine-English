@@ -257,7 +257,7 @@ class Level implements ChunkManager, Metadatable{
 
     public static function blockHash(int $x, int $y, int $z) {
         if($y < 0 or $y >= Level::Y_MAX){
-            throw new \InvalidArgumentException("Y coordinate $y is out of range!");
+            throw new \InvalidArgumentException("Y coordinate $y is out of range! (x:$x, y:$y, z:$z)");
         }
         return (($x & 0xFFFFFFF) << 36) | (($y & Level::Y_MASK) << 28) | ($z & 0xFFFFFFF);
     }

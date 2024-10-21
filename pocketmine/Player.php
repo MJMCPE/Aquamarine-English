@@ -336,25 +336,27 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return ($this->fishingHook instanceof FishingHook);
 	}
 
-	public function getFishingHook(): FishingHook{
-		return $this->fishingHook;
-	}
+   /**
+     * @return FishingHook|null
+     */
+    public function getFishingHook(): ?FishingHook{
+        return $this->fishingHook;
+    }
 
-	public function setFishingHook(FishingHook $entity = null): void{
+	    /**
+     * @param FishingHook|null $fishingHook
+     */
+    public function setFishingHook(FishingHook|null $entity = null): void{
 		if($entity === null and $this->fishingHook instanceof FishingHook){
 			$this->fishingHook->close();
 		}
 
-		if($entity !== null){
-			$entity->setOwningEntity($this);
-		}
-
 		$this->fishingHook = $entity;
-	}
+    }
 
-  public function getGuiScale(): int{
-    return $this->guiScale;
-  }
+    public function getGuiScale(): int{
+      return $this->guiScale;
+    }
 
 	public function getDeviceModel(): ?string{
 		return $this->deviceModel;
@@ -2811,7 +2813,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->inventory->sendHeldItem($this);
 						break;
 					}
-
+					
 					$item->useOnAir($this);
 					$entity = null;
 					$reduceCount = true;
