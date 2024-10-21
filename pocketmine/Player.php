@@ -378,7 +378,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		]);
 	}
 
-	public function getClientId(){
+	public function getClientId(): int{
 		return $this->randomClientId;
 	}
 

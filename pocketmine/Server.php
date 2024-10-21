@@ -133,9 +133,6 @@ class Server{
 	/** @var Server */
 	private static ?Server $instance = null;
 
-    /** @var \Threaded|null */
-	private static Threaded $sleeper;
-
 	public array $loginPlayers = [];
 
 	/** @var BanList */
@@ -346,20 +343,6 @@ class Server{
 
 	public function getFormattedVersion($prefix = ""){
 		return (\pocketmine\VERSION !== ""? $prefix . \pocketmine\VERSION : "");
-	}
-
-	/**
-		* @return string
-		*/
-	public function getGitCommit(){
-		return \pocketmine\GIT_COMMIT;
-	}
-
-	/**
-		* @return string
-		*/
-	public function getShortGitCommit(){
-		return substr(\pocketmine\GIT_COMMIT, 0, 7);
 	}
 
 	/**
@@ -663,10 +646,7 @@ class Server{
 		return $this->getConfigString("motd", "Minecraft: PE Server");
 	}
 
-	/**
-	 * @return \ClassLoader
-	 */
-	public function getLoader(){
+	public function getLoader(): \ThreadSafeClassLoader{
 		return $this->autoloader;
 	}
 
@@ -939,12 +919,7 @@ class Server{
 		return $found;
 	}
 
-	/**
-	 * @param string $name
-	 *
-	 * @return Player
-	 */
-	public function getPlayerExact(string $name){
+	public function getPlayerExact(string $name): ?Player{
 		$name = strtolower($name);
 		foreach($this->getOnlinePlayers() as $player){
 			if(strtolower($player->getName()) === $name){
@@ -1179,7 +1154,7 @@ class Server{
 
 		try{
 			$path = $this->getDataPath() . "worlds/" . $name . "/";
-			/** @var \pocketmine\level\format\io\LevelProvider $provider */
+
 			$provider::generate($path, $name, $seed, $generator, $options);
 
 			$level = new Level($this, $name, $path, $provider);
@@ -1365,12 +1340,7 @@ class Server{
 		$this->properties->set($variable, $value ? "1" : "0");
 	}
 
-	/**
-	 * @param string $name
-	 *
-	 * @return command\Command
-     */
-	public function getPluginCommand($name){
+	public function getPluginCommand($name): ?Command{
 		if(($command = $this->commandMap->getCommand($name)) instanceof PluginIdentifiableCommand){
 			return $command;
 		}else{
@@ -1513,12 +1483,7 @@ class Server{
 	}
 
 	public static function microSleep(int $microseconds){
-		if(self::$sleeper === null){
-			self::$sleeper = new \Threaded();
-		}
-		self::$sleeper->synchronized(function(int $ms) : void{
-			Server::$sleeper->wait($ms);
-		}, $microseconds);
+		usleep($microseconds);
 	}
 
 	public function loadAdvancedConfig(){
@@ -2058,88 +2023,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		}
 	}
 
-	public function addAsyncCollision(array $parameters): void{
-		$this->entitiesToCollide[$parameters["levelId"]][] = $parameters;
-	}
-
-	public function addAsyncMovement(array $parameters): void{
-		$this->entitiesToMove[] = $parameters;
-	}
-
-	public function processEntityMoveResponce(): void{
-		Timings::$processEntityMoveResponce->startTiming();
-		while(($response = $this->entityThread->readThreadToMain()) !== null){
-			$id = $response["responceID"];
-      unset($response["responceID"]);
-      match($id){
-        EntityMoveHandler::HANDLE_MOVEMENT => $this->handleMovementCallback($response),
-        EntityMoveHandler::HANDLE_COLLISION => $this->handleCollisionCallback($response)
-      };
-		}
-		Timings::$processEntityMoveResponce->stopTiming();
-	}
-
-	public function handleCollisionCallback(array $parameters): void{
-		foreach($parameters as $result){
-			$level = $this->getLevel($result["levelId"]);
-			if($level === null){
-				continue;
-			}
-			$entity = $level->getEntity($result["eid"]);
-			if($entity === null){
-				continue;
-			}
-			$collidesWith = $level->getEntity($result["collidesWith"]);
-			if($collidesWith === null){
-				continue;
-			}
-			$entity->collisionKnockback($collidesWith, $result["power"]);
-		}
-	}
-
-	public function handleMovementCallback(array $parameters): void{
-		foreach($parameters as $result){
-			$level = $this->getLevel($result["levelId"]);
-			if($level === null){
-				continue;
-			}
-			$entity = $level->getEntity($result["eid"]);
-			if($entity === null){
-				continue;
-			}
-			$entity->boundingBox = $result["boundingBox"];
-			$entity->canUpdate = true;
-
-			$entity->ySize = $result["ySize"];
-
-			$entity->x = ($entity->boundingBox->minX + $entity->boundingBox->maxX) / 2;
-			$entity->y = $entity->boundingBox->minY - $entity->ySize;
-			$entity->z = ($entity->boundingBox->minZ + $entity->boundingBox->maxZ) / 2;
-
-			$entity->checkChunks();
-			$entity->checkBlockCollision();
-			$entity->checkGroundState($result["movX"], $result["movY"], $result["movZ"], $result["dx"], $result["dy"], $result["dz"]);
-			if($entity->isGliding()){
-				$entity->resetFallDistance();
-			}
-			$entity->updateFallState($result["dy"], $entity->onGround);
-
-			if($result["movX"] != $result["dx"]){
-				$entity->motionX = 0;
-			}
-
-			if($result["movY"] != $result["dy"]){
-				$entity->motionY = 0;
-			}
-
-			if($result["movZ"] != $result["dz"]){
-				$entity->motionZ = 0;
-			}
-
-			$entity->updateMovement();
-		}
-	}
-
 	public function registerCommandList(){
 		$this->commandList = new Config($this->dataPath . "commands-list.yml", Config::YAML);
 		foreach($this->getCommandMap()->getCommands() as $command){
@@ -2154,12 +2037,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		$this->commandList->save();
 	}
 
-	/**
-	 * @param TextContainer|string        $message
-	 * @param Player[]|null $recipients
-	 *
-	 * @return int
-	 */
 	public function broadcastMessage($message, $recipients = null) : int{
 		if(!is_array($recipients)){
 			return $this->broadcast($message, self::BROADCAST_CHANNEL_USERS);
@@ -2436,7 +2313,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		foreach($this->getIPBans()->getEntries() as $entry){
 			$now = new \DateTime();
-			$this->getNetwork()->blockAddress($entry->getName(), $entry->getExpires() === null ? -1 : $this->getExpires() - $now);
+			$this->getNetwork()->blockAddress($entry->getName(), $entry->getExpires() === null ? -1 : $entry->getExpires());
 		}
 
 		$this->pluginManager->registerInterface(PharPluginLoader::class);

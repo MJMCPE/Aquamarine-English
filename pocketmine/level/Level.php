@@ -1053,7 +1053,7 @@ class Level implements ChunkManager, Metadatable{
 
       if(count($this->globalPackets) > 0){
         if(count($this->players) > 0){
-          $this->getServer()->batchPackets($globalPackets, $this->players);
+          $this->getServer()->batchPackets($this->globalPackets, $this->players);
         }
         $this->globalPackets = [];
       }
