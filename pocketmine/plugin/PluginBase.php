@@ -105,13 +105,6 @@ abstract class PluginBase implements Plugin {
 	}
 
 	/**
-	 * @return string
-	 */
-	public final function getCfgPluginFolder(){
-		return $this->getServer()->getDataPath() . "cfg/" . $this->getDescription()->getName().DIRECTORY_SEPARATOR;
-	}
-
-	/**
 	 * @return PluginDescription
 	 */
 	public final function getDescription(){
@@ -131,8 +124,8 @@ abstract class PluginBase implements Plugin {
 			$this->loader = $loader;
 			$this->server = $server;
 			$this->description = $description;
-		    $this->dataFolder = rtrim($dataFolder, "/" . DIRECTORY_SEPARATOR) . "/";
-		    $this->file = rtrim($file, "/" . DIRECTORY_SEPARATOR) . "/";
+      $this->dataFolder = rtrim($dataFolder, "/" . DIRECTORY_SEPARATOR) . "/";
+      $this->file = rtrim($file, "/" . DIRECTORY_SEPARATOR) . "/";
 			$this->configFile = $this->dataFolder . "config.yml";
 			$this->logger = new PluginLogger($this);
 		}

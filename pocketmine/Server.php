@@ -2318,8 +2318,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		$this->pluginManager->registerInterface(PharPluginLoader::class);
 		if($this->folderpluginloader) {
-               $this->pluginManager->registerInterface(FolderPluginLoader::class);
-           }
+      $this->pluginManager->registerInterface(FolderPluginLoader::class);
+    }
 		$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 		$this->pluginManager->loadPlugins($this->pluginPath);
 		$this->enablePlugins(PluginLoadOrder::STARTUP);
