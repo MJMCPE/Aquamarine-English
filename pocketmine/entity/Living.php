@@ -181,9 +181,9 @@ abstract class Living extends Entity implements Damageable{
 			$motionX = $this->motionX / 2;
 			$motionY = $this->motionY / 1.8;
 			$motionZ = $this->motionZ / 2;
-			$motionX += $f * $force * 0.5;
+			$motionX += $x * $f * $force * 0.5;
 			$motionY += $force;
-			$motionZ += $f * $force * 0.5;
+			$motionZ += $z * $f * $force * 0.5;
 
 			$verticalLimit ??= $force;
 			if($motionY > $verticalLimit){
