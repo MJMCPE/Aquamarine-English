@@ -171,7 +171,8 @@ class StatusCommand extends VanillaCommand {
 			$sender->sendMessage(TextFormat::GREEN . "- " . "Asynchronous Workers ($asynchronousWorkerCount)");
 		}
 
-    $scripts = opcache_get_status()["scripts"];
+if(is_array(opcache_get_status()){
+   $scripts = opcache_get_status()["scripts"];
     foreach($scripts as $path => $info){
       $scripts[$path] = $info["memory_consumption"];
     }
@@ -186,6 +187,8 @@ class StatusCommand extends VanillaCommand {
         break;
       }
     }
+}
+    
 
 		return true;
 	}
