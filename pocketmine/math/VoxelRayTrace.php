@@ -51,7 +51,7 @@ abstract class VoxelRayTrace{
 		$currentBlock = $start->floor();
 
 		$directionVector = $end->subtract($start)->normalize();
-		if($directionVector->lengthSquared() <= 0){
+		if($directionVector->lengthSquared() === 0){
 			throw new \InvalidArgumentException("Start and end points are the same, giving a zero direction vector");
 		}
 
