@@ -1991,7 +1991,7 @@ class Level implements ChunkManager, Metadatable{
      *
      * @return bool
      */
-    public function useBreakOn(Vector3 $vector, Item &$item = null, Player $player = null, bool $createParticles = false) : bool{
+    public function useBreakOn(Vector3 $vector, Item &$item = null, Player $player = null, bool $createParticles = false, bool $instaBreak = false) : bool{
       $target = $this->getBlock($vector);
 
       if($item === null){
@@ -2000,7 +2000,7 @@ class Level implements ChunkManager, Metadatable{
 			$drops = null;
 
       if($player !== null){
-        $ev = new BlockBreakEvent($player, $target, $item, ($player->isCreative()));
+        $ev = new BlockBreakEvent($player, $target, $item, $player->isCreative() or $instaBreak);
 
 				if(!$this->canBeBrokenBy($target, $item, $player)){
 					$ev->setCancelled();
