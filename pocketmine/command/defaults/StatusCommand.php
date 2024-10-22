@@ -171,7 +171,7 @@ class StatusCommand extends VanillaCommand {
 			$sender->sendMessage(TextFormat::GREEN . "- " . "Asynchronous Workers ($asynchronousWorkerCount)");
 		}
 
-$status = opcache_get_status();
+/*$status = opcache_get_status();
 if ($status && isset($status["scripts"])) {
     $scripts = $status["scripts"];
     foreach($scripts as $path => $info){
@@ -188,7 +188,7 @@ if ($status && isset($status["scripts"])) {
             break;
         }
     }
-}
+}*/
 
 		return true;
 	}
