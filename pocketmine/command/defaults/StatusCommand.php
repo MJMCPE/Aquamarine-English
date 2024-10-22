@@ -171,24 +171,24 @@ class StatusCommand extends VanillaCommand {
 			$sender->sendMessage(TextFormat::GREEN . "- " . "Asynchronous Workers ($asynchronousWorkerCount)");
 		}
 
-if(isset(opcache_get_status()["scripts"])){
-   $scripts = opcache_get_status()["scripts"];
+$status = opcache_get_status();
+if ($status && isset($status["scripts"])) {
+    $scripts = $status["scripts"];
     foreach($scripts as $path => $info){
-      $scripts[$path] = $info["memory_consumption"];
+        $scripts[$path] = $info["memory_consumption"];
     }
     arsort($scripts);
 
-    $sender->sendMessage(TextFormat::GOLD . "The most memory consumpting files:");
+    $sender->sendMessage(TextFormat::GOLD . "The most memory consuming files:");
     $count = 0;
     foreach($scripts as $path => $memoryConsumption){
-      $sender->sendMessage(TextFormat::GREEN . "- " . round($memoryConsumption / 1024 / 1024, 2) . "MB ($path)");
-      $count++;
-      if($count === 10){
-        break;
-      }
+        $sender->sendMessage(TextFormat::GREEN . "- " . round($memoryConsumption / 1024 / 1024, 2) . "MB ($path)");
+        $count++;
+        if($count === 10){
+            break;
+        }
     }
 }
-    
 
 		return true;
 	}
