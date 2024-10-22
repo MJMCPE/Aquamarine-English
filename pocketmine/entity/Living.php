@@ -178,9 +178,9 @@ abstract class Living extends Entity implements Damageable{
 		if(mt_rand() / mt_getrandmax() > $this->getAttributeMap()->getAttribute(Attribute::KNOCKBACK_RESISTANCE)->getValue()){
 			$f = 1 / $f;
 
-			$motionX = $this->motionX / 2.5;
-			$motionY = $this->motionY / 1.5;
-			$motionZ = $this->motionZ / 2.5;
+			$motionX = $this->motionX / 3;
+			$motionY = $this->motionY / 1.8;
+			$motionZ = $this->motionZ / 3;
 			$motionX += $x * $f * $force;
 			$motionY += $force;
 			$motionZ += $z * $f * $force;
