@@ -165,7 +165,7 @@ abstract class Living extends Entity implements Damageable{
 		$pk->event = $this->getHealth() <= 0 ? EntityEventPacket::DEATH_ANIMATION : EntityEventPacket::HURT_ANIMATION; //Ouch!
 		$this->broadcastPacketToViewers($pk);
 
-    $this->attackTime = 7; //0.5 seconds cooldown
+    $this->attackTime = 6; //0.5 seconds cooldown
 
 		return true;
 	}
@@ -179,7 +179,7 @@ abstract class Living extends Entity implements Damageable{
 			$f = 1 / $f;
 
 			$motionX = $this->motionX / 2;
-			$motionY = $this->motionY / 2;
+			$motionY = $this->motionY / 1.5;
 			$motionZ = $this->motionZ / 2;
 			$motionX += $x * $f * $force;
 			$motionY += $force;
