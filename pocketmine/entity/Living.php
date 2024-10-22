@@ -134,15 +134,15 @@ abstract class Living extends Entity implements Damageable{
 			$source->setCancelled();
 		}
 
-		if(!parent::attack($source) or $source->isCancelled()){
-			return false;
-		}
-
     if($this->attackTime > 0){
 			$lastCause = $this->getLastDamageCause();
 			if($lastCause !== null and $lastCause->getDamage() >= $source->getDamage()){
 				$source->setCancelled();
 			}
+		}
+
+		if(!parent::attack($source) or $source->isCancelled()){
+			return false;
 		}
 
 		if($source instanceof EntityDamageByChildEntityEvent and $source->getKnockBack() > 0){
