@@ -132,15 +132,17 @@ abstract class Living extends Entity implements Damageable{
 	public function attack(EntityDamageEvent $source): bool{
     if($this->noDamageTicks > 0){
 			$source->setCancelled();
-		}elseif($this->attackTime > 0){
-			$lastCause = $this->getLastDamageCause();
-			if($lastCause !== null and $lastCause->getDamage() >= $source->getDamage()){
-				$source->setCancelled();
-			}
 		}
 
 		if(!parent::attack($source) or $source->isCancelled()){
 			return false;
+		}
+
+    if($this->attackTime > 0){
+			$lastCause = $this->getLastDamageCause();
+			if($lastCause !== null and $lastCause->getDamage() >= $source->getDamage()){
+				$source->setCancelled();
+			}
 		}
 
 		if($source instanceof EntityDamageByChildEntityEvent and $source->getKnockBack() > 0){
@@ -163,7 +165,7 @@ abstract class Living extends Entity implements Damageable{
 		$pk->event = $this->getHealth() <= 0 ? EntityEventPacket::DEATH_ANIMATION : EntityEventPacket::HURT_ANIMATION; //Ouch!
 		$this->broadcastPacketToViewers($pk);
 
-    $this->attackTime = 10; //0.5 seconds cooldown
+    $this->attackTime = 7; //0.5 seconds cooldown
 
 		return true;
 	}

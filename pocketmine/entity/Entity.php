@@ -1149,7 +1149,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
 			$damager = $source->getDamager();
 			if($damager instanceof Living){
-				if($this->distance($source->getDamager()) > 3.4){ //3.38 is max distance normal player can attack
+				if($this->distance($source->getDamager()) > 10){ //3.38 is max distance normal player can attack
 					$source->setCancelled();
 					return false;
 				}
