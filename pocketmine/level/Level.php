@@ -93,6 +93,7 @@ use pocketmine\{
 	Player, Server,
 	plugin\Plugin,
 };
+use pocketmine\event\level\ChunkNetworkSendEvent;
 use pocketmine\tile\{Chest, Container, Tile};
 use pocketmine\utils\ReversePriorityQueue;
 use pocketmine\item\{Item, enchantment\Enchantment};
@@ -2974,13 +2975,13 @@ class Level implements ChunkManager, Metadatable{
           $entry = new stdClass();
           $entry->x = $x;
           $entry->z = $z;
-          $entry->data = $chunk->networkSerialize();
+          $entry->chunk = $chunk->fastSerialize();
           $this->chunkRequestQueue[] = $entry;
           $this->chunkSendTasks[$index] = true;
 
           $this->timings->syncChunkSendPrepareTimer->stopTiming();
 
-          if($count++ > 5){
+          if($count++ > 10){
             break;
           }
         }

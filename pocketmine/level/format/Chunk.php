@@ -33,6 +33,7 @@ use pocketmine\item\enchantment\{Enchantment, EnchantmentLevelTable};
 use pocketmine\level\NetherPortal;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
+use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\Player;
 use pocketmine\tile\Spawnable;
 use pocketmine\tile\Tile;
@@ -1033,7 +1034,7 @@ class Chunk{
     /**
      * Serializes the chunk for sending to players
      */
-    public function networkSerialize() : string{
+    public function networkSerialize(): string{
         $result = "";
         $subChunkCount = $this->getSubChunkSendCount();
         $result .= chr($subChunkCount);

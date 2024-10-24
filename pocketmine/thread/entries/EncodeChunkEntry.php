@@ -18,7 +18,10 @@
 
 namespace pocketmine\thread\entries;
 
+use pocketmine\block\Block;
+use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\{BatchPacket, FullChunkDataPacket};
 use pocketmine\network\Network;
 use pocketmine\Server;
@@ -40,13 +43,16 @@ class EncodeChunkEntry extends PacketHandlerEntry{
 
   public function execute(): void{
     $processed = [];
-    foreach($this->chunks as $chunk){
+    foreach($this->chunks as $data){
       $batch = new BatchPacket();
 
+      $chunk = Chunk::fastDeserialize($data->chunk);
+      self::obfuscateChunk($chunk);
+
       $pk = new FullChunkDataPacket();
-      $pk->chunkX = $chunk->x;
-      $pk->chunkZ = $chunk->z;
-      $pk->data = $chunk->data;
+      $pk->chunkX = $data->x;
+      $pk->chunkZ = $data->z;
+      $pk->data = $chunk->networkSerialize();
 
       $batch->addPacket($pk);
       if($this->maxBatchSize >= 0 and strlen($batch->payload) >= $this->maxBatchSize){
@@ -57,12 +63,42 @@ class EncodeChunkEntry extends PacketHandlerEntry{
       $batch->encode();
 
       $result = new stdClass();
-      $result->x = $chunk->x;
-      $result->z = $chunk->z;
+      $result->x = $chunk->getX();
+      $result->z = $chunk->getZ();
       $result->buffer = $batch->buffer;
       $processed[] = $result;
     }
     $this->chunks = $processed;
+  }
+
+  public static function obfuscateChunk(Chunk $chunk): void{
+    $ores = [14, 15, 21, 22, 41, 42, 56, 57, 73, 129, 133, 152];
+
+    for($yy = 0; $yy < 8; ++$yy){
+      $subchunk = $chunk->getSubChunk($yy);
+
+      for($x = 0; $x < 16; ++$x){
+        for($z = 0; $z < 16; ++$z){
+          for($y = 0; $y < 16; ++$y){
+            if($subchunk->getBlockId($x, $y, $z) !== 1){
+              continue;
+            }
+
+            $vector = new Vector3($chunk->getX() * 16 + $x, $yy * 16 + $y, $chunk->getZ() * 16 + $z);
+
+            foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
+              $side = $vector->getSide($side);
+              $blockId = $chunk->getBlockId($side->x & 0x0f, $side->y, $side->z & 0x0f);
+              if($blockId !== Block::STONE){
+                continue 2;
+              }
+            }
+
+            $subchunk->setBlockId($x, $y, $z, $ores[array_rand($ores)]);
+          }
+        }
+      }
+    }
   }
 
   public function onComplition(Server $server): void{

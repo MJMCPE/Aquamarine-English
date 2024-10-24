@@ -58,9 +58,6 @@ class Cobweb extends Flowable {
 		return 4;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getToolType() : int{
  		return BlockToolType::TYPE_SWORD | BlockToolType::TYPE_SHEARS;
  	}
@@ -69,18 +66,10 @@ class Cobweb extends Flowable {
  		return 1;
  	}
 
-	/**
-	 * @param Entity $entity
-	 */
-	public function onEntityCollide(Entity $entity){
+	public function onEntityCollide(Entity $entity): void{
 		$entity->resetFallDistance();
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
 	public function getDrops(Item $item = null) : array{
 		if($item->isShears()){
 			return [

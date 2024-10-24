@@ -24,6 +24,7 @@ namespace pocketmine\plugin;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\command\PluginIdentifiableCommand;
+use pocketmine\scheduler\ServerScheduler;
 use pocketmine\Server;
 use pocketmine\utils\Config;
 
@@ -130,6 +131,10 @@ abstract class PluginBase implements Plugin {
 			$this->logger = new PluginLogger($this);
 		}
 	}
+
+  public function getScheduler(): ServerScheduler{
+    return $this->server->getScheduler();
+  }
 
 	/**
 	 * @return PluginLogger
