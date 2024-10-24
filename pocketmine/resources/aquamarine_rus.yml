@@ -25,7 +25,7 @@
 
 #Версия этого файла
 config:
- version: 29
+ version: 30
 
 level:
   #Выберите, включена ли погода (дождь может вызвать лаги на старых устройствах)
@@ -54,6 +54,13 @@ mobs:
   spawn-mobs-in-nether: true
   #Выберите, спавнить ли мобов в краю
   spawn-mobs-in-ender: true
+
+anti-xray:
+  #Выберите, включен ли anti-xray
+  enabled: true
+  #Миры где будет включен anti-xray
+  worlds:
+  - world
 
 player:
   #Выберите, включена ли система голода

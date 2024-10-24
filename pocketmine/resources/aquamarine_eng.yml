@@ -14,7 +14,7 @@
 
 #Version of this file
 config:
- version: 29
+ version: 30
 
 level:
  #Set if weather is enabled (rain may cause lag to older devices)
@@ -29,14 +29,19 @@ level:
  #Set if fire should spread (trees, etc.)
  fire-spread: false
 
- mobs:
-   enable-mobs-behavior: true
-   mobs-not-spawn-radius-from-spawn: 0
-   spawn-mobs-in-world: true
-   default-worlds-for-mob-spawn:
-   - world
-   spawn-mobs-in-nether: true
-   spawn-mobs-in-ender: true
+mobs:
+ enable-mobs-behavior: true
+ mobs-not-spawn-radius-from-spawn: 0
+ spawn-mobs-in-world: true
+ default-worlds-for-mob-spawn:
+ - world
+ spawn-mobs-in-nether: true
+ spawn-mobs-in-ender: true
+
+anti-xray:
+ enabled: true
+ worlds:
+ - world
 
 player:
  #Set if hunger is enabled

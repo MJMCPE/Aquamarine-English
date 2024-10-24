@@ -19,7 +19,9 @@
 namespace pocketmine\thread\entries;
 
 use pocketmine\block\Block;
+use pocketmine\block\BlockIds;
 use pocketmine\level\format\Chunk;
+use pocketmine\level\format\EmptySubChunk;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\{BatchPacket, FullChunkDataPacket};
@@ -28,6 +30,15 @@ use pocketmine\Server;
 use stdClass;
 
 class EncodeChunkEntry extends PacketHandlerEntry{
+
+  const REPLACE_WITH = [
+    BlockIds::GOLD_ORE, BlockIds::GOLD_BLOCK,
+    BlockIds::IRON_ORE, BlockIds::IRON_BLOCK,
+    BlockIds::LAPIS_ORE, BlockIds::LAPIS_BLOCK,
+    BlockIds::DIAMOND_ORE, BlockIds::DIAMOND_BLOCK,
+    BlockIds::REDSTONE_ORE, BlockIds::REDSTONE_BLOCK,
+    BlockIds::EMERALD_ORE, BlockIds::EMERALD_BLOCK,
+  ];
 
   private array $chunks;
   private int $levelId;
@@ -47,7 +58,10 @@ class EncodeChunkEntry extends PacketHandlerEntry{
       $batch = new BatchPacket();
 
       $chunk = Chunk::fastDeserialize($data->chunk);
-      self::obfuscateChunk($chunk);
+
+      if($data->obfuscate){
+        self::obfuscateChunk($chunk);
+      }
 
       $pk = new FullChunkDataPacket();
       $pk->chunkX = $chunk->getX();
@@ -72,14 +86,11 @@ class EncodeChunkEntry extends PacketHandlerEntry{
   }
 
   public static function obfuscateChunk(Chunk $chunk): void{
-    $ores = [14, 15, 21, 22, 41, 42, 56, 57, 73, 129, 133, 152];
-
-    for($yy = 0; $yy < 8; ++$yy){
+    for($yy = 0; $yy <= 8; $yy++){
       $subchunk = $chunk->getSubChunk($yy);
-
-      for($x = 0; $x < 16; ++$x){
-        for($z = 0; $z < 16; ++$z){
-          for($y = 0; $y < 16; ++$y){
+      for($x = 1; $x < 15; $x++){
+        for($z = 1; $z < 15; $z++){
+          for($y = 1; $y < 15; $y++){
             if($subchunk->getBlockId($x, $y, $z) !== 1){
               continue;
             }
@@ -94,7 +105,7 @@ class EncodeChunkEntry extends PacketHandlerEntry{
               }
             }
 
-            $subchunk->setBlockId($x, $y, $z, $ores[array_rand($ores)]);
+            $subchunk->setBlockId($x, $y, $z, self::REPLACE_WITH[array_rand(self::REPLACE_WITH)]);
           }
         }
       }

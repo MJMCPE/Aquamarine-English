@@ -138,6 +138,7 @@ class Level implements ChunkManager, Metadatable{
     private bool $closed = false;
     private bool $doingTick = false;
     private bool $allowSpawnMobs = false;
+    private bool $obfuscateChunks = false;
     private bool $autoSave = true;
     private bool $clearChunksOnTick;
     private int $spawnTicks = 20 * 60;
@@ -342,6 +343,10 @@ class Level implements ChunkManager, Metadatable{
         $this->chunksPerTick = (int) $this->server->getProperty("chunk-ticking.per-tick", 40);
         $this->chunkPopulationQueueSize = (int) $this->server->getProperty("chunk-generation.population-queue-size", 2);
         $this->clearChunksOnTick = (bool) $this->server->getProperty("chunk-ticking.clear-tick-list", true);
+        
+        if((bool) $this->server->getAdvancedProperty("anti-xray.enabled", true)){
+          $this->obfuscateChunks = in_array($this->getFolderName(), (array) $this->server->getAdvancedProperty("anti-xray.worlds", ["world"]));
+        }
 
         if($this->getServer()->spawnMobsEnder and $this->getName() === $this->getServer()->enderName){
           $this->allowSpawnMobs = true;
@@ -2990,6 +2995,7 @@ class Level implements ChunkManager, Metadatable{
           $entry->x = $chunk->getX();
           $entry->z = $chunk->getZ();
           $entry->chunk = $chunk->fastSerialize();
+          $entry->obfuscate = $this->obfuscateChunks;
           $entry->tiles = $chunk->serializeTiles();
           $this->chunkRequestQueue[] = $entry;
           $this->chunkSendTasks[$index] = true;
