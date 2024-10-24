@@ -2036,6 +2036,20 @@ class Level implements ChunkManager, Metadatable{
 	        $player->breakcooldown = microtime(true);
         }
 
+
+        $blocks = [$ev->getBlock()->asVector3()];
+        $players = $ev->getBlock()->getLevel()->getChunkPlayers($ev->getBlock()->getFloorX() >> 4, $ev->getBlock()->getFloorZ() >> 4);
+        foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
+          $side = $blocks[0]->getSide($side);
+          foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side_2){
+            $blocks[] = $side->getSide($side_2);
+          }
+          $blocks[] = $side;
+        }
+        $ev->getPlayer()->getLevel()->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);
+
+
+
         $drops = $ev->getDrops($item);
 
         if($player->isSurvival() and $this->getServer()->expEnabled and $item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0){
