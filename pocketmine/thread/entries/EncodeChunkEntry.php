@@ -50,9 +50,9 @@ class EncodeChunkEntry extends PacketHandlerEntry{
       self::obfuscateChunk($chunk);
 
       $pk = new FullChunkDataPacket();
-      $pk->chunkX = $data->x;
-      $pk->chunkZ = $data->z;
-      $pk->data = $chunk->networkSerialize();
+      $pk->chunkX = $chunk->getX();
+      $pk->chunkZ = $chunk->getZ();
+      $pk->data = $chunk->networkSerialize($data->tiles);
 
       $batch->addPacket($pk);
       if($this->maxBatchSize >= 0 and strlen($batch->payload) >= $this->maxBatchSize){

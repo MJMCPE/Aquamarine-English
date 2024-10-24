@@ -75,7 +75,7 @@ class Chunk{
     /** @var int */
     protected $height = Chunk::MAX_SUBCHUNKS;
 
-    /** @var \SplFixedArray|SubChunkInterface[] */
+    /** @var SplFixedArray[] $subChunks */
     protected $subChunks;
 
     /** @var EmptySubChunk */
@@ -1034,12 +1034,12 @@ class Chunk{
     /**
      * Serializes the chunk for sending to players
      */
-    public function networkSerialize(): string{
+    public function networkSerialize(string $tiles = null): string{
         $result = "";
         $subChunkCount = $this->getSubChunkSendCount();
         $result .= chr($subChunkCount);
         for($y = 0; $y < $subChunkCount; ++$y){
-            $result .= $this->subChunks[$y]->networkSerialize();
+          $result .= $this->subChunks[$y]->networkSerialize();
         }
         $result .= pack("v*", ...$this->heightMap)
             .  $this->biomeIds
@@ -1054,15 +1054,72 @@ class Chunk{
         }
         $result .= $extraData->getBuffer();
 
-        foreach($this->tiles as $tile){
-    			if($tile instanceof Spawnable){
-            try{
-              $result .= $tile->getSerializedSpawnCompound();
-            }catch(\Throwable $e){}
+        if($tiles !== null){
+          $result .= $tiles;
+        }else{
+          foreach($this->tiles as $tile){
+            if($tile instanceof Spawnable){
+              try{
+                $result .= $tile->getSerializedSpawnCompound();
+              }catch(\Throwable $e){}
+            }
           }
         }
 
         return $result;
+    }
+
+    public function serializeTiles(): string{
+      /*$stream = new BinaryStream();
+      foreach($this->getTiles() as $tile){
+        if($tile instanceof Spawnable){
+          $stream->put($tile->getSerializedSpawnCompound());
+        }
+      }
+
+      return $stream->getBuffer();*/
+
+      $result = "";
+      foreach($this->tiles as $tile){
+        if($tile instanceof Spawnable){
+          try{
+            $result .= $tile->getSerializedSpawnCompound();
+          }catch(\Throwable $e){}
+        }elseif(is_string($tile)){
+          $result .= $tile;
+        }
+      }
+
+      return $result;
+    }
+
+    public static function networkDeserialize($x, $z, string $data): Chunk{
+      $stream = new BinaryStream($data);
+  
+      $subChunkCount = $stream->getByte();
+      /** @var SubChunk[] $subChunks */
+      $subChunks = [];
+      for($y = 0; $y < $subChunkCount; ++$y){
+        $stream->getByte();
+        $subChunks[] = new SubChunk($stream->get(4096), $stream->get(2048), $stream->get(2048), $stream->get(2048));
+      }
+      $heightMap = unpack("v*", $stream->get(512));
+      $biomeIds = $stream->get(256);
+      $stream->getByte();
+  
+      $extraData = [];
+      $extraDataCount = $stream->getVarInt();
+      for($i = 0; $i < $extraDataCount; ++$i){
+        $extraData[$stream->getVarInt()] = $stream->getLShort();
+      }
+
+      /*$tiles = [];
+      while(!$stream->feof()){
+        try{
+          $tiles[] = $stream->getString();
+        }catch(\Throwable $e){}
+      }*/
+      return new Chunk($x, $z, $subChunks, [], [], $biomeIds, $heightMap, $extraData);
     }
 
    /**

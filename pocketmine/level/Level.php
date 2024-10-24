@@ -2987,15 +2987,16 @@ class Level implements ChunkManager, Metadatable{
           assert($chunk->getX() === $x and $chunk->getZ() === $z, "Chunk coordinate mismatch: expected $x $z, but chunk has coordinates " . $chunk->getX() . " " . $chunk->getZ() . ", did you forget to clone a chunk before setting?");
 
           $entry = new stdClass();
-          $entry->x = $x;
-          $entry->z = $z;
+          $entry->x = $chunk->getX();
+          $entry->z = $chunk->getZ();
           $entry->chunk = $chunk->fastSerialize();
+          $entry->tiles = $chunk->serializeTiles();
           $this->chunkRequestQueue[] = $entry;
           $this->chunkSendTasks[$index] = true;
 
           $this->timings->syncChunkSendPrepareTimer->stopTiming();
 
-          if($count++ > 10){
+          if($count++ > 6){
             break;
           }
         }
