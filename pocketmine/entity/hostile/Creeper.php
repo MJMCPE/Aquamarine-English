@@ -23,7 +23,6 @@ namespace pocketmine\entity\hostile;
 use pocketmine\entity\behavior\{
     AngerBehavior, LookAtPlayerBehavior, RandomLookaroundBehavior, StrollBehavior
 };
-use pocketmine\entity\Monster;
 use pocketmine\entity\object\Lightning;
 use pocketmine\event\entity\CreeperPowerEvent;
 use pocketmine\event\entity\ExplosionPrimeEvent;
@@ -32,23 +31,21 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\enchantment\Enchantment;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
-use pocketmine\network\mcpe\protocol\SetEntityDataPacket;
 use pocketmine\item\Item as ItemItem;
+use pocketmine\nbt\tag\IntTag;
 use pocketmine\Player;
 
 class Creeper extends Hostile{
 
 	const NETWORK_ID = self::CREEPER;
 
-	const DATA_SWELL = 19;
-	const DATA_SWELL_OLD = 20;
-	const DATA_SWELL_DIRECTION = 21;
+	private int $timeSinceIgnited = 0;
+	private int $fuseTime = 30;
+  private bool $isPowered = false;
+  private bool $isIgnited = false;
 
   public float $width = 0.6;
 	public float $height = 1.8;
-
-	public int $bombTime = 30;
-	public bool $startExplosion = false;
 
 	public function initEntity(){
     $this->addBehavior(new AngerBehavior($this));
@@ -58,11 +55,27 @@ class Creeper extends Hostile{
     $this->setMaxHealth(20);
 		parent::initEntity();
 
-    if(!isset($this->namedtag->powered)){
-			$this->namedtag->powered = new ByteTag("powered", 0);
+    if(isset($this->namedtag->powered)){
+			$this->setPowered((bool) $this->namedtag["powered"]);
 		}
-		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_POWERED, (bool) $this->namedtag["powered"]);
+
+    if(isset($this->namedtag->ignited)){
+			$this->setIgnited((bool) $this->namedtag["ignited"]);
+		}
+
+    if(isset($this->namedtag->fuseTime)){
+      $this->fuseTime = (int) $this->namedtag["fuseTime"];
+    }
+    $this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime);
+    
+    $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
 	}
+
+  public function saveNBT(): void{
+    $this->namedtag->powered = new ByteTag("powered", (int) $this->isPowered());
+    $this->namedtag->fuseTime = new IntTag("fuseTime", $this->fuseTime);
+    $this->namedtag->ignited = new ByteTag("ignited", (int) $this->isIgnited());
+  }
 
 	public function getName(): string{
 		return "Creeper";
@@ -80,10 +93,10 @@ class Creeper extends Hostile{
     return 15;
   }
 
-  public function onInteract(Player $player, ItemItem $item){
+  public function onInteract(Player $player, ItemItem $item): void{
     if($item->getId() === ItemItem::FLINT_AND_STEEL){
-      if(!$this->startExplosion){
-        $this->startExplosion = true;
+      if(!$this->isIgnited()){
+        $this->setIgnited();
         $item->setDamage($item->getDamage() + 1);
         if($item->getDamage() >= $item->getMaxDurability()){
           $item = ItemItem::get(ItemItem::AIR, 0, 0);
@@ -93,25 +106,6 @@ class Creeper extends Hostile{
     }
 		parent::onInteract($player, $item);
 	}
-
-  public function ignite(){
-    $pk = new SetEntityDataPacket();
-		$pk->eid = $this->getId();
-		$pk->metadata = [
-			0 => [7, 8590459904],
-			56 => [2, 29]
-		];
-		foreach($this->getViewers() as $player){
-			$player->dataPacket($pk);
-		}
-    $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
-    $this->startExplosion = true;
-  }
-
-  public function deIgnite(){
-    $this->startExplosion = false;
-    $this->bombTime = 30;
-  }
 
   public function explode(){
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, $this->isPowered() ? 5 : 3, true));
@@ -124,20 +118,49 @@ class Creeper extends Hostile{
 		}
 	}
 
-  public function entityBaseTick(int $tickDiff = 1): bool{
-		$hasUpdate = parent::entityBaseTick($tickDiff);
+  public function entityBaseTick(int $diff = 1) : bool{
+		$hasUpdate = parent::entityBaseTick($diff);
 
-		if($this->startExplosion){
-			if($this->bombTime > 0){
-				$this->bombTime--;
-			}else{
+		if($this->isIgnited()){
+			if($this->timeSinceIgnited === 0){
+        $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, 1);
+			}
+
+      $this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime - $this->timeSinceIgnited);
+
+			if($this->timeSinceIgnited++ >= $this->fuseTime){
+				$this->timeSinceIgnited = $this->fuseTime;
 				$this->explode();
-				$this->startExplosion = false;
-				$this->close();
+        $this->close();
+			}
+
+      $this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited);
+			if($this->timeSinceIgnited > 1){
+        $this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited - 1);
+			}
+		}else{
+			if($this->timeSinceIgnited > 0){
+        $this->timeSinceIgnited = 0;
+        $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
+        $this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, 0);
+        $this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, 0);
 			}
 		}
 
 		return $hasUpdate;
+	}
+
+  public function setIgnited(bool $ignite = true): void{
+    if($ignite){
+      $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
+    }
+
+    $this->setGenericFlag(self::DATA_FLAG_IGNITED, $ignite);
+    $this->isIgnited = $ignite;
+  }
+
+  public function isIgnited(): bool{
+		return $this->isIgnited;
 	}
 
 	public function setPowered(bool $powered, Lightning $lightning = null): void{
@@ -149,13 +172,13 @@ class Creeper extends Hostile{
 		$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new CreeperPowerEvent($this, $lightning, $cause));
 
 		if(!$ev->isCancelled()){
-			$this->namedtag->powered = new ByteTag("powered", (int) $powered);
+			$this->isPowered = $powered;
       $this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_POWERED, $powered);
 		}
 	}
 
 	public function isPowered(): bool{
-		return (bool) $this->namedtag["powered"];
+		return $this->isPowered;
 	}
 
   public function getXpDropAmount(): int{

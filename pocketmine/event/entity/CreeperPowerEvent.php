@@ -21,6 +21,7 @@
 
 namespace pocketmine\event\entity;
 
+use pocketmine\entity\hostile\Creeper;
 use pocketmine\entity\Lightning;
 use pocketmine\event\Cancellable;
 
@@ -43,7 +44,7 @@ class CreeperPowerEvent extends EntityEvent implements Cancellable {
 	 * @param Lightning|null $lightning
 	 * @param int            $cause
 	 */
-	public function __construct($creeper, Lightning $lightning = null, int $cause = self::CAUSE_LIGHTNING){
+	public function __construct(Creeper $creeper, Lightning $lightning = null, int $cause = self::CAUSE_LIGHTNING){
 		$this->entity = $creeper;
 		$this->lightning = $lightning;
 		$this->cause = $cause;

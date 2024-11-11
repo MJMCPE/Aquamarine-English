@@ -104,7 +104,7 @@ class AngerBehavior extends Behavior{
     if($this->entity->attackCooldown <= 0){
       $this->entity->attackCooldown = 20;
       if($this->entity instanceof Creeper){
-        $this->entity->ignite();
+        $this->entity->setIgnited();
       }
       if($this->entity->getDamage() > 0){
         $event = new EntityDamageByEntityEvent($this->entity, $entity, EntityDamageEvent::CAUSE_ENTITY_ATTACK, $this->entity->getDamage());
@@ -158,7 +158,7 @@ class AngerBehavior extends Behavior{
       $entity->updateMovement();
 			return;
 		}elseif($entity instanceof Creeper){
-      $entity->deIgnite();
+      $entity->setIgnited(false);
     }
     $direction = $entity->getDirectionVector();
     $direction->y = 0;
