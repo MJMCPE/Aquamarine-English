@@ -44,15 +44,15 @@ class Creeper extends Hostile{
   private bool $isPowered = false;
   private bool $isIgnited = false;
 
-  public float $width = 0.6;
+	public float $width = 0.6;
 	public float $height = 1.8;
 
-	public function initEntity(){
-    $this->addBehavior(new AngerBehavior($this));
+	public function initEntity(): void{
+		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(20);
+		$this->setMaxHealth(20);
 		parent::initEntity();
 
     if(isset($this->namedtag->powered)){
@@ -81,17 +81,17 @@ class Creeper extends Hostile{
 		return "Creeper";
 	}
 
-  public function getDamage(): int{
-    return 0;
-  }
+	public function getDamage(): int{
+		return 0;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 2.5;
-  }
+	public function getMaxAttackDistance(): float{
+		return 2.5;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 15;
-  }
+	public function getMaxArgDistance(): int{
+		return 15;
+	}
 
   public function onInteract(Player $player, ItemItem $item): void{
     if($item->getId() === ItemItem::FLINT_AND_STEEL){
@@ -107,7 +107,7 @@ class Creeper extends Hostile{
 		parent::onInteract($player, $item);
 	}
 
-  public function explode(){
+	public function explode(): void{
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, $this->isPowered() ? 5 : 3, true));
 		if(!$ev->isCancelled()){
 			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
@@ -164,12 +164,8 @@ class Creeper extends Hostile{
 	}
 
 	public function setPowered(bool $powered, Lightning $lightning = null): void{
-		if($lightning != null){
-			$powered = true;
-			$cause = CreeperPowerEvent::CAUSE_LIGHTNING;
-		}else $cause = $powered ? CreeperPowerEvent::CAUSE_SET_ON : CreeperPowerEvent::CAUSE_SET_OFF;
-
-		$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new CreeperPowerEvent($this, $lightning, $cause));
+		$cause = $powered ? ($lightning ? CreeperPowerEvent::CAUSE_LIGHTNING : CreeperPowerEvent::CAUSE_SET_ON) : CreeperPowerEvent::CAUSE_SET_OFF;
+		$this->server->getPluginManager()->callEvent($ev = new CreeperPowerEvent($this, $lightning, $cause));
 
 		if(!$ev->isCancelled()){
 			$this->isPowered = $powered;
@@ -181,23 +177,15 @@ class Creeper extends Hostile{
 		return $this->isPowered;
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 
-  public function getDrops(): array{
-    $cause = $this->lastDamageCause;
-    $drops = [];
-    $lootingL = 0;
-    if($cause instanceof EntityDamageByEntityEvent){
-      $damager = $cause->getDamager();
-      if($damager instanceof Player){
-        if($damager->isAlive()){
-					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
-				}
-      }
-    }
-    $drops[] = ItemItem::get(ItemItem::GUNPOWDER, 0, mt_rand(1, 2 + $lootingL));
-    return $drops;
-  }
+	public function getDrops(): array{
+		$lootingL = 0;
+		if($this->lastDamageCause instanceof EntityDamageByEntityEvent && ($damager = $this->lastDamageCause->getDamager()) instanceof Player){
+			$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
+		}
+		return [ItemItem::get(ItemItem::GUNPOWDER, 0, mt_rand(1, 2 + $lootingL))];
+	}
 }
