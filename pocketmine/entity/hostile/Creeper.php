@@ -97,6 +97,7 @@ class Creeper extends Hostile{
     if($item->getId() === ItemItem::FLINT_AND_STEEL){
       if(!$this->isIgnited()){
         $this->setIgnited();
+        $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_IGNITE);
         $item->setDamage($item->getDamage() + 1);
         if($item->getDamage() >= $item->getMaxDurability()){
           $item = ItemItem::get(ItemItem::AIR, 0, 0);
