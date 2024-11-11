@@ -133,9 +133,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	const DATA_MINECART_DISPLAY_BLOCK = 16; //int (id | (data << 16))
 	const DATA_MINECART_DISPLAY_OFFSET = 17; //int
 	const DATA_MINECART_HAS_DISPLAY = 18; //byte (must be 1 for minecart to show block inside)
-
-	//TODO: add more properties
-
+	const DATA_SWELL = 19; //byte
+	const DATA_OLD_SWELL = 20; //byte
+	const DATA_SWELL_DIRECTION = 21; //byte
+	const DATA_FUSE_LENGTH = 22; //byte
 	const DATA_ENDERMAN_HELD_ITEM_ID = 23; //short
 	const DATA_ENDERMAN_HELD_ITEM_DAMAGE = 24; //short
 	const DATA_ENTITY_AGE = 25; //short
@@ -169,7 +170,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	const DATA_WITHER_DONE = 53; //short
 	const DATA_BOUNDING_BOX_WIDTH = 54; //float
 	const DATA_BOUNDING_BOX_HEIGHT = 55; //float
-	const DATA_FUSE_LENGTH = 56; //int
+	//const DATA_FUSE_LENGTH = 56; //int
 	const DATA_RIDER_SEAT_POSITION = 57; //vector3f
 	const DATA_RIDER_ROTATION_LOCKED = 58; //byte
 	const DATA_RIDER_MAX_ROTATION = 59; //float
