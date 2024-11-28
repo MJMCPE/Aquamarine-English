@@ -646,6 +646,14 @@ class Server{
 		return $this->getConfigString("motd", "Minecraft: PE Server");
 	}
 
+	/**
+	 * @return string|null
+	 */
+	public function getServerName(){
+		return $this->getConfigString("server-name", null);
+	}
+
+
 	public function getLoader(): \ThreadSafeClassLoader{
 		return $this->autoloader;
 	}
@@ -1705,6 +1713,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 			$this->properties = new Config($this->dataPath . "server.properties", Config::PROPERTIES, [
 				"motd" => "Minecraft: PE Server",
+				"server-name" => null,
 				"key-server-id" => 0,
 				"server-port" => 19132,
 				"white-list" => false,

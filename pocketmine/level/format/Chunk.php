@@ -825,16 +825,18 @@ class Chunk{
                               $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
                             }
                           }
-                          if($tile->getEntityId() === 0){
+                          /*if($tile->getEntityId() === 0){
                             if($level->getDimension() === Level::DIMENSION_NETHER){
+                              print_r($nbt);
+                              print_r($tile);
                               $nbt->wasFilled = new ByteTag("wasFilled", 1);    
-                              $tile->setEntityId(Entity::BLAZE);
+                              //$tile->setEntityId(Entity::BLAZE);
                               $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
                             }
-                          }
+                          }*/
                         }
-                      }
-                    }catch(\Throwable $e){
+                    }
+                }catch(\Throwable $e){
                   $level->getServer()->getLogger()->logException($e);
                   $tile = null;
                 }
