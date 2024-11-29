@@ -23,6 +23,7 @@
 namespace pocketmine\level\format;
 
 use pocketmine\block\Block;
+use pocketmine\entity\EntityIds;
 use pocketmine\item\Item;
 use pocketmine\entity\Entity;
 use pocketmine\entity\XPOrb;
@@ -812,30 +813,24 @@ class Chunk{
                 }
 
                 try{
-                    $tile = Tile::createTile($nbt["id"], $level, $nbt);
                     if($nbt["id"] === Tile::MOB_SPAWNER){
-                        if(isset($nbt["EntityId"]) and $tile->getEntityId() !== $nbt->EntityId->getValue()){
-                            $tile->setEntityId($nbt->EntityId->getValue());
-                        }elseif(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
+                      if(!isset($nbt["EntityId"]) and (!isset($nbt->wasFilled) or !$nbt["wasFilled"])){
+                        if($level->getDimension() === Level::DIMENSION_NETHER){
+                          //TODO: check if nbt in nether is different from nbt in overworld
+                          $nbt->wasFilled = new ByteTag("wasFilled", 1);    
+                          $tile->setEntityId(EntityIds::BLAZE);
+                        }else{
                           if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
                             $id = $nbt->SpawnPotentials[0]->Entity["id"];
                             if(!is_numeric($id)){
                               $nbt->wasFilled = new ByteTag("wasFilled", 1);                        
                               $tile->setEntityId(Entity::$knownEntitiesId[$id]);
-                              $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
                             }
                           }
-                          /*if($tile->getEntityId() === 0){
-                            if($level->getDimension() === Level::DIMENSION_NETHER){
-                              print_r($nbt);
-                              print_r($tile);
-                              $nbt->wasFilled = new ByteTag("wasFilled", 1);    
-                              //$tile->setEntityId(Entity::BLAZE);
-                              $tile->namedtag->wasFilled = new ByteTag("wasFilled", 1);
-                            }
-                          }*/
                         }
+                      }
                     }
+                    $tile = Tile::createTile($nbt["id"], $level, $nbt);
                 }catch(\Throwable $e){
                   $level->getServer()->getLogger()->logException($e);
                   $tile = null;
