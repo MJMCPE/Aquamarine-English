@@ -817,17 +817,16 @@ class Chunk{
                       if(!isset($nbt["EntityId"]) and (!isset($nbt->wasFilled) or !$nbt["wasFilled"])){
                         if($level->getDimension() === Level::DIMENSION_NETHER){
                           //TODO: check if nbt in nether is different from nbt in overworld
-                          $nbt->wasFilled = new ByteTag("wasFilled", 1);    
-                          $tile->setEntityId(EntityIds::BLAZE);
+                          $nbt->EntityId = new IntTag("EntityId", EntityIds::BLAZE);
                         }else{
                           if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
                             $id = $nbt->SpawnPotentials[0]->Entity["id"];
-                            if(!is_numeric($id)){
-                              $nbt->wasFilled = new ByteTag("wasFilled", 1);                        
-                              $tile->setEntityId(Entity::$knownEntitiesId[$id]);
+                            if(!is_numeric($id)){                     
+                              $nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
                             }
                           }
                         }
+                        $nbt->wasFilled = new ByteTag("wasFilled", 1);    
                       }
                     }
                     $tile = Tile::createTile($nbt["id"], $level, $nbt);

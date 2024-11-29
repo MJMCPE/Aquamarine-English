@@ -43,17 +43,10 @@ class MobSpawner extends Spawnable {
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
-		if(!isset($nbt->EntityId) or !($nbt->EntityId instanceof IntTag)){
+		if(!isset($nbt->EntityId) or !$nbt->EntityId instanceof IntTag){
 			$nbt->EntityId = new IntTag("EntityId", 0);
 		}
-		if(isset($nbt->SpawnPotentials[0]->Entity["id"]) and (!isset($nbt->wasFilled) or !$nbt["wasFilled"])){
-			$id = $nbt->SpawnPotentials[0]->Entity["id"];
-			if(!is_numeric($id)){
-				$nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
-			}
-		}else{
-			$nbt->EntityId = new IntTag("EntityId", $nbt->EntityId->getValue());
-		}
+
 		if(!isset($nbt->SpawnCount) or !($nbt->SpawnCount instanceof IntTag)){
 			$nbt->SpawnCount = new IntTag("SpawnCount", 4);
 		}
