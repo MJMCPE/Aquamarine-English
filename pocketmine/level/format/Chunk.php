@@ -812,23 +812,24 @@ class Chunk{
                   }
                 }
 
-                try{
-                    if($nbt["id"] === Tile::MOB_SPAWNER){
-                      if(!isset($nbt["EntityId"]) and (!isset($nbt->wasFilled) or !$nbt["wasFilled"])){
-                        if($level->getDimension() === Level::DIMENSION_NETHER){
-                          //TODO: check if nbt in nether is different from nbt in overworld
-                          $nbt->EntityId = new IntTag("EntityId", EntityIds::BLAZE);
-                        }else{
-                          if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
-                            $id = $nbt->SpawnPotentials[0]->Entity["id"];
-                            if(!is_numeric($id)){                     
-                              $nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
-                            }
-                          }
+                if($nbt["id"] === Tile::MOB_SPAWNER){
+                  if(!isset($nbt["EntityId"]) and (!isset($nbt->wasFilled) or !$nbt["wasFilled"])){
+                    if($level->getDimension() === Level::DIMENSION_NETHER){
+                      //TODO: check if nbt in nether is different from nbt in overworld
+                      $nbt->EntityId = new IntTag("EntityId", EntityIds::BLAZE);
+                    }else{
+                      if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
+                        $id = $nbt->SpawnPotentials[0]->Entity["id"];
+                        if(!is_numeric($id)){                     
+                          $nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
                         }
-                        $nbt->wasFilled = new ByteTag("wasFilled", 1);    
                       }
                     }
+                    $nbt->wasFilled = new ByteTag("wasFilled", 1);    
+                  }
+                }
+
+                try{
                     $tile = Tile::createTile($nbt["id"], $level, $nbt);
                 }catch(\Throwable $e){
                   $level->getServer()->getLogger()->logException($e);
@@ -895,6 +896,9 @@ class Chunk{
                 case "enchant_randomly":
                 case "enchant_with_levels":
                   $possible = EnchantmentLevelTable::getPossibleEnchantmentsNoConflict($item);
+                  if(count($possible) === 0){
+                    break;
+                  }
                   $enchantments = mt_rand(1, 6);
                   if($enchantments > 4){
                     $enchantments = mt_rand(1, 3); //гкод чтобы уменьшить шансы на сразу 4 разных чар
