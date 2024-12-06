@@ -74,7 +74,7 @@ class Enderman extends Neutral {
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
 		$rainyWeather = [Weather::RAIN, Weather::RAINY_THUNDER, Weather::THUNDER];
-		if($this->insideOfWater() or (in_array($this->getLevel()->getWeather()->getWeather(), $rainyWeather) and $this->getLevel()->getBiomeId($this->x, $this->z) !== Biome::DESERT and !$this->hasHeadBlock())){
+		if($this->insideOfWater() or (in_array($this->getLevel()->getWeather()->getWeather(), $rainyWeather) and $this->getLevel()->getBiomeId($this->getFloorX(), $this->getFloorZ()) !== Biome::DESERT and !$this->hasHeadBlock())){
 	    $this->attack(new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 1));
 			$this->shouldTeleport = true;
 		}
