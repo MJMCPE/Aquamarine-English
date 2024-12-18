@@ -363,7 +363,7 @@ class Level implements ChunkManager, Metadatable{
         $this->setDimension(self::DIMENSION_NORMAL);
 
         if ($this->server->netherEnabled and $this->server->netherName === $this->folderName)
-            $this->setDimension(self::DIMENSION_NETHER);
+          $this->setDimension(self::DIMENSION_NETHER);
         elseif ($this->server->enderEnabled and $this->server->enderName === $this->folderName){
 					$this->setDimension(self::DIMENSION_END);
 				}
