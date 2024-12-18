@@ -23,10 +23,13 @@
 namespace pocketmine\level\format;
 
 use pocketmine\block\Block;
+use pocketmine\block\BlockIds;
 use pocketmine\entity\EntityIds;
 use pocketmine\item\Item;
 use pocketmine\entity\Entity;
 use pocketmine\entity\XPOrb;
+use pocketmine\level\Location;
+use pocketmine\level\Position;
 use pocketmine\math\Vector3;
 use pocketmine\level\format\io\ChunkException;
 use pocketmine\level\Level;
@@ -36,6 +39,7 @@ use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\Player;
+use pocketmine\Server;
 use pocketmine\tile\Spawnable;
 use pocketmine\tile\Tile;
 use pocketmine\utils\BinaryStream;
@@ -748,6 +752,33 @@ class Chunk{
               if($nbt instanceof CompoundTag){
                 if($nbt["id"] === "Portal"){
                   $level->addNetherPortal(new NetherPortal($nbt, $level));
+                  continue;
+                }
+
+                if($nbt["id"] === "MinecartChest"){
+                  if(isset($nbt->LootTable)){
+                    if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
+                      try{
+                        $pos = new Position((int) $nbt["Pos"][0], (int) $nbt["Pos"][1], (int) $nbt["Pos"][2], $level);
+                        $level->setBlock($pos->add(0, 1, 0), Block::get(Block::AIR));
+                        $level->setBlock($pos, Block::get(Block::CHEST));
+                        $nbt = new CompoundTag("", [
+                          new StringTag("LootTable", $nbt["LootTable"]),
+                          new IntTag("x", (int) $pos->x),
+                          new IntTag("y", (int) $pos->y),
+                          new IntTag("z", (int) $pos->z),
+                          new StringTag("id", Tile::CHEST),
+                        ]);
+                        if($this->fillChest($nbt)){
+                          $nbt->wasFilled = new ByteTag("wasFilled", 1);
+                        }
+                        $tile = Tile::createTile(Tile::CHEST, $level, $nbt);
+                      }catch(\Throwable $e){
+                        $level->getServer()->getLogger()->logException($e);
+                        $tile = null;
+                      }
+                    }
+                  }
                   continue;
                 }
 
