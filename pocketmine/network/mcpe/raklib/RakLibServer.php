@@ -50,15 +50,16 @@ class RakLibServer extends Thread{
   public float $averageTPS = 0;
 
 	/** @var string */
-	protected string $mainPath;
+	private string $mainPath;
 
-	public ?NonThreadSafeValue $crashInfo = null;
-	protected ThreadedLogger $logger;
-	protected ThreadSafeArray $mainToThreadBuffer;
-	protected ThreadSafeArray $threadToMainBuffer;
-	protected int $maxMtuSize;
+	private ThreadedLogger $logger;
+	private ThreadSafeArray $mainToThreadBuffer;
+	private ThreadSafeArray $threadToMainBuffer;
+
+  private int $serverId = 0;
+	private int $maxMtuSize;
 	private int $protocolVersion = 8;
-	protected SleeperNotifier $sleeperNotifier;
+	private SleeperNotifier $sleeperNotifier;
 
 	public function __construct(ThreadedLogger $logger, ThreadSafeArray $mainToThreadBuffer, ThreadSafeArray $threadToMainBuffer, InternetAddress $address, int $maxMtuSize, SleeperNotifier $sleeperNotifier){
 		$this->logger = $logger;
