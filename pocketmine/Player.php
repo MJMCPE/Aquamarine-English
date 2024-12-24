@@ -1895,6 +1895,19 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 	}
 
+	/**
+	 * @return void
+	 */
+	public function updateExperience(): void{
+		$pk = new UpdateAttributesPacket();
+		$pk->entityId = $this->id;
+		$pk->entries = [
+			$this->attributeMap->getAttribute(Attribute::EXPERIENCE),
+			$this->attributeMap->getAttribute(Attribute::EXPERIENCE_LEVEL)
+		];
+		$this->dataPacket($pk);
+	}
+
 	public function onUpdate(int $currentTick): bool{
 		if(!$this->spawned or $this->closed){
 			return false;
@@ -3405,8 +3418,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						break;
           case EntityEventPacket::XP:
             if($this->spawned === false or !$this->isAlive()){
-    					break;
-    				}
+    			break;
+    		}
+			$this->updateExperience();
             if(!is_int($packet->data) or $packet->data > 100 or $packet->data === 0){
               break;
             }
@@ -3851,7 +3865,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
             }
 
             $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
-
+			$this->updateExperience();
           }elseif($this->craftingType === self::CRAFTING_ENCHANT){
             $inventory = null;
             foreach($this->windowIndex as $window){
@@ -3865,6 +3879,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
               break;
             }
             $inventory->handleChange($this, $this->getInventory()->getItem($packet->slot), $packet->item, $packet->slot);
+			$this->updateExperience();
           }
 
 				}elseif($packet->windowid === ContainerSetContentPacket::SPECIAL_ARMOR){ //Our armor

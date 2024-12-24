@@ -192,7 +192,7 @@ class EnchantmentLevelTable {
 	public static function getPossibleEnchantments(Item $item){
 		$enchantmentIds = [];
 
-		if($item->getId() == Item::BOOK){
+		if($item->getId() == Item::ENCHANTED_BOOK){
 			$enchantmentIds = array_keys(self::$map);
 		}elseif($item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROTECTION;
@@ -245,7 +245,7 @@ class EnchantmentLevelTable {
 	public static function getPossibleEnchantmentsNoConflict(Item $item){
 		$enchantmentIds = [];
 
-		if($item->getId() == Item::BOOK){
+		if($item->getId() == Item::ENCHANTED_BOOK){
 			$enchantmentIds = array_keys(self::$map);
 		}elseif($item->isArmor()){
 			$random = mt_rand(0, 2);

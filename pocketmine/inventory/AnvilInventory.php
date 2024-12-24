@@ -96,10 +96,15 @@ class AnvilInventory extends TemporaryInventory {
 		}
 
 		$result = $this->pairItems($before, $before1);
+
 		if($result === null){
 			return false;
 		}
-		if(!$this->equals($result, $after, true)){
+		if(!$this->equals($result, $after, true, false)){
+			return false;
+		}
+		if($this->checkEnchantments($result)){
+			Server::getInstance()->getLogger()->notice("Player " . $player->getName() . " adds an enchantment to an item that is not available for that enchantment!");
 			return false;
 		}
 
@@ -182,12 +187,6 @@ class AnvilInventory extends TemporaryInventory {
 			if($firstItem->getId() === Item::AIR or $secondItem->getId() === Item::AIR){
 				return;
 			}
-			if($this->getNoConflict($firstItem, $secondItem) === false){//Tregger Cheat function ClearConflictEnchantmentMcpe(Varible)
-				print_r("\nN1=ClearConflictEnchantmentMcpe(Item1->{$firstItem->getId()} Item2->{$secondItem->getId()} {$player->getName()}");
-				//$ev = new PlayerUseCheat($player, "ClearConflictEnchantmentMcpe", "Varible");
-				//Server::getInstance()->getPluginManager()->callEvent($ev);
-				return;
-			}
 
 			if($this->onRepair($player, $firstItem, $secondItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
@@ -204,194 +203,30 @@ class AnvilInventory extends TemporaryInventory {
 		unset($this->players[$player->getName()]);
 	}
 
-	public static function getNoConflict(Item $item1, Item $item2){
-		if($item1->getId() === ItemIds::ENCHANTED_BOOK and $item2->getId() === ItemIds::ENCHANTED_BOOK){
-			//return true;
-		}elseif($item1->isArmor() or $item2->isArmor()){
-		  if($item1->isArmor()){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-                if($enchantment === Enchantment::TYPE_ARMOR_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_FIRE_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_THORNS){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->isArmor()){
-				foreach($item1->getEnchantments() as $enchantment){
-					$enchantment = $enchantment->getId();
-					if($enchantment === Enchantment::TYPE_ARMOR_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_FIRE_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION or $enchantment === Enchantment::TYPE_ARMOR_THORNS){
-					   return true;
-					}else{
-					   return false;
-					}
-				}
-		  }
-
-			if($item1->isBoots() or $item2->isBoots()){
-			  if($item1->isBoots()){
-				foreach($item2->getEnchantments() as $enchantment){
-					$enchantment = $enchantment->getId();
-					if($enchantment === Enchantment::TYPE_ARMOR_FALL_PROTECTION){
-					   return true;
-					}else{
-					   return false;
-					}
-				}
-			  }elseif($item2->isBoots()){
-				foreach($item2->getEnchantments() as $enchantment){
-					$enchantment = $enchantment->getId();
-					if($enchantment === Enchantment::TYPE_ARMOR_FALL_PROTECTION){
-					   return true;
-					}else{
-					   return false;
-					}
-				}
-			  }
+	public function checkEnchantments(Item $item): bool{
+		$possible = EnchantmentLevelTable::getPossibleEnchantments($item);
+		foreach($item->getEnchantments() as $enchantment){
+			if($enchantment->getLevel() > Enchantment::getEnchantMaxLevel($enchantment->getId())){
+				Server::getInstance()->getLogger()->notice("Tried to enchant id {$enchantment->getId()} on item {$item->getName()} of level {$enchantment->getLevel()} when max level is " . Enchantment::getEnchantMaxLevel($enchantment->getId()));
+				return true;
 			}
 
-			if($item1->isHelmet() or $item2->isHelmet()){
-			  if($item1->isHelmet()){
-				foreach($item2->getEnchantments() as $enchantment){
-					$enchantment = $enchantment->getId();
-					if($enchantment === Enchantment::TYPE_WATER_BREATHING or $enchantment === Enchantment::TYPE_WATER_AFFINITY){
-					   return true;
-					}else{
-					   return false;
-					}
-				}
-			  }elseif($item2->isHelmet()){
-				foreach($item1->getEnchantments() as $enchantment){
-					$enchantment = $enchantment->getId();
-					if($enchantment === Enchantment::TYPE_WATER_BREATHING or $enchantment === Enchantment::TYPE_WATER_AFFINITY){
-					   return true;
-					}else{
-					   return false;
-					}
-				}
-			  }	
+			if(!in_array($enchantment->getId(), $possible)){
+				return true;
 			}
-
-		}elseif($item1->isSword() or $item2->isSword()){
-		  if($item1->isSword()){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_WEAPON_SHARPNESS or $enchantment === Enchantment::TYPE_WEAPON_SMITE or $enchantment === Enchantment::TYPE_WEAPON_ARTHROPODS or $enchantment === Enchantment::TYPE_WEAPON_KNOCKBACK or $enchantment === Enchantment::TYPE_WEAPON_FIRE_ASPECT or $enchantment === Enchantment::TYPE_WEAPON_LOOTING){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->isSword()){
-			foreach($item1->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_WEAPON_SHARPNESS or $enchantment === Enchantment::TYPE_WEAPON_SMITE or $enchantment === Enchantment::TYPE_WEAPON_ARTHROPODS or $enchantment === Enchantment::TYPE_WEAPON_KNOCKBACK or $enchantment === Enchantment::TYPE_WEAPON_FIRE_ASPECT or $enchantment === Enchantment::TYPE_WEAPON_LOOTING){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }
-
-		}elseif($item1->isTool() or $item2->isTool()){
-		  if($item1->isTool()){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_MINING_EFFICIENCY or $enchantment === Enchantment::TYPE_MINING_SILK_TOUCH or $enchantment === Enchantment::TYPE_MINING_FORTUNE){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->isTool()){
-			foreach($item1->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_MINING_EFFICIENCY or $enchantment === Enchantment::TYPE_MINING_SILK_TOUCH or $enchantment === Enchantment::TYPE_MINING_FORTUNE){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }
-
-		}elseif($item1->getId() == Item::BOW or $item2->getId() == Item::BOW){
-		  if($item1->getId() == Item::BOW){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				print_r($enchantment);
-				if($enchantment === Enchantment::TYPE_BOW_POWER or $enchantment === Enchantment::TYPE_BOW_KNOCKBACK or $enchantment === Enchantment::TYPE_BOW_FLAME or $enchantment === Enchantment::TYPE_BOW_INFINITY){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->getId() == Item::BOW){
-			foreach($item1->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				print_r($enchantment);
-				if($enchantment === Enchantment::TYPE_BOW_POWER or $enchantment === Enchantment::TYPE_BOW_KNOCKBACK or $enchantment === Enchantment::TYPE_BOW_FLAME or $enchantment === Enchantment::TYPE_BOW_INFINITY){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }
-
-		}elseif($item1->getId() == Item::FISHING_ROD or $item2->getId() == Item::FISHING_ROD){
-		  if($item1->getId() == Item::FISHING_ROD){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_FISHING_FORTUNE or $enchantment === Enchantment::TYPE_FISHING_LURE){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->getId() == Item::FISHING_ROD){
-			foreach($item1->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_FISHING_FORTUNE or $enchantment === Enchantment::TYPE_FISHING_LURE){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }
-		}
-
-		if($item1->isTool() or $item1->isArmor() or $item2->isTool() or $item2->isArmor()){
-		  if($item1->isTool() or $item1->isArmor()){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_MINING_DURABILITY){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }elseif($item2->isTool() or $item2->isArmor()){
-			foreach($item2->getEnchantments() as $enchantment){
-				$enchantment = $enchantment->getId();
-				if($enchantment === Enchantment::TYPE_MINING_DURABILITY){
-				   return true;
-				}else{
-				   return false;
-				}
-			}
-		  }
 		}
 
 		return false;
 	}
 
-	public function equals(Item $item1, Item $item2, bool $paired = false): bool{
+	public function equals(Item $item1, Item $item2, bool $paired = false, bool $checkDamage = true): bool{
 		if($item1->getId() !== $item2->getId()){
 			return false;
 		}
 		if($item1->getCount() !== $item2->getCount()){
 			return false;
 		}
-		if($item1->getDamage() !== $item2->getDamage()){
+		if($item1->getDamage() !== $item2->getDamage() and $checkDamage){
 			return false;
 		}
 		$enchantments1 = $item1->getEnchantments();
