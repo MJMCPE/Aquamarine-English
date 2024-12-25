@@ -413,7 +413,7 @@ class Server{
 	/**
 	 * @return int
 	 */
-	public function getPort(){
+	public function getPort(): int{
 		return $this->getConfigInt("server-port", 19132);
 	}
 
@@ -644,13 +644,6 @@ class Server{
 	 */
 	public function getMotd(){
 		return $this->getConfigString("motd", "Minecraft: PE Server");
-	}
-
-	/**
-	 * @return string|null
-	 */
-	public function getServerName(){
-		return $this->getConfigString("server-name", null);
 	}
 
 
@@ -1713,7 +1706,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 			$this->properties = new Config($this->dataPath . "server.properties", Config::PROPERTIES, [
 				"motd" => "Minecraft: PE Server",
-				"server-name" => null,
 				"key-server-id" => 0,
 				"server-port" => 19132,
 				"white-list" => false,
@@ -2290,6 +2282,10 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		return false;
 	}
+
+  public function getServerName(): string{
+    return "";
+  }
 
 	public function reload(){
 		$this->logger->info("Saving worlds...");
