@@ -18,12 +18,14 @@
 
 namespace pocketmine\utils;
 
+use pocketmine\thread\CommonThreadPartsTrait;
 use pocketmine\utils\Utils;
 use pmmp\thread\Thread;
 use function getmypid;
 use function time;
 
 class ServerKiller extends Thread{
+  use CommonThreadPartsTrait;
 
 	public float $time;
 
@@ -39,7 +41,18 @@ class ServerKiller extends Thread{
 		$this->time = $time;
 	}
 
-	public function run(): void{
+  public function start(int $options = NativeThread::INHERIT_NONE) : bool{
+		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){
+			if($this->getClassLoader() === null){
+				$this->setClassLoader();
+			}
+			return parent::start($options);
+		}
+
+		return false;
+	}
+
+	public function onRun(): void{
 		$start = time();
 		while(!$this->stopped){
 			if(time() - $start >= $this->time){
