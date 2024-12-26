@@ -68,7 +68,8 @@ namespace pocketmine {
 
 	use pocketmine\utils\{MainLogger, ServerKiller, Terminal, Timezone, Utils};
 	use pocketmine\wizard\Installer;
-	use pocketmine\thread\{ThreadManager, Thread};
+	use pocketmine\thread\ThreadManager;
+	use pmmp\thread\Thread;
 	use raklib\RakLib;
 
 	const NAME = "Aquamarine";

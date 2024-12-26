@@ -18,6 +18,7 @@
 
 namespace pocketmine\utils;
 
+use pocketmine\utils\Utils;
 use pmmp\thread\Thread;
 use function getmypid;
 use function time;
