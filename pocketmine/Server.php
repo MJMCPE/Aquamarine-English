@@ -2283,10 +2283,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		return false;
 	}
 
-  public function getServerName(): string{
-    return "";
-  }
-
 	public function reload(){
 		$this->logger->info("Saving worlds...");
 

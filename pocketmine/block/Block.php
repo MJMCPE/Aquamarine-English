@@ -529,78 +529,78 @@ class Block extends Position implements BlockIds, Metadatable{
     return Tool::TYPE_NONE;
   }
 
-    /**
-     * Returns the level of tool required to harvest this block (for normal blocks). When the tool type matches the
-     * block's required tool type, the tool must have a harvest level greater than or equal to this value to be able to
-     * successfully harvest the block.
-     *
-     * If the block requires a specific minimum tier of tiered tool, the minimum tier required should be returned.
-     * Otherwise, 1 should be returned if a tool is required, 0 if not.
-     *
-     * @see Item::getBlockToolHarvestLevel()
-     */
-    public function getToolHarvestLevel() : int{
-      return 0;
+  /**
+   * Returns the level of tool required to harvest this block (for normal blocks). When the tool type matches the
+   * block's required tool type, the tool must have a harvest level greater than or equal to this value to be able to
+   * successfully harvest the block.
+   *
+   * If the block requires a specific minimum tier of tiered tool, the minimum tier required should be returned.
+   * Otherwise, 1 should be returned if a tool is required, 0 if not.
+   *
+   * @see Item::getBlockToolHarvestLevel()
+   */
+  public function getToolHarvestLevel() : int{
+    return 0;
+  }
+
+  /**
+   * Returns whether the specified item is the proper tool to use for breaking this block. This checks tool type and
+   * harvest level requirement.
+   *
+   * In most cases this is also used to determine whether block drops should be created or not, except in some
+   * special cases such as vines.
+   */
+  public function isCompatibleWithTool(Item $tool) : bool{
+    if($this->getHardness() < 0){
+      return false;
     }
 
-    /**
-     * Returns whether the specified item is the proper tool to use for breaking this block. This checks tool type and
-     * harvest level requirement.
-     *
-     * In most cases this is also used to determine whether block drops should be created or not, except in some
-     * special cases such as vines.
-     */
-    public function isCompatibleWithTool(Item $tool) : bool{
-      if($this->getHardness() < 0){
-        return false;
-      }
+    $toolType = $this->getToolType();
+    $harvestLevel = $this->getToolHarvestLevel();
+    return $toolType === Tool::TYPE_NONE or $harvestLevel === 0 or (($toolType & $tool->getBlockToolType()) !== 0 and $tool->getBlockToolHarvestLevel() >= $harvestLevel);
+  }
 
-      $toolType = $this->getToolType();
-      $harvestLevel = $this->getToolHarvestLevel();
-      return $toolType === Tool::TYPE_NONE or $harvestLevel === 0 or (($toolType & $tool->getBlockToolType()) !== 0 and $tool->getBlockToolHarvestLevel() >= $harvestLevel);
+  public function getBreakTime(Item $item) : float{
+    $base = $this->getHardness();
+    if($this->isCompatibleWithTool($item)){
+        $base *= 1.5;
+    }else{
+        $base *= 5;
     }
 
-		public function getBreakTime(Item $item) : float{
-      $base = $this->getHardness();
-      if($this->isCompatibleWithTool($item)){
-          $base *= 1.5;
-      }else{
-          $base *= 5;
-      }
-
-      $efficiency = $item->getMiningEfficiency($this);
-      if($efficiency <= 0){
-          throw new \InvalidArgumentException(get_class($item) . " has invalid mining efficiency: expected >= 0, got $efficiency");
-      }
-
-      $base /= $efficiency;
-
-      return $base;
+    $efficiency = $item->getMiningEfficiency($this);
+    if($efficiency <= 0){
+        throw new \InvalidArgumentException(get_class($item) . " has invalid mining efficiency: expected >= 0, got $efficiency");
     }
 
-		public function onLanded(Entity $entity) : void{
-			$ev = new EntityBlockBounceEvent($entity, $this, $this->getBounceMotionMultiplier(), $this->getBounceFallDistanceMultiplier());
-			if($entity->isSneaking()){
-				$ev->setCancelled();
-			}
+    $base /= $efficiency;
 
-			Server::getInstance()->getPluginManager()->callEvent($ev);
+    return $base;
+  }
 
-			if($ev->isCancelled()){
-				return;
-			}
+  public function onLanded(Entity $entity) : void{
+    $ev = new EntityBlockBounceEvent($entity, $this, $this->getBounceMotionMultiplier(), $this->getBounceFallDistanceMultiplier());
+    if($entity->isSneaking()){
+      $ev->setCancelled();
+    }
 
-			$entity->motionY = $entity->fallDistance / 5;
-			$entity->fallDistance *= $ev->getFallDistanceMultiplier();
-		}
+    Server::getInstance()->getPluginManager()->callEvent($ev);
 
-		public function getBounceMotionMultiplier() : float{
-			return 0.0;
-		}
+    if($ev->isCancelled()){
+      return;
+    }
 
-		public function getBounceFallDistanceMultiplier() : float{
-			return 1.0;
-		}
+    $entity->motionY = $entity->fallDistance / 5;
+    $entity->fallDistance *= $ev->getFallDistanceMultiplier();
+  }
+
+  public function getBounceMotionMultiplier() : float{
+    return 0.0;
+  }
+
+  public function getBounceFallDistanceMultiplier() : float{
+    return 1.0;
+  }
 
 	/**
 	 * @return float

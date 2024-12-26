@@ -1817,8 +1817,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->fallDistance = 0.0;
 	}
 
-	public function updateFallState(float $distanceThisTick, bool $onGround){
-		if($onGround === true){
+	public function updateFallState(float $distanceThisTick, bool $onGround): void{
+		if($onGround){
 			if($this->fallDistance > 0){
 				$bb = clone $this->boundingBox;
 				$bb->minY = $this->y - 0.01;
@@ -1831,10 +1831,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 					}
 				}
 
-				if($this->fallDistance > 0){
-					$this->fall($this->fallDistance);
-					$this->resetFallDistance();
-				}
+        $this->fall($this->fallDistance);
+        $this->resetFallDistance();
 			}
 		}elseif($distanceThisTick < $this->fallDistance){
 			//we've fallen some distance (distanceThisTick is negative)
@@ -2014,40 +2012,33 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 * @return bool
 	 */
 	public function InWater(): bool{
-		if($this->getLevel() === null) return false;
-		$block = $this->getLevel()->getBlockIdAt((int)floor($this->x), (int)floor($this->y), (int)floor($this->z));
-
-		if($block === Block::STILL_WATER or $block === Block::WATER){
+		if($this->getLevel() === null){
+      return false;
+    }
+		$blockId = $this->getLevel()->getBlockIdAt($this->getFloorX(), $this->getFloorY(), $this->getFloorZ());
+		if($blockId === Block::STILL_WATER or $blockId === Block::WATER){
 			return true;
 		}
-
 		return false;
 	}
 
-	public function isUnderwater() : bool{
-		$block = $this->getLevel()->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
+	public function isUnderwater(): bool{
+		$block = $this->getLevel()->getBlockAt($this->getFloorX(), $this->getFloorY(), $this->getFloorZ());
 
 		if($block instanceof Water){
 			$f = ($block->y + 1) - ($block->getFluidHeightPercent() - 0.1111111);
-			return $y < $f;
+			return $this->y < $f;
 		}
 
 		return false;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function isInsideOfSolid(){
-		$block = $this->getLevel()->getBlockAt((int) floor($this->x), (int) floor($y = ($this->y + $this->getEyeHeight())), (int) floor($this->z));
-
+	public function isInsideOfSolid(): bool{
+		$block = $this->getLevel()->getBlockAt($this->getFloorX(), $this->getFloorY(), $this->getFloorZ());
 		return $block->isSolid() and !$block->isTransparent() and $block->collidesWithBB($this->getBoundingBox());
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function isInsideOfFire(){
+	public function isInsideOfFire(): bool{
 		foreach($this->getBlocksAround() as $block){
 			if($block instanceof Fire){
 				return true;
