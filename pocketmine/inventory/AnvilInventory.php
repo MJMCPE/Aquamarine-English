@@ -84,6 +84,11 @@ class AnvilInventory extends TemporaryInventory {
 				return false;
 			}
 
+			if($this->checkEnchantments($after)){
+				Server::getInstance()->getLogger()->notice("Player " . $player->getName() . " adds an enchantment to an item that is not available for that enchantment!");
+				return false;
+			}
+			
 			Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
 			if($ev->isCancelled()){
 				return false;
@@ -103,7 +108,7 @@ class AnvilInventory extends TemporaryInventory {
 		if(!$this->equals($result, $after, true, false)){
 			return false;
 		}
-		if($this->checkEnchantments($result)){
+		if($this->checkEnchantments($after)){
 			Server::getInstance()->getLogger()->notice("Player " . $player->getName() . " adds an enchantment to an item that is not available for that enchantment!");
 			return false;
 		}
