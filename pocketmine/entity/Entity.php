@@ -85,6 +85,7 @@ use pocketmine\entity\hostile\{
 use pocketmine\entity\utility\{
 	SnowGolem, IronGolem
 };
+use pocketmine\entity\FishingHook;
 use pocketmine\entity\Item as DroppedItem;
 use stdClass;
 

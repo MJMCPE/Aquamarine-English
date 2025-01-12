@@ -314,7 +314,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public function linkHookToPlayer(FishingHook $entity): bool{
 		if($entity->isAlive()){
 			$this->setFishingHook($entity);
-
+			$pk = new EntityEventPacket();
+			$pk->eid = $this->getFishingHook()->getId();
+			$pk->event = EntityEventPacket::FISH_HOOK_POSITION;
+			$this->server->broadcastPacket($this->level->getPlayers(), $pk);
+			
 			return true;
 		}
 		return false;
@@ -350,7 +354,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($entity === null and $this->fishingHook instanceof FishingHook){
 			$this->fishingHook->close();
 		}
-
+		if($entity !== null){
+			$entity->setOwningEntity($this);
+			}
 		$this->fishingHook = $entity;
     }
 
@@ -2842,18 +2848,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
                         $this->pitch
                     );
 					switch($item->getId()){
-                        case Item::FISHING_ROD:
-                            $this->server->getPluginManager()->callEvent($ev = new PlayerUseFishingRodEvent($this, ($this->isFishing() ? PlayerUseFishingRodEvent::ACTION_STOP_FISHING : PlayerUseFishingRodEvent::ACTION_START_FISHING)));
-                            if(!$ev->isCancelled()){
-                                if(!$this->isFishing()){
-                                    $this->startFishing();
-                                }else{
-                                    $this->stopFishing();
-                                }
-                            }
+						case Item::FISHING_ROD:
+								$this->server->getPluginManager()->callEvent($ev = new PlayerUseFishingRodEvent($this, ($this->isFishing() ? PlayerUseFishingRodEvent::ACTION_STOP_FISHING : PlayerUseFishingRodEvent::ACTION_START_FISHING)));
+								if(!$ev->isCancelled()){
+										if(!$this->isFishing()){
+												$this->startFishing();
+										}else{
+												$this->stopFishing();
+										}
+								}
 
-                            $reduceCount = false;
-                            break;
+								$reduceCount = false;
+								break;
 						case Item::SNOWBALL:
 							$f = 1.5;
 							$entity = Entity::createEntity("Snowball", $this->getLevel(), $nbt, $this);

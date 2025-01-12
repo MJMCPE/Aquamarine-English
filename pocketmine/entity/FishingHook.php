@@ -17,10 +17,11 @@
  */
 
 namespace pocketmine\entity;
-
+ 
 use pocketmine\event\player\PlayerFishEvent;
-use pocketmine\item\Item as ItemItem;
+use pocketmine\item\Item;
 use pocketmine\item\enchantment\Enchantment;
+use pocketmine\item\ItemIds;
 use pocketmine\level\Level;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
@@ -29,16 +30,19 @@ use pocketmine\Player;
 
 
 class FishingHook extends Projectile {
-  const NETWORK_ID = 77;
+	const NETWORK_ID = 77;
 
-  public float $width = 0.2;
-  public float $length = 0.2;
-  public float $height = 0.2;
+	public float $width = 0.25;
+	public float $length = 0.25;
+	public float $height = 0.25;
 
-  public $data = 0;
-  public $attractTimer = 100;
-  public $coughtTimer = 0;
-  public $damageRod = false;
+	protected float $gravity = 0.1;
+	protected float $drag = 0.05;
+
+	public $data = 0;
+	public $attractTimer = 100;
+	public $coughtTimer = 0;
+	public $damageRod = false;
 
   public function initEntity(){
     parent::initEntity();
@@ -110,41 +114,41 @@ class FishingHook extends Projectile {
       $this->attractTimer = 10 * 20; // reset timer
       $this->attractFish();
       if(($player = $this->getOwningEntity()) instanceof Player){
-  	    if(($item = $player->getItemInHand())->getId() !== ItemItem::FISHING_ROD){
+  	    if(($item = $player->getItemInHand())->getId() !== ItemIds::FISHING_ROD){
           return true;
         }
   	    if($item->getDamage() >= $item->getMaxDurability()){
           $this->close();
-          $player->getInventory()->setItemInHand(ItemItem::get(0, 0, 0));
+          $player->getInventory()->setItemInHand(ItemIds::get(0, 0, 0));
           return false;
         }
 
-        $
+        /*
         switch($item->getEnchantmentLevel(Enchantment::TYPE_FISHING_FORTUNE)){
           case 0:
             $possible = [];
         }
 
       	$fishes = match($item->getEnchantmentLevel(Enchantment::TYPE_FISHING_FORTUNE)){
-      		 1 => [ItemItem::RAW_FISH, ItemItem::GLASS_BOTTLE, ItemItem::POISONOUS_POTATO],
-           2 => [ItemItem::RAW_FISH, ItemItem::RAW_SALMON, ItemItem::CLOWN_FISH, ItemItem::PUFFER_FISH, ItemItem::BONE, ItemItem::GLASS_BOTTLE];
-           3 => [ItemItem::RAW_FISH, ItemItem::RAW_SALMON, ItemItem::CLOWN_FISH, ItemItem::PUFFER_FISH, ItemItem::BONE, ItemItem::ROTTEN_FLESH, ItemItem::ARROW, ItemItem::SUGAR, ItemItem::GLASS_BOTTLE, ItemItem::POTION, ItemItem::NETHER_WART, ItemItem::SOUL_SAND];
-          default => [ItemItem::RAW_FISH];
+      		 1 => [ItemIds::RAW_FISH, ItemIds::GLASS_BOTTLE, ItemIds::POISONOUS_POTATO],
+           2 => [ItemIds::RAW_FISH, ItemIds::RAW_SALMON, ItemIds::CLOWN_FISH, ItemIds::PUFFER_FISH, ItemIds::BONE, ItemIds::GLASS_BOTTLE],
+           3 => [ItemIds::RAW_FISH, ItemIds::RAW_SALMON, ItemIds::CLOWN_FISH, ItemIds::PUFFER_FISH, ItemIds::BONE, ItemIds::ROTTEN_FLESH, ItemIds::ARROW, ItemIds::SUGAR, ItemIds::GLASS_BOTTLE, ItemIds::POTION, ItemIds::NETHER_WART, ItemIds::SOUL_SAND],
+          default => [ItemIds::RAW_FISH]
       	};
         $fish = array_rand($fishes, 1);
         if(mt_rand(1, 100) < 3){
-        	$item2 = ItemItem::get(346, 0, 1);
+        	$item2 = ItemIds::get(346, 0, 1);
         	$item2->addEnchantment(Enchantment::getEnchantment(23)->setLevel(mt_rand(1, 2)));;
         	$item2->setDamage(mt_rand(280, 340));
         	$p->getInventory()->addItem($item2);
         }
         if(mt_rand(1, 100) < 2){
-        	$item2 = ItemItem::get(mt_rand(310, 313));
+        	$item2 = ItemIds::get(mt_rand(310, 313));
         	$item2->addEnchantment(Enchantment::getEnchantment(0)->setLevel(mt_rand(1, 4)));;
         	$item2->setDamage(mt_rand(200, 340));
         	$p->getInventory()->addItem($item2);
         }
-        $item = ItemItem::get($fishes[$fish]);
+        $item = ItemIds::get($fishes[$fish]);
         $this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerFishEvent($p, $item, $this));
         if(!$ev->isCancelled()){
     			$p->addXp(mt_rand(1, 4));
@@ -164,64 +168,154 @@ class FishingHook extends Projectile {
     return true;
   }*/
 
-  public function fishBites(): void{
-    $pk = new EntityEventPacket();
-    $pk->eid = $this->getId();
-    $pk->event = EntityEventPacket::FISH_HOOK_HOOK;
-    $this->server->broadcastPacket($this->getViewers(), $pk);
-  }
+	/**
+	 * @param $currentTick
+	 *
+	 * @return bool
+	 */
+	public function onUpdate(int $currentTick): bool{
+		if($this->closed) return false;
 
-  public function attractFish(): void{
-    $pk = new EntityEventPacket();
-    $pk->eid = $this->getId();
-    $pk->event = EntityEventPacket::FISH_HOOK_BUBBLE;
-    $this->server->broadcastPacket($this->getViewers(), $pk);
-  }
+		$this->timings->startTiming();
+		$hasUpdate = parent::onUpdate($currentTick);
+        if($this->isInsideOfWater()){
+          var_dump("1514");
+		    if($this->isCollidedVertically && $this->isInsideOfWater()){
+			    $this->motionX = 0;
+			    $this->motionY += 0.01;
+			    $this->motionZ = 0;
+			    $hasUpdate = true;
+		    }elseif($this->isCollided && $this->keepMovement === true){
+			    $this->motionX = 0;
+			    $this->motionY = 0;
+			    $this->motionZ = 0;
+			    $this->keepMovement = false;
+			    $hasUpdate = true;
+		    }
+        var_dump("1515");
+		    if($this->attractTimer === 0 && mt_rand(0, 100) < 60){
+			    $this->coughtTimer = mt_rand(5, 10) * 20;
+			    $this->attractTimer = 10 * 20;
+          var_dump("1516");
+			    $this->attractFish();
+			    if(!$this->getOwningEntity() instanceof Player) return false;
+			    $p = $this->getOwningEntity();
+			    if($p->getItemInHand()->getId() !== 346) return false;
+			    $ihand = $p->getItemInHand();
+			    if($ihand->getDamage() >= 380) return $p->getInventory()->setItemInHand(Item::get(0, 0, 0));
+			    if($ihand->hasEnchantment(23)){
+			    	switch($ihand->getEnchantment(23)->getLevel()){
+			    		case 1: 
+			    			$fishes = [ItemIds::RAW_FISH, ItemIds::GLASS_BOTTLE, ItemIds::POISONOUS_POTATO]; 
+			    		break;
+			    		case 2: 
+			    			$fishes = [ItemIds::RAW_FISH, ItemIds::RAW_SALMON, ItemIds::CLOWN_FISH, ItemIds::PUFFER_FISH, ItemIds::BONE, ItemIds::GLASS_BOTTLE]; 
+			    		break;
+			    		case 3: 
+			    			$fishes = [ItemIds::RAW_FISH, ItemIds::RAW_SALMON, ItemIds::CLOWN_FISH, ItemIds::PUFFER_FISH, ItemIds::BONE, ItemIds::ROTTEN_FLESH, ItemIds::ARROW, ItemIds::SUGAR, ItemIds::GLASS_BOTTLE, ItemIds::POTION, ItemIds::NETHER_WART, ItemIds::SOUL_SAND]; 
+			    		break;
+			    	}
+			    }else $fishes = [ItemIds::RAW_FISH];
+			    $fish = array_rand($fishes, 1);
+			    if(mt_rand(1, 100) < 3){
+			    	$item2 = Item::get(346, 0, 1);
+			    	$item2->addEnchantment(Enchantment::getEnchantment(23)->setLevel(mt_rand(1, 2)));;
+			    	$item2->setDamage(mt_rand(280, 340));
+			    	$p->getInventory()->addItem($item2);
+			    }
+			    if(mt_rand(1, 100) < 2){
+			    	$item2 = Item::get(mt_rand(310, 313));
+			    	$item2->addEnchantment(Enchantment::getEnchantment(0)->setLevel(mt_rand(1, 4)));;
+			    	$item2->setDamage(mt_rand(200, 340));
+			    	$p->getInventory()->addItem($item2);
+			    }
+			    $item = Item::get($fishes[$fish]);
+			    $this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerFishEvent($p, $item, $this));
+			    if(!$ev->isCancelled()){
+					$p->addXp(mt_rand(1, 4));
+			    	$ihand->setDamage($ihand->getDamage() + 2);
+			    	$p->getInventory()->setItemInHand($ihand);
+					$p->getInventory()->addItem($item);
+			    }
+			    $p->unlinkHookFromPlayer();
+		    }elseif($this->attractTimer > 0) --$this->attractTimer;
+        var_dump("1517");
+		    if($this->coughtTimer > 0){
+			    --$this->coughtTimer;
+			    $this->fishBites();
+		    }
+		}
+		$this->timings->stopTiming();
 
-  /**
-   * @return bool
-   */
-  public function reelLine(){
-      $this->damageRod = false;
+		return $hasUpdate;
+	}
 
-      if($this->getOwningEntity() instanceof Player && $this->coughtTimer > 0){
-          $fishes = [ItemItem::RAW_FISH, ItemItem::RAW_SALMON, ItemItem::CLOWN_FISH, ItemItem::PUFFER_FISH];
-          $fish = array_rand($fishes, 1);
-          $item = ItemItem::get($fishes[$fish]);
-          $this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerFishEvent($this->getOwningEntity(), $item, $this));
-          if(!$ev->isCancelled()){
-              $this->getOwningEntity()->getInventory()->addItem($item);
-              $this->getOwningEntity()->addXp(mt_rand(1, 6));
-              $this->damageRod = true;
-          }
-      }
+	public function fishBites(){
+		if($this->getOwningEntity() instanceof Player){
+			$pk = new EntityEventPacket();
+			$pk->eid = $this->getOwningEntity()->getId();
+			$pk->event = EntityEventPacket::FISH_HOOK_HOOK;
+			$this->server->broadcastPacket($this->getOwningEntity()->hasSpawned, $pk);
+		}
+	}
 
-      if($this->getOwningEntity() instanceof Player){
-          $this->getOwningEntity()->unlinkHookFromPlayer();
-      }
+	public function attractFish(){
+		if($this->getOwningEntity() instanceof Player){
+			$pk = new EntityEventPacket();
+			$pk->eid = $this->getOwningEntity()->getId();
+			$pk->event = EntityEventPacket::FISH_HOOK_BUBBLE;
+			$this->server->broadcastPacket($this->getOwningEntity()->hasSpawned, $pk);
+		}
+	}
 
-      if(!$this->closed){
-        $this->close();
-      }
+	/**
+	 * @param Player $player
+	 */
+	public function spawnTo(Player $player){
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->type = FishingHook::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = $this->motionX;
+		$pk->speedY = $this->motionY;
+		$pk->speedZ = $this->motionZ;
+		$pk->yaw = $this->yaw;
+		$pk->pitch = $this->pitch;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
 
-      return $this->damageRod;
-  }
+		parent::spawnTo($player);
+	}
 
-  public function spawnTo(Player $player){
-    $pk = new AddEntityPacket();
-    $pk->eid = $this->getId();
-    $pk->type = FishingHook::NETWORK_ID;
-    $pk->x = $this->x;
-    $pk->y = $this->y;
-    $pk->z = $this->z;
-    $pk->speedX = $this->motionX;
-    $pk->speedY = $this->motionY;
-    $pk->speedZ = $this->motionZ;
-    $pk->yaw = $this->yaw;
-    $pk->pitch = $this->pitch;
-    $pk->metadata = $this->dataProperties;
-    $player->dataPacket($pk);
+	/**
+	 * @return bool
+	 */
+	public function reelLine(){
+		$this->damageRod = false;
 
-    parent::spawnTo($player);
-  }
+		if($this->shootingEntity instanceof Player && $this->coughtTimer > 0){
+			$fishes = [ItemIds::RAW_FISH, ItemIds::RAW_SALMON, ItemIds::CLOWN_FISH, ItemIds::PUFFER_FISH];
+			$fish = array_rand($fishes, 1);
+			$item = ItemIds::get($fishes[$fish]);
+			$this->getLevel()->getServer()->getPluginManager()->callEvent($ev = new PlayerFishEvent($this->shootingEntity, $item, $this));
+			if(!$ev->isCancelled()){
+				$this->shootingEntity->getInventory()->addItem($item);
+				$this->shootingEntity->addXp(mt_rand(1, 6));
+				$this->damageRod = true;
+			}
+		}
+
+		if($this->shootingEntity instanceof Player){
+			$this->shootingEntity->unlinkHookFromPlayer();
+		}
+
+		if(!$this->closed){
+			$this->kill();
+			$this->close();
+		}
+
+		return $this->damageRod;
+	}
 }
