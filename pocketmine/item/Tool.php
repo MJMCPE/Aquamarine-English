@@ -75,7 +75,7 @@ abstract class Tool extends Item {
 	/**
 	 * TODO: Move this to each item
 	 *
-	 *  $type 1 for break, 2 for touch, 3 for fishing rod
+	 *  $type 1 for break, 2 for touch
 	 */
 	public function useOn($object, int $type = 1): bool{
 		if($this->isUnbreakable()){
@@ -121,12 +121,7 @@ abstract class Tool extends Item {
 				$this->meta++;
 				return true;
 			}
-		}elseif($type === 3){
-      if($this->id === self::FISHING_ROD){
-        $this->meta++;
-        return true;
-      }
-    }
+		}
 		return true;
 	}
 

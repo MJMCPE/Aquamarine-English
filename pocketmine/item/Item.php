@@ -1376,7 +1376,7 @@ class Item implements ItemIds, JsonSerializable {
 	 public final function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true, $checkCount = false) : bool{
  		if($this->id === $item->getId() and ($checkDamage === false or $this->getDamage() === $item->getDamage()) and ($checkCount === false or $this->getCount() === $item->getCount())){
  			if($checkCompound){
- 				if($item->getCompoundTag() === $this->getCompoundTag()){
+ 				if((!$item->hasCompoundTag() and !$this->hasCompoundTag()) or ($item->getCompoundTag() === $this->getCompoundTag())){
  					return true;
  				}elseif($this->hasCompoundTag() and $item->hasCompoundTag()){
  					//Serialized NBT didn't match, check the cached object tree.

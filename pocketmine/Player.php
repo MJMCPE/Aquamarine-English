@@ -1626,7 +1626,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
     if($this->isSurvival() and $damage !== 0){
       $itemHook = $this->getInventory()->getItemInHand();
-      $itemHook->useOn(null, 3);
+
+      if($itemHook->isUnbreakable()){
+        return;
+      }
+  
+      $unbreakingl = $itemHook->getEnchantmentLevel(Enchantment::TYPE_MINING_DURABILITY);
+      $unbreakingl = $unbreakingl > 3 ? 3 : $unbreakingl;
+      if(mt_rand(1, $unbreakingl + 1) !== 1){
+        return;
+      }
+
+      $itemHook->setDamage($itemHook->getDamage() + $damage);
       $this->getInventory()->setItemInHand($itemHook);
     }
     //$this->unlinkHookFromPlayer();
@@ -2825,7 +2836,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					break;
 				}elseif($packet->face === -1){
 					$aimPos = (new Vector3($packet->x / 32768, $packet->y / 32768, $packet->z / 32768))->normalize();
-
+          
 					if($this->isCreative()){
 						$item = $this->inventory->getItemInHand();
 					}elseif(!$this->inventory->getItemInHand()->equals($packet->item)){
