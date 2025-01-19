@@ -82,7 +82,7 @@ abstract class Projectile extends Entity{
 		return (int) ceil(sqrt($this->motionX ** 2 + $this->motionY ** 2 + $this->motionZ ** 2) * $this->damage);
 	}
 
-	public function onCollideWithEntity(Entity $entity){
+	public function onCollideWithEntity(Entity $entity): void{
 		$this->server->getPluginManager()->callEvent(new ProjectileHitEvent($this));
 
 		$damage = $this->getResultDamage();
@@ -164,27 +164,6 @@ abstract class Projectile extends Entity{
 				$this->motionX = 0;
 				$this->motionY = 0;
 				$this->motionZ = 0;
-
-				$bb = $this->boundingBox->expandedCopy(0.05, 0.05, 0.05);
-				$minX = (int) floor($bb->minX);
-				$minY = (int) floor($bb->minY);
-				$minZ = (int) floor($bb->minZ);
-				$maxX = (int) floor($bb->maxX);
-				$maxY = (int) floor($bb->maxY);
-				$maxZ = (int) floor($bb->maxZ);
-
-				for($z = $minZ; $z <= $maxZ; ++$z){
-					for($x = $minX; $x <= $maxX; ++$x){
-						for($y = $minY; $y <= $maxY; ++$y){
-							$block = $this->getLevel()->getBlockAt($x, $y, $z);
-							if($block->hasEntityCollision()){
-								$block->onEntityCollide($this);
-								$this->close();
-								return false;
-							}
-						}
-					}
-				}
 
 				$this->onHit(new ProjectileHitEvent($this));
 			}elseif(!$this->isCollided and $this->hadCollision){ //Previously collided with block, but block later removed

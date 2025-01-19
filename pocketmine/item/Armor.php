@@ -53,14 +53,7 @@ abstract class Armor extends Item {
 		return true;
 	}
 
-	/**
-	 *
-	 * @param Item $object
-	 * @param int  $cost
-	 *
-	 * @return bool
-	 */
-	public function useOn($object, int $cost = 1){
+	public function useOn($object, int $cost = 1): bool{
 		if($this->isUnbreakable()){
 			return true;
 		}

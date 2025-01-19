@@ -140,7 +140,7 @@ class Item extends Entity {
  		return $hasUpdate;
  	}
 
- 	protected function tryChangeMovement(){
+ 	protected function tryChangeMovement(): void{
  		$this->checkObstruction($this->x, $this->y, $this->z);
  		parent::tryChangeMovement();
  	}

@@ -1171,12 +1171,7 @@ class Item implements ItemIds, JsonSerializable {
 		return $item;
 	}
 
-	/**
-	 * @param Entity|Block|Item $object
-	 *
-	 * @return bool
-	 */
-	public function useOn($object){
+	public function useOn($object): bool{
 		return false;
 	}
 

@@ -85,7 +85,7 @@ use pocketmine\entity\hostile\{
 use pocketmine\entity\utility\{
 	SnowGolem, IronGolem
 };
-use pocketmine\entity\FishingHook;
+use pocketmine\entity\projectile\FishingHook;
 use pocketmine\entity\Item as DroppedItem;
 use stdClass;
 
@@ -1680,7 +1680,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->motionY = 0.084;
 	}
 
-	protected function tryChangeMovement(){
+	protected function tryChangeMovement(): void{
 		$friction = 1 - $this->drag;
 
 		if($this->applyDragBeforeGravity()){

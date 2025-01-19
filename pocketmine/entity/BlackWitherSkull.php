@@ -37,7 +37,7 @@ class BlackWitherSkull extends Projectile{
     return "BlackWitherSkull";
   }
 
-  public function onCollideWithEntity(Entity $entity){
+  public function onCollideWithEntity(Entity $entity): void{
     parent::onCollideWithEntity($entity);
     $effect = Effect::getEffect(20);
     $effect->setDuration(20 * 60);

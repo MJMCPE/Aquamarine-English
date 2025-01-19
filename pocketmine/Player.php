@@ -26,7 +26,7 @@ use pocketmine\entity\{
   Attribute,
   Effect,
   Entity,
-  FishingHook,
+  projectile\FishingHook,
   Human,
   Item as DroppedItem,
   Living,
@@ -72,7 +72,7 @@ use pocketmine\event\{
   player\PlayerToggleSneakEvent,
   player\PlayerToggleSprintEvent,
   player\PlayerTransferEvent,
-  player\PlayerUseFishingRodEvent,
+  player\fish\PlayerUseFishingRodEvent,
   player\PlayerUsePortalEvent,
   server\DataPacketReceiveEvent,
   server\DataPacketSendEvent,
@@ -330,39 +330,27 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->eid = $this->fishingHook->getId();
 			$pk->event = EntityEventPacket::FISH_HOOK_TEASE;
 			$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
-			$this->setFishingHook();
+			$this->setFishingHook(null);
 			return true;
 		}
 		return false;
 	}
 
 	public function isFishing(): bool{
-		return ($this->fishingHook instanceof FishingHook);
+		return $this->fishingHook instanceof FishingHook;
 	}
 
-   /**
-     * @return FishingHook|null
-     */
-    public function getFishingHook(): ?FishingHook{
-        return $this->fishingHook;
-    }
+  public function getFishingHook(): ?FishingHook{
+    return $this->fishingHook;
+  }
 
-	    /**
-     * @param FishingHook|null $fishingHook
-     */
-    public function setFishingHook(FishingHook|null $entity = null): void{
-		if($entity === null and $this->fishingHook instanceof FishingHook){
-			$this->fishingHook->close();
-		}
-		if($entity !== null){
-			$entity->setOwningEntity($this);
-			}
-		$this->fishingHook = $entity;
-    }
+  public function setFishingHook(?FishingHook $fishingHook): void{
+    $this->fishingHook = $fishingHook;
+  }
 
-    public function getGuiScale(): int{
-      return $this->guiScale;
-    }
+  public function getGuiScale(): int{
+    return $this->guiScale;
+  }
 
 	public function getDeviceModel(): ?string{
 		return $this->deviceModel;
@@ -1594,28 +1582,55 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return false; //currently has no server-side movement
 	}
 
-	public function startFishing(){
-	    $f = 0.9;
-        $nbt = Entity::createBaseNBT(
-            $this->add(0, $this->getEyeHeight(), 0),
-            new Vector3(
-                -sin(deg2rad($this->yaw)) * cos(deg2rad($this->pitch)) * $f * $f,
-                -sin(deg2rad($this->pitch)) * $f * $f,
-                cos(deg2rad($this->yaw)) * cos(deg2rad($this->pitch)) * $f * $f
-            ),
-            $this->yaw,
-            $this->pitch
-        );
-        $fishingHook = new FishingHook($this->getLevel(), $nbt, $this);
-        $this->linkHookToPlayer($fishingHook);
-
-        $fishingHook->spawnToAll();
-        $this->getLevel()->addSound(new LaunchSound($this), $this->getViewers());
+	public function startFishing(): void{
+    $this->server->getPluginManager()->callEvent($event = new PlayerUseFishingRodEvent($this, PlayerUseFishingRodEvent::ACTION_START_FISHING));
+    if($event->isCancelled()){
+      return;
     }
 
-    public function stopFishing(){
-	    $this->unlinkHookFromPlayer();
+    $hook = new FishingHook($this->level, Entity::createBaseNBT($this->add(0, $this->getEyeHeight(), 0), new Vector3(0, 0, 0), 0, 0), $this);
+
+    $hook->setMotion($this->getDirectionVector()->normalize()->multiply(1));
+
+    $this->setFishingHook($hook);
+    $hook->handleHookCasting($hook->motionX, $hook->motionY, $hook->motionZ, 0.75, 1);
+
+    $this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_THROW, 0, 0x13f); //Yay! Magic numbers
+    $hook->spawnToAll();
+
+    /*$f = 0.9;
+    $nbt = Entity::createBaseNBT(
+      $this->add(0, $this->getEyeHeight(), 0),
+      new Vector3(
+          -sin(deg2rad($this->yaw)) * cos(deg2rad($this->pitch)) * $f * $f,
+          -sin(deg2rad($this->pitch)) * $f * $f,
+          cos(deg2rad($this->yaw)) * cos(deg2rad($this->pitch)) * $f * $f
+      ),
+      $this->yaw,
+      $this->pitch
+    );
+    $fishingHook = new FishingHook($this->getLevel(), $nbt, $this);
+    $this->linkHookToPlayer($fishingHook);
+
+    $fishingHook->spawnToAll();
+    $this->getLevel()->addSound(new LaunchSound($this), $this->getViewers());*/
+  }
+
+  public function stopFishing(): void{
+    $this->server->getPluginManager()->callEvent($event = new PlayerUseFishingRodEvent($this, PlayerUseFishingRodEvent::ACTION_STOP_FISHING));
+    if($event->isCancelled()){
+      return;
     }
+    
+    $damage = $this->getFishingHook()->handleHookRetraction();
+
+    if($this->isSurvival() and $damage !== 0){
+      $itemHook = $this->getInventory()->getItemInHand();
+      $itemHook->useOn(null, 3);
+      $this->getInventory()->setItemInHand($itemHook);
+    }
+    //$this->unlinkHookFromPlayer();
+  }
 
 	protected function checkNearEntities(){
 		foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(1, 0.5, 1), $this) as $entity){
@@ -1824,7 +1839,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 			if($this->fishingHook instanceof FishingHook){
 				if($this->distance($this->fishingHook) > 33 or $this->inventory->getItemInHand()->getId() !== Item::FISHING_ROD){
-					$this->setFishingHook();
+					$this->setFishingHook(null);
 				}
 			}
 
@@ -1871,11 +1886,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	}
 
 
-	public function updateMovement(bool $teleport = false){
+	public function updateMovement(bool $teleport = false): void{
 
 	}
 
-  protected function tryChangeMovement(){
+  protected function tryChangeMovement(): void{
 
   }
 
@@ -2848,17 +2863,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
                     );
 					switch($item->getId()){
 						case Item::FISHING_ROD:
-								$this->server->getPluginManager()->callEvent($ev = new PlayerUseFishingRodEvent($this, ($this->isFishing() ? PlayerUseFishingRodEvent::ACTION_STOP_FISHING : PlayerUseFishingRodEvent::ACTION_START_FISHING)));
-								if(!$ev->isCancelled()){
-										if(!$this->isFishing()){
-												$this->startFishing();
-										}else{
-												$this->stopFishing();
-										}
-								}
+              if(!$this->isFishing()){
+                $this->startFishing();
+              }else{
+                $this->stopFishing();
+              }
 
-								$reduceCount = false;
-								break;
+              $reduceCount = false;
+              break;
 						case Item::SNOWBALL:
 							$f = 1.5;
 							$entity = Entity::createEntity("Snowball", $this->getLevel(), $nbt, $this);

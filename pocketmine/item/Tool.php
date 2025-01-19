@@ -75,12 +75,9 @@ abstract class Tool extends Item {
 	/**
 	 * TODO: Move this to each item
 	 *
-	 * @param Entity|Block $object
-	 * @param int          $type 1 for break, 2 for touch
-	 *
-	 * @return bool
+	 *  $type 1 for break, 2 for touch, 3 for fishing rod
 	 */
-	public function useOn($object, $type = 1){
+	public function useOn($object, int $type = 1): bool{
 		if($this->isUnbreakable()){
 			return true;
 		}
@@ -124,16 +121,20 @@ abstract class Tool extends Item {
 				$this->meta++;
 				return true;
 			}
-		}
+		}elseif($type === 3){
+      if($this->id === self::FISHING_ROD){
+        $this->meta++;
+        return true;
+      }
+    }
 		return true;
 	}
 
 	/**
 	 * TODO: Move this to each item
 	 *
-	 * @return int|bool
 	 */
-	public function getMaxDurability(){
+	public function getMaxDurability(): int{
 
 		$levels = [
 			Tool::TIER_GOLD => 33,
