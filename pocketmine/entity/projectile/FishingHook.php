@@ -217,8 +217,10 @@ class FishingHook extends Projectile{
 
 		if($this->onGround){
 			$friction *= $this->level->getBlock($this->floor()->subtract(0, 1, 0))->getFrictionFactor();
-		}else{
+		}elseif($this->level->getBlock($this->floor()->subtract(0, 1, 0)) instanceof Water){
       $friction *= 0.7;
+    }else{
+      $friction *= 0.8;
     }
 
 		$this->motionX *= $friction;
@@ -330,7 +332,7 @@ class FishingHook extends Projectile{
 
         if(!$ev->isCancelled()){
           $vector = $this->getOwningEntity()->subtract($this)->multiply(0.1);
-          $this->level->dropItem($this, $result, $vector->add(0, $vector->length() * 0.5, 0)->multiply(2));
+          $this->level->dropItem($this, $result, $vector->add(0, $vector->length() * 0.5, 0)->multiply(1.5));
           $damage = 1;
         }
       }
