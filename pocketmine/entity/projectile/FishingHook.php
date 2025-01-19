@@ -217,7 +217,9 @@ class FishingHook extends Projectile{
 
 		if($this->onGround){
 			$friction *= $this->level->getBlock($this->floor()->subtract(0, 1, 0))->getFrictionFactor();
-		}
+		}else{
+      $friction *= 0.7;
+    }
 
 		$this->motionX *= $friction;
 		$this->motionZ *= $friction;
