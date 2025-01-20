@@ -200,6 +200,7 @@ class EnchantmentLevelTable {
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION;
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROJECTILE_PROTECTION;
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_THORNS;
+			$enchantmentIds[] = Enchantment::TYPE_WATER_SPEED;
 
 			if($item->isBoots()){
 				$enchantmentIds[] = Enchantment::TYPE_ARMOR_FALL_PROTECTION;
