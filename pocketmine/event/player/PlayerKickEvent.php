@@ -40,8 +40,8 @@ class PlayerKickEvent extends PlayerEvent implements Cancellable {
 	 * PlayerKickEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $reason
-	 * @param        $quitMessage
+	 * @param				$reason
+	 * @param				$quitMessage
 	 */
 	public function __construct(Player $player, $reason, $quitMessage){
 		$this->player = $player;

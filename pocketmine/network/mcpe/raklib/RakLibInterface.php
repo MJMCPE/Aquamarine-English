@@ -80,15 +80,15 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 	public function __construct(Server $server){
 		$this->server = $server;
-    $this->notifier = new SleeperNotifier();
-    $this->server->getTickSleeper()->addNotifier($this->notifier, function() : void{
-      Timings::$connection->startTiming();
-      try{
-        while($this->eventReceiver->handle($this));
-      }finally{
-        Timings::$connection->stopTiming();
-      }
-    });
+		$this->notifier = new SleeperNotifier();
+		$this->server->getTickSleeper()->addNotifier($this->notifier, function() : void{
+			Timings::$connection->startTiming();
+			try{
+				while($this->eventReceiver->handle($this));
+			}finally{
+				Timings::$connection->stopTiming();
+			}
+		});
 		$mainToThreadBuffer = new ThreadSafeArray;
 		$threadToMainBuffer = new ThreadSafeArray;
 		$this->rakLib = new RakLibServer(
@@ -163,9 +163,9 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$this->server->addPlayer($player);
 	}
 
-  public function getPlayerBySessionId(int $sessionId): ?Player{
-    return $this->players[$sessionId] ?? null;
-  }
+	public function getPlayerBySessionId(int $sessionId): ?Player{
+		return $this->players[$sessionId] ?? null;
+	}
 
 	public function onPacketReceive(int $sessionId, string $buffer): void{
 		if(($player = $this->getPlayerBySessionId($sessionId)) === null){
@@ -187,13 +187,13 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				$buffer = self::MCPE_RAKNET_PACKET_ID . $buffer;
 			}
 
-      if($player->packetBatchLimiter->isSpamming()){
-        $this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
-        $this->interface->blockAddress($player->getAddress(), 4);
-        return;
-      }
+			if($player->packetBatchLimiter->isSpamming()){
+				$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
+				$this->interface->blockAddress($player->getAddress(), 4);
+				return;
+			}
 
-      Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
+			Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($player->getAddress(), 5);
@@ -271,9 +271,9 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 			if($packet instanceof BatchPacket){
 				$buffer = $packet->buffer;
-	    	$cipher = $player->getCipher();
-	    	$rawBuffer = substr($buffer, 1);
-	    	$buffer = self::MCPE_RAKNET_PACKET_ID . ($cipher !== null ? $cipher->encrypt($rawBuffer) : $rawBuffer);
+				$cipher = $player->getCipher();
+				$rawBuffer = substr($buffer, 1);
+				$buffer = self::MCPE_RAKNET_PACKET_ID . ($cipher !== null ? $cipher->encrypt($rawBuffer) : $rawBuffer);
 
 				$pk = new EncapsulatedPacket();
 				$pk->buffer = $buffer;

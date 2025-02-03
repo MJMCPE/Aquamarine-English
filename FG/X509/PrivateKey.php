@@ -18,18 +18,18 @@ use FG\ASN1\Universal\ObjectIdentifier;
 
 class PrivateKey extends Sequence
 {
-    /**
-     * @param string $hexKey
-     * @param \FG\ASN1\ASNObject|string $algorithmIdentifierString
-     */
-    public function __construct($hexKey, $algorithmIdentifierString = OID::RSA_ENCRYPTION)
-    {
-        parent::__construct(
-            new Sequence(
-                new ObjectIdentifier($algorithmIdentifierString),
-                new NullObject()
-            ),
-            new BitString($hexKey)
-        );
-    }
+		/**
+		 * @param string $hexKey
+		 * @param \FG\ASN1\ASNObject|string $algorithmIdentifierString
+		 */
+		public function __construct($hexKey, $algorithmIdentifierString = OID::RSA_ENCRYPTION)
+		{
+				parent::__construct(
+						new Sequence(
+								new ObjectIdentifier($algorithmIdentifierString),
+								new NullObject()
+						),
+						new BitString($hexKey)
+				);
+		}
 }

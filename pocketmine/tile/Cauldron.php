@@ -35,7 +35,7 @@ class Cauldron extends Spawnable {
 	/**
 	 * Cauldron constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -131,7 +131,7 @@ class Cauldron extends Spawnable {
 	}
 
 	/**
-	 * @param     $r
+	 * @param		 $r
 	 * @param int $g
 	 * @param int $b
 	 */

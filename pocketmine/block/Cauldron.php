@@ -78,13 +78,13 @@ class Cauldron extends Solid {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -156,7 +156,7 @@ class Cauldron extends Solid {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -342,7 +342,7 @@ class Cauldron extends Solid {
 				break;
 			case Item::ARROW:
 				if($item->getDamage() !== 0 or $this->meta < 2){
-				    break;
+						break;
 				}
 				if($tile->hasPotion()){
 					$this->meta -= 2;
@@ -364,9 +364,9 @@ class Cauldron extends Solid {
 	}
 
 	/**
-	 * @param Item   $item
+	 * @param Item	 $item
 	 * @param Player $player
-	 * @param Item   $result
+	 * @param Item	 $result
 	 */
 	public function addItem(Item $item, Player $player, Item $result){
 		if($item->getCount() <= 1){

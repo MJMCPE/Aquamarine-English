@@ -21,17 +21,17 @@ use pocketmine\level\generator\normal\biome\type\WateryBiome;
 class RiverBiome extends WateryBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setBaseHeight(-0.5);
-        $this->setHeightVariation(0);
-    }
+				$this->setBaseHeight(-0.5);
+				$this->setHeightVariation(0);
+		}
 
-    public function getName(): string
-    {
-        return "River";
-    }
+		public function getName(): string
+		{
+				return "River";
+		}
 
 }

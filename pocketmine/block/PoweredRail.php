@@ -106,7 +106,7 @@ class PoweredRail extends Rail {
 			/** @var Vector3 [] $connected */
 			$connected[] = $rail;
 			switch(count($connected)){
-				case  1:
+				case	1:
 					$v3 = $connected[0]->subtract($this);
 					$this->meta = (($v3->y != 1) ? ($v3->x == 0 ? 0 : 1) : ($v3->z == 0 ? ($v3->x / -2) + 2.5 : ($v3->z / 2) + 4.5));
 					break;
@@ -134,13 +134,13 @@ class PoweredRail extends Rail {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param             $face
-	 * @param             $fx
-	 * @param             $fy
-	 * @param             $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param						 $face
+	 * @param						 $fx
+	 * @param						 $fy
+	 * @param						 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -186,7 +186,7 @@ class PoweredRail extends Rail {
 			}
 		}
 		switch(count($connected)){
-			case  1:
+			case	1:
 				$v3 = $connected[0]->subtract($this);
 				$this->meta = (($v3->y != 1) ? ($v3->x == 0 ? 0 : 1) : ($v3->z == 0 ? ($v3->x / -2) + 2.5 : ($v3->z / 2) + 4.5));
 				break;

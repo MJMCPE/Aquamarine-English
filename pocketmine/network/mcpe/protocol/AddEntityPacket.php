@@ -128,13 +128,13 @@ class AddEntityPacket extends DataPacket
 	}
 
 	public static function create(
-		int     $eid,
-		int     $networkId,
+		int		 $eid,
+		int		 $networkId,
 		Vector3 $position,
 		Vector3 $speed,
-		float   $yaw,
-		float   $pitch,
-		array   $metadata
+		float	 $yaw,
+		float	 $pitch,
+		array	 $metadata
 	) : AddEntityPacket
 	{
 		$pk = new AddEntityPacket();

@@ -143,8 +143,8 @@ class Vector3{
 
 	/**
 	 * @param Vector3|float $x
-	 * @param float         $y
-	 * @param float         $z
+	 * @param float				 $y
+	 * @param float				 $z
 	 *
 	 * @return Vector3
 	 */
@@ -202,7 +202,7 @@ class Vector3{
 	}
 
 	/**
-	 * @param     $side
+	 * @param		 $side
 	 * @param int $step
 	 *
 	 * @return $this|Vector3
@@ -398,7 +398,7 @@ class Vector3{
 	 * passed in vector, or null if not possible.
 	 *
 	 * @param Vector3 $v
-	 * @param float   $x
+	 * @param float	 $x
 	 *
 	 * @return Vector3
 	 */
@@ -423,7 +423,7 @@ class Vector3{
 	 * passed in vector, or null if not possible.
 	 *
 	 * @param Vector3 $v
-	 * @param float   $y
+	 * @param float	 $y
 	 *
 	 * @return Vector3
 	 */
@@ -448,7 +448,7 @@ class Vector3{
 	 * passed in vector, or null if not possible.
 	 *
 	 * @param Vector3 $v
-	 * @param float   $z
+	 * @param float	 $z
 	 *
 	 * @return Vector3
 	 */
@@ -484,9 +484,9 @@ class Vector3{
 
 	/**
 	 * @param Vector3 $pos
-	 * @param         $x
-	 * @param         $y
-	 * @param         $z
+	 * @param				 $x
+	 * @param				 $y
+	 * @param				 $z
 	 *
 	 * @return $this
 	 */

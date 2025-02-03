@@ -45,8 +45,8 @@ class StatusCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -160,11 +160,11 @@ class StatusCommand extends VanillaCommand {
 			if(str_contains($thread->getThreadName(), "Asynchronous Worker")){
 				$asynchronousWorkerCount++;
 			}else{
-        if(method_exists($thread, "getTicksPerSecondAverage")){
-          $sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName() . " (TPS: " . $thread->getTicksPerSecondAverage() . ")");
-        }else{
-          $sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
-        }
+				if(method_exists($thread, "getTicksPerSecondAverage")){
+					$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName() . " (TPS: " . $thread->getTicksPerSecondAverage() . ")");
+				}else{
+					$sender->sendMessage(TextFormat::GREEN . "- " . $thread->getThreadName());
+				}
 			}
 		}
 		if($asynchronousWorkerCount > 0){
@@ -173,21 +173,21 @@ class StatusCommand extends VanillaCommand {
 
 /*$status = opcache_get_status();
 if ($status && isset($status["scripts"])) {
-    $scripts = $status["scripts"];
-    foreach($scripts as $path => $info){
-        $scripts[$path] = $info["memory_consumption"];
-    }
-    arsort($scripts);
+		$scripts = $status["scripts"];
+		foreach($scripts as $path => $info){
+				$scripts[$path] = $info["memory_consumption"];
+		}
+		arsort($scripts);
 
-    $sender->sendMessage(TextFormat::GOLD . "The most memory consuming files:");
-    $count = 0;
-    foreach($scripts as $path => $memoryConsumption){
-        $sender->sendMessage(TextFormat::GREEN . "- " . round($memoryConsumption / 1024 / 1024, 2) . "MB ($path)");
-        $count++;
-        if($count === 10){
-            break;
-        }
-    }
+		$sender->sendMessage(TextFormat::GOLD . "The most memory consuming files:");
+		$count = 0;
+		foreach($scripts as $path => $memoryConsumption){
+				$sender->sendMessage(TextFormat::GREEN . "- " . round($memoryConsumption / 1024 / 1024, 2) . "MB ($path)");
+				$count++;
+				if($count === 10){
+						break;
+				}
+		}
 }*/
 
 		return true;

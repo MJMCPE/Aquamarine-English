@@ -82,7 +82,7 @@ class AttributeMap implements \ArrayAccess{
 
 	/**
 	 * @param int|null $offset
-	 * @param float    $value
+	 * @param float		$value
 	 */
 	public function offsetSet($offset, $value): void{
 		if($offset === null){

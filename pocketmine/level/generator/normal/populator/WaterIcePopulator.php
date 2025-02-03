@@ -27,17 +27,17 @@ class WaterIcePopulator extends Populator {
 
 	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$chunk = $level->getChunk($chunkX, $chunkZ);
-        for ($x = 0; $x < 16; $x++) {
-            for ($z = 0; $z < 16; $z++) {
-                $biome = Biome::getBiome($chunk->getBiomeId($x, $z));
-                if ($biome->isFreezing()) {
-                    $topBlock = $chunk->getHighestBlockAt($x, $z);
-                    if (in_array($chunk->getBlockId($x, $topBlock, $z), [Block::STILL_WATER, Block::WATER])){
-                        $chunk->setBlockId($x, $topBlock, $z, Block::ICE);
-                    }
-                }
-            }
-        }
-    }
+				for ($x = 0; $x < 16; $x++) {
+						for ($z = 0; $z < 16; $z++) {
+								$biome = Biome::getBiome($chunk->getBiomeId($x, $z));
+								if ($biome->isFreezing()) {
+										$topBlock = $chunk->getHighestBlockAt($x, $z);
+										if (in_array($chunk->getBlockId($x, $topBlock, $z), [Block::STILL_WATER, Block::WATER])){
+												$chunk->setBlockId($x, $topBlock, $z, Block::ICE);
+										}
+								}
+						}
+				}
+		}
 
 }

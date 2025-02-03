@@ -89,7 +89,7 @@ class Nether extends Generator {
 
 	/**
 	 * @param ChunkManager $level
-	 * @param Random       $random
+	 * @param Random			 $random
 	 *
 	 * @return mixed|void
 	 */

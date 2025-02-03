@@ -21,7 +21,7 @@ namespace pocketmine\entity\neutral;
 use pocketmine\entity\Monster;
 
 abstract class Neutral extends Monster{
-  public abstract function getMaxArgDistance(): int;
+	public abstract function getMaxArgDistance(): int;
 
 	public abstract function getDamage(): int;
 

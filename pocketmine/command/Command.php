@@ -71,9 +71,9 @@ abstract class Command{
 	public $timings;
 
 	/**
-	 * @param string   $name
-	 * @param string   $description
-	 * @param string   $usageMessage
+	 * @param string	 $name
+	 * @param string	 $description
+	 * @param string	 $usageMessage
 	 * @param string[] $aliases
 	 */
 	public function __construct($name, $description = "", $usageMessage = null, array $aliases = []){
@@ -126,8 +126,8 @@ abstract class Command{
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $commandLabel
-	 * @param string[]      $args
+	 * @param string				$commandLabel
+	 * @param string[]			$args
 	 *
 	 * @return mixed
 	 */
@@ -345,8 +345,8 @@ abstract class Command{
 
 	/**
 	 * @param CommandSender $source
-	 * @param string        $message
-	 * @param bool          $sendToSource
+	 * @param string				$message
+	 * @param bool					$sendToSource
 	 */
 	public static function broadcastCommandMessage(CommandSender $source, $message, $sendToSource = true){
 		if($message instanceof TextContainer){

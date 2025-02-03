@@ -38,7 +38,7 @@ class PlayerAnimationEvent extends PlayerEvent implements Cancellable {
 
 	/**
 	 * @param Player $player
-	 * @param int    $animation
+	 * @param int		$animation
 	 */
 	public function __construct(Player $player, int $animation){
 		$this->player = $player;

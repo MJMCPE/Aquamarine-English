@@ -185,7 +185,7 @@ class EnchantmentLevelTable {
 
 	/**
 	 * @param Item $item
-	 * @param int  $modifiedLevel
+	 * @param int	$modifiedLevel
 	 *
 	 * @return Enchantment[]
 	 */

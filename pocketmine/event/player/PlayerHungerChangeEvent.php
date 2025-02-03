@@ -33,7 +33,7 @@ class PlayerHungerChangeEvent extends PlayerEvent implements Cancellable {
 	 * PlayerHungerChangeEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $data
+	 * @param				$data
 	 */
 	public function __construct(Player $player, $data){
 		$this->data = $data;

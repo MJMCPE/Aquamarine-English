@@ -32,8 +32,8 @@ class EntityCombustEvent extends EntityEvent implements Cancellable {
 
 	/**
 	 * @param Entity $combustee
-	 * @param int    $duration
-	 * @param int    $ProtectLevel
+	 * @param int		$duration
+	 * @param int		$ProtectLevel
 	 */
 	public function __construct(Entity $combustee, $duration, $ProtectLevel = 0){
 		$this->entity = $combustee;

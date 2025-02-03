@@ -39,15 +39,15 @@ final class MainLoggerThread extends Thread{
 
 	public function __construct(
 		private string $logFile,
-    private bool $write = true
+		private bool $write = true
 	){
 		$this->buffer = new ThreadSafeArray();
 		touch($this->logFile);
 	}
 
-  public function setWrite(bool $write): void{
-    $this->write = $write;
-  }
+	public function setWrite(bool $write): void{
+		$this->write = $write;
+	}
 
 	public function write(string $line) : void{
 		$this->synchronized(function() use ($line) : void{
@@ -77,8 +77,8 @@ final class MainLoggerThread extends Thread{
 	}
 
 	private function writeLogStream($logResource) : void{
-    if($this->write){
-      while(($chunk = $this->buffer->shift()) !== null){
+		if($this->write){
+			while(($chunk = $this->buffer->shift()) !== null){
 			fwrite($logResource, $chunk);
 		}
 
@@ -88,7 +88,7 @@ final class MainLoggerThread extends Thread{
 				$this->notify(); //if this was due to a sync flush, tell the caller to stop waiting
 			}
 		});
-    }
+		}
 	}
 
 	public function run() : void{

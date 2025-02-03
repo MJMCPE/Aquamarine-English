@@ -57,11 +57,11 @@ class MainLogger extends AttachableThreadedLogger{
 	protected bool $shutdown = false;
 	protected bool $logDebug;
 	public static ?MainLogger $logger = null;
-  private string $format =  "%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .  "]%s: %s" . TextFormat::RESET;
+	private string $format =	"%s[%s] " . TextFormat::RESET . "[%s%s%s\%s%s" . TextFormat::RESET .	"]%s: %s" . TextFormat::RESET;
 	private bool $mainThreadHasFormattingCodes = false;
 	protected bool $write = false;
 	private string $timezone;
-  private MainLoggerThread $logWriterThread;
+	private MainLoggerThread $logWriterThread;
 
 	public function __construct(string $logFile, bool $logDebug = false){
 		parent::__construct();
@@ -172,7 +172,7 @@ class MainLogger extends AttachableThreadedLogger{
 			for($prev = $e->getPrevious(); $prev !== null; $prev = $prev->getPrevious()){
 				$this->critical("Previous: " . self::printExceptionMessage($prev));
 				foreach(Utils::printableTrace($prev->getTrace()) as $line){
-					$this->critical("  " . $line);
+					$this->critical("	" . $line);
 				}
 			}
 		});
@@ -251,7 +251,7 @@ class MainLogger extends AttachableThreadedLogger{
 	}
 
 	protected function send(string $message, string $level, string $prefix, string $color): void{
-    $time = new \DateTime('now', new \DateTimeZone($this->timezone));
+		$time = new \DateTime('now', new \DateTimeZone($this->timezone));
 
 		$thread = Thread::getCurrentThread();
 		if($thread === null){

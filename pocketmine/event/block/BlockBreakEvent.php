@@ -43,9 +43,9 @@ class BlockBreakEvent extends BlockEvent implements Cancellable {
 	 * BlockBreakEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param Block  $block
-	 * @param Item   $item
-	 * @param bool   $instaBreak
+	 * @param Block	$block
+	 * @param Item	 $item
+	 * @param bool	 $instaBreak
 	 */
 	public function __construct(Player $player, Block $block, Item $item, $instaBreak = false){
 		$this->block = $block;

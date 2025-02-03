@@ -38,14 +38,14 @@ class GlassBottle extends Item {
 	}
 
 	/**
-	 * @param Level  $level
+	 * @param Level	$level
 	 * @param Player $player
-	 * @param Block  $block
-	 * @param Block  $target
-	 * @param        $face
-	 * @param        $fx
-	 * @param        $fy
-	 * @param        $fz
+	 * @param Block	$block
+	 * @param Block	$target
+	 * @param				$face
+	 * @param				$fx
+	 * @param				$fy
+	 * @param				$fz
 	 *
 	 * @return bool
 	 */

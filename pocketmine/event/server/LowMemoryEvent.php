@@ -39,10 +39,10 @@ class LowMemoryEvent extends ServerEvent {
 	/**
 	 * LowMemoryEvent constructor.
 	 *
-	 * @param      $memory
-	 * @param      $memoryLimit
+	 * @param			$memory
+	 * @param			$memoryLimit
 	 * @param bool $isGlobal
-	 * @param int  $triggerCount
+	 * @param int	$triggerCount
 	 */
 	public function __construct($memory, $memoryLimit, $isGlobal = false, $triggerCount = 0){
 		$this->memory = $memory;

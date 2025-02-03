@@ -49,14 +49,14 @@ class PolarBear extends Neutral {
 		parent::initEntity();
 	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::RAW_SALMON, 0, mt_rand(0, 2)),
 			ItemItem::get(ItemItem::RAW_FISH, 0, mt_rand(0, 2))
 		];
 	}
 
-  public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1, 3) : 1;
-  }
+	public function getXpDropAmount(): int{
+		return !$this->isBaby() ? mt_rand(1, 3) : 1;
+	}
 }

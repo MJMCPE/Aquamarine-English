@@ -147,10 +147,10 @@ class MemoryManager {
 	}
 
 	/**
-	 * @param      $memory
-	 * @param      $limit
+	 * @param			$memory
+	 * @param			$limit
 	 * @param bool $global
-	 * @param int  $triggerCount
+	 * @param int	$triggerCount
 	 */
 	public function trigger($memory, $limit, $global = false, $triggerCount = 0){
 		$this->server->getLogger()->debug("[Memory Manager] " . ($global ? "Global " : "") . "Low memory triggered, limit " . round(($limit / 1024) / 1024, 2) . "MB, using " . round(($memory / 1024) / 1024, 2) . "MB");
@@ -300,7 +300,7 @@ class MemoryManager {
 	}
 
 	/**
-	 * @param      $id
+	 * @param			$id
 	 * @param bool $includeObject
 	 *
 	 * @return array|null

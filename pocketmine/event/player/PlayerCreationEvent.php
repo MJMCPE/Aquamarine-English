@@ -45,10 +45,10 @@ class PlayerCreationEvent extends Event {
 
 	/**
 	 * @param SourceInterface $interface
-	 * @param                 Player ::class   $baseClass
-	 * @param                 Player ::class   $playerClass
-	 * @param string          $address
-	 * @param int             $port
+	 * @param								 Player ::class	 $baseClass
+	 * @param								 Player ::class	 $playerClass
+	 * @param string					$address
+	 * @param int						 $port
 	 */
 	public function __construct(SourceInterface $interface, $baseClass, $playerClass, $address, $port){
 		$this->interface = $interface;

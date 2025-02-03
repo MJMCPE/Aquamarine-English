@@ -103,8 +103,8 @@ class BiomeSelector{
 				} else {
 						if ($rainfall < 0.0) {
 								$biome = Biome::OCEAN;
-                } elseif ($temperature < 0) {
-                    $biome = Biome::FROZEN_OCEAN;
+								} elseif ($temperature < 0) {
+										$biome = Biome::FROZEN_OCEAN;
 						} else {
 								$biome = Biome::DEEP_OCEAN;
 						}

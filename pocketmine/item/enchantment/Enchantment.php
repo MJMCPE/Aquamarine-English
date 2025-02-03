@@ -368,13 +368,13 @@ class Enchantment {
 	/**
 	 * Enchantment constructor.
 	 *
-	 * @param        $id
-	 * @param        $name
-	 * @param        $rarity
-	 * @param        $activationType
-	 * @param        $slot
+	 * @param				$id
+	 * @param				$name
+	 * @param				$rarity
+	 * @param				$activationType
+	 * @param				$slot
 	 * @param string $nickname
-	 * @param bool   $custom
+	 * @param bool	 $custom
 	 */
 	public function __construct($id, $name, $rarity, $activationType, $slot, $nickname = "", $custom = false){
 		$this->id = (int) $id;

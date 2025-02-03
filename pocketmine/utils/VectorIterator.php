@@ -60,8 +60,8 @@ class VectorIterator implements \Iterator {
 	 * VectorIterator constructor.
 	 *
 	 * @param ChunkManager $level
-	 * @param Vector3      $from
-	 * @param Vector3      $to
+	 * @param Vector3			$from
+	 * @param Vector3			$to
 	 */
 	public function __construct(ChunkManager $level, Vector3 $from, Vector3 $to){
 		if($from->equals($to)){

@@ -53,8 +53,8 @@ class BanCidByNameCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */

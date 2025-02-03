@@ -34,9 +34,9 @@ class EntityDamageByBlockEvent extends EntityDamageEvent {
 
 
 	/**
-	 * @param Block         $damager
-	 * @param Entity        $entity
-	 * @param int           $cause
+	 * @param Block				 $damager
+	 * @param Entity				$entity
+	 * @param int					 $cause
 	 * @param float|float[] $damage
 	 */
 	public function __construct(Block $damager, Entity $entity, int $cause, $damage){

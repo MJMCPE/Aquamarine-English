@@ -130,24 +130,24 @@ class Wither extends Boss{
 	}
 
 	public function getDamage(): int{
-    return 0;
-  }
+		return 0;
+	}
 
 	public function getMaxAttackDistance(): float{
-    return 15;
-  }
+		return 15;
+	}
 
 	public function getMaxArgDistance(): int{
-    return 48;
-  }
+		return 48;
+	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		return [ItemItem::get(ItemItem::NETHER_STAR, 0, 1)];
 	}
 
 	public function getXpDropAmount(): int{
-    return 50;
-  }
+		return 50;
+	}
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
 		$hasUpdate = parent::entityBaseTick($tickDiff);

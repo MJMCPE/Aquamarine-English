@@ -33,9 +33,9 @@ class SpellSound extends Sound {
 	 * SpellSound constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $r
-	 * @param int     $g
-	 * @param int     $b
+	 * @param int		 $r
+	 * @param int		 $g
+	 * @param int		 $b
 	 */
 	public function __construct(Vector3 $pos, $r = 0, $g = 0, $b = 0){
 		/*parent::__construct($pos->x, $pos->y, $pos->z);

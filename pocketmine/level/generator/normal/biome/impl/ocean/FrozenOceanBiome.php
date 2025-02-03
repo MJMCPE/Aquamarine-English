@@ -21,21 +21,21 @@ use pocketmine\level\generator\normal\populator\WaterIcePopulator;
 class FrozenOceanBiome extends OceanBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $ice = new WaterIcePopulator();
-        $this->addPopulator($ice);
-    }
+				$ice = new WaterIcePopulator();
+				$this->addPopulator($ice);
+		}
 
-    public function getName(): string
-    {
-        return "Frozen Ocean";
-    }
+		public function getName(): string
+		{
+				return "Frozen Ocean";
+		}
 
-    public function isFreezing(): bool
-    {
-        return true;
-    }
+		public function isFreezing(): bool
+		{
+				return true;
+		}
 }

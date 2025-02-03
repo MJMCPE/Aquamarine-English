@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace pocketmine\item;
 
 class Hoe extends TieredTool{
-  public function isHoe(): bool{
-    return true;
-  }
+	public function isHoe(): bool{
+		return true;
+	}
 }

@@ -33,7 +33,7 @@ class FakeBlockMenu extends Position implements InventoryHolder {
 	 * FakeBlockMenu constructor.
 	 *
 	 * @param Inventory $inventory
-	 * @param Position  $pos
+	 * @param Position	$pos
 	 */
 	public function __construct(Inventory $inventory, Position $pos){
 		$this->inventory = $inventory;

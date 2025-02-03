@@ -36,7 +36,7 @@ class EntityEffectRemoveEvent extends EntityEvent implements Cancellable{
 	 * EntityEffectRemoveEvent constructor.
 	 *
 	 * @param Entity $entity
-	 * @param int    $effect
+	 * @param int		$effect
 	 */
 	public function __construct(Entity $entity, int $effect){
 		$this->entity = $entity;

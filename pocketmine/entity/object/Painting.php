@@ -75,7 +75,7 @@ class Painting extends Hanging {
 		parent::spawnTo($player);
 	}
 
-  public function updateMovement(){
+	public function updateMovement(){
 		//Nothing to update, paintings cannot move.
 	}
 

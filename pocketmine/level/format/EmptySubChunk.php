@@ -109,9 +109,9 @@ class EmptySubChunk implements SubChunkInterface{
 	}
 
 	/**
-	 * @param int  $x
-	 * @param int  $y
-	 * @param int  $z
+	 * @param int	$x
+	 * @param int	$y
+	 * @param int	$z
 	 * @param null $id
 	 * @param null $data
 	 *

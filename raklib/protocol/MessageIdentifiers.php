@@ -24,13 +24,13 @@ interface MessageIdentifiers{
 	// All types from RakPeer
 	//
 	/// These types are never returned to the user.
-	/// Ping from a connected system.  Update timestamps (internal use only)
+	/// Ping from a connected system.	Update timestamps (internal use only)
 	public const ID_CONNECTED_PING = 0x00;
-	/// Ping from an unconnected system.  Reply but do not update timestamps. (internal use only)
+	/// Ping from an unconnected system.	Reply but do not update timestamps. (internal use only)
 	public const ID_UNCONNECTED_PING = 0x01;
-	/// Ping from an unconnected system.  Only reply if we have open connections. Do not update timestamps. (internal use only)
+	/// Ping from an unconnected system.	Only reply if we have open connections. Do not update timestamps. (internal use only)
 	public const ID_UNCONNECTED_PING_OPEN_CONNECTIONS = 0x02;
-	/// Pong from a connected system.  Update timestamps (internal use only)
+	/// Pong from a connected system.	Update timestamps (internal use only)
 	public const ID_CONNECTED_PONG = 0x03;
 	/// A reliable packet to detect lost connections (internal use only)
 	public const ID_DETECT_LOST_CONNECTIONS = 0x04;
@@ -85,10 +85,10 @@ interface MessageIdentifiers{
 	public const ID_NEW_INCOMING_CONNECTION = 0x13;
 	/// RakPeer - The system we attempted to connect to is not accepting new connections.
 	public const ID_NO_FREE_INCOMING_CONNECTIONS = 0x14;
-	/// RakPeer - The system specified in Packet::systemAddress has disconnected from us.  For the client, this would mean the
+	/// RakPeer - The system specified in Packet::systemAddress has disconnected from us.	For the client, this would mean the
 	/// server has shutdown.
 	public const ID_DISCONNECTION_NOTIFICATION = 0x15;
-	/// RakPeer - Reliable packets cannot be delivered to the system specified in Packet::systemAddress.  The connection to that
+	/// RakPeer - Reliable packets cannot be delivered to the system specified in Packet::systemAddress.	The connection to that
 	/// system has been closed.
 	public const ID_CONNECTION_LOST = 0x16;
 	/// RakPeer - We are banned from the system we attempted to connect to.
@@ -105,7 +105,7 @@ interface MessageIdentifiers{
 	/// RakPeer - The sizeof(RakNetTime) bytes following this byte represent a value which is automatically modified by the difference
 	/// in system times between the sender and the recipient. Requires that you call SetOccasionalPing.
 	public const ID_TIMESTAMP = 0x1b;
-	/// RakPeer - Pong from an unconnected system.  First byte is ID_UNCONNECTED_PONG, second sizeof(RakNet::TimeMS) bytes is the ping,
+	/// RakPeer - Pong from an unconnected system.	First byte is ID_UNCONNECTED_PONG, second sizeof(RakNet::TimeMS) bytes is the ping,
 	/// following bytes is system specific enumeration data.
 	/// Read using bitstreams
 	public const ID_UNCONNECTED_PONG = 0x1c;
@@ -113,16 +113,16 @@ interface MessageIdentifiers{
 	/// the data parameter
 	public const ID_ADVERTISE_SYSTEM = 0x1d;
 	// RakPeer - Downloading a large message. Format is ID_DOWNLOAD_PROGRESS (MessageID), partCount (unsigned int),
-	///  partTotal (unsigned int),
+	///	partTotal (unsigned int),
 	/// partLength (unsigned int), first part data (length <= MAX_MTU_SIZE). See the three parameters partCount, partTotal
-	///  and partLength in OnFileProgress in FileListTransferCBInterface.h
+	///	and partLength in OnFileProgress in FileListTransferCBInterface.h
 	public const ID_DOWNLOAD_PROGRESS = 0x1e;
 
 	/// ConnectionGraph2 plugin - In a client/server environment, a client other than ourselves has disconnected gracefully.
-	///   Packet::systemAddress is modified to reflect the systemAddress of this client.
+	///	 Packet::systemAddress is modified to reflect the systemAddress of this client.
 	public const ID_REMOTE_DISCONNECTION_NOTIFICATION = 0x1f;
 	/// ConnectionGraph2 plugin - In a client/server environment, a client other than ourselves has been forcefully dropped.
-	///  Packet::systemAddress is modified to reflect the systemAddress of this client.
+	///	Packet::systemAddress is modified to reflect the systemAddress of this client.
 	public const ID_REMOTE_CONNECTION_LOST = 0x20;
 	/// ConnectionGraph2 plugin: Bytes 1-4 = count. for (count items) contains {SystemAddress, RakNetGUID, 2 byte ping}
 	public const ID_REMOTE_NEW_INCOMING_CONNECTION = 0x21;
@@ -196,23 +196,23 @@ interface MessageIdentifiers{
 	//ID_NAT_GROUP_PUNCHTHROUGH_FAILURE_NOTIFICATION,
 
 	/// NATPunchthrough plugin: Destination system is not connected to the server. Bytes starting at offset 1 contains the
-	///  RakNetGUID destination field of NatPunchthroughClient::OpenNAT().
+	///	RakNetGUID destination field of NatPunchthroughClient::OpenNAT().
 	public const ID_NAT_TARGET_NOT_CONNECTED = 0x3e;
 	/// NATPunchthrough plugin: Destination system is not responding to ID_NAT_GET_MOST_RECENT_PORT. Possibly the plugin is not installed.
-	///  Bytes starting at offset 1 contains the RakNetGUID  destination field of NatPunchthroughClient::OpenNAT().
+	///	Bytes starting at offset 1 contains the RakNetGUID	destination field of NatPunchthroughClient::OpenNAT().
 	public const ID_NAT_TARGET_UNRESPONSIVE = 0x3f;
 	/// NATPunchthrough plugin: The server lost the connection to the destination system while setting up punchthrough.
-	///  Possibly the plugin is not installed. Bytes starting at offset 1 contains the RakNetGUID  destination
-	///  field of NatPunchthroughClient::OpenNAT().
+	///	Possibly the plugin is not installed. Bytes starting at offset 1 contains the RakNetGUID	destination
+	///	field of NatPunchthroughClient::OpenNAT().
 	public const ID_NAT_CONNECTION_TO_TARGET_LOST = 0x40;
 	/// NATPunchthrough plugin: This punchthrough is already in progress. Possibly the plugin is not installed.
-	///  Bytes starting at offset 1 contains the RakNetGUID destination field of NatPunchthroughClient::OpenNAT().
+	///	Bytes starting at offset 1 contains the RakNetGUID destination field of NatPunchthroughClient::OpenNAT().
 	public const ID_NAT_ALREADY_IN_PROGRESS = 0x41;
 	/// NATPunchthrough plugin: This message is generated on the local system, and does not come from the network.
-	///  packet::guid contains the destination field of NatPunchthroughClient::OpenNAT(). Byte 1 contains 1 if you are the sender, 0 if not
+	///	packet::guid contains the destination field of NatPunchthroughClient::OpenNAT(). Byte 1 contains 1 if you are the sender, 0 if not
 	public const ID_NAT_PUNCHTHROUGH_FAILED = 0x42;
 	/// NATPunchthrough plugin: Punchthrough succeeded. See packet::systemAddress and packet::guid. Byte 1 contains 1 if you are the sender,
-	///  0 if not. You can now use RakPeer::Connect() or other calls to communicate with this system.
+	///	0 if not. You can now use RakPeer::Connect() or other calls to communicate with this system.
 	public const ID_NAT_PUNCHTHROUGH_SUCCEEDED = 0x43;
 
 	/// ReadyEvent plugin - Set the ready state for a particular system
@@ -334,11 +334,11 @@ interface MessageIdentifiers{
 	/// \internal Used by the team balancer plugin
 	public const ID_TEAM_BALANCER_INTERNAL = 0x66;
 	/// Cannot switch to the desired team because it is full. However, if someone on that team leaves, you will
-	///  get ID_TEAM_BALANCER_TEAM_ASSIGNED later.
+	///	get ID_TEAM_BALANCER_TEAM_ASSIGNED later.
 	/// For TeamBalancer: Byte 1 contains the team you requested to join. Following bytes contain NetworkID of which member
 	public const ID_TEAM_BALANCER_REQUESTED_TEAM_FULL = 0x67;
 	/// Cannot switch to the desired team because all teams are locked. However, if someone on that team leaves,
-	///  you will get ID_TEAM_BALANCER_SET_TEAM later.
+	///	you will get ID_TEAM_BALANCER_SET_TEAM later.
 	/// For TeamBalancer: Byte 1 contains the team you requested to join.
 	public const ID_TEAM_BALANCER_REQUESTED_TEAM_LOCKED = 0x68;
 	public const ID_TEAM_BALANCER_TEAM_REQUESTED_CANCELLED = 0x69;
@@ -394,7 +394,7 @@ interface MessageIdentifiers{
 	public const ID_RESERVED_8 = 0x84;
 	public const ID_RESERVED_9 = 0x85;
 
-	// For the user to use.  Start your first enumeration at this value.
+	// For the user to use.	Start your first enumeration at this value.
 	public const ID_USER_PACKET_ENUM = 0x86;
 	//-------------------------------------------------------------------------------------------------------------
 }

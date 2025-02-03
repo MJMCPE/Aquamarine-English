@@ -136,12 +136,12 @@ class Internet{
 	 * GETs an URL using cURL
 	 * NOTE: This is a blocking operation and can take a significant amount of time. It is inadvisable to use this method on the main thread.
 	 *
-	 * @param int      $timeout default 10
+	 * @param int			$timeout default 10
 	 * @param string[] $extraHeaders
-	 * @param string   $err reference parameter, will be set to the output of curl_error(). Use this to retrieve errors that occured during the operation.
+	 * @param string	 $err reference parameter, will be set to the output of curl_error(). Use this to retrieve errors that occured during the operation.
 	 * @param string[] $headers reference parameter
-	 * @param int      $httpCode reference parameter
-	 * @phpstan-param list<string>          $extraHeaders
+	 * @param int			$httpCode reference parameter
+	 * @phpstan-param list<string>					$extraHeaders
 	 * @phpstan-param array<string, string> $headers
 	 *
 	 * @return string|false
@@ -161,13 +161,13 @@ class Internet{
 	 * NOTE: This is a blocking operation and can take a significant amount of time. It is inadvisable to use this method on the main thread.
 	 *
 	 * @param string[]|string $args
-	 * @param string[]        $extraHeaders
-	 * @param string          $err reference parameter, will be set to the output of curl_error(). Use this to retrieve errors that occured during the operation.
-	 * @param string[]        $headers reference parameter
-	 * @param int             $httpCode reference parameter
+	 * @param string[]				$extraHeaders
+	 * @param string					$err reference parameter, will be set to the output of curl_error(). Use this to retrieve errors that occured during the operation.
+	 * @param string[]				$headers reference parameter
+	 * @param int						 $httpCode reference parameter
 	 * @phpstan-param string|array<string, string> $args
-	 * @phpstan-param list<string>                 $extraHeaders
-	 * @phpstan-param array<string, string>        $headers
+	 * @phpstan-param list<string>								 $extraHeaders
+	 * @phpstan-param array<string, string>				$headers
 	 *
 	 * @return string|false
 	 */
@@ -188,12 +188,12 @@ class Internet{
 	 * General cURL shorthand function.
 	 * NOTE: This is a blocking operation and can take a significant amount of time. It is inadvisable to use this method on the main thread.
 	 *
-	 * @param float|int     $timeout      The maximum connect timeout and timeout in seconds, correct to ms.
-	 * @param string[]      $extraHeaders extra headers to send as a plain string array
-	 * @param array         $extraOpts    extra CURLOPT_* to set as an [opt => value] map
-	 * @param callable|null $onSuccess    function to be called if there is no error. Accepts a resource argument as the cURL handle.
-	 * @phpstan-param array<int, mixed>                $extraOpts
-	 * @phpstan-param list<string>                     $extraHeaders
+	 * @param float|int		 $timeout			The maximum connect timeout and timeout in seconds, correct to ms.
+	 * @param string[]			$extraHeaders extra headers to send as a plain string array
+	 * @param array				 $extraOpts		extra CURLOPT_* to set as an [opt => value] map
+	 * @param callable|null $onSuccess		function to be called if there is no error. Accepts a resource argument as the cURL handle.
+	 * @phpstan-param array<int, mixed>								$extraOpts
+	 * @phpstan-param list<string>										 $extraHeaders
 	 * @phpstan-param (callable(PhpCurlHandle) : void)|null $onSuccess
 	 *
 	 * @return array a plain array of three [result body : string, headers : string[][], HTTP response code : int]. Headers are grouped by requests with strtolower(header name) as keys and header value as values

@@ -46,8 +46,8 @@ class MakeServerCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $commandLabel
-	 * @param array         $args
+	 * @param string				$commandLabel
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -71,7 +71,7 @@ class MakeServerCommand extends VanillaCommand {
 			"protocol" => ProtocolInfo::CURRENT_PROTOCOL,
 			"creationDate" => time()
 		]);
-		$phar->setStub('<?php require_once("phar://". __FILE__ ."/src/pocketmine/PocketMine.php");  __HALT_COMPILER();');
+		$phar->setStub('<?php require_once("phar://". __FILE__ ."/src/pocketmine/PocketMine.php");	__HALT_COMPILER();');
 		$phar->setSignatureAlgorithm(\Phar::SHA1);
 		$phar->startBuffering();
 
@@ -104,12 +104,12 @@ class MakeServerCommand extends VanillaCommand {
 		$phar->stopBuffering();
 
 		$license = "
-_______                                              _____
-___    |_____ ____  _______ _______ _________ __________(_)___________
-__  /| |  __ `/  / / /  __ `/_  __ `__ \  __ `/_  ___/_  /__  __ \  _ \
-_  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
-/_/  |_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/    /_/  /_/ /_/\___/
-         /_/
+_______																							_____
+___		|_____ ____	_______ _______ _________ __________(_)___________
+__	/| |	__ `/	/ / /	__ `/_	__ `__ \	__ `/_	___/_	/__	__ \	_ \
+_	___ / /_/ // /_/ // /_/ /_	/ / / / / /_/ /_	/	 _	/ _	/ / /	__/
+/_/	|_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/		/_/	/_/ /_/\___/
+				 /_/
 ";
 		$sender->sendMessage($license);
 		$sender->sendMessage($server->getName() . " " . $server->getPocketMineVersion() . " Phar file has been created on " . $pharPath);

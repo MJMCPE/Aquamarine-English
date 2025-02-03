@@ -259,7 +259,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	 * Increases a human's exhaustion level.
 	 *
 	 * @param float $amount
-	 * @param int   $cause
+	 * @param int	 $cause
 	 *
 	 * @return float the amount of exhaustion level increased
 	 */
@@ -362,9 +362,9 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	/**
 	 * Changes the total exp of a player
 	 *
-	 * @param int  $xp
+	 * @param int	$xp
 	 * @param bool $syncLevel This will reset the level to be in sync with the total. Usually you don't want to do this,
-	 *                        because it'll mess up use of xp in anvils and enchanting tables.
+	 *												because it'll mess up use of xp in anvils and enchanting tables.
 	 *
 	 * @return bool
 	 */
@@ -411,7 +411,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	}
 
 	/**
-	 * @param int  $xp
+	 * @param int	$xp
 	 * @param bool $syncLevel
 	 *
 	 * @return bool
@@ -421,7 +421,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	}
 
 	/**
-	 * @param int  $xp
+	 * @param int	$xp
 	 * @param bool $syncLevel
 	 *
 	 * @return bool
@@ -563,14 +563,14 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		return $this->floatingInventory;
 	}
 
-    /**
-     * @return OffhandInventory
-     */
-    public function getOffhandInventory() : ?OffhandInventory{
-        return $this->offhandInventory;
-    }
+		/**
+		 * @return OffhandInventory
+		 */
+		public function getOffhandInventory() : ?OffhandInventory{
+				return $this->offhandInventory;
+		}
 
-    /**
+		/**
 	 * @return SimpleTransactionQueue
 	 */
 	public function getTransactionQueue() : SimpleTransactionQueue{
@@ -582,7 +582,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		return $this->transactionQueue;
 	}
 
-    /**
+		/**
 	 * For Human entities which are not players, sets their properties such as nametag, skin and UUID from NBT.
 	 */
 	protected function initHumanData() : void{
@@ -612,8 +612,8 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		$this->initHumanData();
 
 		if(isset($this->namedtag->OffHandItem) && $this->namedtag->OffHandItem instanceof CompoundTag){
-		  $this->offhandInventory->setItemInOffhand(ItemItem::nbtDeserialize($this->namedtag->OffHandItem));
-    }
+			$this->offhandInventory->setItemInOffhand(ItemItem::nbtDeserialize($this->namedtag->OffHandItem));
+		}
 
 		parent::initEntity();
 
@@ -822,8 +822,8 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 		parent::saveNBT();
 
 		if($this->offhandInventory !== null){
-		    $this->namedtag->OffHandItem = $this->getOffhandInventory()->getItemInOffhand()->nbtSerialize(0, "OffHandItem");
-        }
+				$this->namedtag->OffHandItem = $this->getOffhandInventory()->getItemInOffhand()->nbtSerialize(0, "OffHandItem");
+				}
 
 		$this->namedtag->Inventory = new ListTag("Inventory", []);
 		$this->namedtag->Inventory->setTagType(NBT::TAG_Compound);
@@ -934,8 +934,8 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 			if($this->getFloatingInventory() instanceof FloatingInventory){
 				if ($this->getInventory() instanceof Inventory) {
 					foreach($this->getFloatingInventory()->getContents() as $craftingItem){
-					    $this->inventory->addItem($craftingItem);
-				    }
+							$this->inventory->addItem($craftingItem);
+						}
 				}
 			}else{
 				$this->server->getLogger()->debug("Attempted to drop a null crafting inventory\n");

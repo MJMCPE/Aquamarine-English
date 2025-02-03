@@ -18,7 +18,7 @@ class Sequence extends Construct implements Parsable
 {
 
 	public function getType()
-    {
-        return Identifier::SEQUENCE;
-    }
+		{
+				return Identifier::SEQUENCE;
+		}
 }

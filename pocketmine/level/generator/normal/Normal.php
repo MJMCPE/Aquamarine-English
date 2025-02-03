@@ -181,7 +181,7 @@ class Normal extends Generator{
 		$caves = new CavePopulator();
 		$this->generationPopulators[] = $caves;
 
-    $this->populators[] = new DungeonPopulator();
+		$this->populators[] = new DungeonPopulator();
 
 		$ores = new Ore();
 		$ores->setOreTypes([
@@ -385,9 +385,9 @@ class Normal extends Generator{
 					}
 			}
 
-//        // DEBUG
-//        $this->cavePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
-//        $this->ravinePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
+//				// DEBUG
+//				$this->cavePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
+//				$this->ravinePop->populate($this->level, $chunkX, $chunkZ, $this->random, $chunk);
 //
 			//populate chunk
 			foreach ($this->generationPopulators as $populator) {

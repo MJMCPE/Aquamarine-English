@@ -14,17 +14,17 @@ class SpawnPlace extends Populator {
 	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		$pos = Ender::getSpawn();
 		$x = $pos->getFloorX();
-    $y = $pos->getFloorY() - 1;
-    $z = $pos->getFloorZ();
+		$y = $pos->getFloorY() - 1;
+		$z = $pos->getFloorZ();
 
-    for($xx = $x - 2; $xx < $x + 3; $xx++){
-      for($zz = $z - 2; $zz < $z + 3; $zz++) {
-        $level->setBlockIdAt($xx, $y - 1, $zz, Block::OBSIDIAN);
-        for($yy = $y; $yy < $y + 4; $yy++){
-          $level->setBlockIdAt($xx, $yy, $zz, Block::AIR);
-        }
-      }
-    }
+		for($xx = $x - 2; $xx < $x + 3; $xx++){
+			for($zz = $z - 2; $zz < $z + 3; $zz++) {
+				$level->setBlockIdAt($xx, $y - 1, $zz, Block::OBSIDIAN);
+				for($yy = $y; $yy < $y + 4; $yy++){
+					$level->setBlockIdAt($xx, $yy, $zz, Block::AIR);
+				}
+			}
+		}
 	}
 
 	private function getWorkableBlockAt(ChunkManager $level, int $x, int $z): int{

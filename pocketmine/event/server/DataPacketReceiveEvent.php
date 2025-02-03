@@ -34,7 +34,7 @@ class DataPacketReceiveEvent extends ServerEvent implements Cancellable {
 	/**
 	 * DataPacketReceiveEvent constructor.
 	 *
-	 * @param Player     $player
+	 * @param Player		 $player
 	 * @param DataPacket $packet
 	 */
 	public function __construct(Player $player, DataPacket $packet){

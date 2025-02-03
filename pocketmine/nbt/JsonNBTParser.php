@@ -31,7 +31,7 @@ class JsonNBTParser{
 	 * Parses JSON-formatted NBT into a CompoundTag and returns it. Used for parsing tags supplied with the /give command.
 	 *
 	 * @param string $data
-	 * @param int    &$offset
+	 * @param int		&$offset
 	 *
 	 * @return CompoundTag|null
 	 *
@@ -56,7 +56,7 @@ class JsonNBTParser{
 
 	/**#
 	 * @param string $str
-	 * @param int    &$offset
+	 * @param int		&$offset
 	 *
 	 * @return NamedTag[]
 	 */
@@ -92,7 +92,7 @@ class JsonNBTParser{
 
 	/**
 	 * @param string $str
-	 * @param int    $offset
+	 * @param int		$offset
 	 *
 	 * @return NamedTag[]
 	 */
@@ -125,7 +125,7 @@ class JsonNBTParser{
 
 	/**
 	 * @param string $data
-	 * @param int    $offset
+	 * @param int		$offset
 	 * @param int|null $type
 	 *
 	 * @return mixed

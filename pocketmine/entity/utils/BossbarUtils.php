@@ -31,7 +31,7 @@ use pocketmine\Player;
 
 class BossbarUtils extends Vector3{
 
-    /** @var string */
+		/** @var string */
 	protected $title = "";
 	/** @var float */
 	protected $healthPercent = 0;
@@ -70,7 +70,7 @@ class BossbarUtils extends Vector3{
 			$this->maxHealthPercent = $maxHp;
 
 		if($hp > $this->maxHealthPercent){
-		    $this->maxHealthPercent = $hp;
+				$this->maxHealthPercent = $hp;
 		}
 
 		$this->healthPercent = $hp;

@@ -33,7 +33,7 @@ class EndTag extends Tag {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void
@@ -43,7 +43,7 @@ class EndTag extends Tag {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void

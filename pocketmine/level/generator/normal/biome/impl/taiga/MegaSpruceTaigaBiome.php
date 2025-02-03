@@ -21,18 +21,18 @@ use pocketmine\level\generator\normal\populator\SpruceBigTreePopulator;
 class MegaSpruceTaigaBiome extends MegaTaigaBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $bigTrees = new SpruceBigTreePopulator();
-        $bigTrees->setBaseAmount(50);
-        $bigTrees->setRandomAmount(30); // invalid
-        $this->addPopulator($bigTrees);
-    }
+				$bigTrees = new SpruceBigTreePopulator();
+				$bigTrees->setBaseAmount(50);
+				$bigTrees->setRandomAmount(30); // invalid
+				$this->addPopulator($bigTrees);
+		}
 
-    public function getName(): string
-    {
-        return "Mega Spruce Taiga";
-    }
+		public function getName(): string
+		{
+				return "Mega Spruce Taiga";
+		}
 }

@@ -25,27 +25,27 @@ use pocketmine\entity\Entity;
 
 class Sword extends TieredTool{
 
-  public function getBlockToolType() : int{
-    return Tool::TYPE_SWORD;
-  }
+	public function getBlockToolType() : int{
+		return Tool::TYPE_SWORD;
+	}
 
-  public function getAttackPoints() : int{
-    return self::getBaseDamageFromTier($this->tier);
-  }
+	public function getAttackPoints() : int{
+		return self::getBaseDamageFromTier($this->tier);
+	}
 
-  public function getBlockToolHarvestLevel() : int{
-    return 1;
-  }
+	public function getBlockToolHarvestLevel() : int{
+		return 1;
+	}
 
-  public function getMiningEfficiency(Block $block) : float{
-    return parent::getMiningEfficiency($block) * 1.5; //swords break any block 1.5x faster than hand
-  }
+	public function getMiningEfficiency(Block $block) : float{
+		return parent::getMiningEfficiency($block) * 1.5; //swords break any block 1.5x faster than hand
+	}
 
-  protected function getBaseMiningEfficiency() : float{
-    return 10;
-  }
+	protected function getBaseMiningEfficiency() : float{
+		return 10;
+	}
 
-  public function isSword(): int{
+	public function isSword(): int{
 		return $this->tier;
 	}
 }

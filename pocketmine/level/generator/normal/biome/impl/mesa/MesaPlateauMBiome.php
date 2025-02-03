@@ -19,26 +19,26 @@ namespace pocketmine\level\generator\normal\biome\impl\mesa;
 class MesaPlateauMBiome extends MesaBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setMoundHeight(10);
-    }
+				$this->setMoundHeight(10);
+		}
 
-    public function getName(): string
-    {
-        return "Mesa Plateau M";
-    }
+		public function getName(): string
+		{
+				return "Mesa Plateau M";
+		}
 
-    protected function getMoundFrequency(): float
-    {
-        return 1 / 50;
-    }
+		protected function getMoundFrequency(): float
+		{
+				return 1 / 50;
+		}
 
-    protected function minHill(): float
-    {
-        return 0.1;
-    }
+		protected function minHill(): float
+		{
+				return 0.1;
+		}
 
 }

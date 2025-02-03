@@ -46,8 +46,8 @@ class HelpCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -70,7 +70,7 @@ class HelpCommand extends VanillaCommand {
 			$pageNumber = 1;
 		}
 
-        $pageHeight = $sender instanceof ConsoleCommandSender ? PHP_INT_MAX : 7;
+				$pageHeight = $sender instanceof ConsoleCommandSender ? PHP_INT_MAX : 7;
 
 		if($command === ""){
 			/** @var Command[][] $commands */

@@ -298,7 +298,7 @@ class PlayerInventory extends BaseInventory{
 	}
 
 	/**
-	 * @param      $index
+	 * @param			$index
 	 * @param Item $item
 	 *
 	 * @return bool

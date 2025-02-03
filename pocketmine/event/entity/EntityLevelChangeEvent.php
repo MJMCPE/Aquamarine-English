@@ -35,8 +35,8 @@ class EntityLevelChangeEvent extends EntityEvent implements Cancellable {
 	 * EntityLevelChangeEvent constructor.
 	 *
 	 * @param Entity $entity
-	 * @param Level  $originLevel
-	 * @param Level  $targetLevel
+	 * @param Level	$originLevel
+	 * @param Level	$targetLevel
 	 */
 	public function __construct(Entity $entity, Level $originLevel, Level $targetLevel){
 		$this->entity = $entity;

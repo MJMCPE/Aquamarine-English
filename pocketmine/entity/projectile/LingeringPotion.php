@@ -32,66 +32,66 @@ use pocketmine\Player;
 
 class LingeringPotion extends Projectile {
 
-    const NETWORK_ID = self::LINGERING_POTION;
+		const NETWORK_ID = self::LINGERING_POTION;
 
-    const DATA_POTION_ID = 16;
+		const DATA_POTION_ID = 16;
 
-    public $width = 0.25;
-    public $height = 0.25;
+		public $width = 0.25;
+		public $height = 0.25;
 
-    protected $gravity = 0.1;
-    protected $drag = 0.05;
+		protected $gravity = 0.1;
+		protected $drag = 0.05;
 
-    public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
-        if(!isset($nbt->PotionId)){
-            $nbt->setShort("PotionId", Potion::AWKWARD);
-        }
-        parent::__construct($level, $nbt, $shootingEntity);
-        $this->propertyManager->removeProperty(self::DATA_SHOOTER_ID);
-        $this->propertyManager->setShort(self::DATA_VARIANT, $this->getPotionId());
-        $this->propertyManager->setShort(self::DATA_POTION_ID, $this->getPotionId());
-        $this->setGenericFlag(self::DATA_FLAG_LINGER, true);
-    }
+		public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null){
+				if(!isset($nbt->PotionId)){
+						$nbt->setShort("PotionId", Potion::AWKWARD);
+				}
+				parent::__construct($level, $nbt, $shootingEntity);
+				$this->propertyManager->removeProperty(self::DATA_SHOOTER_ID);
+				$this->propertyManager->setShort(self::DATA_VARIANT, $this->getPotionId());
+				$this->propertyManager->setShort(self::DATA_POTION_ID, $this->getPotionId());
+				$this->setGenericFlag(self::DATA_FLAG_LINGER, true);
+		}
 
-    public function getPotionId() : int{
-        return $this->namedtag->getShort("PotionId", Potion::AWKWARD);
-    }
+		public function getPotionId() : int{
+				return $this->namedtag->getShort("PotionId", Potion::AWKWARD);
+		}
 
-    public function onUpdate(int $currentTick){
-        if($this->closed){
-            return false;
-        }
+		public function onUpdate(int $currentTick){
+				if($this->closed){
+						return false;
+				}
 
-        if($this->age < 2){
-            $aec = null;
-            $potionId = $this->getPotionId();
-            $color = Potion::getColor($potionId)->toArray();
+				if($this->age < 2){
+						$aec = null;
+						$potionId = $this->getPotionId();
+						$color = Potion::getColor($potionId)->toArray();
 
-            $nbt = Entity::createBaseNBT($this);
-            $nbt->setFloat("Radius", 3);
-            $nbt->setFloat("RadiusOnUse", -0.5);
-            $nbt->setFloat("RadiusPerTick", -0.005);
-            $nbt->setInt("Age", 0);
-            $nbt->setInt("WaitTime", 10);
-            $nbt->setInt("Duration", 600);
-            $nbt->setInt("DurationOnUse", 0);
-            $nbt->setInt("Age", 0);
-            $nbt->setIntArray("Color", $color);
-            $nbt->setShort("PotionId", $potionId);
+						$nbt = Entity::createBaseNBT($this);
+						$nbt->setFloat("Radius", 3);
+						$nbt->setFloat("RadiusOnUse", -0.5);
+						$nbt->setFloat("RadiusPerTick", -0.005);
+						$nbt->setInt("Age", 0);
+						$nbt->setInt("WaitTime", 10);
+						$nbt->setInt("Duration", 600);
+						$nbt->setInt("DurationOnUse", 0);
+						$nbt->setInt("Age", 0);
+						$nbt->setIntArray("Color", $color);
+						$nbt->setShort("PotionId", $potionId);
 
-            $aec = Entity::createEntity("AreaEffectCloud", $this->getLevel(), $nbt);
-            if($aec instanceof Entity){
-                $aec->spawnToAll();
-            }
-        }else{
-            $this->close();
-        }
+						$aec = Entity::createEntity("AreaEffectCloud", $this->getLevel(), $nbt);
+						if($aec instanceof Entity){
+								$aec->spawnToAll();
+						}
+				}else{
+						$this->close();
+				}
 
-        return parent::onUpdate($currentTick);
-    }
+				return parent::onUpdate($currentTick);
+		}
 
-    public function onCollideWithPlayer(Player $player): bool{
-        return false;
-    }
+		public function onCollideWithPlayer(Player $player): bool{
+				return false;
+		}
 
 }

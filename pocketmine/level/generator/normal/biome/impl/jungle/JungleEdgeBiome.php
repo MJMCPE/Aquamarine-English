@@ -19,8 +19,8 @@ namespace pocketmine\level\generator\normal\biome\impl\jungle;
 class JungleEdgeBiome extends JungleBiome
 {
 
-    public function getName(): string
-    {
-        return "Jungle Edge";
-    }
+		public function getName(): string
+		{
+				return "Jungle Edge";
+		}
 }

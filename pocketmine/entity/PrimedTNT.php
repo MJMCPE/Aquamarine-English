@@ -53,9 +53,9 @@ class PrimedTNT extends Entity implements Explosive {
 	/**
 	 * PrimedTNT constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
-	 * @param bool        $dropItem
+	 * @param bool				$dropItem
 	 */
 	public function __construct(Level $level, CompoundTag $nbt, bool $dropItem = true){
 		parent::__construct($level, $nbt);
@@ -64,7 +64,7 @@ class PrimedTNT extends Entity implements Explosive {
 
 
 	/**
-	 * @param float             $damage
+	 * @param float						 $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool|void

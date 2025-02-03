@@ -29,80 +29,80 @@ use pocketmine\item\Item as ItemItem;
 
 class Vehicle extends Entity implements Rideable {
 
-  protected bool $rollingDirection = true;
+	protected bool $rollingDirection = true;
 
-  public function kill(){
-    parent::kill();
-    foreach($this->getDrops() as $item){
-      $this->getLevel()->dropItem($this, $item);
-    }
-  }
-
-  public function performHurtAnimation(): void{
-    $this->setRollingAmplitude(2);
-    $this->setRollingDirection($this->rollingDirection ? 1 : -1);
-    $this->rollingDirection = !$this->rollingDirection;
-  }
-
-  public function getRollingAmplitude(): ?int{
-    return $this->getDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT);
-  }
-
-  public function setRollingAmplitude(int $time): void{
-    $this->setDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT, $time);
-  }
-
-  public function getRollingDirection(): int{
-    return $this->getDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT);
-  }
-
-  public function setRollingDirection(int $direction): void{
-    $this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
-  }
-
-  public function onInteract(Player $player, ItemItem $item){
-    if((!$this instanceof Minecart or $this->getType() === Minecart::TYPE_NORMAL) and !$this->linkedEntity){
-      $player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
-      if(!$event->isCancelled()){
-        $this->mount($player);
-      }
-    }
+	public function kill(){
+		parent::kill();
+		foreach($this->getDrops() as $item){
+			$this->getLevel()->dropItem($this, $item);
+		}
 	}
 
-  public function mount(Entity $rider): void{
-    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
-    $rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 1, 0]);
+	public function performHurtAnimation(): void{
+		$this->setRollingAmplitude(2);
+		$this->setRollingDirection($this->rollingDirection ? 1 : -1);
+		$this->rollingDirection = !$this->rollingDirection;
+	}
 
-    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
-    $this->broadcastPacketToViewers($pk);
-    $this->linkedEntity = $rider;
-    $rider->linkedEntity = $this;
-  }
+	public function getRollingAmplitude(): ?int{
+		return $this->getDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT);
+	}
 
-  public function dismount(Entity $rider): void{
-    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
+	public function setRollingAmplitude(int $time): void{
+		$this->setDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT, $time);
+	}
 
-    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
-    $this->broadcastPacketToViewers($pk);
-    $this->linkedEntity = null;
-    $rider->linkedEntity = null;
-  }
+	public function getRollingDirection(): int{
+		return $this->getDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT);
+	}
 
-  public function spawnTo(Player $player){
-    $pk = new AddEntityPacket();
-    $pk->eid = $this->getId();
-    $pk->type = $this::NETWORK_ID;
-    $pk->x = $this->x;
-    $pk->y = $this->y;
-    $pk->z = $this->z;
-    $pk->speedX = 0;
-    $pk->speedY = 0;
-    $pk->speedZ = 0;
-    $pk->yaw = 0;
-    $pk->pitch = 0;
-    $pk->metadata = $this->dataProperties;
-    $player->dataPacket($pk);
+	public function setRollingDirection(int $direction): void{
+		$this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
+	}
 
-    parent::spawnTo($player);
-  }
+	public function onInteract(Player $player, ItemItem $item){
+		if((!$this instanceof Minecart or $this->getType() === Minecart::TYPE_NORMAL) and !$this->linkedEntity){
+			$player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
+			if(!$event->isCancelled()){
+				$this->mount($player);
+			}
+		}
+	}
+
+	public function mount(Entity $rider): void{
+		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
+		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 1, 0]);
+
+		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
+		$this->broadcastPacketToViewers($pk);
+		$this->linkedEntity = $rider;
+		$rider->linkedEntity = $this;
+	}
+
+	public function dismount(Entity $rider): void{
+		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
+
+		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
+		$this->broadcastPacketToViewers($pk);
+		$this->linkedEntity = null;
+		$rider->linkedEntity = null;
+	}
+
+	public function spawnTo(Player $player){
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->type = $this::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = 0;
+		$pk->speedY = 0;
+		$pk->speedZ = 0;
+		$pk->yaw = 0;
+		$pk->pitch = 0;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
+
+		parent::spawnTo($player);
+	}
 }

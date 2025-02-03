@@ -57,7 +57,7 @@ class Vector2{
 
 	/**
 	 * @param Vector2|float $x
-	 * @param float         $y
+	 * @param float				 $y
 	 *
 	 * @return Vector2
 	 */
@@ -71,7 +71,7 @@ class Vector2{
 
 	/**
 	 * @param Vector2|float $x
-	 * @param float         $y
+	 * @param float				 $y
 	 *
 	 * @return Vector2
 	 */
@@ -130,7 +130,7 @@ class Vector2{
 	}
 
 	/**
-	 * @param     $x
+	 * @param		 $x
 	 * @param float $y
 	 *
 	 * @return float
@@ -144,7 +144,7 @@ class Vector2{
 	}
 
 	/**
-	 * @param     $x
+	 * @param		 $x
 	 * @param float $y
 	 *
 	 * @return number

@@ -42,7 +42,7 @@ class EntityEatEvent extends EntityEvent implements Cancellable {
 	/**
 	 * EntityEatEvent constructor.
 	 *
-	 * @param Entity     $entity
+	 * @param Entity		 $entity
 	 * @param FoodSource $foodSource
 	 */
 	public function __construct(Entity $entity, FoodSource $foodSource){

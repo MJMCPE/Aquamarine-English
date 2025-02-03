@@ -62,7 +62,7 @@ class DragonEgg extends Fallable {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item  $item): bool{
+	public function isBreakable(Item	$item): bool{
 		return false;
 	}
 }

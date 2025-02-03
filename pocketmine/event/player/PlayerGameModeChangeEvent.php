@@ -37,7 +37,7 @@ class PlayerGameModeChangeEvent extends PlayerEvent implements Cancellable {
 	 * PlayerGameModeChangeEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $newGamemode
+	 * @param				$newGamemode
 	 */
 	public function __construct(Player $player, $newGamemode){
 		$this->player = $player;

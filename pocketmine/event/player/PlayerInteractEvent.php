@@ -58,11 +58,11 @@ class PlayerInteractEvent extends PlayerEvent implements Cancellable {
 	/**
 	 * PlayerInteractEvent constructor.
 	 *
-	 * @param Player  $player
-	 * @param Item    $item
+	 * @param Player	$player
+	 * @param Item		$item
 	 * @param Vector3 $block
-	 * @param         $face
-	 * @param int     $action
+	 * @param				 $face
+	 * @param int		 $action
 	 */
 	public function __construct(Player $player, Item $item, Vector3 $block, $face, $action = PlayerInteractEvent::RIGHT_CLICK_BLOCK){
 		if($block instanceof Block){

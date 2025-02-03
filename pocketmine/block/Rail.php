@@ -114,7 +114,7 @@ class Rail extends Flowable {
 			/** @var Vector3 [] $connected */
 			$connected[] = $rail;
 			switch(count($connected)){
-				case  1:
+				case	1:
 					$v3 = $connected[0]->subtract($this);
 					$this->meta = (($v3->y != 1) ? ($v3->x == 0 ? 0 : 1) : ($v3->z == 0 ? ($v3->x / -2) + 2.5 : ($v3->z / 2) + 4.5));
 					break;
@@ -142,13 +142,13 @@ class Rail extends Flowable {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -183,7 +183,7 @@ class Rail extends Flowable {
 			}
 		}
 		switch(count($connected)){
-			case  1:
+			case	1:
 				$v3 = $connected[0]->subtract($this);
 				$this->meta = (($v3->y != 1) ? ($v3->x == 0 ? 0 : 1) : ($v3->z == 0 ? ($v3->x / -2) + 2.5 : ($v3->z / 2) + 4.5));
 				break;

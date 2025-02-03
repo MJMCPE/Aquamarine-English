@@ -65,11 +65,11 @@ class Torch extends Flowable {
 			$meta = $this->getDamage();
 			static $faces = [
 				0 => Vector3::SIDE_DOWN,
-			    1 => Vector3::SIDE_WEST,
-			    2 => Vector3::SIDE_EAST,
-			    3 => Vector3::SIDE_NORTH,
-			    4 => Vector3::SIDE_SOUTH,
-			    5 => Vector3::SIDE_DOWN
+					1 => Vector3::SIDE_WEST,
+					2 => Vector3::SIDE_EAST,
+					3 => Vector3::SIDE_NORTH,
+					4 => Vector3::SIDE_SOUTH,
+					5 => Vector3::SIDE_DOWN
 			];
 			$face = $faces[$meta] ?? Vector3::SIDE_DOWN;
 
@@ -90,13 +90,13 @@ class Torch extends Flowable {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool

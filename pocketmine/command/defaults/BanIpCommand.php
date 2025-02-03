@@ -54,8 +54,8 @@ class BanIpCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -93,9 +93,9 @@ class BanIpCommand extends VanillaCommand {
 	}
 
 	/**
-	 * @param               $ip
+	 * @param							 $ip
 	 * @param CommandSender $sender
-	 * @param               $reason
+	 * @param							 $reason
 	 */
 	private function processIPBan($ip, CommandSender $sender, $reason){
 		$sender->getServer()->getIPBans()->addBan($ip, $reason, null, $sender->getName());

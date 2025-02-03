@@ -49,21 +49,21 @@ class WitherSkeleton extends Hostile {
 	}
 
 	public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 5,
-      2 => 8,
-      3 => 12,
-      default => 0
-    };
-  }
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 5,
+			2 => 8,
+			3 => 12,
+			default => 0
+		};
+	}
 
 	public function getMaxAttackDistance(): float{
-    return 1;
-  }
+		return 1;
+	}
 
 	public function getMaxArgDistance(): int{
-    return 20;
-  }
+		return 20;
+	}
 
 	public function onAttack(EntityDamageEvent $source){
 		$source->getEntity()->addEffect(Effect::getEffect(Effect::WITHER)->setDuration(20 * 20)->setAmplifier(1));
@@ -72,15 +72,15 @@ class WitherSkeleton extends Hostile {
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$drops = [];
-    $lootingL = 0;
-    if($cause instanceof EntityDamageByEntityEvent){
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
-      if($damager instanceof Player){
+			if($damager instanceof Player){
 				if($damager->isAlive()){
 					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 				}
 			}
-    }
+		}
 		if(mt_rand(1, 200) <= (5 + 2 * $lootingL)){
 			$drops[] = ItemItem::get(ItemItem::SKULL, 1, 1);
 		}
@@ -100,7 +100,7 @@ class WitherSkeleton extends Hostile {
 		$player->dataPacket($pk);
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

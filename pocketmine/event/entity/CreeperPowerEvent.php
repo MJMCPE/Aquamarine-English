@@ -32,7 +32,7 @@ class CreeperPowerEvent extends EntityEvent implements Cancellable {
 	const CAUSE_SET_OFF = 1;
 	const CAUSE_LIGHTNING = 2;
 
-	/** @var  Lightning */
+	/** @var	Lightning */
 	private $lightning;
 
 	private $cause;
@@ -40,9 +40,9 @@ class CreeperPowerEvent extends EntityEvent implements Cancellable {
 	/**
 	 * CreeperPowerEvent constructor.
 	 *
-	 * @param Creeper        $creeper
+	 * @param Creeper				$creeper
 	 * @param Lightning|null $lightning
-	 * @param int            $cause
+	 * @param int						$cause
 	 */
 	public function __construct(Creeper $creeper, Lightning $lightning = null, int $cause = self::CAUSE_LIGHTNING){
 		$this->entity = $creeper;

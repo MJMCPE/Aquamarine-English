@@ -23,7 +23,7 @@ use pocketmine\level\Level;
 
 abstract class LevelProviderEntry{
 
-  abstract public function execute(LevelProvider $provider): void;
-  abstract public function onComplition(Level $level): void;
-  abstract public function hasResult(): bool;
+	abstract public function execute(LevelProvider $provider): void;
+	abstract public function onComplition(Level $level): void;
+	abstract public function hasResult(): bool;
 }

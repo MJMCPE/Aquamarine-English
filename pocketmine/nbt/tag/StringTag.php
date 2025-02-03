@@ -35,7 +35,7 @@ class StringTag extends NamedTag {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void
@@ -45,7 +45,7 @@ class StringTag extends NamedTag {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void

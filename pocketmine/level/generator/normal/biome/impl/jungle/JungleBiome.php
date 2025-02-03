@@ -25,32 +25,32 @@ use pocketmine\level\generator\normal\populator\tree\JungleFloorPopulator;
 class JungleBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $bigTrees = new BigJungleTreePopulator();
-        $bigTrees->setBaseAmount(20);
-        $bigTrees->setRandomAmount(60);
-        $this->addPopulator($bigTrees);
+				$bigTrees = new BigJungleTreePopulator();
+				$bigTrees->setBaseAmount(20);
+				$bigTrees->setRandomAmount(60);
+				$this->addPopulator($bigTrees);
 
-        $trees = new JungleTreePopulator();
-        $trees->setBaseAmount(10);
-        $this->addPopulator($trees);
+				$trees = new JungleTreePopulator();
+				$trees->setBaseAmount(10);
+				$this->addPopulator($trees);
 
-        $melon = new MelonPopulator();
-        $melon->setBaseAmount(-40);
-        $melon->setRandomAmount(70);
-        $this->addPopulator($melon);
+				$melon = new MelonPopulator();
+				$melon->setBaseAmount(-40);
+				$melon->setRandomAmount(70);
+				$this->addPopulator($melon);
 
-        $floor = new JungleFloorPopulator();
-        $floor->setBaseAmount(20);
-        $floor->setRandomAmount(10);
-        $this->addPopulator($floor);
-    }
+				$floor = new JungleFloorPopulator();
+				$floor->setBaseAmount(20);
+				$floor->setRandomAmount(10);
+				$this->addPopulator($floor);
+		}
 
-    public function getName(): string
-    {
-        return "Jungle";
-    }
+		public function getName(): string
+		{
+				return "Jungle";
+		}
 }

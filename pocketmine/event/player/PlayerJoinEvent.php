@@ -38,7 +38,7 @@ class PlayerJoinEvent extends PlayerEvent implements Cancellable{
 	 * PlayerJoinEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $joinMessage
+	 * @param				$joinMessage
 	 */
 	public function __construct(Player $player, $joinMessage){
 		$this->player = $player;

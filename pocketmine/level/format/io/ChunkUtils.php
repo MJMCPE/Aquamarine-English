@@ -54,7 +54,7 @@ class ChunkUtils {
 	/**
 	 * Re-orders a nibble array (YZX -> XZY and vice versa)
 	 *
-	 * @param string $array       length 2048
+	 * @param string $array			 length 2048
 	 * @param string $commonValue length 1 common value to fill the default array with and to expect, may improve sort time
 	 *
 	 * @return string length 2048

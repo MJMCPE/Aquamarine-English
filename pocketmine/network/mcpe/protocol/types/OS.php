@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol\types;
 
 final class OS{
 
-  public const UNKNOWN = -1;
+	public const UNKNOWN = -1;
 	public const ANDROID = 1;
 	public const IOS = 2;
 	public const MACOS = 3;
@@ -40,10 +40,10 @@ final class OS{
 	public const WIN32 = 8;
 	public const DEDICATED = 9;
 	public const TVOS = 10;
-  public const PLAYSTATION = 11;
-  public const NINTENDO = 12;
+	public const PLAYSTATION = 11;
+	public const NINTENDO = 12;
 	public const XBOX = 13;
-  public const WINDOWS_PHONE = 14;
+	public const WINDOWS_PHONE = 14;
 
 	private function __construct(){
 		// oof

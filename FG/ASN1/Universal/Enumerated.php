@@ -16,7 +16,7 @@ class Enumerated extends Integer
 {
 
 	public function getType()
-    {
-        return Identifier::ENUMERATED;
-    }
+		{
+				return Identifier::ENUMERATED;
+		}
 }

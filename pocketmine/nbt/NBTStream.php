@@ -69,7 +69,7 @@ abstract class NBTStream extends NBT{
 	 * Decodes NBT from the given binary string and returns it.
 	 *
 	 * @param string $buffer
-	 * @param bool   $doMultiple Whether to keep reading after the first tag if there are more bytes in the buffer
+	 * @param bool	 $doMultiple Whether to keep reading after the first tag if there are more bytes in the buffer
 	 *
 	 * @return NamedTag|NamedTag[]
 	 */
@@ -133,8 +133,8 @@ abstract class NBTStream extends NBT{
 
 	/**
 	 * @param NamedTag|NamedTag[] $data
-	 * @param int                 $compression
-	 * @param int                 $level
+	 * @param int								 $compression
+	 * @param int								 $level
 	 *
 	 * @return bool|string
 	 */

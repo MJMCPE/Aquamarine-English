@@ -41,28 +41,28 @@ class CaveSpider extends Hostile {
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
-    $this->setMaxHealth(12);
+		$this->setMaxHealth(12);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 2,
-      2 => 2,
-      3 => 3,
-      default => 0
-    };
-  }
+	public function getDamage(): int{
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 2,
+			2 => 2,
+			3 => 3,
+			default => 0
+		};
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 15;
-  }
+	public function getMaxArgDistance(): int{
+		return 15;
+	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

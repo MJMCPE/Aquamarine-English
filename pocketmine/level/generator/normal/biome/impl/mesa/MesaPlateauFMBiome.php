@@ -19,14 +19,14 @@ namespace pocketmine\level\generator\normal\biome\impl\mesa;
 class MesaPlateauFMBiome extends MesaPlateauFBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
-    }
+		public function __construct()
+		{
+				parent::__construct();
+		}
 
-    public function getName(): string
-    {
-        return "Mesa Plateau F M";
-    }
+		public function getName(): string
+		{
+				return "Mesa Plateau F M";
+		}
 
 }

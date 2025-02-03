@@ -37,10 +37,10 @@ class Shulker extends Hostile {
 	}
 
 	public function initEntity(){
-    $this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-    $this->addBehavior(new StrollBehavior($this));
-    $this->addBehavior(new LookAtPlayerBehavior($this));
-    $this->addBehavior(new RandomLookaroundBehavior($this));
+		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+		$this->addBehavior(new StrollBehavior($this));
+		$this->addBehavior(new LookAtPlayerBehavior($this));
+		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->setMaxHealth(30);
 
 		if(!isset($this->namedtag->Variant)){
@@ -50,13 +50,13 @@ class Shulker extends Hostile {
 		parent::initEntity();
 	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::SHULKER_SHELL, 0, mt_rand(0, 1))
 		];
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

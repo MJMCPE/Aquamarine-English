@@ -26,15 +26,15 @@ use function strlen;
 use function substr;
 
 class EncryptionContext{
-  private const CHECKSUM_ALGO = "sha256";
+	private const CHECKSUM_ALGO = "sha256";
 
-  public static bool $ENABLED = true;
+	public static bool $ENABLED = true;
 
-  private string $key;
-  private int $decryptCounter = 0;
-  private int $encryptCounter = 0;
-  private Cipher $encryptCipher;
-  private Cipher $decryptCipher;
+	private string $key;
+	private int $decryptCounter = 0;
+	private int $encryptCounter = 0;
+	private Cipher $encryptCipher;
+	private Cipher $decryptCipher;
 
 
  	public function __construct(string $encryptionKey, string $algorithm, string $iv){

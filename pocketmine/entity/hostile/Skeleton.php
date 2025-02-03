@@ -51,24 +51,24 @@ class Skeleton extends Hostile implements ProjectileSource {
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(20);
+		$this->setMaxHealth(20);
 		parent::initEntity();
 
 		$this->bow = ItemItem::get(ItemItem::BOW, 0, 1);
 		$this->bow->addEnchantment(Enchantment::getEnchantment(Enchantment::TYPE_BOW_INFINITY));
 	}
 
-  public function getDamage(): int{
-    return 0;
-  }
+	public function getDamage(): int{
+		return 0;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 10;
-  }
+	public function getMaxAttackDistance(): float{
+		return 10;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 20;
-  }
+	public function getMaxArgDistance(): int{
+		return 20;
+	}
 
 	public function getName(): string{
 		return "Skeleton";
@@ -150,25 +150,25 @@ class Skeleton extends Hostile implements ProjectileSource {
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$drops = [];
-    $lootingL = 0;
-    if($cause instanceof EntityDamageByEntityEvent){
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
-      if($damager instanceof Player){
+			if($damager instanceof Player){
 				if($damager->isAlive()){
 					$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 				}
 			}
-    }
+		}
 		if(mt_rand(-2, 1 + $lootingL) > 0){
 			$drops[] = ItemItem::get(ItemItem::BOW, 0, 1);
 		}
-    $drops[] = ItemItem::get(ItemItem::ARROW, 0, mt_rand(0, 2 + $lootingL));
-    $drops[] = ItemItem::get(ItemItem::BONE, 0, mt_rand(1, 2 + $lootingL));
+		$drops[] = ItemItem::get(ItemItem::ARROW, 0, mt_rand(0, 2 + $lootingL));
+		$drops[] = ItemItem::get(ItemItem::BONE, 0, mt_rand(1, 2 + $lootingL));
 
 		return $drops;
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

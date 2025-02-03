@@ -268,9 +268,9 @@ class Network {
 	 * @return DataPacket
 	 */
 	public static function getPacket(int $id): ?DataPacket{
-    if(!self::$isRegistered){
-      self::registerPackets();
-    }
+		if(!self::$isRegistered){
+			self::registerPackets();
+		}
 		$class = self::$packetPool[$id];
 		if($class !== null){
 			return clone $class;
@@ -281,7 +281,7 @@ class Network {
 
 	/**
 	 * @param string $address
-	 * @param int    $port
+	 * @param int		$port
 	 * @param string $payload
 	 */
 	public function sendPacket($address, $port, $payload){
@@ -294,7 +294,7 @@ class Network {
 	 * Blocks an IP address from the main interface. Setting timeout to -1 will block it forever
 	 *
 	 * @param string $address
-	 * @param int    $timeout
+	 * @param int		$timeout
 	 */
 	public function blockAddress($address, $timeout = 300, $iptables = false){
 		$final = time() + $timeout;
@@ -435,6 +435,6 @@ class Network {
 
 		self::registerPacket(0xfe, BatchPacket::class);
 
-    self::$isRegistered = true;
+		self::$isRegistered = true;
 	}
 }

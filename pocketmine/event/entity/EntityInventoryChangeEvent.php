@@ -36,9 +36,9 @@ class EntityInventoryChangeEvent extends EntityEvent implements Cancellable {
 	 * EntityInventoryChangeEvent constructor.
 	 *
 	 * @param Entity $entity
-	 * @param Item   $oldItem
-	 * @param Item   $newItem
-	 * @param        $slot
+	 * @param Item	 $oldItem
+	 * @param Item	 $newItem
+	 * @param				$slot
 	 */
 	public function __construct(Entity $entity, Item $oldItem, Item $newItem, $slot){
 		$this->entity = $entity;

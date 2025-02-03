@@ -23,24 +23,24 @@ use pocketmine\level\generator\normal\populator\DeadBushPopulator;
 class DesertBiome extends SandyBiome
 {
 
-    public function __construct()
-    {
+		public function __construct()
+		{
 
-        $cactus = new CactusPopulator();
-        $cactus->setBaseAmount(2);
-        $this->addPopulator($cactus);
+				$cactus = new CactusPopulator();
+				$cactus->setBaseAmount(2);
+				$this->addPopulator($cactus);
 
-        $deadbush = new DeadBushPopulator();
-        $deadbush->setBaseAmount(2);
-        $this->addPopulator($deadbush);
+				$deadbush = new DeadBushPopulator();
+				$deadbush->setBaseAmount(2);
+				$this->addPopulator($deadbush);
 
-        $this->setBaseHeight(0.125);
-        $this->setHeightVariation(0.05);
-    }
+				$this->setBaseHeight(0.125);
+				$this->setHeightVariation(0.05);
+		}
 
-    public function getName(): string
-    {
-        return "Desert";
-    }
+		public function getName(): string
+		{
+				return "Desert";
+		}
 
 }

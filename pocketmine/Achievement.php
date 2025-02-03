@@ -104,7 +104,7 @@ abstract class Achievement {
 
 	/**
 	 * @param Player $player
-	 * @param        $achievementId
+	 * @param				$achievementId
 	 *
 	 * @return bool
 	 */
@@ -124,8 +124,8 @@ abstract class Achievement {
 	}
 
 	/**
-	 * @param       $achievementId
-	 * @param       $achievementName
+	 * @param			 $achievementId
+	 * @param			 $achievementName
 	 * @param array $requires
 	 *
 	 * @return bool

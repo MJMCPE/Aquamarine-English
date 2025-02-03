@@ -42,26 +42,26 @@ class Spider extends Neutral {
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
-    $this->setMaxHealth(16);
+		$this->setMaxHealth(16);
 		parent::initEntity();
 	}
 
 	public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 2,
-      2 => 2,
-      3 => 3,
-      default => 0
-    };
-  }
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 2,
+			2 => 2,
+			3 => 3,
+			default => 0
+		};
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 15;
-  }
+	public function getMaxArgDistance(): int{
+		return 15;
+	}
 
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
@@ -81,7 +81,7 @@ class Spider extends Neutral {
 		return $drops;
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

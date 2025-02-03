@@ -120,12 +120,12 @@ abstract class Timezone{
 				 *
 				 * Sample Output var_dump
 				 * array(3) {
-				 *	  [0] =>
-				 *	  string(7) "Caption"
-				 *	  [1] =>
-				 *	  string(20) "(UTC+09:30) Adelaide"
-				 *	  [2] =>
-				 *	  string(0) ""
+				 *		[0] =>
+				 *		string(7) "Caption"
+				 *		[1] =>
+				 *		string(20) "(UTC+09:30) Adelaide"
+				 *		[2] =>
+				 *		string(0) ""
 				 *	}
 				 */
 				exec("wmic timezone get Caption", $output);

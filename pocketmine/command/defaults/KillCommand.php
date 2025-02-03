@@ -45,7 +45,7 @@ class KillCommand extends VanillaCommand {
 		$this->setPermission("pocketmine.command.kill.self;pocketmine.command.kill.other");
 		/*
 		fix in Player.php
-		/kill    is everybody can use
+		/kill		is everybody can use
 
 		*/
 
@@ -53,8 +53,8 @@ class KillCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */

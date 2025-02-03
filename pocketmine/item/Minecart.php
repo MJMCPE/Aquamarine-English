@@ -34,9 +34,9 @@ class Minecart extends Item {
 		parent::__construct(self::MINECART, $meta, $count, "Minecart");
 	}
 
-  public function getMaxStackSize(): int{
-    return 1;
-  }
+	public function getMaxStackSize(): int{
+		return 1;
+	}
 
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
 		if(!$target instanceof Rail){

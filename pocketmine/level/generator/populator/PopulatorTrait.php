@@ -31,14 +31,14 @@ use pocketmine\level\ChunkManager;
  */
 trait PopulatorTrait {
 
-    public function getHighestWorkableBlock(ChunkManager $level, int $x, int $z) : int{
-        for($y = 127; $y >= 0; --$y){
-            $b = $level->getBlockIdAt($x, $y, $z);
-            if($b !== Block::AIR and $b !== Block::LEAVES and $b !== Block::LEAVES2 and $b !== Block::SNOW_LAYER){
-                break;
-            }
-        }
+		public function getHighestWorkableBlock(ChunkManager $level, int $x, int $z) : int{
+				for($y = 127; $y >= 0; --$y){
+						$b = $level->getBlockIdAt($x, $y, $z);
+						if($b !== Block::AIR and $b !== Block::LEAVES and $b !== Block::LEAVES2 and $b !== Block::SNOW_LAYER){
+								break;
+						}
+				}
 
-        return $y === 0 ? -1 : ++$y;
-    }
+				return $y === 0 ? -1 : ++$y;
+		}
 }

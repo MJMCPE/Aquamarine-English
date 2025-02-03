@@ -33,6 +33,6 @@ class Snowball extends Throwable {
 	const NETWORK_ID = self::SNOWBALL;
 
 	public function hitParticles(){
-        $this->level->addParticle(new ItemBreakParticle($this->add(0, 1, 0), ItemItem::get(ItemItem::SNOWBALL)));
-    }
+				$this->level->addParticle(new ItemBreakParticle($this->add(0, 1, 0), ItemItem::get(ItemItem::SNOWBALL)));
+		}
 }

@@ -54,7 +54,7 @@ abstract class Event {
 	 */
 	public function isCancelled(){
 		if(!($this instanceof Cancellable)){
-            throw new \BadMethodCallException(get_class($this) . " is not Cancellable");
+						throw new \BadMethodCallException(get_class($this) . " is not Cancellable");
 		}
 
 		return $this->isCancelled;
@@ -67,7 +67,7 @@ abstract class Event {
 	 */
 	public function setCancelled($value = true){
 		if(!($this instanceof Cancellable)){
-            throw new \BadMethodCallException(get_class($this) . " is not Cancellable");
+						throw new \BadMethodCallException(get_class($this) . " is not Cancellable");
 		}
 
 		$this->isCancelled = (bool) $value;

@@ -102,7 +102,7 @@ class Rabbit extends Passive {
 		return $drops;
 	}
 
-  public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
-  }
+	public function getXpDropAmount(): int{
+		return !$this->isBaby() ? mt_rand(1,3) : 0;
+	}
 }

@@ -73,7 +73,7 @@ class PrepareEncryptionTask extends AsyncTask{
 		$serverPrivDetails = igbinary_unserialize($this->serverPrivateKey);
 		$serverPriv = openssl_pkey_new($serverPrivDetails);
 
-		if($serverPriv === false) throw new  \InvalidArgumentException("Failed to restore server signing key from details");
+		if($serverPriv === false) throw new	\InvalidArgumentException("Failed to restore server signing key from details");
 
 		$clientPub = JwtUtils::parseDerPublicKey($this->clientPub);
 		$sharedSecret = EncryptionUtils::generateSharedSecret($serverPriv, $clientPub);
@@ -99,7 +99,7 @@ class PrepareEncryptionTask extends AsyncTask{
 		 */
 		$callback = $this->fetchLocal();
 		if($this->aesKey === null || $this->handshakeJwt === null){
-			throw new  \InvalidArgumentException("Something strange happened here ...");
+			throw new	\InvalidArgumentException("Something strange happened here ...");
 		}
 		//$callback($this->aesKey, $this->handshakeJwt, $this->serverPublickey, $this->serverTokenRandom);
 		$callback($this->aesKey, $this->serverPublickey, $this->serverTokenRandom);

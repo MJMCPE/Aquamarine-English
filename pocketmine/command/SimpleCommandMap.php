@@ -186,7 +186,7 @@ class SimpleCommandMap implements CommandMap {
 
 	/**
 	 * @param string $fallbackPrefix
-	 * @param array  $commands
+	 * @param array	$commands
 	 */
 	public function registerAll($fallbackPrefix, array $commands){
 		foreach($commands as $command){
@@ -195,10 +195,10 @@ class SimpleCommandMap implements CommandMap {
 	}
 
 	/**
-	 * @param string  $fallbackPrefix
+	 * @param string	$fallbackPrefix
 	 * @param Command $command
-	 * @param null    $label
-	 * @param bool    $overrideConfig
+	 * @param null		$label
+	 * @param bool		$overrideConfig
 	 *
 	 * @return bool
 	 */
@@ -235,9 +235,9 @@ class SimpleCommandMap implements CommandMap {
 
 	/**
 	 * @param Command $command
-	 * @param         $isAlias
-	 * @param         $fallbackPrefix
-	 * @param         $label
+	 * @param				 $isAlias
+	 * @param				 $fallbackPrefix
+	 * @param				 $label
 	 *
 	 * @return bool
 	 */
@@ -265,7 +265,7 @@ class SimpleCommandMap implements CommandMap {
 	 * This method is intended to provide capability for handling commands with spaces in their name.
 	 * The referenced parameters will be modified accordingly depending on the resulting matched command.
 	 *
-	 * @param string   $commandName reference parameter
+	 * @param string	 $commandName reference parameter
 	 * @param string[] $args reference parameter
 	 *
 	 * @return Command|null
@@ -287,10 +287,10 @@ class SimpleCommandMap implements CommandMap {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param Command       $command
-	 * @param               $label
-	 * @param array         $args
-	 * @param int           $offset
+	 * @param Command			 $command
+	 * @param							 $label
+	 * @param array				 $args
+	 * @param int					 $offset
 	 */
 	private function dispatchAdvanced(CommandSender $sender, Command $command, $label, array $args, $offset = 0){
 		if(isset($args[$offset])){
@@ -330,7 +330,7 @@ class SimpleCommandMap implements CommandMap {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $commandLine
+	 * @param string				$commandLine
 	 *
 	 * @return bool
 	 */

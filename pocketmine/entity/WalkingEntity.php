@@ -39,19 +39,19 @@ use pocketmine\Player;
 abstract class WalkingEntity extends BaseEntity{
 
 	protected $target = null;
-  protected $movePos = null;
-  protected $lookingTarget = null;
+	protected $movePos = null;
+	protected $lookingTarget = null;
 	protected $knockback;
 	protected $agitation;
 	protected $damager = null;
 	protected $collide = 0;
-  protected $speed = 0.0515;
+	protected $speed = 0.0515;
 	protected $collider = null;
-  protected $move;
+	protected $move;
 	protected float $gravity = 0.08;
-  protected $inWaterTicks;
-  protected $moveState = 0;
-  protected $moveTick = 0;
+	protected $inWaterTicks;
+	protected $moveState = 0;
+	protected $moveTick = 0;
 
 	const MOVE_STATE_STILL = 0;
 	const MOVE_STATE_WALKING = 1;
@@ -63,20 +63,20 @@ abstract class WalkingEntity extends BaseEntity{
 		if(!$this->isClosed() and $this->isAlive()){
 
 			if($this->insideOfWater()){
-		   	$this->inWaterTicks = 10;
+			 	$this->inWaterTicks = 10;
 			}
 			if($this->isSwimming()) {
 				$this->inWaterTicks--;
 			}
-		  if($this->isAgitation()){
-		    $this->agitation--;
-		  }
-		  if($this->isCollide()){
-		   	$this->collide--;
-		  }
-		  if($this->isKnockBack()){
-		  	$this->knockback--;
-		  }
+			if($this->isAgitation()){
+				$this->agitation--;
+			}
+			if($this->isCollide()){
+			 	$this->collide--;
+			}
+			if($this->isKnockBack()){
+				$this->knockback--;
+			}
 
 			Timings::$entityProccessMove->startTiming();
 			if($this->getLevel()->getServer()->isMobsEnabled() and $this->isMoving() and $this->moveTick > 0){
@@ -213,7 +213,7 @@ abstract class WalkingEntity extends BaseEntity{
 	public function doGravity(){
 		if($this->isSwimming()){
 			$this->motionY = 0.084;
-	  }
+		}
 		$friction = 1 - $this->drag;
 		if($this->onGround and (abs($this->motionX) > 0.00001 or abs($this->motionZ) > 0.00001)){
 			$friction = $this->getLevel()->getBlock($this->temporalVector->setComponents((int) floor($this->x), (int) floor($this->y - 1), (int) floor($this->z) - 1))->getFrictionFactor() * $friction;
@@ -237,8 +237,8 @@ abstract class WalkingEntity extends BaseEntity{
 		}
 
 		if($this->isSwimming()){
-	   $motionY = 0.084;
-	  }
+		 $motionY = 0.084;
+		}
 
 		if($this->getMoveState() != WalkingEntity::MOVE_STATE_WALKING and $this->getMoveState() != WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
 			if($motionY != null){
@@ -269,9 +269,9 @@ abstract class WalkingEntity extends BaseEntity{
 	}
 
 	public function moveTo($to, $lookAt = false){
-	  $finalX = $to->x - $this->x;
-	  $finalZ = $to->z - $this->z;
-	  if($finalX ** 2 + $finalZ ** 2 <= 1){
+		$finalX = $to->x - $this->x;
+		$finalZ = $to->z - $this->z;
+		if($finalX ** 2 + $finalZ ** 2 <= 1){
 			if($this->getMoveState() !== WalkingEntity::MOVE_STATE_FOLLOW_TARGET){
 				$this->setMovePosition(null);
 				return;
@@ -300,16 +300,16 @@ abstract class WalkingEntity extends BaseEntity{
 			$diff = abs($finalX) + abs($finalZ);
 			if($this->isSwimming() or $isJump){
 				$this->motionX = $this->getSpeed() / 2 * 0.15 * ($finalX / $diff);
-			  $this->motionZ = $this->getSpeed() / 2 * 0.15 * ($finalZ / $diff);
+				$this->motionZ = $this->getSpeed() / 2 * 0.15 * ($finalZ / $diff);
 			}else{
 				$this->motionX = $this->getSpeed() * 0.15 * ($finalX / $diff);
 				$this->motionZ = $this->getSpeed() * 0.15 * ($finalZ / $diff);
 			}
 			$this->yaw = -atan2($this->motionX, $this->motionZ) * 180 / M_PI;
-	  }
+		}
 
-	  //$angle = atan2($to->z - $this->z, $to->x - $this->x);
-	  //$this->yaw = (($angle * 180) / M_PI) - 90;
+		//$angle = atan2($to->z - $this->z, $to->x - $this->x);
+		//$this->yaw = (($angle * 180) / M_PI) - 90;
 		if($lookAt){
 			$horizontal = sqrt(($to->x - $this->x) ** 2 + ($to->z - $this->z) ** 2);
 			$vertical = $to->y - $this->y;

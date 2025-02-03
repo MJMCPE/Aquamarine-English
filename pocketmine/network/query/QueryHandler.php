@@ -94,7 +94,7 @@ class QueryHandler {
 	/**
 	 * @return void
 	 */
-    public function handle(AdvancedSourceInterface $interface, string $address, int $port, string $packet){
+		public function handle(AdvancedSourceInterface $interface, string $address, int $port, string $packet){
 		$offset = 2;
 		$packetType = ord($packet[$offset++]);
 		$sessionID = Binary::readInt(substr($packet, $offset, 4));

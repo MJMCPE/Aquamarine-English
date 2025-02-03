@@ -77,12 +77,12 @@ class Attribute{
 	}
 
 	/**
-	 * @param int    $id
+	 * @param int		$id
 	 * @param string $name
-	 * @param float  $minValue
-	 * @param float  $maxValue
-	 * @param float  $defaultValue
-	 * @param bool   $shouldSend
+	 * @param float	$minValue
+	 * @param float	$maxValue
+	 * @param float	$defaultValue
+	 * @param bool	 $shouldSend
 	 *
 	 * @return Attribute
 	 *
@@ -123,11 +123,11 @@ class Attribute{
 	/**
 	 * Attribute constructor.
 	 *
-	 * @param      $id
-	 * @param      $name
-	 * @param      $minValue
-	 * @param      $maxValue
-	 * @param      $defaultValue
+	 * @param			$id
+	 * @param			$name
+	 * @param			$minValue
+	 * @param			$maxValue
+	 * @param			$defaultValue
 	 * @param bool $shouldSend
 	 */
 	public function __construct($id, $name, $minValue, $maxValue, $defaultValue, $shouldSend = true){
@@ -225,7 +225,7 @@ class Attribute{
 	}
 
 	/**
-	 * @param      $value
+	 * @param			$value
 	 * @param bool $fit
 	 * @param bool $shouldSend
 	 *

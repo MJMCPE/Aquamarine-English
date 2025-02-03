@@ -67,8 +67,8 @@ class Matrix implements \ArrayAccess{
 	/**
 	 * Matrix constructor.
 	 *
-	 * @param       $rows
-	 * @param       $columns
+	 * @param			 $rows
+	 * @param			 $columns
 	 * @param array $set
 	 */
 	public function __construct($rows, $columns, array $set = []){

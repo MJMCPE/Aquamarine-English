@@ -43,8 +43,8 @@ class NoteblockSound extends GenericSound {
 	 * NoteblockSound constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $instrument
-	 * @param int     $pitch
+	 * @param int		 $instrument
+	 * @param int		 $pitch
 	 */
 	public function __construct(Vector3 $pos, $instrument = self::INSTRUMENT_PIANO, $pitch = 0){
 		parent::__construct($pos, $instrument, $pitch);

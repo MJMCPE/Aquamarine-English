@@ -30,7 +30,7 @@ use pocketmine\utils\Utils;
  *
  * ```
  * TaskScheduler->scheduleTask(new ClosureTask(function($currentTick) : void{
- *     echo "HI on $currentTick\n";
+ *		 echo "HI on $currentTick\n";
  * });
  * ```
  */

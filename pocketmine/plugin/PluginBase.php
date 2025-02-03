@@ -113,11 +113,11 @@ abstract class PluginBase implements Plugin {
 	}
 
 	/**
-	 * @param PluginLoader      $loader
-	 * @param Server            $server
+	 * @param PluginLoader			$loader
+	 * @param Server						$server
 	 * @param PluginDescription $description
-	 * @param                   $dataFolder
-	 * @param                   $file
+	 * @param									 $dataFolder
+	 * @param									 $file
 	 */
 	public final function init(PluginLoader $loader, Server $server, PluginDescription $description, $dataFolder, $file){
 		if($this->initialized === false){
@@ -125,16 +125,16 @@ abstract class PluginBase implements Plugin {
 			$this->loader = $loader;
 			$this->server = $server;
 			$this->description = $description;
-      $this->dataFolder = rtrim($dataFolder, "/" . DIRECTORY_SEPARATOR) . "/";
-      $this->file = rtrim($file, "/" . DIRECTORY_SEPARATOR) . "/";
+			$this->dataFolder = rtrim($dataFolder, "/" . DIRECTORY_SEPARATOR) . "/";
+			$this->file = rtrim($file, "/" . DIRECTORY_SEPARATOR) . "/";
 			$this->configFile = $this->dataFolder . "config.yml";
 			$this->logger = new PluginLogger($this);
 		}
 	}
 
-  public function getScheduler(): ServerScheduler{
-    return $this->server->getScheduler();
-  }
+	public function getScheduler(): ServerScheduler{
+		return $this->server->getScheduler();
+	}
 
 	/**
 	 * @return PluginLogger
@@ -170,9 +170,9 @@ abstract class PluginBase implements Plugin {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param Command       $command
-	 * @param string        $label
-	 * @param array         $args
+	 * @param Command			 $command
+	 * @param string				$label
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -206,7 +206,7 @@ abstract class PluginBase implements Plugin {
 
 	/**
 	 * @param string $filename
-	 * @param bool   $replace
+	 * @param bool	 $replace
 	 *
 	 * @return bool
 	 */

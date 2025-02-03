@@ -34,7 +34,7 @@ class PlayerToggleSprintEvent extends PlayerEvent implements Cancellable {
 	 * PlayerToggleSprintEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $isSprinting
+	 * @param				$isSprinting
 	 */
 	public function __construct(Player $player, $isSprinting){
 		$this->player = $player;

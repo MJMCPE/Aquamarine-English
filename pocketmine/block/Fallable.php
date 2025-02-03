@@ -63,7 +63,7 @@ abstract class Fallable extends Solid {
 				]));
 
 				if($fall !== null){
-				    $fall->spawnToAll();
+						$fall->spawnToAll();
 				}
 			}
 		}

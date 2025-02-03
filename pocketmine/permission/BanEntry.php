@@ -187,7 +187,7 @@ class BanEntry {
 				if(empty($str)){
 					break;
 				}
-			    $entry->setSource(trim(array_shift($str)));
+					$entry->setSource(trim(array_shift($str)));
 				if(empty($str)){
 					break;
 				}

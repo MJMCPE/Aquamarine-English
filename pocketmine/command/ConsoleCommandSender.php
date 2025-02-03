@@ -60,7 +60,7 @@ class ConsoleCommandSender implements CommandSender {
 	/**
 	 * @param Plugin $plugin
 	 * @param string $name
-	 * @param bool   $value
+	 * @param bool	 $value
 	 *
 	 * @return \pocketmine\permission\PermissionAttachment
 	 */

@@ -31,16 +31,16 @@ class EnderCrystal extends Entity{
 
 	const NETWORK_ID = 71;
 
-  public float $height = 1;
-  public float $width = 1;
+	public float $height = 1;
+	public float $width = 1;
 	private bool $dropItem = true;
 	private bool $needExplode = false;
 
-  public function __construct(Level $level, CompoundTag $nbt){
+	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
-  }
+	}
 
-  /**
+	/**
 	 * @return string
 	 */
 	public function getName() : string{
@@ -83,21 +83,21 @@ class EnderCrystal extends Entity{
 		}
 	}
 
-  public function spawnTo(Player $player){
-    $pk = new AddEntityPacket();
+	public function spawnTo(Player $player){
+		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = EnderCrystal::NETWORK_ID;
 		$pk->x = $this->x;
 		$pk->y = $this->y;
 		$pk->z = $this->z;
-	  $pk->speedX = 0;
+		$pk->speedX = 0;
 		$pk->speedY = 0;
-	  $pk->speedZ = 0;
-	  $pk->yaw = 0;
-	  $pk->pitch = 0;
-	  $pk->metadata = $this->dataProperties;
-	  $player->dataPacket($pk);
+		$pk->speedZ = 0;
+		$pk->yaw = 0;
+		$pk->pitch = 0;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
 
-	  parent::spawnTo($player);
-  }
+		parent::spawnTo($player);
+	}
 }

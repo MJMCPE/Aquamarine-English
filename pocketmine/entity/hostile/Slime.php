@@ -76,78 +76,78 @@ class Slime extends Hostile{
 
 		if(!isset($this->namedtag->Size)){
 			$this->setSlimeSize();
-      $this->namedtag->Size = new IntTag("Size", $this->slimeSize);
-    }else{
+			$this->namedtag->Size = new IntTag("Size", $this->slimeSize);
+		}else{
 			$this->setSlimeSize((int) $this->namedtag["Size"]);
 		}
 	}
 
 	public function getSlimeSize(): int{
-    return $this->slimeSize;
-  }
+		return $this->slimeSize;
+	}
 
-  public function setSlimeSize(int $size = null){
-    if($size === null or !in_array($size, [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG])){
-      $sizes = [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG];
+	public function setSlimeSize(int $size = null){
+		if($size === null or !in_array($size, [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG])){
+			$sizes = [self::SIZE_TINY, self::SIZE_SMALL, self::SIZE_BIG];
 			$size = $sizes[array_rand($sizes)];
-    }
-    $this->slimeSize = $size;
-    $this->setMaxHealth($this->getHealthFromSize());
+		}
+		$this->slimeSize = $size;
+		$this->setMaxHealth($this->getHealthFromSize());
 		$this->setScale($this->slimeSize);
-  }
+	}
 
-  public function getHealthFromSize() : int{
+	public function getHealthFromSize() : int{
 		return match($this->slimeSize){
 			self::SIZE_TINY => 1,
 			self::SIZE_SMALL => 4,
 			self::SIZE_BIG => 16,
 			default => 3,
 		};
-  }
+	}
 
 	public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => match($this->slimeSize){
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => match($this->slimeSize){
 				self::SIZE_BIG => 3,
 				self::SIZE_SMALL => 2,
 				self::SIZE_TINY => 0
 			},
-      2 => match($this->slimeSize){
+			2 => match($this->slimeSize){
 				self::SIZE_BIG => 4,
 				self::SIZE_SMALL => 2,
 				self::SIZE_TINY => 0
 			},
-      3 => match($this->slimeSize){
+			3 => match($this->slimeSize){
 				self::SIZE_BIG => 6,
 				self::SIZE_SMALL => 3,
 				self::SIZE_TINY => 0
 			},
-      default => 0
-    };
-  }
+			default => 0
+		};
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 15;
-  }
+	public function getMaxArgDistance(): int{
+		return 15;
+	}
 
-  public function getXpDropAmount(): int{
+	public function getXpDropAmount(): int{
 		return match($this->slimeSize){
 			self::SIZE_TINY => 1,
 			self::SIZE_SMALL => 2,
 			self::SIZE_BIG => 4,
 			default => parent::getXpDropAmount(),
 		};
-    return parent::getXpDropAmount();
-  }
+		return parent::getXpDropAmount();
+	}
 
-  public function saveNBT(){
-    parent::saveNBT();
-    $this->namedtag->Size = new IntTag("Size", $this->slimeSize);
-  }
+	public function saveNBT(){
+		parent::saveNBT();
+		$this->namedtag->Size = new IntTag("Size", $this->slimeSize);
+	}
 
 	public function getDrops(): array{
 		if($this->slimeSize !== self::SIZE_TINY){

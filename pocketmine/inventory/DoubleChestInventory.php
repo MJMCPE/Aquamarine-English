@@ -69,13 +69,13 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		return $index < $this->left->getSize() ? $this->left->getItem($index) : $this->right->getItem($index - $this->left->getSize());
 	}
 
-    /**
-     * @param int $index
-     * @param Item $item
-     *
-     * @param bool $send
-     * @return bool
-     */
+		/**
+		 * @param int $index
+		 * @param Item $item
+		 *
+		 * @param bool $send
+		 * @return bool
+		 */
 	public function setItem($index, Item $item, $send = true){
 		$old = $this->getItem($index);
 		if($index < $this->left->getSize() ? $this->left->setItem($index, $item, $send) : $this->right->setItem($index - $this->left->getSize(), $item, $send)){
@@ -85,7 +85,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		return false;
 	}
 
-   /**
+	 /**
 	 * @return Item[]
 	 */
 	public function getContents(bool $includeEmpty = false) : array{
@@ -103,10 +103,10 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		return $contents;
 	}
 
-    /**
-     * @param Item[] $items
-     * @param bool $send
-     */
+		/**
+		 * @param Item[] $items
+		 * @param bool $send
+		 */
 	public function setContents(array $items, $send = true){
 		if(count($items) > $this->size){
 			$items = array_slice($items, 0, $this->size, true);

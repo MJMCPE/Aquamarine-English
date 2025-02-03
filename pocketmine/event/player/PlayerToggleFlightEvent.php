@@ -34,7 +34,7 @@ class PlayerToggleFlightEvent extends PlayerEvent implements Cancellable {
 	 * PlayerToggleFlightEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $isFlying
+	 * @param				$isFlying
 	 */
 	public function __construct(Player $player, $isFlying){
 		$this->player = $player;

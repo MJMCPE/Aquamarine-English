@@ -60,7 +60,7 @@ class Workbench extends Solid {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool

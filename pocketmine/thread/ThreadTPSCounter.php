@@ -20,16 +20,16 @@ namespace pocketmine\thread;
 
 class ThreadTPSCounter{
 
-  private int $tickCounter = 0;
-  private array $tickAverage = [];
+	private int $tickCounter = 0;
+	private array $tickAverage = [];
 
 	public function updateTPS(float $startTime): void{
-    $tps = 1 / max(0.01, microtime(true) - $startTime);
+		$tps = 1 / max(0.01, microtime(true) - $startTime);
 		$this->tickAverage[$this->tickCounter % 100] = $tps;
-    $this->tickCounter++;
+		$this->tickCounter++;
 	}
 
-  public function getTPSAverage(): float{
+	public function getTPSAverage(): float{
 		return round(array_sum($this->tickAverage) / count($this->tickAverage), 2);
 	}
 }

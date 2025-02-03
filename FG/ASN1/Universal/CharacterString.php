@@ -17,13 +17,13 @@ class CharacterString extends AbstractString
 {
 
 	public function __construct($string)
-    {
-        $this->value = $string;
-        $this->allowAll();
-    }
+		{
+				$this->value = $string;
+				$this->allowAll();
+		}
 
-    public function getType()
-    {
-        return Identifier::CHARACTER_STRING;
-    }
+		public function getType()
+		{
+				return Identifier::CHARACTER_STRING;
+		}
 }

@@ -76,8 +76,8 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 
 
 	/**
-	 * @param Entity        $entity
-	 * @param int           $cause
+	 * @param Entity				$entity
+	 * @param int					 $cause
 	 * @param float|float[] $damage
 	 */
 	public function __construct(Entity $entity, int $cause, $damage){
@@ -221,7 +221,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 
 	/**
 	 * @param float $damage
-	 * @param int   $type
+	 * @param int	 $type
 	 */
 	public function setDamage(float $damage, int $type = self::MODIFIER_BASE){
 		$this->modifiers[$type] = $damage;
@@ -241,7 +241,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 
 	/**
 	 * @param float $damage
-	 * @param int   $type
+	 * @param int	 $type
 	 *
 	 * Notice:If you want to add/reduce the damage without reducing by Armor or effect. set a new Damage using setDamage
 	 * Notice:If you want to add/reduce the damage within reducing by Armor of effect. Plz change the MODIFIER_BASE
@@ -280,7 +280,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 	 * @return Item $usedArmors
 	 * notice: $usedArmors $index->$cost
 	 * $index: the $index of ArmorInventory
-	 * $cost:  the num of durability cost
+	 * $cost:	the num of durability cost
 	 */
 	public function getUsedArmors(){
 		return $this->usedArmors;

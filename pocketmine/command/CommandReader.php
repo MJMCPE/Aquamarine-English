@@ -58,9 +58,9 @@ class CommandReader extends Thread{
 	public function __construct(?SleeperNotifier $notifier = null){
 		$this->buffer = new ThreadSafeArray;
 		$this->notifier = $notifier;
-  }
+	}
 
-    /**
+		/**
 	 * @return void
 	 */
 	public function shutdown(){

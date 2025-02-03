@@ -22,6 +22,6 @@ use pocketmine\Server;
 
 abstract class PacketHandlerEntry{
 
-  abstract public function execute(): void;
-  abstract public function onComplition(Server $server): void;
+	abstract public function execute(): void;
+	abstract public function onComplition(Server $server): void;
 }

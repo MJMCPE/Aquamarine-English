@@ -27,7 +27,7 @@ class PlayerMetadataStore extends MetadataStore {
 
 	/**
 	 * @param Metadatable $player
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return string
 	 */

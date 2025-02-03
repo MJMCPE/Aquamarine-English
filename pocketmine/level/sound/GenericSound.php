@@ -30,8 +30,8 @@ class GenericSound extends Sound {
 	 * GenericSound constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $id
-	 * @param int     $pitch
+	 * @param int		 $id
+	 * @param int		 $pitch
 	 */
 	public function __construct(Vector3 $pos, $id, $pitch = 0){
 		parent::__construct($pos->x, $pos->y, $pos->z);

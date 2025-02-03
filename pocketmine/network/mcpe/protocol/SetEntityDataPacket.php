@@ -32,8 +32,8 @@ class SetEntityDataPacket extends DataPacket {
 	 *
 	 */
 	public function decode(): void{
-    $this->eid = $this->getEntityId();
-    $this->metadata = $this->getEntityMetadata(true);
+		$this->eid = $this->getEntityId();
+		$this->metadata = $this->getEntityMetadata(true);
 	}
 
 	/**

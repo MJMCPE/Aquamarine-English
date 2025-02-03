@@ -33,8 +33,8 @@ use pocketmine\Server;
 class Lightning extends Entity {
 	const NETWORK_ID = self::LIGHTNING_BOLT;
 
-  public float $width = 0.3;
-  public float $height = 1.8;
+	public float $width = 0.3;
+	public float $height = 1.8;
 
 	public function getName() : string{
 		return "Lightning";
@@ -51,11 +51,11 @@ class Lightning extends Entity {
 			return false;
 		}
 		$this->age++;
-	  if($this->age > 20){
-      $this->close();
+		if($this->age > 20){
+			$this->close();
 			return false;
-	  }
-    return true;
+		}
+		return true;
 	}
 
 	public function spawnTo(Player $player): void{
@@ -103,7 +103,7 @@ class Lightning extends Entity {
 				if($entity instanceof Player){
 					$damage = mt_rand(8, 20);
 					$ev = new EntityDamageByEntityEvent($this, $entity, EntityDamageByEntityEvent::CAUSE_LIGHTNING, $damage);
-          $entity->attack($ev);
+					$entity->attack($ev);
 					$entity->setOnFire(mt_rand(3, 8));
 				}
 
@@ -112,15 +112,15 @@ class Lightning extends Entity {
 				}
 			}
 
-      $spk = new PlaySoundPacket();
-      $spk->sound = "ambient.weather.lightning.impact";
-      $spk->x = $this->getX();
-      $spk->y = $this->getY();
-      $spk->z = $this->getZ();
-      $spk->volume = 500;
-      $spk->pitch = 1;
+			$spk = new PlaySoundPacket();
+			$spk->sound = "ambient.weather.lightning.impact";
+			$spk->x = $this->getX();
+			$spk->y = $this->getY();
+			$spk->z = $this->getZ();
+			$spk->volume = 500;
+			$spk->pitch = 1;
 
-      Server::getInstance()->broadcastPacket($this->getLevel()->getPlayers(), $spk);
+			Server::getInstance()->broadcastPacket($this->getLevel()->getPlayers(), $spk);
 		}
 	}
 }

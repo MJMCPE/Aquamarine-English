@@ -36,7 +36,7 @@ class EntityTeleportEvent extends EntityEvent implements Cancellable {
 	/**
 	 * EntityTeleportEvent constructor.
 	 *
-	 * @param Entity   $entity
+	 * @param Entity	 $entity
 	 * @param Position $from
 	 * @param Position $to
 	 */

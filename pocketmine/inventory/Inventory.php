@@ -56,7 +56,7 @@ interface Inventory {
 	 * If a plugin refuses the update or $index is invalid, it'll return false
 	 * If a source Player is specified, it won't send a Inventory update to it
 	 *
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $item
 	 *
 	 * @return bool
@@ -107,7 +107,7 @@ interface Inventory {
 
 	/**
 	 * @param Item[] $items
-	 * @param bool   $send
+	 * @param bool	 $send
 	 */
 	public function setContents(array $items, bool $send = true);
 
@@ -117,7 +117,7 @@ interface Inventory {
 	public function sendContents($target);
 
 	/**
-	 * @param int             $index
+	 * @param int						 $index
 	 * @param Player|Player[] $target
 	 */
 	public function sendSlot($index, $target);
@@ -234,7 +234,7 @@ interface Inventory {
 	public function onClose(Player $who);
 
 	/**
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $before
 	 * @param bool $send
 	 */

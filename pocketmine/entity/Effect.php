@@ -55,7 +55,7 @@ class Effect {
 	const HEALTH_BOOST = 21;
 	const ABSORPTION = 22;
 	const SATURATION = 23;
-    const LEVITATION = 24;
+		const LEVITATION = 24;
 
 	/** @var Effect[] */
 	protected static $effects;
@@ -90,7 +90,7 @@ class Effect {
 		self::$effects[Effect::ABSORPTION] = new Effect(Effect::ABSORPTION, "%potion.absorption", 36, 107, 251);
 		self::$effects[Effect::SATURATION] = new Effect(Effect::SATURATION, "%potion.saturation", 255, 0, 255);
 
-        self::$effects[Effect::LEVITATION] = new Effect(Effect::LEVITATION, "%potion.levitation", 206, 255, 255);
+				self::$effects[Effect::LEVITATION] = new Effect(Effect::LEVITATION, "%potion.levitation", 206, 255, 255);
 	}
 
 	/**
@@ -137,11 +137,11 @@ class Effect {
 	/**
 	 * Effect constructor.
 	 *
-	 * @param      $id
-	 * @param      $name
-	 * @param      $r
-	 * @param      $g
-	 * @param      $b
+	 * @param			$id
+	 * @param			$name
+	 * @param			$r
+	 * @param			$g
+	 * @param			$b
 	 * @param bool $isBad
 	 */
 	public function __construct($id, $name, $r, $g, $b, $isBad = false){
@@ -285,7 +285,7 @@ class Effect {
 			case Effect::HARMING:
 				return true;
 			case Effect::SATURATION:
-			    //If forced to last longer than 1 tick, these apply every tick.
+					//If forced to last longer than 1 tick, these apply every tick.
 				if(($interval = (20 >> $this->amplifier)) > 0){
 					return ($this->duration % $interval) === 0;
 				}
@@ -346,7 +346,7 @@ class Effect {
 				if($entity instanceof Player){
 					if($entity->getServer()->foodEnabled){
 						$entity->addFood($this->getEffectLevel());
-					    $entity->addSaturation($this->getEffectLevel() * 2);
+							$entity->addSaturation($this->getEffectLevel() * 2);
 					}
 				}
 				break;
@@ -370,8 +370,8 @@ class Effect {
 	}
 
 	/**
-	 * @param Entity      $entity
-	 * @param bool        $modify
+	 * @param Entity			$entity
+	 * @param bool				$modify
 	 * @param Effect|null $oldEffect
 	 */
 	public function add(Entity $entity, $modify = false, Effect $oldEffect = null){

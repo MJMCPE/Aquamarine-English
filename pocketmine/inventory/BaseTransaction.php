@@ -45,10 +45,10 @@ class BaseTransaction implements Transaction {
 
 	/**
 	 * @param Inventory $inventory
-	 * @param int       $slot
-	 * @param Item      $targetItem
-	 * @param string[]  $achievements
-	 * @param int       $transactionType
+	 * @param int			 $slot
+	 * @param Item			$targetItem
+	 * @param string[]	$achievements
+	 * @param int			 $transactionType
 	 */
 	public function __construct($inventory, $slot, Item $targetItem, array $achievements = [], $transactionType = Transaction::TYPE_NORMAL, $isOffHandInventory = false){
 		$this->inventory = $inventory;
@@ -194,7 +194,7 @@ class BaseTransaction implements Transaction {
 			$countDiff = $this->targetItem->getCount() - $sourceItem->getCount();
 			$item->setCount(abs($countDiff));
 
-			if($countDiff < 0){     //Count decreased
+			if($countDiff < 0){		 //Count decreased
 				return ["in" => null,
 					"out" => $item];
 			}elseif($countDiff > 0){ //Count increased

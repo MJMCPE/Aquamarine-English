@@ -65,6 +65,6 @@ class Chicken extends Passive {
 	}
 
 	public function getXpDropAmount(): int{
-    return mt_rand(1, 3);
-  }
+		return mt_rand(1, 3);
+	}
 }

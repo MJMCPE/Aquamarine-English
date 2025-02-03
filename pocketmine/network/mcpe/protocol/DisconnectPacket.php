@@ -27,7 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 class DisconnectPacket extends DataPacket {
 	const NETWORK_ID = ProtocolInfo::DISCONNECT_PACKET;
 
-    /** @var bool */
+		/** @var bool */
 	public $hideDisconnectionScreen = false;
 	/** @var string */
 	public $message = "";

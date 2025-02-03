@@ -35,59 +35,59 @@ use pocketmine\nbt\tag\IntTag;
 
 class VillagerTradeInventory extends ContainerInventory{
 
-  /** @var Villager */
-  protected $holder;
+	/** @var Villager */
+	protected $holder;
 
-  public function __construct(Villager $holder){
-    //parent::__construct($holder, InventoryType::get(InventoryType::TRADING));
-    $this->holder = $holder;
-  }
+	public function __construct(Villager $holder){
+		//parent::__construct($holder, InventoryType::get(InventoryType::TRADING));
+		$this->holder = $holder;
+	}
 
-  public function getName(): string{
-    return $this->holder->getName();
-  }
+	public function getName(): string{
+		return $this->holder->getName();
+	}
 
-  public function getDefaultSize(): int{
-    return 2;
-  }
+	public function getDefaultSize(): int{
+		return 2;
+	}
 
-  public function getHolder() : Villager{
-    return $this->holder;
-  }
+	public function getHolder() : Villager{
+		return $this->holder;
+	}
 
-  public function onOpen(Player $who){
-    $offers = $this->holder->getOffers();
-    if(empty($offers->Recipes)){
-      $this->onClose($who);
-      return;
-    }
+	public function onOpen(Player $who){
+		$offers = $this->holder->getOffers();
+		if(empty($offers->Recipes)){
+			$this->onClose($who);
+			return;
+		}
 
 		$nbt = new NBT;
 		$nbt->setData($offers);
 
-    $pk = new UpdateTradePacket();
-    $pk->windowId = $who->getWindowId($this);
-    $pk->varint1 = 0;
-    $pk->varint2 = 0;
-    $pk->isWilling = true;
-    $pk->traderEid = $this->getHolder()->getId();
-    $pk->playerEid = $who->getId();
-    $pk->displayName = $this->getName();
-    $pk->offers = $nbt->write(true);
+		$pk = new UpdateTradePacket();
+		$pk->windowId = $who->getWindowId($this);
+		$pk->varint1 = 0;
+		$pk->varint2 = 0;
+		$pk->isWilling = true;
+		$pk->traderEid = $this->getHolder()->getId();
+		$pk->playerEid = $who->getId();
+		$pk->displayName = $this->getName();
+		$pk->offers = $nbt->write(true);
 
-    $who->dataPacket($pk);
-  }
+		$who->dataPacket($pk);
+	}
 
-  public function onClose(Player $who){
-    /*foreach ($this->getContents() as $slot => $content) {
-      if($who->getInventory()->canAddItem($content)){
-        $who->getInventory()->addItem($content);
-      }else{
-        $who->dropItem($content);
-      }
-      $this->clear($slot);
-    }*/
+	public function onClose(Player $who){
+		/*foreach ($this->getContents() as $slot => $content) {
+			if($who->getInventory()->canAddItem($content)){
+				$who->getInventory()->addItem($content);
+			}else{
+				$who->dropItem($content);
+			}
+			$this->clear($slot);
+		}*/
 
-    //parent::close($who);
-  }
+		//parent::close($who);
+	}
 }

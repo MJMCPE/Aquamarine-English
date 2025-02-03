@@ -16,20 +16,20 @@ use FG\ASN1\Universal\ObjectIdentifier;
 
 class AttributeTypeAndValue extends Sequence
 {
-    /**
-     * @param ObjectIdentifier|string $objIdentifier
-     * @param \FG\ASN1\ASNObject $value
-     */
-    public function __construct($objIdentifier, ASNObject $value)
-    {
-        if ($objIdentifier instanceof ObjectIdentifier == false) {
-            $objIdentifier = new ObjectIdentifier($objIdentifier);
-        }
-        parent::__construct($objIdentifier, $value);
-    }
+		/**
+		 * @param ObjectIdentifier|string $objIdentifier
+		 * @param \FG\ASN1\ASNObject $value
+		 */
+		public function __construct($objIdentifier, ASNObject $value)
+		{
+				if ($objIdentifier instanceof ObjectIdentifier == false) {
+						$objIdentifier = new ObjectIdentifier($objIdentifier);
+				}
+				parent::__construct($objIdentifier, $value);
+		}
 
-    public function __toString()
-    {
-        return $this->children[0].': '.$this->children[1];
-    }
+		public function __toString()
+		{
+				return $this->children[0].': '.$this->children[1];
+		}
 }

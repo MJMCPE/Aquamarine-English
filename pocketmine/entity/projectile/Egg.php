@@ -40,7 +40,7 @@ class Egg extends Projectile {
 	/**
 	 * Egg constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
 	 */

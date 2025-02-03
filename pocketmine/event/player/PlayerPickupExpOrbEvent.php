@@ -33,7 +33,7 @@ class PlayerPickupExpOrbEvent extends PlayerEvent implements Cancellable {
 	 * PlayerPickupExpOrbEvent constructor.
 	 *
 	 * @param Player $p
-	 * @param int    $amount
+	 * @param int		$amount
 	 */
 	public function __construct(Player $p, int $amount = 0){
 		$this->player = $p;

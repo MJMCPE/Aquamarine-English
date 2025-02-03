@@ -30,7 +30,7 @@ use RuntimeException;
 class CompoundTag extends NamedTag implements ArrayAccess {
 
 	/**
-	 * @param string     $name
+	 * @param string		 $name
 	 * @param NamedTag[] $value
 	 */
 	public function __construct($name = "", $value = []){
@@ -125,7 +125,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void
@@ -145,7 +145,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	 * already exists at the offset and the types do not match, an exception will be thrown unless $force is true.
 	 *
 	 * @param NamedTag $tag
-	 * @param bool     $force
+	 * @param bool		 $force
 	 */
 	public function setTag(NamedTag $tag, bool $force = false) : void{
 		if(!$force){
@@ -158,7 +158,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void
@@ -202,7 +202,7 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 		return $result;
 	}
 
-  public function __clone(){
+	public function __clone(){
 		foreach($this as $key => $tag){
 			if($tag instanceof Tag){
 				$this->{$key} = clone $tag;

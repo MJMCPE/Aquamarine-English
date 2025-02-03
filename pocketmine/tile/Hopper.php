@@ -48,7 +48,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	/**
 	 * Hopper constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -169,7 +169,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 						continue;
 					}
 
-                    $targetItem = clone $item;
+										$targetItem = clone $item;
 					$targetItem->setCount(1);
 
 					if($item->getId() === 218 and $inv instanceof ShulkerBoxInventory) {
@@ -177,7 +177,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 					}
 
 					if($inv->canAddItem($targetItem)){
-                        $this->inventory->removeItem($targetItem);
+												$this->inventory->removeItem($targetItem);
 						$inv->addItem($targetItem);
 						$target->getInventory()->getHolder()->saveNBT();
 						$this->resetCooldownTicks();
@@ -227,7 +227,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	/**
 	 * This method should not be used by plugins, use the Inventory
 	 *
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $item
 	 *
 	 * @return bool

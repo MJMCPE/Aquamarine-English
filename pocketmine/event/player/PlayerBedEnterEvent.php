@@ -34,7 +34,7 @@ class PlayerBedEnterEvent extends PlayerEvent implements Cancellable {
 	 * PlayerBedEnterEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param Block  $bed
+	 * @param Block	$bed
 	 */
 	public function __construct(Player $player, Block $bed){
 		$this->player = $player;

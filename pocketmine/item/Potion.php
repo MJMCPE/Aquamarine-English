@@ -185,9 +185,9 @@ class Potion extends Item {
 	 */
 	public static function getEffectsById(int $id) : array{
 		if ($id >= 5) { // 0 to 4 without arguments
-		    if(count(self::POTIONS[$id] ?? []) === 3){
-			    return [Effect::getEffect(self::POTIONS[$id][0])->setDuration(self::POTIONS[$id][1])->setAmplifier(self::POTIONS[$id][2])];
-		    }
+				if(count(self::POTIONS[$id] ?? []) === 3){
+					return [Effect::getEffect(self::POTIONS[$id][0])->setDuration(self::POTIONS[$id][1])->setAmplifier(self::POTIONS[$id][2])];
+				}
 		}
 		return [];
 	}

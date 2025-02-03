@@ -41,8 +41,8 @@ class Shears extends Tool{
 	}
 
 	protected function getBaseMiningEfficiency() : float{
-    return 15;
-  }
+		return 15;
+	}
 
 	public function isShears() {
 		return true;

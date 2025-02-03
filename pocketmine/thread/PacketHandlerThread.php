@@ -34,7 +34,7 @@ class PacketHandlerThread extends Thread{
 
 	protected bool $running = true;
 
-  private float $averageTPS = 0;
+	private float $averageTPS = 0;
 
 	protected ThreadSafeArray $externalQueue;
 	protected ThreadSafeArray $internalQueue;
@@ -51,13 +51,13 @@ class PacketHandlerThread extends Thread{
 	}
 
 	public function onRun(): void{
-    gc_enable();
-    register_shutdown_function([$this, "shutdownHandler"]);
-    ini_set('memory_limit', '2048M');
-    Network::registerPackets();
-    Block::init();
-    InventoryType::init();
-    Item::init();
+		gc_enable();
+		register_shutdown_function([$this, "shutdownHandler"]);
+		ini_set('memory_limit', '2048M');
+		Network::registerPackets();
+		Block::init();
+		InventoryType::init();
+		Item::init();
 		$this->tickProcessor();
 	}
 
@@ -102,18 +102,18 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tickProcessor(){
-    $tpsCounter = new ThreadTPSCounter();
+		$tpsCounter = new ThreadTPSCounter();
 		while($this->running){
 			$start = microtime(true);
 			$this->tick();
 			$time = microtime(true) - $start;
 
-      $tpsCounter->updateTPS($start);
-      $tps = $tpsCounter->getTPSAverage();
-      $this->synchronized(function() use ($tps): void{
-        $this->averageTPS = $tps;
-        $this->notify();
-      });
+			$tpsCounter->updateTPS($start);
+			$tps = $tpsCounter->getTPSAverage();
+			$this->synchronized(function() use ($tps): void{
+				$this->averageTPS = $tps;
+				$this->notify();
+			});
 
 			if($time < self::PACKET_HANDLER_TIME_PER_TICK){
 				@time_sleep_until(microtime(true) + self::PACKET_HANDLER_TIME_PER_TICK - $time);
@@ -123,16 +123,16 @@ class PacketHandlerThread extends Thread{
 
 	protected function tick(): void{
 		while(($entry = $this->readMainToThread()) !== null){
-      try{
-        $entry->execute();
-        $this->pushThreadToMain($entry);
-      }catch(\Throwable $e){
-        $this->logger->logException($e);
-      }
+			try{
+				$entry->execute();
+				$this->pushThreadToMain($entry);
+			}catch(\Throwable $e){
+				$this->logger->logException($e);
+			}
 		}
 	}
 
-  public function getTicksPerSecondAverage(): float{
+	public function getTicksPerSecondAverage(): float{
 		return $this->averageTPS;
 	}
 

@@ -49,8 +49,8 @@ class FillCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $label
-	 * @param array         $args
+	 * @param string				$label
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -107,10 +107,10 @@ class FillCommand extends VanillaCommand {
 	}
 
 	/**
-	 * @param Vector3   $p
-	 * @param Level     $lvl
+	 * @param Vector3	 $p
+	 * @param Level		 $lvl
 	 * @param ItemBlock $b
-	 * @param int       $meta
+	 * @param int			 $meta
 	 *
 	 * @return bool
 	 */

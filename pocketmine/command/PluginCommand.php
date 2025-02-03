@@ -46,8 +46,8 @@ class PluginCommand extends Command implements PluginIdentifiableCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $commandLabel
-	 * @param array         $args
+	 * @param string				$commandLabel
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */

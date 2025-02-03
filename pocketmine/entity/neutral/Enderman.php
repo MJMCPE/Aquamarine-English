@@ -45,18 +45,18 @@ class Enderman extends Neutral {
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(40);
+		$this->setMaxHealth(40);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 4,
-      2 => 7,
-      3 => 10,
-      default => 0
-    };
-  }
+	public function getDamage(): int{
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 4,
+			2 => 7,
+			3 => 10,
+			default => 0
+		};
+	}
 
 	public function attack(EntityDamageEvent $source): bool{
 		if($source->getCause() === EntityDamageEvent::CAUSE_PROJECTILE){
@@ -75,7 +75,7 @@ class Enderman extends Neutral {
 
 		$rainyWeather = [Weather::RAIN, Weather::RAINY_THUNDER, Weather::THUNDER];
 		if($this->insideOfWater() or (in_array($this->getLevel()->getWeather()->getWeather(), $rainyWeather) and $this->getLevel()->getBiomeId($this->getFloorX(), $this->getFloorZ()) !== Biome::DESERT and !$this->hasHeadBlock())){
-	    $this->attack(new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 1));
+			$this->attack(new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 1));
 			$this->shouldTeleport = true;
 		}
 
@@ -123,25 +123,25 @@ class Enderman extends Neutral {
 		return $this->block !== null;
 	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 30;
-  }
+	public function getMaxArgDistance(): int{
+		return 30;
+	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$drops = [];
-    $lootingL = 0;
-    if($cause instanceof EntityDamageByEntityEvent){
+		$lootingL = 0;
+		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
-      if($damager instanceof Player){
+			if($damager instanceof Player){
 				$lootingL = $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_LOOTING);
 			}
-    }
-    $drops[] = ItemItem::get(ItemItem::ENDER_PEARL, 0, mt_rand(0, 2 + $lootingL));
+		}
+		$drops[] = ItemItem::get(ItemItem::ENDER_PEARL, 0, mt_rand(0, 2 + $lootingL));
 		return $drops;
 	}
 
@@ -149,7 +149,7 @@ class Enderman extends Neutral {
 		return "Enderman";
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

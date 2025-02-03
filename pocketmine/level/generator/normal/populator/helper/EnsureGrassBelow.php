@@ -22,13 +22,13 @@ use pocketmine\level\format\Chunk;
 class EnsureGrassBelow
 {
 
-    private function __construct()
-    {
-    }
+		private function __construct()
+		{
+		}
 
-    public static function ensureGrassBelow(int $x, int $y, int $z, Chunk $chunk)
-    {
-        return EnsureBelow::ensureBelow($x, $y, $z, Block::GRASS, $chunk);
-    }
+		public static function ensureGrassBelow(int $x, int $y, int $z, Chunk $chunk)
+		{
+				return EnsureBelow::ensureBelow($x, $y, $z, Block::GRASS, $chunk);
+		}
 
 }

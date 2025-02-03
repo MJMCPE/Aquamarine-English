@@ -46,14 +46,14 @@ class FlintSteel extends Tool {
 	}
 
 	/**
-	 * @param Level  $level
+	 * @param Level	$level
 	 * @param Player $player
-	 * @param Block  $block
-	 * @param Block  $target
-	 * @param        $face
-	 * @param        $fx
-	 * @param        $fy
-	 * @param        $fz
+	 * @param Block	$block
+	 * @param Block	$target
+	 * @param				$face
+	 * @param				$fx
+	 * @param				$fy
+	 * @param				$fz
 	 *
 	 * @return bool
 	 */
@@ -92,26 +92,26 @@ class FlintSteel extends Tool {
 					}
 					//Server::getInstance()->broadcastMessage("$count_up $count_x");
 					if($count_up == $count_x){
-            $ignited = true;
+						$ignited = true;
 						for($px = $x_min + 1; $px < $x_max; $px++){
 							for($py = $ty + 1; $py < $y_max; $py++){
-                if($level->getBlockIdAt($px, $py, $tz) !== Block::AIR){
-                  $ignited = false;
-                  break;
-                }
+								if($level->getBlockIdAt($px, $py, $tz) !== Block::AIR){
+									$ignited = false;
+									break;
+								}
 							}
 						}
-            if($ignited){
-              for($px = $x_min + 1; $px < $x_max; $px++){
-                for($py = $ty + 1; $py < $y_max; $py++){
-                  $level->setBlock($this->temporalVector->setComponents($px, $py, $tz), new Portal());
-                }
-              }
-              if($player->isSurvival()){
-                $this->useOn($block, 2);
-                $player->getInventory()->setItemInHand($this);
-              }
-            }
+						if($ignited){
+							for($px = $x_min + 1; $px < $x_max; $px++){
+								for($py = $ty + 1; $py < $y_max; $py++){
+									$level->setBlock($this->temporalVector->setComponents($px, $py, $tz), new Portal());
+								}
+							}
+							if($player->isSurvival()){
+								$this->useOn($block, 2);
+								$player->getInventory()->setItemInHand($this);
+							}
+						}
 						return true;
 					}
 				}
@@ -145,26 +145,26 @@ class FlintSteel extends Tool {
 					}
 					//Server::getInstance()->broadcastMessage("$count_up $count_z");
 					if($count_up == $count_z){
-            $ignited = true;
+						$ignited = true;
 						for($pz = $z_min + 1; $pz < $z_max; $pz++){
 							for($py = $ty + 1; $py < $y_max; $py++){
 								if($level->getBlockIdAt($tx, $py, $pz) !== Block::AIR){
-                  $ignited = false;
-                  break;
-                }
+									$ignited = false;
+									break;
+								}
 							}
 						}
-            if($ignited){
-              for($pz = $z_min + 1; $pz < $z_max; $pz++){
-                for($py = $ty + 1; $py < $y_max; $py++){
-                  $level->setBlock($this->temporalVector->setComponents($tx, $py, $pz), new Portal());
-                }
-              }
-              if($player->isSurvival()){
-                $this->useOn($block, 2);
-                $player->getInventory()->setItemInHand($this);
-              }
-            }
+						if($ignited){
+							for($pz = $z_min + 1; $pz < $z_max; $pz++){
+								for($py = $ty + 1; $py < $y_max; $py++){
+									$level->setBlock($this->temporalVector->setComponents($tx, $py, $pz), new Portal());
+								}
+							}
+							if($player->isSurvival()){
+								$this->useOn($block, 2);
+								$player->getInventory()->setItemInHand($this);
+							}
+						}
 						return true;
 					}
 				}

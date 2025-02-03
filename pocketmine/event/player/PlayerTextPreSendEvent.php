@@ -42,8 +42,8 @@ class PlayerTextPreSendEvent extends PlayerEvent implements Cancellable {
 	 * PlayerTextPreSendEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $message
-	 * @param int    $type
+	 * @param				$message
+	 * @param int		$type
 	 */
 	public function __construct(Player $player, $message, $type = self::MESSAGE){
 		$this->player = $player;

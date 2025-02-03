@@ -80,7 +80,7 @@ class IronDoor extends Door {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool

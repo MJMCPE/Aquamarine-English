@@ -33,8 +33,8 @@ class GenericParticle extends Particle {
 	 * GenericParticle constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $id
-	 * @param int     $data
+	 * @param int		 $id
+	 * @param int		 $data
 	 */
 	public function __construct(Vector3 $pos, $id, $data = 0){
 		parent::__construct($pos->x, $pos->y, $pos->z);

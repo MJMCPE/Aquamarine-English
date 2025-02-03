@@ -37,7 +37,7 @@ class SimpleChunkManager implements ChunkManager {
 	/**
 	 * SimpleChunkManager constructor.
 	 *
-	 * @param     $seed
+	 * @param		 $seed
 	 * @param int $waterHeight
 	 */
 	public function __construct($seed, int $worldHeight = Level::Y_MAX){
@@ -239,14 +239,14 @@ class SimpleChunkManager implements ChunkManager {
 	}
 
 	/**
-	 * @param           $x
-	 * @param           $y
-	 * @param           $z
-	 * @param           $currentLight
+	 * @param					 $x
+	 * @param					 $y
+	 * @param					 $z
+	 * @param					 $currentLight
 	 * @param \SplQueue $queue
 	 * @param \SplQueue $spreadQueue
-	 * @param array     $visited
-	 * @param array     $spreadVisited
+	 * @param array		 $visited
+	 * @param array		 $spreadVisited
 	 */
 	private function computeRemoveBlockLight($x, $y, $z, $currentLight, \SplQueue $queue, \SplQueue $spreadQueue, array &$visited, array &$spreadVisited){
 		$current = $this->getBlockLightAt($x, $y, $z);
@@ -269,12 +269,12 @@ class SimpleChunkManager implements ChunkManager {
 	}
 
 	/**
-	 * @param           $x
-	 * @param           $y
-	 * @param           $z
-	 * @param           $currentLight
+	 * @param					 $x
+	 * @param					 $y
+	 * @param					 $z
+	 * @param					 $currentLight
 	 * @param \SplQueue $queue
-	 * @param array     $visited
+	 * @param array		 $visited
 	 */
 	private function computeSpreadBlockLight(int $x, int $y, int $z, $currentLight, \SplQueue $queue, array &$visited){
 		$current = $this->getBlockLightAt($x, $y, $z);
@@ -302,8 +302,8 @@ class SimpleChunkManager implements ChunkManager {
 	}
 
 	/**
-	 * @param int   $chunkX
-	 * @param int   $chunkZ
+	 * @param int	 $chunkX
+	 * @param int	 $chunkZ
 	 * @param Chunk $chunk
 	 */
 	public function setChunk(int $chunkX, int $chunkZ, Chunk $chunk = null){

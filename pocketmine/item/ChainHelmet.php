@@ -26,13 +26,13 @@ class ChainHelmet extends Armor{
 		parent::__construct(self::CHAIN_HELMET, $meta, $count, "Chainmail Helmet");
 	}
 
-    public function getArmorPoints() : int{
-        return 3;//2
-    }
+		public function getArmorPoints() : int{
+				return 3;//2
+		}
 
-    public function getArmorHash() : int{
-        return $this->getChainArmorPoints();
-    }
+		public function getArmorHash() : int{
+				return $this->getChainArmorPoints();
+		}
 
 	public function getMaxDurability() : int{
 		return 364;//166

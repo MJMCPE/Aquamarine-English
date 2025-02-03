@@ -67,9 +67,9 @@ class Simplex extends Perlin {
 	 * Simplex constructor.
 	 *
 	 * @param Random $random
-	 * @param        $octaves
-	 * @param        $persistence
-	 * @param int    $expansion
+	 * @param				$octaves
+	 * @param				$persistence
+	 * @param int		$expansion
 	 */
 	public function __construct(Random $random, $octaves, $persistence, $expansion = 1){
 		parent::__construct($random, $octaves, $persistence, $expansion);

@@ -31,7 +31,7 @@ use pocketmine\math\Vector3;
 
 class Vine extends Flowable{
 	const FLAG_SOUTH = 0x01;
-    const FLAG_WEST = 0x02;
+		const FLAG_WEST = 0x02;
 	const FLAG_NORTH = 0x04;
 	const FLAG_EAST = 0x08;
 

@@ -48,7 +48,7 @@ abstract class Living extends Entity implements Damageable{
 
 	protected bool $invisible = false;
 	protected float $jumpVelocity = 0.4;
-  protected int $attackTime = 0;
+	protected int $attackTime = 0;
 
 	protected function initEntity(){
 		parent::initEntity();
@@ -99,7 +99,7 @@ abstract class Living extends Entity implements Damageable{
 		return true;
 	}
 
-  public function heal($amount, EntityRegainHealthEvent $source){
+	public function heal($amount, EntityRegainHealthEvent $source){
 		parent::heal($amount, $source);
 		if($source->isCancelled()){
 			return;
@@ -124,17 +124,17 @@ abstract class Living extends Entity implements Damageable{
 	}
 
 	/**
-	 * @param float             $damage
+	 * @param float						 $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool|void
 	 */
 	public function attack(EntityDamageEvent $source): bool{
-    if($this->noDamageTicks > 0){
+		if($this->noDamageTicks > 0){
 			$source->setCancelled();
 		}
 
-    if($this->attackTime > 0){
+		if($this->attackTime > 0){
 			$lastCause = $this->getLastDamageCause();
 			if($lastCause !== null and $lastCause->getDamage() >= $source->getDamage()){
 				$source->setCancelled();
@@ -154,7 +154,7 @@ abstract class Living extends Entity implements Damageable{
 		}elseif($source instanceof EntityDamageByEntityEvent and $source->getKnockBack() > 0){
 			$e = $source->getDamager();
 			if($e !== null){
-			  $deltaX = $this->x - $e->x;
+				$deltaX = $this->x - $e->x;
 				$deltaZ = $this->z - $e->z;
 				$this->knockBack($deltaX, $deltaZ, $source->getKnockBack());
 			}
@@ -165,7 +165,7 @@ abstract class Living extends Entity implements Damageable{
 		$pk->event = $this->getHealth() <= 0 ? EntityEventPacket::DEATH_ANIMATION : EntityEventPacket::HURT_ANIMATION; //Ouch!
 		$this->broadcastPacketToViewers($pk);
 
-    $this->attackTime = 6; //0.5 seconds cooldown
+		$this->attackTime = 6; //0.5 seconds cooldown
 
 		return true;
 	}
@@ -195,8 +195,8 @@ abstract class Living extends Entity implements Damageable{
 	}
 
 	public function hasHeadBlock(): bool{
-    return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
-  }
+		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
+	}
 
 	protected function addAttributes(){
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));
@@ -244,7 +244,7 @@ abstract class Living extends Entity implements Damageable{
 			}
 		}
 
-    if($this->attackTime > 0){
+		if($this->attackTime > 0){
 			$this->attackTime -= $tickDiff;
 		}
 
@@ -340,8 +340,8 @@ abstract class Living extends Entity implements Damageable{
 	}
 
 	/**
-	 * @param int   $maxDistance
-	 * @param int   $maxLength
+	 * @param int	 $maxDistance
+	 * @param int	 $maxLength
 	 * @param array $transparent
 	 *
 	 * @return Block[]
@@ -384,7 +384,7 @@ abstract class Living extends Entity implements Damageable{
 	}
 
 	/**
-	 * @param int   $maxDistance
+	 * @param int	 $maxDistance
 	 * @param array $transparent
 	 *
 	 * @return Block

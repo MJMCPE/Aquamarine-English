@@ -55,7 +55,7 @@ final class SendReliabilityLayer{
 	/**
 	 * @phpstan-param int<Session::MIN_MTU_SIZE, max> $mtuSize
 	 * @phpstan-param \Closure(Datagram) : void $sendDatagramCallback
-	 * @phpstan-param \Closure(int) : void      $onACK
+	 * @phpstan-param \Closure(int) : void			$onACK
 	 */
 	public function __construct(
 		private int $mtuSize,

@@ -66,7 +66,7 @@ abstract class TextFormat {
 	 * Cleans the string from Minecraft codes, ANSI Escape Codes and invalid UTF-8 characters
 	 *
 	 * @param string $string
-	 * @param bool   $removeFormat
+	 * @param bool	 $removeFormat
 	 *
 	 * @return string valid clean UTF-8
 	 */

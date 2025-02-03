@@ -30,7 +30,7 @@ class Portal extends Transparent {
 
 	protected int $id = self::PORTAL;
 
-	/** @var  Vector3 */
+	/** @var	Vector3 */
 	private $temporalVector = null;
 
 	/**
@@ -133,13 +133,13 @@ class Portal extends Transparent {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool

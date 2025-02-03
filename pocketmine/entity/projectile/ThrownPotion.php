@@ -46,7 +46,7 @@ class ThrownPotion extends Projectile {
 	/**
 	 * ThrownPotion constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
 	 */
@@ -76,19 +76,19 @@ class ThrownPotion extends Projectile {
 	public function onUpdate(int $currentTick){
 		$this->timings->startTiming();
 
-        if($this->isCollided || $this->age > 1200){
-            $color = Potion::getColor($this->getPotionId())->toArray();
-            $this->getLevel()->addParticle(new SpellParticle($this, $color[0], $color[1], $color[2]));
-            $radius = 6;
-            foreach($this->getLevel()->getNearbyEntities($this->getBoundingBox()->grow($radius, $radius, $radius)) as $p){
-                foreach(Potion::getEffectsById($this->getPotionId()) as $effect){
-                    if($p instanceof Living) $p->addEffect($effect);
-                }
-            }
-            $this->flagForDespawn();
-        }
+				if($this->isCollided || $this->age > 1200){
+						$color = Potion::getColor($this->getPotionId())->toArray();
+						$this->getLevel()->addParticle(new SpellParticle($this, $color[0], $color[1], $color[2]));
+						$radius = 6;
+						foreach($this->getLevel()->getNearbyEntities($this->getBoundingBox()->grow($radius, $radius, $radius)) as $p){
+								foreach(Potion::getEffectsById($this->getPotionId()) as $effect){
+										if($p instanceof Living) $p->addEffect($effect);
+								}
+						}
+						$this->flagForDespawn();
+				}
 
-        $hasUpdate =  parent::onUpdate($currentTick);
+				$hasUpdate =	parent::onUpdate($currentTick);
 
 		$this->timings->stopTiming();
 
@@ -96,6 +96,6 @@ class ThrownPotion extends Projectile {
 	}
 
 	public function onCollideWithPlayer(Player $player): bool{
-        return false;
-    }
+				return false;
+		}
 }

@@ -59,7 +59,7 @@ class Pig extends Passive {
 		return $drops;
 	}
 
-  public function getXpDropAmount(): int{
-    return mt_rand(1, 3);
-  }
+	public function getXpDropAmount(): int{
+		return mt_rand(1, 3);
+	}
 }

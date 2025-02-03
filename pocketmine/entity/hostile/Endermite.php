@@ -37,28 +37,28 @@ class Endermite extends Hostile {
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
-    $this->setMaxHealth(8);
+		$this->setMaxHealth(8);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 2,
-      2 => 2,
-      3 => 3,
-      default => 0
-    };
-  }
+	public function getDamage(): int{
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 2,
+			2 => 2,
+			3 => 3,
+			default => 0
+		};
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 16;
-  }
+	public function getMaxArgDistance(): int{
+		return 16;
+	}
 
-  public function getXpDropAmount(): int{
-    return 3;
-  }
+	public function getXpDropAmount(): int{
+		return 3;
+	}
 }

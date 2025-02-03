@@ -55,8 +55,8 @@ class ExtractPluginCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $commandLabel
-	 * @param array         $args
+	 * @param string				$commandLabel
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -101,14 +101,14 @@ class ExtractPluginCommand extends VanillaCommand {
 			file_put_contents($folderPath . str_replace($pharPath, "", $path), file_get_contents($path));
 		}
 		$license = "
-  _____            _               _____           
- / ____|          (_)             |  __ \          
-| |  __  ___ _ __  _ ___ _   _ ___| |__) | __ ___  
-| | |_ |/ _ \ '_ \| / __| | | / __|  ___/ '__/ _ \ 
-| |__| |  __/ | | | \__ \ |_| \__ \ |   | | | (_) |
- \_____|\___|_| |_|_|___/\__, |___/_|   |_|  \___/ 
-                         __/ |                    
-                        |___/         
+	_____						_							 _____					 
+ / ____|					(_)						 |	__ \					
+| |	__	___ _ __	_ ___ _	 _ ___| |__) | __ ___	
+| | |_ |/ _ \ '_ \| / __| | | / __|	___/ '__/ _ \ 
+| |__| |	__/ | | | \__ \ |_| \__ \ |	 | | | (_) |
+ \_____|\___|_| |_|_|___/\__, |___/_|	 |_|	\___/ 
+												 __/ |										
+												|___/				 
  ";
 		$sender->sendMessage($license);
 		$sender->sendMessage("Source plugin " . $description->getName() . " v" . $description->getVersion() . " has been created on " . $folderPath);

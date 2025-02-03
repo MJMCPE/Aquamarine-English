@@ -27,7 +27,7 @@ class EntityMetadataStore extends MetadataStore {
 
 	/**
 	 * @param Metadatable $entity
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return string
 	 */

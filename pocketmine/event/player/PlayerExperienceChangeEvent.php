@@ -34,7 +34,7 @@ class PlayerExperienceChangeEvent extends PlayerEvent implements Cancellable {
 	 * PlayerExperienceChangeEvent constructor.
 	 *
 	 * @param Human $player
-	 * @param int   $expLevel
+	 * @param int	 $expLevel
 	 * @param float $progress
 	 */
 	public function __construct(Human $player, int $expLevel, float $progress){

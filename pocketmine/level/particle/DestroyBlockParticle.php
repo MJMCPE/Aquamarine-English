@@ -33,7 +33,7 @@ class DestroyBlockParticle extends Particle {
 	 * DestroyBlockParticle constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param Block   $b
+	 * @param Block	 $b
 	 */
 	public function __construct(Vector3 $pos, Block $b){
 		parent::__construct($pos->x, $pos->y, $pos->z);

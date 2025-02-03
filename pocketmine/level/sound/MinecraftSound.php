@@ -34,9 +34,9 @@ class MinecraftSound extends Sound {
 	 * MinecraftSound constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param string  $soundName
-	 * @param float   $colume
-	 * @param float   $pitch
+	 * @param string	$soundName
+	 * @param float	 $colume
+	 * @param float	 $pitch
 	 */
 	public function __construct(Vector3 $pos, string $soundName, float $volume = 1, float $pitch = 1){
 		parent::__construct($pos->x, $pos->y, $pos->z);

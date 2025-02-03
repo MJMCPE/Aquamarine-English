@@ -37,27 +37,27 @@ class Silverfish extends Hostile {
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(8);
+		$this->setMaxHealth(8);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return 1;
-  }
+	public function getDamage(): int{
+		return 1;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 25;
-  }
+	public function getMaxArgDistance(): int{
+		return 25;
+	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		return [];
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

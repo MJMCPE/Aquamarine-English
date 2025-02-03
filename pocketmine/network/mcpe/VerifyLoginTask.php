@@ -97,9 +97,9 @@ class VerifyLoginTask extends AsyncTask{
 	}
 
 	/**
-	 * @param string      $jwt
+	 * @param string			$jwt
 	 * @param null|string $currentPublicKey
-	 * @param bool        $first
+	 * @param bool				$first
 	 *
 	 * @throws VerifyLoginException if errors are encountered
 	 */

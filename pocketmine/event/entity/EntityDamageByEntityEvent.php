@@ -35,11 +35,11 @@ class EntityDamageByEntityEvent extends EntityDamageEvent {
 	private $knockBack;
 
 	/**
-	 * @param Entity        $damager
-	 * @param Entity        $entity
-	 * @param int           $cause
+	 * @param Entity				$damager
+	 * @param Entity				$entity
+	 * @param int					 $cause
 	 * @param float|float[] $damage
-	 * @param float         $knockBack
+	 * @param float				 $knockBack
 	 */
 	public function __construct(Entity $damager, Entity $entity, int $cause, $damage, float $knockBack = 0.4){
 		$this->damagerEid = $damager->getId();

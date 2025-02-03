@@ -32,7 +32,7 @@ use pocketmine\utils\Random;
 
 class DungeonPopulator extends Populator{
 
-  public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
+	public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
 		if($random->nextRange(0, 30) === 0){
 			$dungeon = new Dungeon($level, $chunkX, $chunkZ, $random, $generator);
 			$dungeon->placeObject();

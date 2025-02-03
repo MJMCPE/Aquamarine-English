@@ -22,22 +22,22 @@ use pocketmine\level\generator\normal\biome\type\GrassyBiome;
 class PlainsBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setBaseHeight(0.175);
-        $this->setHeightVariation(0.05);
-    }
+				$this->setBaseHeight(0.175);
+				$this->setHeightVariation(0.05);
+		}
 
-    public function getName(): string
-    {
-        return "Plains";
-    }
+		public function getName(): string
+		{
+				return "Plains";
+		}
 
-    public function getId(): int
-    {
-        return Biome::PLAINS;
-    }
+		public function getId(): int
+		{
+				return Biome::PLAINS;
+		}
 
 }

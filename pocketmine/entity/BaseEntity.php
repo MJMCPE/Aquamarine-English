@@ -97,7 +97,7 @@ abstract class BaseEntity extends Creature{
 
  /* default insideofwater is not compatible */
 	public function insideOfWater() : bool{
-    if($this->height > 1 || $this->isBaby()) return $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.85), (int) floor($this->z)) instanceof Water;
+		if($this->height > 1 || $this->isBaby()) return $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.85), (int) floor($this->z)) instanceof Water;
 		$block = $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.7), (int) floor($this->z));
 
 		return $block instanceof Water;
@@ -107,18 +107,18 @@ abstract class BaseEntity extends Creature{
 		return new CompoundTag("", [
 			"Pos" => new ListTag("Pos", [
 				new DoubleTag("", $this->x + (-sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5)),
-        new DoubleTag("", $this->y + 1.62),
-        new DoubleTag("", $this->z +(cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5))
-      ]),
-      "Motion" => new ListTag("Motion", [
-        new DoubleTag("", -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2),
-        new DoubleTag("", -sin($this->pitch / 180 * M_PI) * 1.2),
-        new DoubleTag("", cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2)
-      ]),
-      "Rotation" => new ListTag("Rotation", [
-        new FloatTag("", $this->yaw),
-        new FloatTag("", $this->pitch)
-      ]),
-    ]);
-  }
+				new DoubleTag("", $this->y + 1.62),
+				new DoubleTag("", $this->z +(cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5))
+			]),
+			"Motion" => new ListTag("Motion", [
+				new DoubleTag("", -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2),
+				new DoubleTag("", -sin($this->pitch / 180 * M_PI) * 1.2),
+				new DoubleTag("", cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2)
+			]),
+			"Rotation" => new ListTag("Rotation", [
+				new FloatTag("", $this->yaw),
+				new FloatTag("", $this->pitch)
+			]),
+		]);
+	}
 }

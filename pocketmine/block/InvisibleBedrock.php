@@ -60,7 +60,7 @@ class InvisibleBedrock extends Transparent {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item  $item): bool{
+	public function isBreakable(Item	$item): bool{
 		return false;
 	}
 

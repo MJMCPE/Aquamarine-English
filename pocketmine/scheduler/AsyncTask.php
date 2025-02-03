@@ -141,8 +141,8 @@ abstract class AsyncTask extends Runnable{
 /**
  * @param mixed $result
  */
-  public function setResult($result){
-    $this->result = ($this->serialized = !is_scalar($result)) ? igbinary_serialize($result) : $result;
+	public function setResult($result){
+		$this->result = ($this->serialized = !is_scalar($result)) ? igbinary_serialize($result) : $result;
 	}
 
 	/**
@@ -177,7 +177,7 @@ abstract class AsyncTask extends Runnable{
 	 * @see AsyncWorker::saveToThreadStore()
 	 *
 	 * @param string $identifier
-	 * @param mixed  $value
+	 * @param mixed	$value
 	 */
 	public function saveToThreadStore($identifier, $value){
 		if($this->getCurrentWorker() === null or $this->isGarbage()){

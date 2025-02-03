@@ -20,17 +20,17 @@ namespace pocketmine\level\generator\normal\biome\impl\extremehills;
 class ExtremeHillsEdgeBiome extends ExtremeHillsBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct(true);
+		public function __construct()
+		{
+				parent::__construct(true);
 
-        $this->setBaseHeight(0.8);
-        $this->setHeightVariation(0.3);
-    }
+				$this->setBaseHeight(0.8);
+				$this->setHeightVariation(0.3);
+		}
 
-    public function getName(): string
-    {
-        return "Extreme Hills Edge";
-    }
+		public function getName(): string
+		{
+				return "Extreme Hills Edge";
+		}
 
 }

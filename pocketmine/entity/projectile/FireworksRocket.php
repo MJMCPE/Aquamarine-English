@@ -34,70 +34,70 @@ use pocketmine\utils\Random;
 
 class FireworksRocket extends Projectile{
 
-    const NETWORK_ID = self::FIREWORKS_ROCKET;
+		const NETWORK_ID = self::FIREWORKS_ROCKET;
 
-    public $width = 0.25;
-    public $height = 0.25;
+		public $width = 0.25;
+		public $height = 0.25;
 
-    protected $gravity = 0.0;
-    protected $drag = 0.01;
+		protected $gravity = 0.0;
+		protected $drag = 0.01;
 
-    /** @var int */
-    protected $lifeTime = 0;
+		/** @var int */
+		protected $lifeTime = 0;
 
-    /** @var FireworkRocket */
-    protected $fireworks;
+		/** @var FireworkRocket */
+		protected $fireworks;
 
-    public function __construct(Level $level, CompoundTag $nbt, $shootingEntity = null, FireworkRocket $item, $random = null){
-        $this->fireworks = $item;
-        $random = $random ?? new Random();
+		public function __construct(Level $level, CompoundTag $nbt, $shootingEntity = null, FireworkRocket $item, $random = null){
+				$this->fireworks = $item;
+				$random = $random ?? new Random();
 
-        $flyTime = 1;
-        try{
-            if (!is_null($nbt->getCompoundTag("Fireworks")))
-                if ($nbt->getCompoundTag("Fireworks")->getByte("Flight", 1))
-                    $flyTime = $nbt->getCompoundTag("Fireworks")->getByte("Flight", 1);
-        } catch (\Exception $exception){
-            $this->server->getLogger()->debug($exception);
-        }
+				$flyTime = 1;
+				try{
+						if (!is_null($nbt->getCompoundTag("Fireworks")))
+								if ($nbt->getCompoundTag("Fireworks")->getByte("Flight", 1))
+										$flyTime = $nbt->getCompoundTag("Fireworks")->getByte("Flight", 1);
+				} catch (\Exception $exception){
+						$this->server->getLogger()->debug($exception);
+				}
 
-        $this->lifeTime = 20 * $flyTime + $random->nextBoundedInt(5) + $random->nextBoundedInt(7);
+				$this->lifeTime = 20 * $flyTime + $random->nextBoundedInt(5) + $random->nextBoundedInt(7);
 
-        $nbt->setInt("Life", $this->lifeTime);
-        $nbt->setInt("LifeTime", $this->lifeTime);
+				$nbt->setInt("Life", $this->lifeTime);
+				$nbt->setInt("LifeTime", $this->lifeTime);
 
-        parent::__construct($level, $nbt, $shootingEntity);
-    }
+				parent::__construct($level, $nbt, $shootingEntity);
+		}
 
-    protected function initEntity(){
-        $this->setGenericFlag(self::DATA_FLAG_AFFECTED_BY_GRAVITY, true);
-        $this->setGenericFlag(self::DATA_FLAG_HAS_COLLISION, true);
-        $this->propertyManager->setItem(16, $this->fireworks);
+		protected function initEntity(){
+				$this->setGenericFlag(self::DATA_FLAG_AFFECTED_BY_GRAVITY, true);
+				$this->setGenericFlag(self::DATA_FLAG_HAS_COLLISION, true);
+				$this->propertyManager->setItem(16, $this->fireworks);
 
-        parent::initEntity();
-    }
+				parent::initEntity();
+		}
 
-    public function spawnTo(Player $player){
-        $this->setMotion($this->getDirectionVector());
-        $this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BLAST);
-        parent::spawnTo($player);
-    }
+		public function spawnTo(Player $player){
+				$this->setMotion($this->getDirectionVector());
+				$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BLAST);
+				parent::spawnTo($player);
+		}
 
-    public function despawnFromAll(){
-        $this->broadcastEntityEvent(EntityEventPacket::FIREWORK_PARTICLES, 0);
+		public function despawnFromAll(){
+				$this->broadcastEntityEvent(EntityEventPacket::FIREWORK_PARTICLES, 0);
 
-        parent::despawnFromAll();
+				parent::despawnFromAll();
 
-        $this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_LARGE_BLAST);
-    }
+				$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_LARGE_BLAST);
+		}
 
-    public function entityBaseTick(int $tickDiff = 1): bool{
-        if ($this->lifeTime-- < 0){
-            $this->flagForDespawn();
-            return true;
-        } else{
-            return parent::entityBaseTick($tickDiff);
-        }
-    }
+		public function entityBaseTick(int $tickDiff = 1): bool{
+				if ($this->lifeTime-- < 0){
+						$this->flagForDespawn();
+						return true;
+				} else{
+						return parent::entityBaseTick($tickDiff);
+				}
+		}
 
 }

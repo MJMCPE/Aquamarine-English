@@ -35,8 +35,8 @@ class WeatherChangeEvent extends LevelEvent implements Cancellable {
 	 * WeatherChangeEvent constructor.
 	 *
 	 * @param Level $level
-	 * @param int   $weather
-	 * @param int   $duration
+	 * @param int	 $weather
+	 * @param int	 $duration
 	 */
 	public function __construct(Level $level, int $weather, int $duration){
 		parent::__construct($level);

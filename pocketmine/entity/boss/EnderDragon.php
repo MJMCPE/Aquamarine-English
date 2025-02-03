@@ -42,6 +42,6 @@ class EnderDragon extends Monster {
 	}
 
 	public function getXpDropAmount(): int{
-    return 12000;
-  }
+		return 12000;
+	}
 }

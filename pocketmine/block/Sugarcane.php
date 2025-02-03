@@ -61,7 +61,7 @@ class Sugarcane extends Flowable {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -85,7 +85,7 @@ class Sugarcane extends Flowable {
 				$this->getLevel()->setBlock($this, $this, true);
 			}
 			if(($player->gamemode & 0x01) === 0){
-                $item->pop();
+								$item->pop();
 			}
 
 			return true;
@@ -132,13 +132,13 @@ class Sugarcane extends Flowable {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool

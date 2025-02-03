@@ -13,11 +13,11 @@ namespace pocketmine\entity;
 
 abstract class JumpingEntity extends BaseEntity{
 	
-    protected function checkTarget($checkSkip = true){
-    	
-    }
+		protected function checkTarget($checkSkip = true){
+			
+		}
 
-    public function updateMove(){
-        return null;
-    }
+		public function updateMove(){
+				return null;
+		}
 }

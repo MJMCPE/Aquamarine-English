@@ -21,7 +21,7 @@ namespace pocketmine\entity\hostile;
 use pocketmine\entity\Monster;
 
 abstract class Hostile extends Monster{
-  public abstract function getMaxArgDistance(): int;
+	public abstract function getMaxArgDistance(): int;
 
 	public abstract function getDamage(): int;
 

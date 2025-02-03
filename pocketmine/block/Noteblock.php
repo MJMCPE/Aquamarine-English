@@ -150,7 +150,7 @@ class Noteblock extends Solid implements ElectricalAppliance {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool

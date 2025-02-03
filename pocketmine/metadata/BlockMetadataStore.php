@@ -40,7 +40,7 @@ class BlockMetadataStore extends MetadataStore {
 
 	/**
 	 * @param Metadatable $block
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return string
 	 */

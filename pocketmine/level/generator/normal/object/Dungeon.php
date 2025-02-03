@@ -49,27 +49,27 @@ class Dungeon{
 		if($chunk === null) {
 			return;
 		}
-    $x = 0;
-    $z = 0;
-    $y = mt_rand(4, $this->getHighestWorkableBlock($chunk, $x, $z) - 15);
+		$x = 0;
+		$z = 0;
+		$y = mt_rand(4, $this->getHighestWorkableBlock($chunk, $x, $z) - 15);
 		if($y < 1) $y = mt_rand(2, 10);
-    $variations = [[8, 10], [10, 8], [8, 8], [10, 10]];
-    $variation = $variations[array_rand($variations)];
-    $xmin = $x;
+		$variations = [[8, 10], [10, 8], [8, 8], [10, 10]];
+		$variation = $variations[array_rand($variations)];
+		$xmin = $x;
 		$xmax = $x + $variation[0];
 		$ymin = $y;
 		$ymax = $y + mt_rand(4, 6);
 		$zmin = $z;
 		$zmax = $z + $variation[1];
-    //walls
+		//walls
 		for($xx = $xmin; $xx <= $xmax; $xx++){
 			for($yy = $ymin; $yy <= $ymax; $yy++){
 				for($zz = $zmin; $zz <= $zmax; $zz++){
-          $chunk->setBlockId($xx, $yy, $zz, mt_rand(0, 100) > 25 ? Block::COBBLESTONE : Block::MOSS_STONE);
+					$chunk->setBlockId($xx, $yy, $zz, mt_rand(0, 100) > 25 ? Block::COBBLESTONE : Block::MOSS_STONE);
 				}
 			}
 		}
-    //empty the room
+		//empty the room
 		for($xx = $xmin + 1; $xx <= $xmax - 1; $xx++){
 			for($yy = $ymin + 1; $yy <= $ymax - 1; $yy++){
 				for($zz = $zmin + 1; $zz <= $zmax - 1; $zz++){
@@ -77,9 +77,9 @@ class Dungeon{
 				}
 			}
 		}
-    //spawner
-    $x = round($xmax - (($xmax - $xmin) / 2));
-    $z = round($zmax - (($zmax - $zmin) / 2));
+		//spawner
+		$x = round($xmax - (($xmax - $xmin) / 2));
+		$z = round($zmax - (($zmax - $zmin) / 2));
 
 		$levelX = ($this->chunkX << 4) + $x;
 		$levelY = $ymin + 1;
@@ -99,7 +99,7 @@ class Dungeon{
 			]));
 		}));
 
-    //chests
+		//chests
 		$chests = mt_rand(0, 10) === 0 ? 1 : 2;
 		for($i = 0; $i < $chests; $i++){
 			$xSide = [$x - ($variation[0] / 2 - 1), $x + ($variation[0] / 2 - 1)];

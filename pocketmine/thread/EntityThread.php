@@ -31,7 +31,7 @@ class EntityThread extends Thread{
 
 	public bool $running = true;
 
-  public float $averageTPS = 0;
+	public float $averageTPS = 0;
 
 	private SleeperNotifier $notifier;
 
@@ -47,13 +47,13 @@ class EntityThread extends Thread{
 		$this->start(Thread::INHERIT_CONSTANTS);
 	}
 
-  public function getTicksPerSecondAverage(): float{
+	public function getTicksPerSecondAverage(): float{
 		return $this->averageTPS;
 	}
 
 	public function onRun(): void{
 		ini_set('memory_limit', '1024M');
-    gc_enable();
+		gc_enable();
 		new EntityMoveHandler($this);
 	}
 

@@ -44,21 +44,21 @@ class Evoker extends Hostile {
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(24);
+		$this->setMaxHealth(24);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return 7;
-  }
+	public function getDamage(): int{
+		return 7;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 5;
-  }
+	public function getMaxAttackDistance(): float{
+		return 5;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 25;
-  }
+	public function getMaxArgDistance(): int{
+		return 25;
+	}
 
 	public function onAttack(EntityDamageEvent $source): bool{
 		if($this->attackDelay > 0){
@@ -88,7 +88,7 @@ class Evoker extends Hostile {
 		return $drops;
 	}
 
-  public function getXpDropAmount(): int{
-    return 10;
-  }
+	public function getXpDropAmount(): int{
+		return 10;
+	}
 }

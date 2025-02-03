@@ -526,7 +526,7 @@ class Binary{
 	 * Reads a 64-bit zigzag-encoded variable-length integer.
 	 *
 	 * @param string $buffer
-	 * @param int    &$offset
+	 * @param int		&$offset
 	 *
 	 * @return int
 	 */
@@ -540,7 +540,7 @@ class Binary{
 	 * Reads a 64-bit unsigned variable-length integer.
 	 *
 	 * @param string $buffer
-	 * @param int    &$offset
+	 * @param int		&$offset
 	 *
 	 * @return int
 	 */

@@ -16,12 +16,12 @@ class ObjectDescriptor extends GraphicString
 {
 
 	public function __construct($objectDescription)
-    {
-        parent::__construct($objectDescription);
-    }
+		{
+				parent::__construct($objectDescription);
+		}
 
-    public function getType()
-    {
-        return Identifier::OBJECT_DESCRIPTOR;
-    }
+		public function getType()
+		{
+				return Identifier::OBJECT_DESCRIPTOR;
+		}
 }

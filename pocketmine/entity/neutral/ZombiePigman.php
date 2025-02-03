@@ -63,13 +63,13 @@ class ZombiePigman extends Neutral{
 	}
 
 	public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 1,
-      2 => 3,
-      3 => 4,
-      default => 0
-    };
-  }
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 1,
+			2 => 3,
+			3 => 4,
+			default => 0
+		};
+	}
 
 	public function getMaxAttackDistance(): float{
 		return 1;
@@ -79,7 +79,7 @@ class ZombiePigman extends Neutral{
 		return 30;
 	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		if($cause instanceof EntityDamageByEntityEvent){
 			$damager = $cause->getDamager();
@@ -96,7 +96,7 @@ class ZombiePigman extends Neutral{
 		return [];
 	}
 
-  public function getXpDropAmount(): int{
-    return 10;
-  }
+	public function getXpDropAmount(): int{
+		return 10;
+	}
 }

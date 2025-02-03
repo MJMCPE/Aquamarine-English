@@ -11,60 +11,60 @@ use pocketmine\utils\Random;
 
 class FilledMap extends Item{
 
-    public function __construct(int $meta = 0, int $count = 1){
-        parent::__construct(self::FILLED_MAP, $meta, $count, "Filled Map");
-    }
+		public function __construct(int $meta = 0, int $count = 1){
+				parent::__construct(self::FILLED_MAP, $meta, $count, "Filled Map");
+		}
 
-    public function setCompoundTag($tags){
-        parent::setCompoundTag($tags);
-        $this->getMapId(); //Костыль
+		public function setCompoundTag($tags){
+				parent::setCompoundTag($tags);
+				$this->getMapId(); //Костыль
 
-        return $this;
-    }
+				return $this;
+		}
 
-    public function setNamedTag(CompoundTag $tag){
-        if(!isset($tag["map_uuid"])){
-            $uuid = (new Random())->nextInt();
-            $tag["map_uuid"] = new StringTag("map_uuid", strval($uuid));
-        }
+		public function setNamedTag(CompoundTag $tag){
+				if(!isset($tag["map_uuid"])){
+						$uuid = (new Random())->nextInt();
+						$tag["map_uuid"] = new StringTag("map_uuid", strval($uuid));
+				}
 
-        return parent::setNamedTag($tag);
-    }
+				return parent::setNamedTag($tag);
+		}
 
-    public function getMapId() : string{
-        $tag = $this->getNamedTag();
-        if($tag === null){
-            $tag = new CompoundTag();
-            $this->setNamedTag($tag);
-        }
+		public function getMapId() : string{
+				$tag = $this->getNamedTag();
+				if($tag === null){
+						$tag = new CompoundTag();
+						$this->setNamedTag($tag);
+				}
 
-        return $tag["map_uuid"];
-    }
+				return $tag["map_uuid"];
+		}
 
-    public function saveMapData(ClientboundMapItemDataPacket $clientboundMapItemDataPacket) : void{
-        $namedTag = $this->getNamedTag();
+		public function saveMapData(ClientboundMapItemDataPacket $clientboundMapItemDataPacket) : void{
+				$namedTag = $this->getNamedTag();
 
-        if($namedTag !== null){
-            $namedTag["packet"] = new StringTag("packet", $clientboundMapItemDataPacket->getBuffer());
-        }
-    }
+				if($namedTag !== null){
+						$namedTag["packet"] = new StringTag("packet", $clientboundMapItemDataPacket->getBuffer());
+				}
+		}
 
-    public function getSavedData() : ?ClientboundMapItemDataPacket{
-        $namedTag = $this->getNamedTag();
+		public function getSavedData() : ?ClientboundMapItemDataPacket{
+				$namedTag = $this->getNamedTag();
 
-        if($namedTag !== null){
-            if(isset($namedTag["packet"])){
-                $packet = new ClientboundMapItemDataPacket($namedTag["packet"]);
-                $packet->isEncoded = true;
+				if($namedTag !== null){
+						if(isset($namedTag["packet"])){
+								$packet = new ClientboundMapItemDataPacket($namedTag["packet"]);
+								$packet->isEncoded = true;
 
-                return $packet;
-            }
-        }
+								return $packet;
+						}
+				}
 
-        return null;
-    }
+				return null;
+		}
 
-    public function getMaxStackSize() : int{
-        return 1;
-    }
+		public function getMaxStackSize() : int{
+				return 1;
+		}
 }

@@ -67,15 +67,15 @@ class LevelDB extends BaseLevelProvider {
 	/** @var \LevelDB */
 	protected $db;
 
-    /**
-     * LevelDB constructor.
-     *
-     * @param string $path
-     * @param LevelTimings|null $timings
-     * @noinspection PhpMissingParentConstructorInspection
-     */
+		/**
+		 * LevelDB constructor.
+		 *
+		 * @param string $path
+		 * @param LevelTimings|null $timings
+		 * @noinspection PhpMissingParentConstructorInspection
+		 */
 	public function __construct(string $path){
-	    $this->path = $path;
+			$this->path = $path;
 
 		if(!file_exists($this->path)){
 			mkdir($this->path, 0777, true);
@@ -157,11 +157,11 @@ class LevelDB extends BaseLevelProvider {
 	}
 
 	/**
-	 * @param string     $path
-	 * @param string     $name
+	 * @param string		 $path
+	 * @param string		 $name
 	 * @param int|string $seed
-	 * @param string     $generator
-	 * @param array      $options
+	 * @param string		 $generator
+	 * @param array			$options
 	 */
 	public static function generate(string $path, string $name, $seed, string $generator, array $options = []){
 		if(!file_exists($path . "/db")){
@@ -433,19 +433,19 @@ class LevelDB extends BaseLevelProvider {
 
 		$this->db->put($index . self::TAG_DATA_2D, pack("v*", ...$chunk->getHeightMapArray()) . $chunk->getBiomeIdArray());
 
-    if($chunk->nbtSaved){
-      $this->writeTagsSaved($chunk->NBTentities, $index . self::TAG_BLOCK_ENTITY);
-		  $this->writeTagsSaved($chunk->NBTtiles, $index . self::TAG_ENTITY);
-    }else{
-      $this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
-		  $this->writeTags($chunk->getEntities(), $index . self::TAG_ENTITY);
-    }
+		if($chunk->nbtSaved){
+			$this->writeTagsSaved($chunk->NBTentities, $index . self::TAG_BLOCK_ENTITY);
+			$this->writeTagsSaved($chunk->NBTtiles, $index . self::TAG_ENTITY);
+		}else{
+			$this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
+			$this->writeTags($chunk->getEntities(), $index . self::TAG_ENTITY);
+		}
 
 		//TODO: clean up old data
 	}
 
-  private function writeTagsSaved(array $targets, string $index): void{
-    $nbt = new NBT(NBT::LITTLE_ENDIAN);
+	private function writeTagsSaved(array $targets, string $index): void{
+		$nbt = new NBT(NBT::LITTLE_ENDIAN);
 
 		if(!empty($targets)){
 			$nbt->setData($targets);
@@ -453,7 +453,7 @@ class LevelDB extends BaseLevelProvider {
 		}else{
 			$this->db->delete($index);
 		}
-  }
+	}
 	
 	private function writeTags(array $targets, string $index): void{
 		$nbt = new NBT(NBT::LITTLE_ENDIAN);

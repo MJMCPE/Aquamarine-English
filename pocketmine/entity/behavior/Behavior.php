@@ -22,21 +22,21 @@ use pocketmine\entity\Creature;
 
 abstract class Behavior{
 
-  public Creature $entity;
+	public Creature $entity;
 
-  public function __construct(Creature $entity){
-    $this->entity = $entity;
-  }
+	public function __construct(Creature $entity){
+		$this->entity = $entity;
+	}
 
-  public abstract function getName() : string;
+	public abstract function getName() : string;
 
-  public abstract function shouldStart() : bool;
+	public abstract function shouldStart() : bool;
 
-  public abstract function onTick();
+	public abstract function onTick();
 
-  public abstract function onEnd();
+	public abstract function onEnd();
 
-  public abstract function onStart();
+	public abstract function onStart();
 
-  public abstract function canContinue() : bool;
+	public abstract function canContinue() : bool;
 }

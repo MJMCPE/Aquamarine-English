@@ -36,8 +36,8 @@ class BaseLang {
 	/**
 	 * BaseLang constructor.
 	 *
-	 * @param        $lang
-	 * @param null   $path
+	 * @param				$lang
+	 * @param null	 $path
 	 * @param string $fallback
 	 */
 	public function __construct($lang, $path = null, $fallback = self::FALLBACK_LANGUAGE){
@@ -67,7 +67,7 @@ class BaseLang {
 	}
 
 	/**
-	 * @param       $path
+	 * @param			 $path
 	 * @param array $d
 	 */
 	protected function loadLang($path, array &$d){
@@ -96,8 +96,8 @@ class BaseLang {
 	}
 
 	/**
-	 * @param string      $str
-	 * @param string[]    $params
+	 * @param string			$str
+	 * @param string[]		$params
 	 * @param string|null $onlyPrefix
 	 *
 	 * @return string
@@ -164,7 +164,7 @@ class BaseLang {
 	}
 
 	/**
-	 * @param      $text
+	 * @param			$text
 	 * @param null $onlyPrefix
 	 *
 	 * @return string

@@ -216,7 +216,7 @@ abstract class Session{
 	}
 
 	protected function queueConnectedPacket(ConnectedPacket $packet, int $reliability, int $orderChannel, bool $immediate = false) : void{
-		$out = new PacketSerializer();  //TODO: reuse streams to reduce allocations
+		$out = new PacketSerializer();	//TODO: reuse streams to reduce allocations
 		$packet->encode($out);
 
 		$encapsulated = new EncapsulatedPacket();
@@ -238,7 +238,7 @@ abstract class Session{
 	private function handleEncapsulatedPacketRoute(EncapsulatedPacket $packet) : void{
 		$id = ord($packet->buffer[0]);
 		if ($id === 9 && $packet->reliability === 0) {
-		    $this->initiateDisconnect(DisconnectReason::FILTER_NOT_PASSED);
+				$this->initiateDisconnect(DisconnectReason::FILTER_NOT_PASSED);
 			return;
 		}
 		if ($id === 0) $this->validateIdentifier = true;
@@ -265,9 +265,9 @@ abstract class Session{
 				$this->handlePong($dataPacket->sendPingTime, $dataPacket->sendPongTime);
 			}
 		}elseif($this->state === self::STATE_CONNECTED){
-		    if (!$this->validateIncomming) {
+				if (!$this->validateIncomming) {
 				$this->initiateDisconnect(DisconnectReason::FILTER_NOT_PASSED);
-			    return;
+					return;
 			}
 			$this->onPacketReceive($packet->buffer);
 		}else{
@@ -293,7 +293,7 @@ abstract class Session{
 		$this->lastUpdate = microtime(true);
 
 		if($packet instanceof Datagram){ //In reality, ALL of these packets are datagrams.
-		    if (sizeof($packet->packets) === 2) $this->validateIncomming = true;
+				if (sizeof($packet->packets) === 2) $this->validateIncomming = true;
 			$this->recvLayer->onDatagram($packet);
 		}elseif($packet instanceof ACK){
 			$this->sendLayer->onACK($packet);

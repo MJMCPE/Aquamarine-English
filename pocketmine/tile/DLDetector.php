@@ -34,7 +34,7 @@ class DLDetector extends Spawnable {
 	/**
 	 * DLDetector constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){

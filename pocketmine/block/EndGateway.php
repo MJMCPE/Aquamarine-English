@@ -80,7 +80,7 @@ class EndGateway extends Solid implements SolidLight {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item  $item): bool{
+	public function isBreakable(Item	$item): bool{
 		return false;
 	}
 }

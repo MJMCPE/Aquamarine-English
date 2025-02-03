@@ -36,8 +36,8 @@ class PlayerGlassBottleEvent extends PlayerEvent implements Cancellable {
 
 	/**
 	 * @param Player $Player
-	 * @param Block  $target
-	 * @param Item   $itemInHand
+	 * @param Block	$target
+	 * @param Item	 $itemInHand
 	 */
 	public function __construct(Player $Player, Block $target, Item $itemInHand){
 		$this->player = $Player;

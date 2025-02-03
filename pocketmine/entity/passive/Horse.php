@@ -174,23 +174,23 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		if($rider instanceof Player){
 			$this->syncAttributes($rider);
 		}
-    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
-    $rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
+		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
+		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
 
-    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
-    $this->broadcastPacketToViewers($pk);
-    $this->linkedEntity = $rider;
-    $rider->linkedEntity = $this;
-  }
+		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
+		$this->broadcastPacketToViewers($pk);
+		$this->linkedEntity = $rider;
+		$rider->linkedEntity = $this;
+	}
 
-  public function dismount(Entity $rider){
-    $rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
+	public function dismount(Entity $rider){
+		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
 
-    $pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
-    $this->broadcastPacketToViewers($pk);
-    $this->linkedEntity = null;
-    $rider->linkedEntity = null;
-  }
+		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);
+		$this->broadcastPacketToViewers($pk);
+		$this->linkedEntity = null;
+		$rider->linkedEntity = null;
+	}
 
 	public function getMovementSpeed(): float{
 		return $this->movementSpeed;
@@ -310,8 +310,8 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 	}
 
 	public function getXpDropAmount(): int{
-    return mt_rand(0, 3);
-  }
+		return mt_rand(0, 3);
+	}
 
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;

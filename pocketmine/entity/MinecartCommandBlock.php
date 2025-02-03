@@ -33,12 +33,12 @@ class MinecartCommandBlock extends Minecart{
 		return "Minecart Command Block";
 	}
 
-  /**
-   * @return int
-   */
-  public function getType(): int{
-    return self::TYPE_COMMAND_BLOCK;
-  }
+	/**
+	 * @return int
+	 */
+	public function getType(): int{
+		return self::TYPE_COMMAND_BLOCK;
+	}
 
 	public function getDrops(){
 		return [

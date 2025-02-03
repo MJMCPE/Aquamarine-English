@@ -122,7 +122,7 @@ abstract class Biome{
 		MESA = 37,
 		MESA_PLATEAU_F = 38,
 		MESA_PLATEAU = 39,
-		//    All biomes below this comment are mutated variants of existing biomes
+		//		All biomes below this comment are mutated variants of existing biomes
 		SUNFLOWER_PLAINS = 129,
 		DESERT_M = 130,
 		EXTREME_HILLS_M = 131,

@@ -26,7 +26,7 @@ abstract class NamedTag extends Tag implements JsonSerializable{
 	protected $__name;
 
 	/**
-	 * @param string                                                                  $name
+	 * @param string																																	$name
 	 * @param bool|float|double|int|ByteTag|ShortTag|array|CompoundTag|ListTag|string $value
 	 */
 	public function __construct($name = "", $value = null){
@@ -51,14 +51,14 @@ abstract class NamedTag extends Tag implements JsonSerializable{
 	}
 
 	public function jsonSerialize(): array{
-        return [
-            "tag" => get_class($this),
-            "name" => $this->getName(),
-            "value" => $this->getValue()
-        ];
-    }
+				return [
+						"tag" => get_class($this),
+						"name" => $this->getName(),
+						"value" => $this->getValue()
+				];
+		}
 
-    /**
+		/**
 	 * Compares this NamedTag to the given NamedTag and determines whether or not they are equal, based on name, type
 	 * and value.
 	 *

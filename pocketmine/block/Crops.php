@@ -31,13 +31,13 @@ use pocketmine\Server;
 abstract class Crops extends Flowable {
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -54,7 +54,7 @@ abstract class Crops extends Flowable {
 
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -73,7 +73,7 @@ abstract class Crops extends Flowable {
 				$this->getLevel()->setBlock($this, $ev->getNewState(), true, true);
 			}
 
-            $item->pop();
+						$item->pop();
 
 			return true;
 		}

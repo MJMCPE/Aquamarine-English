@@ -29,9 +29,9 @@ class Location extends Position {
 	public $pitch;
 
 	/**
-	 * @param int   $x
-	 * @param int   $y
-	 * @param int   $z
+	 * @param int	 $x
+	 * @param int	 $y
+	 * @param int	 $z
 	 * @param float $yaw
 	 * @param float $pitch
 	 * @param Level $level
@@ -43,10 +43,10 @@ class Location extends Position {
 	}
 
 	/**
-	 * @param Vector3    $pos
+	 * @param Vector3		$pos
 	 * @param Level|null $level default null
-	 * @param float      $yaw   default 0.0
-	 * @param float      $pitch default 0.0
+	 * @param float			$yaw	 default 0.0
+	 * @param float			$pitch default 0.0
 	 *
 	 * @return Location
 	 */
@@ -64,7 +64,7 @@ class Location extends Position {
 	}
 
 	/**
-	 * @param     $x
+	 * @param		 $x
 	 * @param int $y
 	 * @param int $z
 	 * @param int $yaw
@@ -114,9 +114,9 @@ class Location extends Position {
 
 	/**
 	 * @param Vector3 $pos
-	 * @param         $x
-	 * @param         $y
-	 * @param         $z
+	 * @param				 $x
+	 * @param				 $y
+	 * @param				 $z
 	 *
 	 * @return $this
 	 */

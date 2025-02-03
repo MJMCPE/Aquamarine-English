@@ -76,8 +76,8 @@ class ParticleCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -136,12 +136,12 @@ class ParticleCommand extends VanillaCommand {
 
 
 	/**
-	 * @param         $name
+	 * @param				 $name
 	 * @param Vector3 $pos
-	 * @param         $xd
-	 * @param         $yd
-	 * @param         $zd
-	 * @param         $data
+	 * @param				 $xd
+	 * @param				 $yd
+	 * @param				 $zd
+	 * @param				 $data
 	 *
 	 * @return Particle
 	 */

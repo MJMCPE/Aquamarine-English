@@ -110,7 +110,7 @@ class ChorusFlower extends Transparent{
 			$count = 0;
 			for($i = 0; $i <= 15; $i++){
 				if($this->getLevel()->getBlock(new Vector3($this->getX(), $this->getY() - $i, $this->getZ()))->getId() == 240){
-				    $count++;
+						$count++;
 				}
 			}
 			if($count >= 10){
@@ -119,7 +119,7 @@ class ChorusFlower extends Transparent{
 
 			Server::getInstance()->getPluginManager()->callEvent($ev = new BlockGrowEvent($this->getLevel()->getBlock($this), new ChorusFlower()));
 			if($ev->isCancelled()){
-			   return false;
+				 return false;
 			}
 
 			$rand = mt_rand(1, 3);

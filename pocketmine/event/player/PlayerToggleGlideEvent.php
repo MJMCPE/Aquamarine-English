@@ -31,7 +31,7 @@ class PlayerToggleGlideEvent extends PlayerEvent implements Cancellable {
 	 * PlayerToggleGlideEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $isGliding
+	 * @param				$isGliding
 	 */
 	public function __construct(Player $player, $isGliding){
 		$this->player = $player;

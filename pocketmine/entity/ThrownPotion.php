@@ -69,9 +69,9 @@ class ThrownPotion extends Projectile {
 		}
 	}
 
-  public function fall(float $fallDistance){
+	public function fall(float $fallDistance){
 
-  }
+	}
 
 	/**
 	 * @param $currentTick
@@ -79,7 +79,7 @@ class ThrownPotion extends Projectile {
 	 * @return bool
 	 */
 	public function onUpdate(int $currentTick): bool{
-    $hasUpdate = parent::onUpdate($currentTick);
+		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
 		}

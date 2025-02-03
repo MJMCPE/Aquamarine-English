@@ -53,7 +53,7 @@ class Weather {
 	 * Weather constructor.
 	 *
 	 * @param Level $level
-	 * @param int   $duration
+	 * @param int	 $duration
 	 */
 	public function __construct(Level $level, $duration = 1200){
 		$this->level = $level;

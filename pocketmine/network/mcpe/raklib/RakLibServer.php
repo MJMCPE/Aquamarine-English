@@ -47,7 +47,7 @@ class RakLibServer extends Thread{
 	/** @var bool */
 	protected bool $ready = false;
 
-  public float $averageTPS = 0;
+	public float $averageTPS = 0;
 
 	/** @var string */
 	private string $mainPath;
@@ -56,7 +56,7 @@ class RakLibServer extends Thread{
 	private ThreadSafeArray $mainToThreadBuffer;
 	private ThreadSafeArray $threadToMainBuffer;
 
-  private int $serverId = 0;
+	private int $serverId = 0;
 	private int $maxMtuSize;
 	private int $protocolVersion = 8;
 	private SleeperNotifier $sleeperNotifier;
@@ -81,7 +81,7 @@ class RakLibServer extends Thread{
 		}
 	}
 
-  public function getTicksPerSecondAverage(): float{
+	public function getTicksPerSecondAverage(): float{
 		return $this->averageTPS;
 	}
 
@@ -127,7 +127,7 @@ class RakLibServer extends Thread{
 				new UserToRakLibThreadMessageReceiver(new PthreadsChannelReader($this->mainToThreadBuffer)),
 				new RakLibToUserThreadMessageSender(new SnoozeAwarePthreadsChannelWriter($this->threadToMainBuffer, $this->sleeperNotifier)),
 				new ExceptionTraceCleaner($this->mainPath),
-        $this
+				$this
 			);
 			$this->synchronized(function() : void{
 				$this->ready = true;

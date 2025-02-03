@@ -53,7 +53,7 @@ class AsyncPool{
 	 * AsyncPool constructor.
 	 *
 	 * @param Server $server
-	 * @param        $size
+	 * @param				$size
 	 */
 	public function __construct(Server $server, int $size){
 		$this->server = $server;
@@ -65,7 +65,7 @@ class AsyncPool{
 			$this->workers[$i] = new AsyncWorker($this->server->getLogger(), $i + 1, $memoryLimit);
 			$this->workers[$i]->setClassLoader($this->server->getLoader());
 			$this->workers[$i]->start(Thread::INHERIT_CONSTANTS);
-      usleep(300); //fixes freeze when opcache is used
+			usleep(300); //fixes freeze when opcache is used
 		}
 	}
 
@@ -97,7 +97,7 @@ class AsyncPool{
 
 	/**
 	 * @param AsyncTask $task
-	 * @param           $worker
+	 * @param					 $worker
 	 */
 	public function submitTaskToWorker(AsyncTask $task, $worker){
 		if(isset($this->tasks[$task->getTaskId()]) or $task->isGarbage()){
@@ -140,7 +140,7 @@ class AsyncPool{
 
 	/**
 	 * @param AsyncTask $task
-	 * @param bool      $force
+	 * @param bool			$force
 	 */
 	private function removeTask(AsyncTask $task, $force = false){
 		$task->setGarbage();

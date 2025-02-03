@@ -84,25 +84,25 @@ abstract class Math{
 		//NOOP
 	}
 
-    /**
-     * @param int|float $num
-     *
-     * @return int
-     */
-    public static function signum($num) : int{
-        if($num == 0){
-            return 0;
-        }
-        return $num > 0 ? 1 : -1;
-    }
+		/**
+		 * @param int|float $num
+		 *
+		 * @return int
+		 */
+		public static function signum($num) : int{
+				if($num == 0){
+						return 0;
+				}
+				return $num > 0 ? 1 : -1;
+		}
 
-    /**
-     * Returns the next pseudorandom, Gaussian ("normally") distributed double
-     * value with mean 0.0 and standard deviation 1.0.
-     *
-     * @return float
-     */
-    public static function randomGaussian() : float{
-        return sqrt(-2 * log(lcg_value())) * cos(2 * M_PI * lcg_value());
-    }
+		/**
+		 * Returns the next pseudorandom, Gaussian ("normally") distributed double
+		 * value with mean 0.0 and standard deviation 1.0.
+		 *
+		 * @return float
+		 */
+		public static function randomGaussian() : float{
+				return sqrt(-2 * log(lcg_value())) * cos(2 * M_PI * lcg_value());
+		}
 }

@@ -44,25 +44,25 @@ class Ghast extends Hostile {
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
-    $this->setMaxHealth(10);
+		$this->setMaxHealth(10);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return 0;
-  }
+	public function getDamage(): int{
+		return 0;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 0;
-  }
+	public function getMaxAttackDistance(): float{
+		return 0;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 0;
-  }
+	public function getMaxArgDistance(): int{
+		return 0;
+	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;

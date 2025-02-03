@@ -78,7 +78,7 @@ class Fire extends Flowable {
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item  $item): bool{
+	public function isBreakable(Item	$item): bool{
 		return false;
 	}
 
@@ -241,8 +241,8 @@ class Fire extends Flowable {
 
 	/**
 	 * @param Block $block
-	 * @param int   $bound
-	 * @param int   $damage
+	 * @param int	 $bound
+	 * @param int	 $damage
 	 */
 	private function tryToCatchBlockOnFire(Block $block, int $bound, int $damage){
 		$burnAbility = $block->getBurnAbility();

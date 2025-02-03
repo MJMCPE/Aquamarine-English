@@ -21,23 +21,23 @@ use pocketmine\level\generator\biome\Biome;
 class EmptyBiome extends Biome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setBaseHeight(0.2);
-        $this->setHeightVariation(0.05);
+				$this->setBaseHeight(0.2);
+				$this->setHeightVariation(0.05);
 
-    }
+		}
 
-    public function getId(): int
-    {
-        return Biome::VOID;
-    }
+		public function getId(): int
+		{
+				return Biome::VOID;
+		}
 
-    public function getName(): string
-    {
-        return "Empty";
-    }
+		public function getName(): string
+		{
+				return "Empty";
+		}
 
 }

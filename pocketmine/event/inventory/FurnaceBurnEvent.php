@@ -38,8 +38,8 @@ class FurnaceBurnEvent extends BlockEvent implements Cancellable {
 	 * FurnaceBurnEvent constructor.
 	 *
 	 * @param Furnace $furnace
-	 * @param Item    $fuel
-	 * @param         $burnTime
+	 * @param Item		$fuel
+	 * @param				 $burnTime
 	 */
 	public function __construct(Furnace $furnace, Item $fuel, $burnTime){
 		parent::__construct($furnace->getBlock());

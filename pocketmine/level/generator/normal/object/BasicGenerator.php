@@ -24,22 +24,22 @@ use pocketmine\utils\Random;
 abstract class BasicGenerator
 {
 
-    //also autism, see below
-    public abstract function generate(ChunkManager $level, Random $rand, Vector3 $position): bool;
+		//also autism, see below
+		public abstract function generate(ChunkManager $level, Random $rand, Vector3 $position): bool;
 
-    public function setDecorationDefaults(): void
-    {
-    }
+		public function setDecorationDefaults(): void
+		{
+		}
 
-    protected function setBlockAndNotifyAdequately(ChunkManager $level, Vector3 $pos, Block $state): void
-    {
-        $this->setBlock($level, $pos, $state);
-    }
+		protected function setBlockAndNotifyAdequately(ChunkManager $level, Vector3 $pos, Block $state): void
+		{
+				$this->setBlock($level, $pos, $state);
+		}
 
-    //what autism is this? why are we using floating-point vectors for setting block IDs?
-    protected function setBlock(ChunkManager $level, Vector3 $v, Block $b): void
-    {
-        $level->setBlockIdAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getId());
-        $level->setBlockDataAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getVariant());
-    }
+		//what autism is this? why are we using floating-point vectors for setting block IDs?
+		protected function setBlock(ChunkManager $level, Vector3 $v, Block $b): void
+		{
+				$level->setBlockIdAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getId());
+				$level->setBlockDataAt($v->getFloorX(), $v->getFloorY(), $v->getFloorZ(), $b->getVariant());
+		}
 }

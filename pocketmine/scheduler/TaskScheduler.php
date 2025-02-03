@@ -49,7 +49,7 @@ class TaskScheduler{
 	protected $currentTick = 0;
 
 	/**
-	 * @param \Logger     $logger @deprecated
+	 * @param \Logger		 $logger @deprecated
 	 * @param null|string $owner
 	 */
 	public function __construct(\Logger $logger, ?string $owner = null){
@@ -68,7 +68,7 @@ class TaskScheduler{
 
 	/**
 	 * @param Task $task
-	 * @param int  $delay
+	 * @param int	$delay
 	 *
 	 * @return TaskHandler
 	 */
@@ -78,7 +78,7 @@ class TaskScheduler{
 
 	/**
 	 * @param Task $task
-	 * @param int  $period
+	 * @param int	$period
 	 *
 	 * @return TaskHandler
 	 */
@@ -88,8 +88,8 @@ class TaskScheduler{
 
 	/**
 	 * @param Task $task
-	 * @param int  $delay
-	 * @param int  $period
+	 * @param int	$delay
+	 * @param int	$period
 	 *
 	 * @return TaskHandler
 	 */
@@ -132,8 +132,8 @@ class TaskScheduler{
 
 	/**
 	 * @param Task $task
-	 * @param      $delay
-	 * @param      $period
+	 * @param			$delay
+	 * @param			$period
 	 *
 	 * @return TaskHandler
 	 *

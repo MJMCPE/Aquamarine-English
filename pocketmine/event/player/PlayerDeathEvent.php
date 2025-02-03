@@ -38,8 +38,8 @@ class PlayerDeathEvent extends EntityDeathEvent {
 	private $keepExperience = false;
 
 	/**
-	 * @param Player               $entity
-	 * @param Item[]               $drops
+	 * @param Player							 $entity
+	 * @param Item[]							 $drops
 	 * @param string|TextContainer $deathMessage
 	 */
 	public function __construct(Player $entity, array $drops, $deathMessage){

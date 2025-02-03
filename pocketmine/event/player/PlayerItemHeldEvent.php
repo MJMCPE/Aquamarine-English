@@ -36,9 +36,9 @@ class PlayerItemHeldEvent extends PlayerEvent implements Cancellable {
 	 * PlayerItemHeldEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param Item   $item
-	 * @param        $inventorySlot
-	 * @param        $slot
+	 * @param Item	 $item
+	 * @param				$inventorySlot
+	 * @param				$slot
 	 */
 	public function __construct(Player $player, Item $item, $inventorySlot, $slot){
 		$this->player = $player;

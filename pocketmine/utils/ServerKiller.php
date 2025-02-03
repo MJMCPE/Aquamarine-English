@@ -25,7 +25,7 @@ use function getmypid;
 use function time;
 
 class ServerKiller extends Thread{
-  use CommonThreadPartsTrait;
+	use CommonThreadPartsTrait;
 
 	public float $time;
 
@@ -41,7 +41,7 @@ class ServerKiller extends Thread{
 		$this->time = $time;
 	}
 
-  public function start(int $options = NativeThread::INHERIT_NONE) : bool{
+	public function start(int $options = NativeThread::INHERIT_NONE) : bool{
 		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){
 			if($this->getClassLoader() === null){
 				$this->setClassLoader();
@@ -64,7 +64,7 @@ class ServerKiller extends Thread{
 	}
 
 	public function shutdown() : void{
-    $this->synchronized(function() : void{
+		$this->synchronized(function() : void{
 			$this->stopped = true;
 			$this->notify();
 		});

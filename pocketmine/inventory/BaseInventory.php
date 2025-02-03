@@ -50,10 +50,10 @@ abstract class BaseInventory implements Inventory {
 
 	/**
 	 * @param InventoryHolder $holder
-	 * @param InventoryType   $type
-	 * @param Item[]          $items
-	 * @param int             $overrideSize
-	 * @param string          $overrideTitle
+	 * @param InventoryType	 $type
+	 * @param Item[]					$items
+	 * @param int						 $overrideSize
+	 * @param string					$overrideTitle
 	 */
 	public function __construct(InventoryHolder $holder, InventoryType $type, array $items = [], $overrideSize = null, $overrideTitle = null){
 		$this->holder = $holder;
@@ -154,7 +154,7 @@ abstract class BaseInventory implements Inventory {
 
 	/**
 	 * @param Item[] $items
-	 * @param bool   $send
+	 * @param bool	 $send
 	 */
 	public function setContents(array $items, bool $send = true){
 		if(count($items) > $this->size){
@@ -182,7 +182,7 @@ abstract class BaseInventory implements Inventory {
 	 * Drops the contents of the inventory into the specified Level at the specified position and clears the inventory
 	 * contents.
 	 *
-	 * @param Level   $level
+	 * @param Level	 $level
 	 * @param Vector3 $position
 	 */
 	public function dropContents(Level $level, Vector3 $position) : void{
@@ -194,7 +194,7 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $item
 	 * @param bool $send
 	 *
@@ -247,7 +247,7 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param      $slot
+	 * @param			$slot
 	 * @param Item $item
 	 * @param bool $matchCount
 	 *
@@ -350,7 +350,7 @@ abstract class BaseInventory implements Inventory {
 	 * @return bool
 	 */
 	public function canAddItem(Item $item){
-    $item = clone $item;
+		$item = clone $item;
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
 		for($i = 0; $i < $this->getSize(); ++$i){
@@ -481,7 +481,7 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param int  $index
+	 * @param int	$index
 	 * @param bool $send
 	 *
 	 * @return bool
@@ -591,7 +591,7 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $before
 	 * @param bool $send
 	 */
@@ -637,7 +637,7 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param int             $index
+	 * @param int						 $index
 	 * @param Player|Player[] $target
 	 */
 	public function sendSlot($index, $target){

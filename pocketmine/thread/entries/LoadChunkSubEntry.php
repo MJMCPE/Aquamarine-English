@@ -20,13 +20,13 @@ namespace pocketmine\thread\entries;
 
 class LoadChunkSubEntry{
 
-  public int $x;
-  public int $z;
-  public bool $create;
+	public int $x;
+	public int $z;
+	public bool $create;
 
-  public function __construct(int $x, int $z, bool $create){
-    $this->x = $x;
-    $this->z = $z;
-    $this->create = $create;
-  }
+	public function __construct(int $x, int $z, bool $create){
+		$this->x = $x;
+		$this->z = $z;
+		$this->create = $create;
+	}
 }

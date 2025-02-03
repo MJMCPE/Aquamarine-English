@@ -34,7 +34,7 @@ class PlayerToggleSneakEvent extends PlayerEvent implements Cancellable {
 	 * PlayerToggleSneakEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $isSneaking
+	 * @param				$isSneaking
 	 */
 	public function __construct(Player $player, $isSneaking){
 		$this->player = $player;

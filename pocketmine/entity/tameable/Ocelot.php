@@ -51,7 +51,7 @@ class Ocelot extends Animal {
 	/**
 	 * Ocelot constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -77,7 +77,7 @@ class Ocelot extends Animal {
 		return $this->namedtag->getByte("CatType");
 	}
 
-    public function getXpDropAmount(): int{
-        return !$this->isBaby() ? mt_rand(1,3) : 0;
-    }
+		public function getXpDropAmount(): int{
+				return !$this->isBaby() ? mt_rand(1,3) : 0;
+		}
 }

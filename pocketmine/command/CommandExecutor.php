@@ -26,9 +26,9 @@ interface CommandExecutor {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param Command       $command
-	 * @param string        $label
-	 * @param string[]      $args
+	 * @param Command			 $command
+	 * @param string				$label
+	 * @param string[]			$args
 	 *
 	 * @return bool
 	 */

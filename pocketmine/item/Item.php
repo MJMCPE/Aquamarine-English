@@ -103,10 +103,10 @@ class Item implements ItemIds, JsonSerializable {
 	/** @var string */
 	protected $name;
 
-    /**
-     * @param bool $readFromJson
-     * @param bool $registerCreativeItems
-     */
+		/**
+		 * @param bool $readFromJson
+		 * @param bool $registerCreativeItems
+		 */
 	public static function init($readFromJson = false, bool $registerCreativeItems = true){
 		if(self::$list === null){
 			self::$list[self::ACACIA_DOOR] = AcaciaDoor::class;
@@ -308,7 +308,7 @@ class Item implements ItemIds, JsonSerializable {
 		}
 
 		if($registerCreativeItems)
-		    self::initCreativeItems();
+				self::initCreativeItems();
 	}
 
 	private static function initCreativeItems(){
@@ -389,9 +389,9 @@ class Item implements ItemIds, JsonSerializable {
 	}
 
 	/**
-	 * @param int    $id
-	 * @param int    $meta
-	 * @param int    $count
+	 * @param int		$id
+	 * @param int		$meta
+	 * @param int		$count
 	 * @param string $tags
 	 *
 	 * @return Item
@@ -414,7 +414,7 @@ class Item implements ItemIds, JsonSerializable {
 
 	/**
 	 * @param string $str
-	 * @param bool   $multiple
+	 * @param bool	 $multiple
 	 *
 	 * @return Item[]|Item
 	 */
@@ -451,9 +451,9 @@ class Item implements ItemIds, JsonSerializable {
 	/**
 	 * Item constructor.
 	 *
-	 * @param int    $id
-	 * @param int    $meta
-	 * @param int    $count
+	 * @param int		$id
+	 * @param int		$meta
+	 * @param int		$count
 	 * @param string $name
 	 */
 	public function __construct(int $id, int $meta = 0, int $count = 1, string $name = "Unknown"){
@@ -612,8 +612,8 @@ class Item implements ItemIds, JsonSerializable {
 	}
 
 	/**
-	 * @param int  $id
-	 * @param int  $level
+	 * @param int	$id
+	 * @param int	$level
 	 * @param bool $compareLevel
 	 *
 	 * @return bool
@@ -1284,28 +1284,28 @@ class Item implements ItemIds, JsonSerializable {
 
 
 	public function getAttackPoints() : int{
-      return 1;
-  }
+			return 1;
+	}
 
-  public function getArmorPoints() : int{
-      return 0;
-  }
+	public function getArmorPoints() : int{
+			return 0;
+	}
 
-  public function getArmorHash() : int{
-      return 0;
-  }
+	public function getArmorHash() : int{
+			return 0;
+	}
 
-  public function getBlockToolType() : int{
-      return Tool::TYPE_NONE;
-  }
+	public function getBlockToolType() : int{
+			return Tool::TYPE_NONE;
+	}
 
-  public function getBlockToolHarvestLevel() : int{
-      return 0;
-  }
+	public function getBlockToolHarvestLevel() : int{
+			return 0;
+	}
 
-  public function getMiningEfficiency(Block $block) : float{
-      return 1;
-  }
+	public function getMiningEfficiency(Block $block) : float{
+			return 1;
+	}
 
 	/**
 	 * @param Entity $target
@@ -1322,13 +1322,13 @@ class Item implements ItemIds, JsonSerializable {
 		if($target instanceof Skeleton or $target instanceof Zombie or
 			$target instanceof Witch or $target instanceof PigZombie
 		){
-			//SMITE    wither skeletons
+			//SMITE		wither skeletons
 			$rec += 2.5 * $this->getEnchantmentLevel(Enchantment::TYPE_WEAPON_SMITE);
 
 		}elseif($target instanceof Spider or $target instanceof CaveSpider or
 			$target instanceof Silverfish
 		){
-			//Bane of Arthropods    wither skeletons
+			//Bane of Arthropods		wither skeletons
 			$rec += 2.5 * $this->getEnchantmentLevel(Enchantment::TYPE_WEAPON_ARTHROPODS);
 
 		}
@@ -1336,7 +1336,7 @@ class Item implements ItemIds, JsonSerializable {
 	}
 
 	/**
-	 * @param Block  $block
+	 * @param Block	$block
 	 * @param Player $player
 	 *
 	 * @return int
@@ -1347,17 +1347,17 @@ class Item implements ItemIds, JsonSerializable {
 
 	public function useOnAir(Player $player) : void{
 
-    }
+		}
 
 	/**
-	 * @param Level  $level
+	 * @param Level	$level
 	 * @param Player $player
-	 * @param Block  $block
-	 * @param Block  $target
-	 * @param        $face
-	 * @param        $fx
-	 * @param        $fy
-	 * @param        $fz
+	 * @param Block	$block
+	 * @param Block	$target
+	 * @param				$face
+	 * @param				$fx
+	 * @param				$fy
+	 * @param				$fz
 	 *
 	 * @return bool
 	 */
@@ -1438,7 +1438,7 @@ class Item implements ItemIds, JsonSerializable {
 	/**
 	 * Serializes the item to an NBT CompoundTag
 	 *
-	 * @param int    $slot    optional, the inventory slot of the item
+	 * @param int		$slot		optional, the inventory slot of the item
 	 * @param string $tagName the name to assign to the CompoundTag object
 	 *
 	 * @return CompoundTag

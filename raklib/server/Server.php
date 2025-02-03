@@ -82,7 +82,7 @@ class Server implements ServerInterface{
 
 	protected int $nextSessionId = 0;
 
-  private ThreadTPSCounter $tpsCounter;
+	private ThreadTPSCounter $tpsCounter;
 
 	public function __construct(
 		protected int $serverId,
@@ -93,7 +93,7 @@ class Server implements ServerInterface{
 		private ServerEventSource $eventSource,
 		private ServerEventListener $eventListener,
 		private ExceptionTraceCleaner $traceCleaner,
-    private RakLibServer $thread
+		private RakLibServer $thread
 	){
 		if($maxMtuSize < Session::MIN_MTU_SIZE){
 			throw new \InvalidArgumentException("MTU size must be at least " . Session::MIN_MTU_SIZE . ", got $maxMtuSize");
@@ -101,7 +101,7 @@ class Server implements ServerInterface{
 		$this->socket->setBlocking(false);
 
 		$this->unconnectedMessageHandler = new UnconnectedMessageHandler($this, $protocolAcceptor);
-    $this->tpsCounter = new ThreadTPSCounter;
+		$this->tpsCounter = new ThreadTPSCounter;
 	}
 
 	public function getPort() : int{
@@ -136,13 +136,13 @@ class Server implements ServerInterface{
 		}while($stream || $socket);
 
 		$this->tick();
-    
-    $this->tpsCounter->updateTPS($start);
-    $tps = $this->tpsCounter->getTPSAverage();
-    $this->thread->synchronized(function() use ($tps): void{
-      $this->thread->averageTPS = $tps;
-      $this->thread->notify();
-    });
+		
+		$this->tpsCounter->updateTPS($start);
+		$tps = $this->tpsCounter->getTPSAverage();
+		$this->thread->synchronized(function() use ($tps): void{
+			$this->thread->averageTPS = $tps;
+			$this->thread->notify();
+		});
 
 		$time = microtime(true) - $start;
 		if($time < self::RAKLIB_TIME_PER_TICK){

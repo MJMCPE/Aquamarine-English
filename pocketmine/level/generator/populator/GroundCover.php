@@ -34,9 +34,9 @@ class GroundCover extends Populator {
 
 	/**
 	 * @param ChunkManager $level
-	 * @param              $chunkX
-	 * @param              $chunkZ
-	 * @param Random       $random
+	 * @param							$chunkX
+	 * @param							$chunkZ
+	 * @param Random			 $random
 	 *
 	 * @return mixed|void
 	 */

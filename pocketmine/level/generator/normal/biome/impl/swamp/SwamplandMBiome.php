@@ -19,13 +19,13 @@ namespace pocketmine\level\generator\normal\biome\impl\swamp;
 class SwamplandMBiome extends SwampBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
-    }
+		public function __construct()
+		{
+				parent::__construct();
+		}
 
-    public function getName(): string
-    {
-        return "Swampland M";
-    }
+		public function getName(): string
+		{
+				return "Swampland M";
+		}
 }

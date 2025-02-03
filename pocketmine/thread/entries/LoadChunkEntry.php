@@ -29,38 +29,38 @@ use pocketmine\thread\LevelProviderThread;
 
 class LoadChunkEntry extends LevelProviderEntry{
 
-  private array $entries = [];
-  private array $loadedChunks = [];
+	private array $entries = [];
+	private array $loadedChunks = [];
 
-  public function __construct(array $entries){
-    $this->entries = $entries;
-  }
+	public function __construct(array $entries){
+		$this->entries = $entries;
+	}
 
-  public function execute(LevelProvider $provider): void{
-    foreach($this->entries as $index => $entry){
-      try{
-        $this->loadedChunks[$index] = $provider->loadChunk($entry->x, $entry->z, $entry->create);
-      }catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
+	public function execute(LevelProvider $provider): void{
+		foreach($this->entries as $index => $entry){
+			try{
+				$this->loadedChunks[$index] = $provider->loadChunk($entry->x, $entry->z, $entry->create);
+			}catch(CorruptedChunkException | UnsupportedChunkFormatException $e){
 				LevelProviderThread::getInstance()->getLogger()->critical("Failed to load chunk x=$entry->x z=$entry->z: " . $e->getMessage());
 			}
-    }
-  }
+		}
+	}
 
-  public function hasResult(): bool{
-    return true;
-  }
+	public function hasResult(): bool{
+		return true;
+	}
 
-  public function onComplition(Level $level): void{
-    if($level->isClosed()){
-      return;
-    }
+	public function onComplition(Level $level): void{
+		if($level->isClosed()){
+			return;
+		}
 
-    Timings::$processChunkLoadResult->startTiming();
+		Timings::$processChunkLoadResult->startTiming();
 
-    foreach($this->loadedChunks as $index => $chunk){
-      $level->getChunkStorage()->onChunkLoadFromProvider($chunk, $index);
-    }
+		foreach($this->loadedChunks as $index => $chunk){
+			$level->getChunkStorage()->onChunkLoadFromProvider($chunk, $index);
+		}
 
 		Timings::$processChunkLoadResult->stopTiming();
-  }
+	}
 }

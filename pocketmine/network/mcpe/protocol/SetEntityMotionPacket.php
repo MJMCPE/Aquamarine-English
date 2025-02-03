@@ -46,8 +46,8 @@ class SetEntityMotionPacket extends DataPacket {
 	 *
 	 */
 	public function decode(): void{
-    $this->eid = $this->getEntityId();
-    $this->getVector3f($this->motionX, $this->motionY, $this->motionZ);
+		$this->eid = $this->getEntityId();
+		$this->getVector3f($this->motionX, $this->motionY, $this->motionZ);
 	}
 
 	/**

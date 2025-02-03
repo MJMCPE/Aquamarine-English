@@ -24,31 +24,31 @@ use pocketmine\level\Level;
 
 class SaveChunkEntry extends LevelProviderEntry{
 
-  private array $chunks = [];
+	private array $chunks = [];
 
-  public function __construct(Chunk|array $chunks){
-    if(!is_array($chunks)){
-      $chunks = [$chunks];
-    }
-    foreach($chunks as $chunk){
-      $this->chunks[] = new SaveChunkSubEntry($chunk);
-    }
-  }
+	public function __construct(Chunk|array $chunks){
+		if(!is_array($chunks)){
+			$chunks = [$chunks];
+		}
+		foreach($chunks as $chunk){
+			$this->chunks[] = new SaveChunkSubEntry($chunk);
+		}
+	}
 
-  public function execute(LevelProvider $provider): void{
-    foreach($this->chunks as $entry){
-      $chunk = new Chunk($entry->x, $entry->z, $entry->subChunks, $entry->entities, $entry->tiles, $entry->biomeIdArray, $entry->heightMapArray);
-      $chunk->setGenerated(true);
-      $chunk->setPopulated($entry->isGenerated);
-      $chunk->setLightPopulated($entry->isLightPopulated);
-      $chunk->nbtSaved = true;
-      $provider->saveChunk($chunk);
-    }
-  }
+	public function execute(LevelProvider $provider): void{
+		foreach($this->chunks as $entry){
+			$chunk = new Chunk($entry->x, $entry->z, $entry->subChunks, $entry->entities, $entry->tiles, $entry->biomeIdArray, $entry->heightMapArray);
+			$chunk->setGenerated(true);
+			$chunk->setPopulated($entry->isGenerated);
+			$chunk->setLightPopulated($entry->isLightPopulated);
+			$chunk->nbtSaved = true;
+			$provider->saveChunk($chunk);
+		}
+	}
 
-  public function hasResult(): bool{
-    return false;
-  }
+	public function hasResult(): bool{
+		return false;
+	}
 
-  public function onComplition(Level $level): void{}
+	public function onComplition(Level $level): void{}
 }

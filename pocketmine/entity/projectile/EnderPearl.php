@@ -45,7 +45,7 @@ class EnderPearl extends Projectile {
 	/**
 	 * EnderPearl constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
 	 */
@@ -57,9 +57,9 @@ class EnderPearl extends Projectile {
 		if(!$this->hasTeleportedShooter){
 			$this->hasTeleportedShooter = true;
 			if($this->getOwningEntity() instanceof Player and $this->y > 0){
-                $this->getOwningEntity()->teleport($this->getPosition());
-                $this->getLevel()->addSound(new EndermanTeleportSound($this->getPosition()), array($this->getOwningEntity()));
-            }
+								$this->getOwningEntity()->teleport($this->getPosition());
+								$this->getLevel()->addSound(new EndermanTeleportSound($this->getPosition()), array($this->getOwningEntity()));
+						}
 
 			$this->kill();
 		}

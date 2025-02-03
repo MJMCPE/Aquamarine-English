@@ -42,8 +42,8 @@ class ShapedRecipe implements Recipe {
 
 	/**
 	 * @param Item $result
-	 * @param int  $height
-	 * @param int  $width
+	 * @param int	$height
+	 * @param int	$width
 	 *
 	 * @throws \Exception
 	 */
@@ -98,8 +98,8 @@ class ShapedRecipe implements Recipe {
 	}
 
 	/**
-	 * @param      $x
-	 * @param      $y
+	 * @param			$x
+	 * @param			$y
 	 * @param Item $item
 	 *
 	 * @return $this
@@ -111,7 +111,7 @@ class ShapedRecipe implements Recipe {
 
 	/**
 	 * @param string $key
-	 * @param Item   $item
+	 * @param Item	 $item
 	 *
 	 * @return $this
 	 * @throws \Exception

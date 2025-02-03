@@ -34,8 +34,8 @@ class ItemBlock extends Item{
 	 * ItemBlock constructor.
 	 *
 	 * @param Block $block
-	 * @param int   $meta
-	 * @param int   $count
+	 * @param int	 $meta
+	 * @param int	 $count
 	 */
 	public function __construct(Block $block, $meta = 0, int $count = 1){
 		$this->block = $block;

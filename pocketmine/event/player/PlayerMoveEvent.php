@@ -34,7 +34,7 @@ class PlayerMoveEvent extends PlayerEvent implements Cancellable {
 	/**
 	 * PlayerMoveEvent constructor.
 	 *
-	 * @param Player   $player
+	 * @param Player	 $player
 	 * @param Location $from
 	 * @param Location $to
 	 */

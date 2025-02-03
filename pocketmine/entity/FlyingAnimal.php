@@ -88,8 +88,8 @@ abstract class FlyingAnimal extends Creature implements Ageable {
 				/*
 
 				if($expectedPos->distanceSquared($this) > 0){
-				    $this->flyDirection = $this->generateRandomDirection();
-				    $this->flySpeed = mt_rand(50, 100) / 500;
+						$this->flyDirection = $this->generateRandomDirection();
+						$this->flySpeed = mt_rand(50, 100) / 500;
 				}
 
 				$friction = 1 - $this->drag;
@@ -97,7 +97,7 @@ abstract class FlyingAnimal extends Creature implements Ageable {
 				$this->motionX *= $friction;
 				$this->motionY *= 1 - $this->drag;
 				$this->motionZ *= $friction;
-    */
+		*/
 				$f = sqrt(($this->motionX ** 2) + ($this->motionZ ** 2));
 				$this->yaw = (-atan2($this->motionX, $this->motionZ) * 180 / M_PI);
 				$this->pitch = (-atan2($f, $this->motionY) * 180 / M_PI);
@@ -136,7 +136,7 @@ abstract class FlyingAnimal extends Creature implements Ageable {
 	}
 
 	/**
-	 * @param float             $damage
+	 * @param float						 $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool|void

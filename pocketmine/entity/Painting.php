@@ -29,7 +29,7 @@ class Painting extends Hanging {
 	}
 
 	/**
-	 * @param float             $damage
+	 * @param float						 $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool

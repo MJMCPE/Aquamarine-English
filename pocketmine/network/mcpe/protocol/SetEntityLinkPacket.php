@@ -41,9 +41,9 @@ class SetEntityLinkPacket extends DataPacket {
 	 *
 	 */
 	public function decode(): void{
-        $this->from = $this->getEntityId();
-        $this->to = $this->getEntityId();
-        $this->type = $this->getByte();
+				$this->from = $this->getEntityId();
+				$this->to = $this->getEntityId();
+				$this->type = $this->getByte();
 	}
 
 	/**

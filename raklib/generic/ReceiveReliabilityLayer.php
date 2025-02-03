@@ -58,7 +58,7 @@ final class ReceiveReliabilityLayer{
 	/**
 	 * @phpstan-param positive-int $maxSplitPacketPartCount
 	 * @phpstan-param \Closure(EncapsulatedPacket) : void $onRecv
-	 * @phpstan-param \Closure(AcknowledgePacket) : void  $sendPacket
+	 * @phpstan-param \Closure(AcknowledgePacket) : void	$sendPacket
 	 */
 	public function __construct(
 		private PrefixedLogger $logger,
@@ -196,7 +196,7 @@ final class ReceiveReliabilityLayer{
 
 				$this->receiveOrderedIndex[$packet->orderChannel] = $i;
 			}elseif($packet->orderIndex > $this->receiveOrderedIndex[$packet->orderChannel]){
-			    if(count($this->receiveOrderedPackets[$packet->orderChannel]) >= self::$WINDOW_SIZE){
+					if(count($this->receiveOrderedPackets[$packet->orderChannel]) >= self::$WINDOW_SIZE){
 					//queue overflow for this channel - we should probably disconnect the peer at this point
 					return;
 				}

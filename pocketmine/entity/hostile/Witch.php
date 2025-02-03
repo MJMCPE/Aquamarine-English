@@ -39,7 +39,7 @@ class Witch extends Hostile {
 		return [];
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

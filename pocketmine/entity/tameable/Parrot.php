@@ -32,61 +32,61 @@ use pocketmine\nbt\tag\IntTag;
 
 class Parrot extends FlyingAnimal {
 
-    const NETWORK_ID = self::PARROT;
+		const NETWORK_ID = self::PARROT;
 
-    const COLOR_RED = 1;
-    const COLOR_BLUE = 2;
-    const COLOR_CYAN = 3;
-    const COLOR_SILVER = 4;
+		const COLOR_RED = 1;
+		const COLOR_BLUE = 2;
+		const COLOR_CYAN = 3;
+		const COLOR_SILVER = 4;
 
-    public $width = 0.5;
-    public $height = 0.9;
+		public $width = 0.5;
+		public $height = 0.9;
 
-    public $drag = 0.2;
-    public $gravity = 0.3;
+		public $drag = 0.2;
+		public $gravity = 0.3;
 
-    public function __construct(Level $level, CompoundTag $nbt){
-        if(!isset($nbt->Variant)){
-            $nbt->Variant = new IntTag("Variant", mt_rand(0, 4));
-        }
-        parent::__construct($level, $nbt);
-    }
+		public function __construct(Level $level, CompoundTag $nbt){
+				if(!isset($nbt->Variant)){
+						$nbt->Variant = new IntTag("Variant", mt_rand(0, 4));
+				}
+				parent::__construct($level, $nbt);
+		}
 
-    /**
-     * @param int $type
-     */
-    public function setColor(int $type){
-        $this->namedtag->setInt("Variant", $type);
-    }
+		/**
+		 * @param int $type
+		 */
+		public function setColor(int $type){
+				$this->namedtag->setInt("Variant", $type);
+		}
 
-    /**
-     * @return int
-     */
-    public function getColor() : int{
-        return $this->namedtag->getInt("Variant", mt_rand(0,4));
-    }
+		/**
+		 * @return int
+		 */
+		public function getColor() : int{
+				return $this->namedtag->getInt("Variant", mt_rand(0,4));
+		}
 
-    /**
-     * @return mixed
-     */
-    public function getName(): string{
-        return "Parrot";
-    }
+		/**
+		 * @return mixed
+		 */
+		public function getName(): string{
+				return "Parrot";
+		}
 
-    public function initEntity(){
-        $this->setHealth(6);
-        parent::initEntity();
-    }
+		public function initEntity(){
+				$this->setHealth(6);
+				parent::initEntity();
+		}
 
-    public function getDrops(){
-        $drops = [
-            Item::get(Item::FEATHER, 0, mt_rand(1, 2))
-        ];
+		public function getDrops(){
+				$drops = [
+						Item::get(Item::FEATHER, 0, mt_rand(1, 2))
+				];
 
-        return $drops;
-    }
+				return $drops;
+		}
 
-    public function getXpDropAmount(): int{
-        return !$this->isBaby() ? mt_rand(1,3) : 0;
-    }
+		public function getXpDropAmount(): int{
+				return !$this->isBaby() ? mt_rand(1,3) : 0;
+		}
 }

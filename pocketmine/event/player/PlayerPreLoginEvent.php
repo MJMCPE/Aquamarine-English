@@ -37,7 +37,7 @@ class PlayerPreLoginEvent extends PlayerEvent implements Cancellable {
 	 * PlayerPreLoginEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $kickMessage
+	 * @param				$kickMessage
 	 */
 	public function __construct(Player $player, $kickMessage){
 		$this->player = $player;

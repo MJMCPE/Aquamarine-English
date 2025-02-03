@@ -129,7 +129,7 @@ class VersionString {
 	}
 
 	/**
-	 * @param      $target
+	 * @param			$target
 	 * @param bool $diff
 	 *
 	 * @return int

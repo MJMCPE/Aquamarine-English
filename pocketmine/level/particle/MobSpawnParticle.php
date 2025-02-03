@@ -33,8 +33,8 @@ class MobSpawnParticle extends Particle {
 	 * MobSpawnParticle constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $width
-	 * @param int     $height
+	 * @param int		 $width
+	 * @param int		 $height
 	 */
 	public function __construct(Vector3 $pos, $width = 0, $height = 0){
 		parent::__construct($pos->x, $pos->y, $pos->z);

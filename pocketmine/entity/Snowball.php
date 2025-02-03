@@ -36,7 +36,7 @@ class Snowball extends Projectile {
 	/**
 	 * Snowball constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
 	 */

@@ -26,13 +26,13 @@ class ChainLeggings extends Armor{
 		parent::__construct(self::CHAIN_LEGGINGS, $meta, $count, "Chain Leggings");
 	}
 
-    public function getArmorPoints() : int{
-        return 6;//4
-    }
+		public function getArmorPoints() : int{
+				return 6;//4
+		}
 
-    public function getArmorHash() : int{
-        return $this->getChainArmorPoints();
-    }
+		public function getArmorHash() : int{
+				return $this->getChainArmorPoints();
+		}
 
 	public function getMaxDurability() : int{
 		return 496;//226

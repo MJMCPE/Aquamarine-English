@@ -26,55 +26,55 @@ use pocketmine\level\generator\populator\Ore;
 
 class ExtremeHillsBiome extends SnowyBiome{
 
-  private Simplex $snowNoise;
-  private int $x = 0;
-  private int $z = 0;
+	private Simplex $snowNoise;
+	private int $x = 0;
+	private int $z = 0;
 
-    public function __construct(bool $tree = true)
-    {
-        parent::__construct();
+		public function __construct(bool $tree = true)
+		{
+				parent::__construct();
 
-        $ores = new Ore();
-    		$ores->setOreTypes([
-    				new OreType(Block::get(Block::EMERALD_ORE, 5), 1, 8, 0, 16)
-    		]);
-        $this->addPopulator($ores);
+				$ores = new Ore();
+				$ores->setOreTypes([
+						new OreType(Block::get(Block::EMERALD_ORE, 5), 1, 8, 0, 16)
+				]);
+				$this->addPopulator($ores);
 
-        if ($tree) {
-            $trees = new TreePopulator(\pocketmine\block\Wood::SPRUCE);
-            $trees->setBaseAmount(2);
-            $trees->setRandomAmount(2);
-            $this->addPopulator($trees);
-        }
+				if ($tree) {
+						$trees = new TreePopulator(\pocketmine\block\Wood::SPRUCE);
+						$trees->setBaseAmount(2);
+						$trees->setRandomAmount(2);
+						$this->addPopulator($trees);
+				}
 
-        $this->setBaseHeight(1);
-        $this->setHeightVariation(0.5);
+				$this->setBaseHeight(1);
+				$this->setHeightVariation(0.5);
 
-        $this->snowNoise = new Simplex(new CustomRandom(1337), 8, 100.0 / 8.0, 1.0 / 9000);
-    }
+				$this->snowNoise = new Simplex(new CustomRandom(1337), 8, 100.0 / 8.0, 1.0 / 9000);
+		}
 
-    public function getCoverBlock(int $y): int
-    {
-        $this->x++;
-        $this->z++;
-        if($y > 92){
-          if($y > 102) return parent::getCoverBlock($y);
-          $v = $this->snowNoise->noise2D($this->x, $this->z, true);
-          if($this->snowNoise->noise2D($this->x, $this->z) > 0){
-            return parent::getCoverBlock($y);
-          }
-        }
-        return Block::AIR;
-    }
+		public function getCoverBlock(int $y): int
+		{
+				$this->x++;
+				$this->z++;
+				if($y > 92){
+					if($y > 102) return parent::getCoverBlock($y);
+					$v = $this->snowNoise->noise2D($this->x, $this->z, true);
+					if($this->snowNoise->noise2D($this->x, $this->z) > 0){
+						return parent::getCoverBlock($y);
+					}
+				}
+				return Block::AIR;
+		}
 
-    public function getName(): string
-    {
-        return "Extreme Hills";
-    }
+		public function getName(): string
+		{
+				return "Extreme Hills";
+		}
 
-    public function doesOverhang(): bool
-    {
-        return true;
-    }
+		public function doesOverhang(): bool
+		{
+				return true;
+		}
 
 }

@@ -52,7 +52,7 @@ class PharPluginLoader implements PluginLoader {
 	public function loadPlugin($file){
 		if(($description = $this->getPluginDescription($file)) instanceof PluginDescription){
 			$this->server->getLogger()->info($this->server->getLanguage()->translateString("pocketmine.plugin.load", [$description->getFullName()]));
-      $dataFolder = $this->server->getDataPath() . "plugin_data" . DIRECTORY_SEPARATOR . $description->getName();
+			$dataFolder = $this->server->getDataPath() . "plugin_data" . DIRECTORY_SEPARATOR . $description->getName();
 			if(file_exists($dataFolder) and !is_dir($dataFolder)){
 				throw new \InvalidStateException("Projected dataFolder '" . $dataFolder . "' for " . $description->getName() . " exists and is not a directory");
 			}
@@ -102,10 +102,10 @@ class PharPluginLoader implements PluginLoader {
 	}
 
 	/**
-	 * @param PluginBase        $plugin
+	 * @param PluginBase				$plugin
 	 * @param PluginDescription $description
-	 * @param string            $dataFolder
-	 * @param string            $file
+	 * @param string						$dataFolder
+	 * @param string						$file
 	 */
 	private function initPlugin(PluginBase $plugin, PluginDescription $description, $dataFolder, $file){
 		$plugin->init($this, $this->server, $description, $dataFolder, $file);

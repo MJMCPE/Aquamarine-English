@@ -29,10 +29,10 @@ use pocketmine\math\Vector3;
 
 interface LevelProvider {
 
-    /**
-     * @param string $path
-     * @param LevelTimings|null $timings
-     */
+		/**
+		 * @param string $path
+		 * @param LevelTimings|null $timings
+		 */
 	public function __construct(string $path);
 
 	/**
@@ -69,11 +69,11 @@ interface LevelProvider {
 	/**
 	 * Generate the needed files in the path given
 	 *
-	 * @param string     $path
-	 * @param string     $name
+	 * @param string		 $path
+	 * @param string		 $name
 	 * @param int|string $seed
-	 * @param string     $generator
-	 * @param array[]    $options
+	 * @param string		 $generator
+	 * @param array[]		$options
 	 */
 	public static function generate(string $path, string $name, $seed, string $generator, array $options = []);
 
@@ -100,8 +100,8 @@ interface LevelProvider {
 	 * Loads a chunk (usually from disk storage) and returns it. If the chunk does not exist, null is returned, or an
 	 * empty Chunk if $create is specified.
 	 *
-	 * @param int  $chunkX
-	 * @param int  $chunkZ
+	 * @param int	$chunkX
+	 * @param int	$chunkZ
 	 * @param bool $create
 	 *
 	 * @return null|Chunk

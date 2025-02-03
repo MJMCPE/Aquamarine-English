@@ -48,12 +48,12 @@ class FallingSand extends Entity {
 	protected float $gravity = 0.04;
 	protected float $drag = 0.02;
 
-  protected int $blockId = 0;
-  protected int $damage = 0;
-  protected Block $block;
+	protected int $blockId = 0;
+	protected int $damage = 0;
+	protected Block $block;
 
-  protected function initEntity(){
-    parent::initEntity();
+	protected function initEntity(){
+		parent::initEntity();
 
 		if(isset($this->namedtag->TileID)){
 			$this->blockId = $this->namedtag["TileID"];
@@ -73,7 +73,7 @@ class FallingSand extends Entity {
 
 		$this->block = Block::get($this->blockId, $this->damage);
 		$this->setDataProperty(self::DATA_VARIANT, self::DATA_TYPE_INT, $this->blockId | ($this->damage << 8));
-  }
+	}
 
 	public function canCollideWith(Entity $entity) : bool{
 		return false;
@@ -91,12 +91,12 @@ class FallingSand extends Entity {
 	}
 
 	public function onUpdate(int $currentTick): bool{
-    if($this->closed){
-      return false;
-    }
+		if($this->closed){
+			return false;
+		}
 
 		$pos = Position::fromObject($this->add(-$this->width / 2, $this->height - 0.5, -$this->width / 2)->floor(), $this->getLevel());
-    $this->block->position($pos);
+		$this->block->position($pos);
 
 		if($this->keepMovement and ($this->y - $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) < 2.5 or $this->getLevel()->getCollidingEntities($this->getBoundingBox()->expandedCopy(0, 0.2, 0), $this) > 0)){
 			$this->keepMovement = false;
@@ -106,17 +106,17 @@ class FallingSand extends Entity {
 
 		$this->anvilDamage = $this->fallDistance > $this->anvilDamage ? $this->fallDistance : $this->anvilDamage;
 
-    if($this->onGround){
-      $block = $this->level->getBlock($pos);
+		if($this->onGround){
+			$block = $this->level->getBlock($pos);
 
-      if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
+			if($block->getId() > 0 and $block->isTransparent() and !$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
 			//if(!$block->canBeReplaced() or abs($this->y - $this->getFloorY()) > 0.001){
-        //FIXME: anvils are supposed to destroy torches
-        $this->getLevel()->dropItem($this, ItemItem::get($this->getBlock(), $this->getDamage()));
-      }else{
-        $this->server->getPluginManager()->callEvent($ev = new EntityBlockChangeEvent($this, $block, $this->block));
-        if(!$ev->isCancelled()){
-          $this->getLevel()->setBlock($pos, $ev->getTo(), true);
+				//FIXME: anvils are supposed to destroy torches
+				$this->getLevel()->dropItem($this, ItemItem::get($this->getBlock(), $this->getDamage()));
+			}else{
+				$this->server->getPluginManager()->callEvent($ev = new EntityBlockChangeEvent($this, $block, $this->block));
+				if(!$ev->isCancelled()){
+					$this->getLevel()->setBlock($pos, $ev->getTo(), true);
 
 					if($ev->getTo() instanceof Anvil){
 						$this->getLevel()->addSound(new AnvilFallSound($this));
@@ -132,28 +132,28 @@ class FallingSand extends Entity {
 							}
 						}
 					}
-        }
-      }
+				}
+			}
 			$this->close();
 			return false;
-    }
+		}
 
-    return $hasUpdate or !$this->onGround;
-  }
+		return $hasUpdate or !$this->onGround;
+	}
 
-  public function getBlock(){
-    return $this->blockId;
-  }
+	public function getBlock(){
+		return $this->blockId;
+	}
 
-  public function getDamage(){
-    return $this->damage;
-  }
+	public function getDamage(){
+		return $this->damage;
+	}
 
-  public function saveNBT(){
+	public function saveNBT(){
 		parent::saveNBT();
 		$this->namedtag->TileID = new IntTag("TileID", $this->blockId);
 		$this->namedtag->Data = new ByteTag("Data", $this->damage);
-  }
+	}
 
 	public function spawnTo(Player $player){
 		$pk = new AddEntityPacket();

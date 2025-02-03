@@ -44,7 +44,7 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 	/**
 	 * Beacon constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -116,7 +116,7 @@ class Beacon extends Spawnable implements Nameable, InventoryHolder {
 
 	/**
 	 * @param CompoundTag $nbt
-	 * @param Player      $player
+	 * @param Player			$player
 	 *
 	 * @return bool
 	 */

@@ -99,7 +99,7 @@ class PluginManager {
 	public static $useTimings = false;
 
 	/**
-	 * @param Server           $server
+	 * @param Server					 $server
 	 * @param SimpleCommandMap $commandMap
 	 */
 	public function __construct(Server $server, SimpleCommandMap $commandMap){
@@ -145,7 +145,7 @@ class PluginManager {
 	}
 
 	/**
-	 * @param string         $path
+	 * @param string				 $path
 	 * @param PluginLoader[] $loaders
 	 *
 	 * @return Plugin
@@ -175,7 +175,7 @@ class PluginManager {
 
 	/**
 	 * @param string $directory
-	 * @param array  $newLoaders
+	 * @param array	$newLoaders
 	 *
 	 * @return Plugin[]
 	 */
@@ -221,7 +221,7 @@ class PluginManager {
 							//Check multiple dependencies
 							foreach($description->getCompatibleApis() as $version){
 								//Format: majorVersion.minorVersion.patch (3.0.0)
-								//    or: majorVersion.minorVersion.patch-devBuild (3.0.0-alpha1)
+								//		or: majorVersion.minorVersion.patch-devBuild (3.0.0-alpha1)
 								if($version !== $this->server->getApiVersion()){
 									$pluginApi = array_pad(explode("-", $version), 2, ""); //0 = version, 1 = suffix (optional)
 									$serverApi = array_pad(explode("-", $this->server->getApiVersion()), 2, "");
@@ -475,7 +475,7 @@ class PluginManager {
 	}
 
 	/**
-	 * @param string      $permission
+	 * @param string			$permission
 	 * @param Permissible $permissible
 	 */
 	public function subscribeToPermission($permission, Permissible $permissible){
@@ -486,7 +486,7 @@ class PluginManager {
 	}
 
 	/**
-	 * @param string      $permission
+	 * @param string			$permission
 	 * @param Permissible $permissible
 	 */
 	public function unsubscribeFromPermission($permission, Permissible $permissible){
@@ -536,7 +536,7 @@ class PluginManager {
 	}
 
 	/**
-	 * @param bool        $op
+	 * @param bool				$op
 	 * @param Permissible $permissible
 	 */
 	public function subscribeToDefaultPerms($op, Permissible $permissible){
@@ -548,7 +548,7 @@ class PluginManager {
 	}
 
 	/**
-	 * @param bool        $op
+	 * @param bool				$op
 	 * @param Permissible $permissible
 	 */
 	public function unsubscribeFromDefaultPerms($op, Permissible $permissible){
@@ -755,7 +755,7 @@ class PluginManager {
 	 * Registers all the events in the given Listener class
 	 *
 	 * @param Listener $listener
-	 * @param Plugin   $plugin
+	 * @param Plugin	 $plugin
 	 *
 	 * @throws PluginException
 	 */
@@ -825,12 +825,12 @@ class PluginManager {
 	}
 
 	/**
-	 * @param string        $event Class name that extends Event
-	 * @param Listener      $listener
-	 * @param int           $priority
+	 * @param string				$event Class name that extends Event
+	 * @param Listener			$listener
+	 * @param int					 $priority
 	 * @param EventExecutor $executor
-	 * @param Plugin        $plugin
-	 * @param bool          $ignoreCancelled
+	 * @param Plugin				$plugin
+	 * @param bool					$ignoreCancelled
 	 *
 	 * @throws PluginException
 	 */

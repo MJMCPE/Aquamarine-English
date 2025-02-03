@@ -22,26 +22,26 @@ use pocketmine\level\generator\normal\populator\TreePopulator;
 class IcePlainsBiome extends SnowyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $tree = new TreePopulator(\pocketmine\block\Wood::SPRUCE);
-        $tree->setBaseAmount(0);
-        $tree->setRandomAmount(1);
-        $this->addPopulator($tree);
+				$tree = new TreePopulator(\pocketmine\block\Wood::SPRUCE);
+				$tree->setBaseAmount(0);
+				$tree->setRandomAmount(1);
+				$this->addPopulator($tree);
 
-        $this->setBaseHeight(0.125);
-        $this->setHeightVariation(0.05);
-    }
+				$this->setBaseHeight(0.125);
+				$this->setHeightVariation(0.05);
+		}
 
-    public function getName(): string
-    {
-        return "Ice Plains";
-    }
+		public function getName(): string
+		{
+				return "Ice Plains";
+		}
 
-    // public function isFreezing() : bool {
-    //     return true;
-    // }
+		// public function isFreezing() : bool {
+		//		 return true;
+		// }
 
 }

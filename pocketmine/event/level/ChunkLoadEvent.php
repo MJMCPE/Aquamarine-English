@@ -38,7 +38,7 @@ class ChunkLoadEvent extends ChunkEvent {
 	 *
 	 * @param Level $level
 	 * @param Chunk $chunk
-	 * @param bool  $newChunk
+	 * @param bool	$newChunk
 	 */
 	public function __construct(Level $level, Chunk $chunk, bool $newChunk){
 		parent::__construct($level, $chunk);

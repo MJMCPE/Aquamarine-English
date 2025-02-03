@@ -57,7 +57,7 @@ final class ExceptionTraceCleaner{
 		for($i = $start; isset($trace[$i]); ++$i, ++$j){
 			$params = "";
 			if(isset($trace[$i]["args"]) or isset($trace[$i]["params"])){
-                $args = $trace[$i]["args"] ?? $trace[$i]["params"];
+								$args = $trace[$i]["args"] ?? $trace[$i]["params"];
 				foreach($args as $name => $value){
 					$params .= (is_object($value) ? get_class($value) . " " . (method_exists($value, "__toString") ? $value->__toString() : "object") : gettype($value) . " " . @strval($value)) . ", ";
 				}

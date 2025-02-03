@@ -48,11 +48,11 @@ class RegisteredListener {
 
 
 	/**
-	 * @param Listener       $listener
-	 * @param EventExecutor  $executor
-	 * @param int            $priority
-	 * @param Plugin         $plugin
-	 * @param bool           $ignoreCancelled
+	 * @param Listener			 $listener
+	 * @param EventExecutor	$executor
+	 * @param int						$priority
+	 * @param Plugin				 $plugin
+	 * @param bool					 $ignoreCancelled
 	 * @param TimingsHandler $timings
 	 */
 	public function __construct(Listener $listener, EventExecutor $executor, $priority, Plugin $plugin, $ignoreCancelled, TimingsHandler $timings){

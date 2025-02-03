@@ -31,9 +31,9 @@ class Position extends Vector3{
 	public ?Level $level = null;
 
 	/**
-	 * @param int   $x
-	 * @param int   $y
-	 * @param int   $z
+	 * @param int	 $x
+	 * @param int	 $y
+	 * @param int	 $z
 	 * @param Level $level
 	 */
 	public function __construct(float $x = 0, float $y = 0, float $z = 0, Level $level = null){
@@ -57,8 +57,8 @@ class Position extends Vector3{
 
 	/**
 	 * @param int|Vector3 $x
-	 * @param int         $y
-	 * @param int         $z
+	 * @param int				 $y
+	 * @param int				 $z
 	 *
 	 * @return Position
 	 */
@@ -131,9 +131,9 @@ class Position extends Vector3{
 
 	/**
 	 * @param Vector3 $pos
-	 * @param         $x
-	 * @param         $y
-	 * @param         $z
+	 * @param				 $x
+	 * @param				 $y
+	 * @param				 $z
 	 *
 	 * @return $this
 	 */

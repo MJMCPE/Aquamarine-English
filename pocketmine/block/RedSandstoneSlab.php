@@ -36,13 +36,13 @@ class RedSandstoneSlab extends Slab {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param             $face
-	 * @param             $fx
-	 * @param             $fy
-	 * @param             $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param						 $face
+	 * @param						 $fx
+	 * @param						 $fy
+	 * @param						 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool

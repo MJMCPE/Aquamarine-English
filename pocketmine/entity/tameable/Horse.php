@@ -52,7 +52,7 @@ class Horse extends Animal{
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->propertyManager->setInt(Entity::DATA_VARIANT, rand(0, 4));
-        $this->setMaxHealth(30);
+				$this->setMaxHealth(30);
 		parent::initEntity();
 	}
 
@@ -83,8 +83,8 @@ class Horse extends Animal{
 		}
 	}
 
-    public function getXpDropAmount(): int{
-        return !$this->isBaby() ? mt_rand(1,3) : 0;
-    }
+		public function getXpDropAmount(): int{
+				return !$this->isBaby() ? mt_rand(1,3) : 0;
+		}
 
 }

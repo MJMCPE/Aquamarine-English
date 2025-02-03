@@ -15,20 +15,20 @@ use FG\ASN1\Identifier;
 
 class GeneralString extends AbstractString
 {
-    /**
-     * Creates a new ASN.1 GeneralString.
-     * TODO The encodable characters of this type are not yet checked.
-     *
-     * @param string $string
-     */
-    public function __construct($string)
-    {
-        $this->value = $string;
-        $this->allowAll();
-    }
+		/**
+		 * Creates a new ASN.1 GeneralString.
+		 * TODO The encodable characters of this type are not yet checked.
+		 *
+		 * @param string $string
+		 */
+		public function __construct($string)
+		{
+				$this->value = $string;
+				$this->allowAll();
+		}
 
-    public function getType()
-    {
-        return Identifier::GENERAL_STRING;
-    }
+		public function getType()
+		{
+				return Identifier::GENERAL_STRING;
+		}
 }

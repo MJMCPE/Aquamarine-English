@@ -34,11 +34,11 @@ use pocketmine\Player;
 class MinecartTNT extends Minecart{
 	const NETWORK_ID = 97;
 
-  public function initEntity(): void{
-    $this->setMaxHealth(6);
-    $this->setHealth($this->getMaxHealth());
-    parent::initEntity();
-  }
+	public function initEntity(): void{
+		$this->setMaxHealth(6);
+		$this->setHealth($this->getMaxHealth());
+		parent::initEntity();
+	}
 
 	public function getName(): string{
 		return "Minecart TNT";
@@ -52,12 +52,12 @@ class MinecartTNT extends Minecart{
 		if($item->getId() === ItemItem::FLINT_AND_STEEL){
 			$this->explode();
 			$this->close();
-      $item->setDamage($item->getDamage() + 1);
-      if($item->getDamage() >= $item->getMaxDurability()){
-        $item = ItemItem::get(ItemItem::AIR, 0, 0);
-      }
+			$item->setDamage($item->getDamage() + 1);
+			if($item->getDamage() >= $item->getMaxDurability()){
+				$item = ItemItem::get(ItemItem::AIR, 0, 0);
+			}
 			$player->getInventory()->setItemInHand($item);
-    }
+		}
 		parent::onInteract($player, $item);
 	}
 

@@ -91,7 +91,7 @@ abstract class Creature extends Living {
 	}
 
 	public function insideOfWater() : bool{
-    if($this->height > 1 || $this->isBaby()) return $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.85), (int) floor($this->z)) instanceof Water;
+		if($this->height > 1 || $this->isBaby()) return $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.85), (int) floor($this->z)) instanceof Water;
 		$block = $this->level->getBlockAt((int) floor($this->x), (int) floor($this->y + 0.7), (int) floor($this->z));
 
 		return $block instanceof Water;
@@ -105,7 +105,7 @@ abstract class Creature extends Living {
 			$tickDiff = $currentTick - $this->lastUpdate;
 
 			if($this->isInsideOfWater()){
-		   	$this->swimmingTicks = 20;
+			 	$this->swimmingTicks = 20;
 			}
 
 			if($this->knockbackTicks > 0){
@@ -220,20 +220,20 @@ abstract class Creature extends Living {
 		return new CompoundTag("", [
 			"Pos" => new ListTag("Pos", [
 				new DoubleTag("", $this->x + (-sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5)),
-        new DoubleTag("", $this->y + 1.62),
-        new DoubleTag("", $this->z +(cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5))
-      ]),
-      "Motion" => new ListTag("Motion", [
-        new DoubleTag("", -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2),
-        new DoubleTag("", -sin($this->pitch / 180 * M_PI) * 1.2),
-        new DoubleTag("", cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2)
-      ]),
-      "Rotation" => new ListTag("Rotation", [
-        new FloatTag("", $this->yaw),
-        new FloatTag("", $this->pitch)
-      ]),
-    ]);
-  }
+				new DoubleTag("", $this->y + 1.62),
+				new DoubleTag("", $this->z +(cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 0.5))
+			]),
+			"Motion" => new ListTag("Motion", [
+				new DoubleTag("", -sin($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2),
+				new DoubleTag("", -sin($this->pitch / 180 * M_PI) * 1.2),
+				new DoubleTag("", cos($this->yaw / 180 * M_PI) * cos($this->pitch / 180 * M_PI) * 1.2)
+			]),
+			"Rotation" => new ListTag("Rotation", [
+				new FloatTag("", $this->yaw),
+				new FloatTag("", $this->pitch)
+			]),
+		]);
+	}
 	/**
 	 * @param $mx
 	 * @param $mz
@@ -241,29 +241,29 @@ abstract class Creature extends Living {
 	 * @return float|int
 	 * 获取yaw角度
 	 */
-	public function getMyYaw($mx, $mz){  //根据motion计算转向角度
+	public function getMyYaw($mx, $mz){	//根据motion计算转向角度
 		//转向计算
-		if($mz == 0){  //斜率不存在
+		if($mz == 0){	//斜率不存在
 			if($mx < 0){
 				$yaw = -90;
 			}else{
 				$yaw = 90;
 			}
-		}elseif($mx >= 0 and $mz > 0){  //第一象限
-            $atan = atan($mx / $mz);
-            $yaw = rad2deg($atan);
-        }elseif($mx >= 0 and $mz < 0){  //第二象限
-            $atan = atan($mx / abs($mz));
-            $yaw = 180 - rad2deg($atan);
-        }elseif($mx < 0 and $mz < 0){  //第三象限
-            $atan = atan($mx / $mz);
-            $yaw = -(180 - rad2deg($atan));
-        }elseif($mx < 0 and $mz > 0){  //第四象限
-            $atan = atan(abs($mx) / $mz);
-            $yaw = -(rad2deg($atan));
-        }else{
-            $yaw = 0;
-        }
+		}elseif($mx >= 0 and $mz > 0){	//第一象限
+						$atan = atan($mx / $mz);
+						$yaw = rad2deg($atan);
+				}elseif($mx >= 0 and $mz < 0){	//第二象限
+						$atan = atan($mx / abs($mz));
+						$yaw = 180 - rad2deg($atan);
+				}elseif($mx < 0 and $mz < 0){	//第三象限
+						$atan = atan($mx / $mz);
+						$yaw = -(180 - rad2deg($atan));
+				}elseif($mx < 0 and $mz > 0){	//第四象限
+						$atan = atan(abs($mx) / $mz);
+						$yaw = -(rad2deg($atan));
+				}else{
+						$yaw = 0;
+				}
 
 		$yaw = -$yaw;
 		return $yaw;

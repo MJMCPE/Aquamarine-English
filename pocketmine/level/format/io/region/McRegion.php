@@ -102,28 +102,28 @@ class McRegion extends BaseLevelProvider{
 		$nbt->Biomes = new ByteArrayTag("Biomes", $chunk->getBiomeIdArray()); //doesn't exist in regular McRegion, this is here for PocketMine-MP only
 		$nbt->HeightMap = new ByteArrayTag("HeightMap", pack("C*", ...$chunk->getHeightMapArray())); //this is ByteArray in McRegion, but IntArray in Anvil (due to raised build height)
 
-    if($chunk->nbtSaved){
-      $entities = $chunk->NBTentities;
-    }else{
-      $entities = [];
-      foreach($chunk->getSavableEntities() as $entity){
-        $entity->saveNBT();
-        $entities[] = $entity->namedtag;
-      }
-    }
+		if($chunk->nbtSaved){
+			$entities = $chunk->NBTentities;
+		}else{
+			$entities = [];
+			foreach($chunk->getSavableEntities() as $entity){
+				$entity->saveNBT();
+				$entities[] = $entity->namedtag;
+			}
+		}
 
 		$nbt->Entities = new ListTag("Entities", $entities);
 		$nbt->Entities->setTagType(NBT::TAG_Compound);
 
-    if($chunk->nbtSaved){
-      $tiles = $chunk->NBTtiles;
-    }else{
-      $tiles = [];
-      foreach($chunk->getTiles() as $tile){
-        $tile->saveNBT();
-        $tiles[] = $tile->namedtag;
-      }
-    }
+		if($chunk->nbtSaved){
+			$tiles = $chunk->NBTtiles;
+		}else{
+			$tiles = [];
+			foreach($chunk->getTiles() as $tile){
+				$tile->saveNBT();
+				$tiles[] = $tile->namedtag;
+			}
+		}
 
 		$nbt->TileEntities = new ListTag("TileEntities", $tiles);
 		$nbt->TileEntities->setTagType(NBT::TAG_Compound);

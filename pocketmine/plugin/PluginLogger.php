@@ -122,14 +122,14 @@ class PluginLogger implements \AttachableLogger {
 
 	/**
 	 * @param \Throwable $e
-	 * @param null       $trace
+	 * @param null			 $trace
 	 */
 	public function logException(\Throwable $e, $trace = null){
 		Server::getInstance()->getLogger()->logException($e, $trace);
 	}
 
 	/**
-	 * @param mixed  $level
+	 * @param mixed	$level
 	 * @param string $message
 	 */
 	public function log($level, $message){

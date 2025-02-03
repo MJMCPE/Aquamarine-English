@@ -23,24 +23,24 @@ use pocketmine\Server;
 
 class EncodePacketEntry extends PacketHandlerEntry{
 
-  private DataPacket $packet;
-  private array $targets;
+	private DataPacket $packet;
+	private array $targets;
 
-  public function __construct(DataPacket $packet, array $targets){
-    $this->packet = $packet;
-    $this->targets = $targets;
-  }
+	public function __construct(DataPacket $packet, array $targets){
+		$this->packet = $packet;
+		$this->targets = $targets;
+	}
 
-  public function execute(): void{
-    $this->packet->encode();
-    $this->packet->isEncoded = true;
-  }
+	public function execute(): void{
+		$this->packet->encode();
+		$this->packet->isEncoded = true;
+	}
 
-  public function onComplition(Server $server): void{
-    foreach($this->targets as $hash){
-      if(($player = $server->getPlayerByHash($hash)) !== null){
-        $player->dataPacket($this->packet);
-      }
-    }
-  }
+	public function onComplition(Server $server): void{
+		foreach($this->targets as $hash){
+			if(($player = $server->getPlayerByHash($hash)) !== null){
+				$player->dataPacket($this->packet);
+			}
+		}
+	}
 }

@@ -24,28 +24,28 @@ use pocketmine\level\generator\normal\populator\tree\DarkOakTreePopulator;
 class RoofedForestBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $tree = new DarkOakTreePopulator();
-        $tree->setBaseAmount(20);
-        $tree->setRandomAmount(10);
-        $this->addPopulator($tree);
+				$tree = new DarkOakTreePopulator();
+				$tree->setBaseAmount(20);
+				$tree->setRandomAmount(10);
+				$this->addPopulator($tree);
 
-        $flower = new FlowerPopulator();
-        $flower->setBaseAmount(5);
-        $this->addPopulator($flower);
+				$flower = new FlowerPopulator();
+				$flower->setBaseAmount(5);
+				$this->addPopulator($flower);
 
-        $mushroom = new MushroomPopulator();
-        $mushroom->setBaseAmount(5);
-        $mushroom->setRandomAmount(11);
-        $this->addPopulator($mushroom);
-    }
+				$mushroom = new MushroomPopulator();
+				$mushroom->setBaseAmount(5);
+				$mushroom->setRandomAmount(11);
+				$this->addPopulator($mushroom);
+		}
 
-    public function getName(): string
-    {
-        return "Roofed Forest";
-    }
+		public function getName(): string
+		{
+				return "Roofed Forest";
+		}
 
 }

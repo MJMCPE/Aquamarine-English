@@ -35,186 +35,186 @@ use pocketmine\nbt\tag\StringTag;
 
 class ShulkerBox extends Spawnable implements InventoryHolder, Container, Nameable{
 
-    /** @var ShulkerBoxInventory */
-    protected $inventory;
+		/** @var ShulkerBoxInventory */
+		protected $inventory;
 
-    /**
-     * ShulkerBox constructor.
-     * @param Level $level
-     * @param CompoundTag $nbt
-     */
-    public function __construct(Level $level, CompoundTag $nbt){
-        parent::__construct($level, $nbt);
-        $this->inventory = new ShulkerBoxInventory($this);
+		/**
+		 * ShulkerBox constructor.
+		 * @param Level $level
+		 * @param CompoundTag $nbt
+		 */
+		public function __construct(Level $level, CompoundTag $nbt){
+				parent::__construct($level, $nbt);
+				$this->inventory = new ShulkerBoxInventory($this);
 
-        if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
-            $this->namedtag->Items = new ListTag("Items", []);
-            $this->namedtag->Items->setTagType(NBT::TAG_Compound);
-        }
+				if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
+						$this->namedtag->Items = new ListTag("Items", []);
+						$this->namedtag->Items->setTagType(NBT::TAG_Compound);
+				}
 
-        for($i = 0; $i < $this->getSize(); ++$i){
-            $this->inventory->setItem($i, $this->getItem($i));
-        }
+				for($i = 0; $i < $this->getSize(); ++$i){
+						$this->inventory->setItem($i, $this->getItem($i));
+				}
 
-        if(!isset($this->namedtag->facing)){
-            $this->namedtag->facing = new ByteTag("facing", 1);
-        }
-    }
+				if(!isset($this->namedtag->facing)){
+						$this->namedtag->facing = new ByteTag("facing", 1);
+				}
+		}
 
-    /**
-     * @param CompoundTag $nbt
-     */
-    public function addAdditionalSpawnData(CompoundTag $nbt){
-        if($this->hasName()){
-            $nbt->CustomName = $this->namedtag->CustomName;
-        }
-    }
+		/**
+		 * @param CompoundTag $nbt
+		 */
+		public function addAdditionalSpawnData(CompoundTag $nbt){
+				if($this->hasName()){
+						$nbt->CustomName = $this->namedtag->CustomName;
+				}
+		}
 
-    public function close(){
-        if(!$this->closed){
-            if($this->inventory !== null){
-            $this->inventory->removeAllViewers(true);
-            }
+		public function close(){
+				if(!$this->closed){
+						if($this->inventory !== null){
+						$this->inventory->removeAllViewers(true);
+						}
 
-            $this->inventory = null;
+						$this->inventory = null;
 
-            parent::close();
-        }
-    }
+						parent::close();
+				}
+		}
 
-    public function saveNBT(){
-      if($this->closed){
-        return;
-      }
-      if($this->inventory !== null){
-        parent::saveNBT();
-        $this->namedtag->Items = new ListTag("Items", []);
-        $this->namedtag->Items->setTagType(NBT::TAG_Compound);
-        for($index = 0; $index < $this->getSize(); ++$index){
-          $this->setItem($index, $this->inventory->getItem($index));
-        }
-      }
-    }
+		public function saveNBT(){
+			if($this->closed){
+				return;
+			}
+			if($this->inventory !== null){
+				parent::saveNBT();
+				$this->namedtag->Items = new ListTag("Items", []);
+				$this->namedtag->Items->setTagType(NBT::TAG_Compound);
+				for($index = 0; $index < $this->getSize(); ++$index){
+					$this->setItem($index, $this->inventory->getItem($index));
+				}
+			}
+		}
 
-    /**
-     * @return int
-     */
-    public function getSize(){
-        return 27;
-    }
+		/**
+		 * @return int
+		 */
+		public function getSize(){
+				return 27;
+		}
 
-    /**
-     * @return ShulkerBoxInventory
-     */
-    public function getRealInventory(){
-        return $this->inventory;
-    }
+		/**
+		 * @return ShulkerBoxInventory
+		 */
+		public function getRealInventory(){
+				return $this->inventory;
+		}
 
-    /**
-     * @return ShulkerBoxInventory
-     */
-    public function getInventory(){
-        return $this->inventory;
-    }
+		/**
+		 * @return ShulkerBoxInventory
+		 */
+		public function getInventory(){
+				return $this->inventory;
+		}
 
-    /**
-     * @return string
-     */
-    public function getName() : string{
-        return isset($this->namedtag->CustomName) ? $this->namedtag->CustomName->getValue() : "ShulkerBox";
-    }
+		/**
+		 * @return string
+		 */
+		public function getName() : string{
+				return isset($this->namedtag->CustomName) ? $this->namedtag->CustomName->getValue() : "ShulkerBox";
+		}
 
-    /**
-     * @return bool
-     */
-    public function hasName() : bool{
-        return isset($this->namedtag->CustomName);
-    }
+		/**
+		 * @return bool
+		 */
+		public function hasName() : bool{
+				return isset($this->namedtag->CustomName);
+		}
 
-    /**
-     * @param void $str
-     */
-    public function setName($str){
-        if($str === ""){
-            unset($this->namedtag->CustomName);
-            return;
-        }
+		/**
+		 * @param void $str
+		 */
+		public function setName($str){
+				if($str === ""){
+						unset($this->namedtag->CustomName);
+						return;
+				}
 
-        $this->namedtag->CustomName = new StringTag("CustomName", $str);
-    }
+				$this->namedtag->CustomName = new StringTag("CustomName", $str);
+		}
 
-    /**
-     * @param int $index
-     * @return int
-     */
-    protected function getSlotIndex(int $index){
-        foreach($this->namedtag->Items as $i => $slot){
-            if($slot->Slot->getValue() === $index){
-                return (int) $i;
-            }
-        }
+		/**
+		 * @param int $index
+		 * @return int
+		 */
+		protected function getSlotIndex(int $index){
+				foreach($this->namedtag->Items as $i => $slot){
+						if($slot->Slot->getValue() === $index){
+								return (int) $i;
+						}
+				}
 
-        return -1;
-    }
+				return -1;
+		}
 
-    /**
-     * @param int $index
-     * @return Item
-     */
-    public function getItem($index) : Item{
-        $i = $this->getSlotIndex($index);
-        if($i < 0){
-            return Item::get(Item::AIR, 0, 0);
-        }else{
-            return Item::nbtDeserialize($this->namedtag->Items[$i]);
-        }
-    }
+		/**
+		 * @param int $index
+		 * @return Item
+		 */
+		public function getItem($index) : Item{
+				$i = $this->getSlotIndex($index);
+				if($i < 0){
+						return Item::get(Item::AIR, 0, 0);
+				}else{
+						return Item::nbtDeserialize($this->namedtag->Items[$i]);
+				}
+		}
 
-    /**
-     * @param int $index
-     * @param Item $item
-     */
-    public function setItem($index, Item $item){
-        $i = $this->getSlotIndex($index);
+		/**
+		 * @param int $index
+		 * @param Item $item
+		 */
+		public function setItem($index, Item $item){
+				$i = $this->getSlotIndex($index);
 
-        $d = $item->nbtSerialize($index);
+				$d = $item->nbtSerialize($index);
 
-        if($item->getId() === Item::AIR or $item->getCount() <= 0){
-            if($i >= 0){
-                unset($this->namedtag->Items[$i]);
-            }
-        }elseif($i < 0){
-            for($i = 0; $i <= $this->getSize(); ++$i){
-                if(!isset($this->namedtag->Items[$i])){
-                    break;
-                }
-            }
-            $this->namedtag->Items[$i] = $d;
-        }else{
-            $this->namedtag->Items[$i] = $d;
-        }
-    }
+				if($item->getId() === Item::AIR or $item->getCount() <= 0){
+						if($i >= 0){
+								unset($this->namedtag->Items[$i]);
+						}
+				}elseif($i < 0){
+						for($i = 0; $i <= $this->getSize(); ++$i){
+								if(!isset($this->namedtag->Items[$i])){
+										break;
+								}
+						}
+						$this->namedtag->Items[$i] = $d;
+				}else{
+						$this->namedtag->Items[$i] = $d;
+				}
+		}
 
-    public function getSpawnCompound(){
-        $nbt = new CompoundTag("", [
-            new StringTag("id", Tile::SHULKER_BOX),
-            new IntTag("x", (int) $this->x),
-            new IntTag("y", (int) $this->y),
-            new IntTag("z", (int) $this->z)
-        ]);
+		public function getSpawnCompound(){
+				$nbt = new CompoundTag("", [
+						new StringTag("id", Tile::SHULKER_BOX),
+						new IntTag("x", (int) $this->x),
+						new IntTag("y", (int) $this->y),
+						new IntTag("z", (int) $this->z)
+				]);
 
-        $tile = $this->getLevel()->getTile($this->asVector3());
-        if($tile instanceof ShulkerBox){
-          $nbt->Items = $tile->namedtag->Items;
-        }
+				$tile = $this->getLevel()->getTile($this->asVector3());
+				if($tile instanceof ShulkerBox){
+					$nbt->Items = $tile->namedtag->Items;
+				}
 
-        if(isset($this->namedtag->facing)){
-          $nbt->facing = $this->namedtag->facing;
-        }
+				if(isset($this->namedtag->facing)){
+					$nbt->facing = $this->namedtag->facing;
+				}
 
-        if($this->hasName()){
-          $nbt->CustomName = $this->namedtag->CustomName;
-        }
-        return $nbt;
-    }
+				if($this->hasName()){
+					$nbt->CustomName = $this->namedtag->CustomName;
+				}
+				return $nbt;
+		}
 }

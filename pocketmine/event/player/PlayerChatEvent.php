@@ -47,9 +47,9 @@ class PlayerChatEvent extends PlayerEvent implements Cancellable {
 	/**
 	 * PlayerChatEvent constructor.
 	 *
-	 * @param Player     $player
-	 * @param            $message
-	 * @param string     $format
+	 * @param Player		 $player
+	 * @param						$message
+	 * @param string		 $format
 	 * @param array|null $recipients
 	 */
 	public function __construct(Player $player, $message, $format = "chat.type.text", array $recipients = null){

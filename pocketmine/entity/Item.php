@@ -132,7 +132,7 @@ class Item extends Entity {
  					$this->age = 0;
  				}else{
 					$this->close();
-          return false;
+					return false;
  				}
  			}
  		}
@@ -146,8 +146,8 @@ class Item extends Entity {
  	}
 
 	protected function applyDragBeforeGravity() : bool{
-    return true;
-  }
+		return true;
+	}
 
 	public function saveNBT(){
 		parent::saveNBT();

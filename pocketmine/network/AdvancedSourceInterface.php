@@ -26,7 +26,7 @@ interface AdvancedSourceInterface extends SourceInterface {
 
 	/**
 	 * @param string $address
-	 * @param int    $timeout Seconds
+	 * @param int		$timeout Seconds
 	 */
 	public function blockAddress(string $address, int $timeout = 300): void;
 
@@ -37,7 +37,7 @@ interface AdvancedSourceInterface extends SourceInterface {
 
 	/**
 	 * @param string $address
-	 * @param int    $port
+	 * @param int		$port
 	 * @param string $payload
 	 */
 	public function sendRawPacket(string $address, int $port, string $payload): void;

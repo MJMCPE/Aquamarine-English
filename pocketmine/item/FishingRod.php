@@ -22,16 +22,16 @@
 namespace pocketmine\item;
 
 class FishingRod extends Tool{
-  
-  public function __construct($meta = 0, $count = 1){
-    parent::__construct(self::FISHING_ROD, $meta, $count, "Fishing Rod");
-  }
+	
+	public function __construct($meta = 0, $count = 1){
+		parent::__construct(self::FISHING_ROD, $meta, $count, "Fishing Rod");
+	}
 
-  public function getMaxStackSize() : int{
-    return 1;
-  }
+	public function getMaxStackSize() : int{
+		return 1;
+	}
 
-  public function getMaxDurability() : int{
-    return 385;
-  }
+	public function getMaxDurability() : int{
+		return 385;
+	}
 }

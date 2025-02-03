@@ -43,8 +43,8 @@ class Squid extends WaterAnimal implements Ageable {
 	private int $switchDirectionTicker = 0;
 
 	public function initEntity(){
-    $this->setMaxHealth(10);
-    parent::initEntity();
+		$this->setMaxHealth(10);
+		parent::initEntity();
 	}
 
 	public function getName() : string{
@@ -60,58 +60,58 @@ class Squid extends WaterAnimal implements Ageable {
 		if($source instanceof EntityDamageByEntityEvent){
 			$this->swimSpeed = mt_rand(150, 350) / 2000;
 			$e = $source->getDamager();
-      if($e !== null){
-        $this->swimDirection = (new Vector3($this->x - $e->x, $this->y - $e->y, $this->z - $e->z))->normalize();
-      }
+			if($e !== null){
+				$this->swimDirection = (new Vector3($this->x - $e->x, $this->y - $e->y, $this->z - $e->z))->normalize();
+			}
 
-      $this->broadcastEntityEvent(EntityEventPacket::SQUID_INK_CLOUD);
+			$this->broadcastEntityEvent(EntityEventPacket::SQUID_INK_CLOUD);
 		}
 	}
 
 	private function generateRandomDirection(){
-    return new Vector3(mt_rand(-1000, 1000) / 1000, mt_rand(-500, 500) / 1000, mt_rand(-1000, 1000) / 1000);
+		return new Vector3(mt_rand(-1000, 1000) / 1000, mt_rand(-500, 500) / 1000, mt_rand(-1000, 1000) / 1000);
 	}
 
-  public function entityBaseTick(int $tickDiff = 1){
-    if($this->closed !== false){
-        return false;
-    }
+	public function entityBaseTick(int $tickDiff = 1){
+		if($this->closed !== false){
+				return false;
+		}
 
-    if(++$this->switchDirectionTicker === 100 or $this->isCollided){
-      $this->switchDirectionTicker = 0;
-      if(mt_rand(0, 100) < 50){
-          $this->swimDirection = null;
-      }
-    }
+		if(++$this->switchDirectionTicker === 100 or $this->isCollided){
+			$this->switchDirectionTicker = 0;
+			if(mt_rand(0, 100) < 50){
+					$this->swimDirection = null;
+			}
+		}
 
-    $hasUpdate = parent::entityBaseTick($tickDiff);
+		$hasUpdate = parent::entityBaseTick($tickDiff);
 
-    if($this->isAlive()){
-      if($this->y > 62 and $this->swimDirection !== null){
-        $this->swimDirection->y = -0.5;
-      }
+		if($this->isAlive()){
+			if($this->y > 62 and $this->swimDirection !== null){
+				$this->swimDirection->y = -0.5;
+			}
 
-      $inWater = $this->isInsideOfWater();
-      if(!$inWater){
-        $this->swimDirection = null;
-      }elseif($this->swimDirection !== null){
-        if($this->motionX ** 2 + $this->motionY ** 2 + $this->motionZ ** 2 <= $this->swimDirection->lengthSquared()){
-          $this->motionX = $this->swimDirection->x * $this->swimSpeed;
-          $this->motionY = $this->swimDirection->y * $this->swimSpeed;
-          $this->motionZ = $this->swimDirection->z * $this->swimSpeed;
-        }
-      }else{
-        $this->swimDirection = $this->generateRandomDirection();
-        $this->swimSpeed = mt_rand(50, 100) / 2000;
-      }
+			$inWater = $this->isInsideOfWater();
+			if(!$inWater){
+				$this->swimDirection = null;
+			}elseif($this->swimDirection !== null){
+				if($this->motionX ** 2 + $this->motionY ** 2 + $this->motionZ ** 2 <= $this->swimDirection->lengthSquared()){
+					$this->motionX = $this->swimDirection->x * $this->swimSpeed;
+					$this->motionY = $this->swimDirection->y * $this->swimSpeed;
+					$this->motionZ = $this->swimDirection->z * $this->swimSpeed;
+				}
+			}else{
+				$this->swimDirection = $this->generateRandomDirection();
+				$this->swimSpeed = mt_rand(50, 100) / 2000;
+			}
 
-      $f = sqrt(($this->motionX ** 2) + ($this->motionZ ** 2));
-      $this->yaw = (-atan2($this->motionX, $this->motionZ) * 180 / M_PI);
-      $this->pitch = (-atan2($f, $this->motionY) * 180 / M_PI);
-    }
+			$f = sqrt(($this->motionX ** 2) + ($this->motionZ ** 2));
+			$this->yaw = (-atan2($this->motionX, $this->motionZ) * 180 / M_PI);
+			$this->pitch = (-atan2($f, $this->motionY) * 180 / M_PI);
+		}
 
-    return $hasUpdate;
-  }
+		return $hasUpdate;
+	}
 
 	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
@@ -127,17 +127,17 @@ class Squid extends WaterAnimal implements Ageable {
 		}
 
 		return [
-            Item::get(Item::DYE, 0, mt_rand(1, 3))
-        ];
+						Item::get(Item::DYE, 0, mt_rand(1, 3))
+				];
 	}
 
-  protected function applyGravity(){
-    if(!$this->isInsideOfWater()){
-      parent::applyGravity();
-    }
+	protected function applyGravity(){
+		if(!$this->isInsideOfWater()){
+			parent::applyGravity();
+		}
 	}
 
-  public function getXpDropAmount(): int{
-    return !$this->isBaby() ? mt_rand(1,3) : 0;
-  }
+	public function getXpDropAmount(): int{
+		return !$this->isBaby() ? mt_rand(1,3) : 0;
+	}
 }

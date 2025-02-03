@@ -36,7 +36,7 @@ class ItemFrame extends Spawnable {
 	/**
 	 * ItemFrame constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){

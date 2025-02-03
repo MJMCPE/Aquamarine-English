@@ -46,8 +46,8 @@ class VersionCommand extends VanillaCommand {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param string        $currentAlias
-	 * @param array         $args
+	 * @param string				$currentAlias
+	 * @param array				 $args
 	 *
 	 * @return bool
 	 */
@@ -104,7 +104,7 @@ class VersionCommand extends VanillaCommand {
 	}
 
 	/**
-	 * @param Plugin        $plugin
+	 * @param Plugin				$plugin
 	 * @param CommandSender $sender
 	 */
 	private function describeToSender(Plugin $plugin, CommandSender $sender){

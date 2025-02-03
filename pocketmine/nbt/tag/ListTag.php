@@ -35,7 +35,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	 * ListTag constructor.
 	 *
 	 * @param string $name
-	 * @param array  $value
+	 * @param array	$value
 	 */
 	public function __construct($name = "", $value = []){
 		parent::__construct($name);
@@ -167,7 +167,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return mixed|void
@@ -186,7 +186,7 @@ class ListTag extends NamedTag implements ArrayAccess, Countable{
 	}
 
 	/**
-	 * @param NBT  $nbt
+	 * @param NBT	$nbt
 	 * @param bool $network
 	 *
 	 * @return bool

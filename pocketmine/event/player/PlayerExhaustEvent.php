@@ -50,7 +50,7 @@ class PlayerExhaustEvent extends PlayerEvent implements Cancellable{
 	 *
 	 * @param Human $human
 	 * @param float $amount
-	 * @param int   $cause
+	 * @param int	 $cause
 	 */
 	public function __construct(Human $human, float $amount, int $cause){
 		$this->player = $human;

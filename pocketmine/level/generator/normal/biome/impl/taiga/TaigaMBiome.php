@@ -22,17 +22,17 @@ use pocketmine\level\generator\normal\biome\type\GrassyBiome;
 class TaigaMBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setBaseHeight(0.3);
-        $this->setHeightVariation(0.4);
-    }
+				$this->setBaseHeight(0.3);
+				$this->setHeightVariation(0.4);
+		}
 
-    public function getName(): string
-    {
-        return "Taiga M";
-    }
+		public function getName(): string
+		{
+				return "Taiga M";
+		}
 
 }

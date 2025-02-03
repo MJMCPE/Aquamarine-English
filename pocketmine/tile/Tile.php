@@ -88,10 +88,10 @@ abstract class Tile extends Position {
 	}
 
 	/**
-	 * @param string      $type
-	 * @param Level       $level
+	 * @param string			$type
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
-	 * @param array       $args
+	 * @param array			 $args
 	 *
 	 * @return Tile
 	 */
@@ -135,7 +135,7 @@ abstract class Tile extends Position {
 	/**
 	 * Tile constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){

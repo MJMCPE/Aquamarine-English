@@ -34,7 +34,7 @@ class Sign extends Spawnable {
 	/**
 	 * Sign constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -78,9 +78,9 @@ class Sign extends Spawnable {
 	}
 
 	/**
-	 * @param int    $index 0-3
+	 * @param int		$index 0-3
 	 * @param string $line
-	 * @param bool   $update
+	 * @param bool	 $update
 	 */
 	public function setLine(int $index, string $line, bool $update = true){
 		if($index < 0 or $index > 3){
@@ -134,7 +134,7 @@ class Sign extends Spawnable {
 
 	/**
 	 * @param CompoundTag $nbt
-	 * @param Player      $player
+	 * @param Player			$player
 	 *
 	 * @return bool
 	 */

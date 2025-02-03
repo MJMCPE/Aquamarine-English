@@ -74,10 +74,10 @@ class Config {
 	];
 
 	/**
-	 * @param string $file     Path of the file to be loaded
-	 * @param int    $type     Config type to load, -1 by default (detect)
-	 * @param array  $default  Array with the default values that will be written to the file if it did not exist
-	 * @param null   &$correct Sets correct to true if everything has been loaded correctly
+	 * @param string $file		 Path of the file to be loaded
+	 * @param int		$type		 Config type to load, -1 by default (detect)
+	 * @param array	$default	Array with the default values that will be written to the file if it did not exist
+	 * @param null	 &$correct Sets correct to true if everything has been loaded correctly
 	 */
 	public function __construct($file, $type = Config::DETECT, $default = [], &$correct = null){
 		$this->load($file, $type, $default);
@@ -113,8 +113,8 @@ class Config {
 
 	/**
 	 * @param string $file
-	 * @param int    $type
-	 * @param array  $default
+	 * @param int		$type
+	 * @param array	$default
 	 *
 	 * @return bool
 	 */
@@ -350,7 +350,7 @@ class Config {
 	}
 
 	/**
-	 * @param       $key
+	 * @param			 $key
 	 * @param mixed $default
 	 *
 	 * @return mixed
@@ -401,7 +401,7 @@ class Config {
 	}
 
 	/**
-	 * @param       $k
+	 * @param			 $k
 	 * @param mixed $default
 	 *
 	 * @return bool|mixed
@@ -412,7 +412,7 @@ class Config {
 
 	/**
 	 * @param string $k key to be set
-	 * @param mixed  $v value to set key
+	 * @param mixed	$v value to set key
 	 */
 	public function set($k, $v = true){
 		$this->config[$k] = $v;
@@ -433,14 +433,14 @@ class Config {
 	}
 
 	/**
-	 * @param      $k
+	 * @param			$k
 	 * @param bool $lowercase If set, searches Config in single-case / lowercase.
 	 *
 	 * @return bool
 	 */
 	public function exists($k, $lowercase = false){
 		if($lowercase){
-			$k = strtolower($k); //Convert requested  key to lower
+			$k = strtolower($k); //Convert requested	key to lower
 			$array = array_change_key_case($this->config, CASE_LOWER); //Change all keys in array to lower
 			return isset($array[$k]); //Find $k in modified array
 		}else{

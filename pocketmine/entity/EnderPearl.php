@@ -42,7 +42,7 @@ class EnderPearl extends Projectile {
 	/**
 	 * EnderPearl constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
 	 */

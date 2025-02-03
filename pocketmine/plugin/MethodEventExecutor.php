@@ -39,7 +39,7 @@ class MethodEventExecutor implements EventExecutor {
 
 	/**
 	 * @param Listener $listener
-	 * @param Event    $event
+	 * @param Event		$event
 	 */
 	public function execute(Listener $listener, Event $event){
 		$listener->{$this->getMethod()}($event);

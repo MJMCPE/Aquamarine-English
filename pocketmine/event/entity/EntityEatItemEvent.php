@@ -30,7 +30,7 @@ class EntityEatItemEvent extends EntityEatEvent {
 	 * EntityEatItemEvent constructor.
 	 *
 	 * @param Entity $entity
-	 * @param Food   $foodSource
+	 * @param Food	 $foodSource
 	 */
 	public function __construct(Entity $entity, Food $foodSource){
 		parent::__construct($entity, $foodSource);

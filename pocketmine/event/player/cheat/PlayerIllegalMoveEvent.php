@@ -40,7 +40,7 @@ class PlayerIllegalMoveEvent extends PlayerCheatEvent implements Cancellable {
 	private $expectedPosition;
 
 	/**
-	 * @param Player  $player
+	 * @param Player	$player
 	 * @param Vector3 $attemptedPosition
 	 * @param Vector3 $originalPosition
 	 */

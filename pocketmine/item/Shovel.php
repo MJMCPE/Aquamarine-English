@@ -23,19 +23,19 @@ namespace pocketmine\item;
 
 class Shovel extends TieredTool{
 
-  public function getBlockToolType() : int{
-    return Tool::TYPE_SHOVEL;
-  }
+	public function getBlockToolType() : int{
+		return Tool::TYPE_SHOVEL;
+	}
 
-  public function getBlockToolHarvestLevel() : int{
-    return $this->tier;
-  }
+	public function getBlockToolHarvestLevel() : int{
+		return $this->tier;
+	}
 
-  public function getAttackPoints() : int{
-    return self::getBaseDamageFromTier($this->tier) - 3;
-  }
+	public function getAttackPoints() : int{
+		return self::getBaseDamageFromTier($this->tier) - 3;
+	}
 
-  public function isShovel(): int{
-  	return $this->tier;
-  }
+	public function isShovel(): int{
+		return $this->tier;
+	}
 }

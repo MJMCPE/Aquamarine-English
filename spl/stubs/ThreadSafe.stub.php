@@ -21,38 +21,38 @@ namespace pmmp\thread;
  */
 class ThreadSafe implements \IteratorAggregate
 {
-    /**
-     * Send notification to the referenced object
-     *
-     * @return bool A boolean indication of success
-     */
-    public function notify() : bool{}
+		/**
+		 * Send notification to the referenced object
+		 *
+		 * @return bool A boolean indication of success
+		 */
+		public function notify() : bool{}
 
-    /**
-     * Send notification to one context waiting on the ThreadSafe
-     *
-     * @return bool A boolean indication of success
-     */
-    public function notifyOne() : bool{}
+		/**
+		 * Send notification to one context waiting on the ThreadSafe
+		 *
+		 * @return bool A boolean indication of success
+		 */
+		public function notifyOne() : bool{}
 
-    /**
-     * Executes the block while retaining the synchronization lock for the current context.
-     *
-     * @param \Closure $function The block of code to execute
-     * @param mixed $args... Variable length list of arguments to use as function arguments to the block
-     *
-     * @return mixed The return value from the block
-     */
-    public function synchronized(\Closure $function, mixed ...$args) : mixed{}
+		/**
+		 * Executes the block while retaining the synchronization lock for the current context.
+		 *
+		 * @param \Closure $function The block of code to execute
+		 * @param mixed $args... Variable length list of arguments to use as function arguments to the block
+		 *
+		 * @return mixed The return value from the block
+		 */
+		public function synchronized(\Closure $function, mixed ...$args) : mixed{}
 
-    /**
-     * Waits for notification from the Stackable
-     *
-     * @param int $timeout An optional timeout in microseconds
-     *
-     * @return bool A boolean indication of success
-     */
-    public function wait(int $timeout = 0) : bool{}
+		/**
+		 * Waits for notification from the Stackable
+		 *
+		 * @param int $timeout An optional timeout in microseconds
+		 *
+		 * @return bool A boolean indication of success
+		 */
+		public function wait(int $timeout = 0) : bool{}
 
-    public function getIterator() : \Iterator{}
+		public function getIterator() : \Iterator{}
 }

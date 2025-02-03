@@ -43,7 +43,7 @@ class Vex extends Hostile {
 		parent::initEntity();
 	}
 
-  public function getXpDropAmount(): int{
-    return 3;
-  }
+	public function getXpDropAmount(): int{
+		return 3;
+	}
 }

@@ -19,16 +19,16 @@ namespace pocketmine\level\generator\normal\biome\impl\ocean;
 class DeepOceanBiome extends OceanBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $this->setBaseHeight(-1.8);
-        $this->setHeightVariation(0.1);
-    }
+				$this->setBaseHeight(-1.8);
+				$this->setHeightVariation(0.1);
+		}
 
-    public function getName(): string
-    {
-        return "Deep Ocean";
-    }
+		public function getName(): string
+		{
+				return "Deep Ocean";
+		}
 }

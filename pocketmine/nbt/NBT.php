@@ -188,7 +188,7 @@ class NBT {
 	/**
 	 * @param CompoundTag $tag1
 	 * @param CompoundTag $tag2
-	 * @param bool        $override
+	 * @param bool				$override
 	 *
 	 * @return CompoundTag
 	 */
@@ -258,7 +258,7 @@ class NBT {
 	}
 
 	/**
-	 * @param      $buffer
+	 * @param			$buffer
 	 * @param bool $doMultiple
 	 * @param bool $network
 	 */
@@ -279,7 +279,7 @@ class NBT {
 	}
 
 	/**
-	 * @param     $buffer
+	 * @param		 $buffer
 	 * @param int $compression
 	 */
 	public function readCompressed($buffer){
@@ -349,7 +349,7 @@ class NBT {
 	}
 
 	/**
-	 * @param Tag  $tag
+	 * @param Tag	$tag
 	 * @param bool $network
 	 */
 	public function writeTag(Tag $tag, bool $network = false){
@@ -412,7 +412,7 @@ class NBT {
 	}
 
 	/**
-	 * @param      $v
+	 * @param			$v
 	 * @param bool $network
 	 */
 	public function putInt($v, bool $network = false){
@@ -477,22 +477,22 @@ class NBT {
 	}
 
 	/**
-	 * @param      $v
+	 * @param			$v
 	 * @param bool $network
 	 */
 	public function putString($v, bool $network = false){
 		if($network === true){
 			$len = strlen($v);
-		    if($len > 32767){
-			    throw new \InvalidArgumentException("NBT strings cannot be longer than 32767 bytes, got $len bytes");
-		    }
-		    $this->put(Binary::writeUnsignedVarInt($len));
+				if($len > 32767){
+					throw new \InvalidArgumentException("NBT strings cannot be longer than 32767 bytes, got $len bytes");
+				}
+				$this->put(Binary::writeUnsignedVarInt($len));
 		}else{
 			$len = strlen($v);
-		    if($len > 32767){
-			    throw new \InvalidArgumentException("NBT strings cannot be longer than 32767 bytes, got $len bytes");
-		    }
-		    $this->putShort($len);
+				if($len > 32767){
+					throw new \InvalidArgumentException("NBT strings cannot be longer than 32767 bytes, got $len bytes");
+				}
+				$this->putShort($len);
 		}
 		$this->buffer .= $v;
 	}
@@ -505,7 +505,7 @@ class NBT {
 
 	/**
 	 * @param array $data
-	 * @param Tag   $tag
+	 * @param Tag	 $tag
 	 */
 	private static function toArray(array &$data, Tag $tag){
 		/** @var CompoundTag[]|ListTag[]|IntArrayTag[] $tag */
@@ -540,8 +540,8 @@ class NBT {
 	}
 
 	/**
-	 * @param Tag      $tag
-	 * @param array    $data
+	 * @param Tag			$tag
+	 * @param array		$data
 	 * @param callable $guesser
 	 */
 	private static function fromArray(Tag $tag, array $data, callable $guesser){
@@ -570,7 +570,7 @@ class NBT {
 	}
 
 	/**
-	 * @param array         $data
+	 * @param array				 $data
 	 * @param callable|null $guesser
 	 */
 	public function setArray(array $data, callable $guesser = null){

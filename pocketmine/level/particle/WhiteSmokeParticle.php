@@ -28,7 +28,7 @@ class WhiteSmokeParticle extends GenericParticle {
 	 * WhiteSmokeParticle constructor.
 	 *
 	 * @param Vector3 $pos
-	 * @param int     $scale
+	 * @param int		 $scale
 	 */
 	public function __construct(Vector3 $pos, $scale = 0){
 		parent::__construct($pos, Particle::TYPE_EVAPORATION, (int) $scale);

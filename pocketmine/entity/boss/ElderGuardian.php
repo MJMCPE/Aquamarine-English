@@ -22,7 +22,7 @@ namespace pocketmine\entity\boss;
 
 use pocketmine\entity\Animal;
 use pocketmine\entity\behavior\{
-    LookAtPlayerBehavior, PanicBehavior, RandomLookaroundBehavior, StrollBehavior
+		LookAtPlayerBehavior, PanicBehavior, RandomLookaroundBehavior, StrollBehavior
 };
 use pocketmine\entity\Entity;
 use pocketmine\item\Item as ItemItem;
@@ -50,14 +50,14 @@ class ElderGuardian extends Animal {
 		parent::initEntity();
 	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::PRISMARINE_CRYSTALS, 0, mt_rand(0, 1)),
-      ItemItem::get(ItemItem::PRISMARINE_SHARD, 0, mt_rand(0, 2))
+			ItemItem::get(ItemItem::PRISMARINE_SHARD, 0, mt_rand(0, 2))
 		];
 	}
 
 	public function getXpDropAmount(): int{
-    return 10;
-  }
+		return 10;
+	}
 }

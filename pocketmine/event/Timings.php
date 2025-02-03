@@ -142,7 +142,7 @@ abstract class Timings{
 
 	/**
 	 * @param TaskHandler $task
-	 * @param             $period
+	 * @param						 $period
 	 *
 	 * @return TimingsHandler
 	 */

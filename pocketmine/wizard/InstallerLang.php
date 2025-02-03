@@ -77,7 +77,7 @@ class InstallerLang {
 	}
 
 	/**
-	 * @param        $langfile
+	 * @param				$langfile
 	 * @param string $lang
 	 */
 	public function loadLang($langfile, $lang = "en"){
@@ -94,7 +94,7 @@ class InstallerLang {
 	}
 
 	/**
-	 * @param       $name
+	 * @param			 $name
 	 * @param array $search
 	 * @param array $replace
 	 *

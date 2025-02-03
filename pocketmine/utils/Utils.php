@@ -436,7 +436,7 @@ class Utils{
 		foreach($bin as $counter => $line){
 			$hex = chunk_split(chunk_split(str_pad(bin2hex($line), 32, " ", STR_PAD_RIGHT), 2, " "), 24, " ");
 			$ascii = preg_replace('#([^\x20-\x7E])#', ".", $line);
-			$output .= str_pad(dechex($counter << 4), 4, "0", STR_PAD_LEFT) . "  " . $hex . " " . $ascii . PHP_EOL;
+			$output .= str_pad(dechex($counter << 4), 4, "0", STR_PAD_LEFT) . "	" . $hex . " " . $ascii . PHP_EOL;
 		}
 
 		return $output;
@@ -471,8 +471,8 @@ class Utils{
 	 * @deprecated
 	 * @see Internet::getURL()
 	 *
-	 * @param       $page
-	 * @param int   $timeout default 10
+	 * @param			 $page
+	 * @param int	 $timeout default 10
 	 * @param array $extraHeaders
 	 *
 	 * @return bool|mixed
@@ -485,10 +485,10 @@ class Utils{
 	 * @deprecated
 	 * @see Internet::postURL()
 	 *
-	 * @param              $page
+	 * @param							$page
 	 * @param array|string $args
-	 * @param int          $timeout
-	 * @param array        $extraHeaders
+	 * @param int					$timeout
+	 * @param array				$extraHeaders
 	 *
 	 * @return bool|mixed
 	 */
@@ -549,7 +549,7 @@ class Utils{
 
 	/**
 	 * @param object $value
-	 * @param bool   $includeCurrent
+	 * @param bool	 $includeCurrent
 	 *
 	 * @return int
 	 */

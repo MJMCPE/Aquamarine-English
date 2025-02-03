@@ -40,7 +40,7 @@ class RayTraceResult{
 	public $hitVector;
 
 	/**
-	 * @param int           $hitFace one of the Vector3::SIDE_* constants
+	 * @param int					 $hitFace one of the Vector3::SIDE_* constants
 	 */
 	public function __construct(AxisAlignedBB $bb, int $hitFace, Vector3 $hitVector){
 		$this->bb = $bb;

@@ -52,10 +52,10 @@ class Llama extends Animal {
 	}
 
 	public function initEntity(){
-        $this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
-        $this->addBehavior(new StrollBehavior($this));
-        $this->addBehavior(new LookAtPlayerBehavior($this));
-        $this->addBehavior(new RandomLookaroundBehavior($this));
+				$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
+				$this->addBehavior(new StrollBehavior($this));
+				$this->addBehavior(new LookAtPlayerBehavior($this));
+				$this->addBehavior(new RandomLookaroundBehavior($this));
 
 		$this->setMaxHealth(30);
 		$this->propertyManager->setInt(Entity::DATA_VARIANT, rand(0, 3));
@@ -73,7 +73,7 @@ class Llama extends Animal {
 		return $drops;
 	}
 
-    public function getXpDropAmount(): int{
-        return !$this->isBaby() ? mt_rand(1,3) : 0;
-    }
+		public function getXpDropAmount(): int{
+				return !$this->isBaby() ? mt_rand(1,3) : 0;
+		}
 }

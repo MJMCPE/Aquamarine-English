@@ -30,20 +30,20 @@ use pocketmine\tile\ItemFrame;
 class ItemFrameDropItemEvent extends BlockEvent implements Cancellable {
 	public static $handlerList = null;
 
-	/** @var  Player */
+	/** @var	Player */
 	private $player;
-	/** @var  Item */
+	/** @var	Item */
 	private $item;
-	/** @var  ItemFrame */
+	/** @var	ItemFrame */
 	private $itemFrame;
 
 	/**
 	 * ItemFrameDropItemEvent constructor.
 	 *
-	 * @param Player    $player
-	 * @param Block     $block
+	 * @param Player		$player
+	 * @param Block		 $block
 	 * @param ItemFrame $itemFrame
-	 * @param Item      $item
+	 * @param Item			$item
 	 */
 	public function __construct(Player $player, Block $block, ItemFrame $itemFrame, Item $item){
 		$this->player = $player;

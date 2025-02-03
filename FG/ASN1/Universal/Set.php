@@ -16,7 +16,7 @@ class Set extends Sequence
 {
 
 	public function getType()
-    {
-        return Identifier::SET;
-    }
+		{
+				return Identifier::SET;
+		}
 }

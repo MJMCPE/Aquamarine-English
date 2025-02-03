@@ -27,7 +27,7 @@ class LevelMetadataStore extends MetadataStore {
 
 	/**
 	 * @param Metadatable $level
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return string
 	 */

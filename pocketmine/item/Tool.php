@@ -40,9 +40,9 @@ abstract class Tool extends Item {
 	/**
 	 * Tool constructor.
 	 *
-	 * @param int    $id
-	 * @param int    $meta
-	 * @param int    $count
+	 * @param int		$id
+	 * @param int		$meta
+	 * @param int		$count
 	 * @param string $name
 	 */
 	public function __construct($id, $meta = 0, $count = 1, $name = "Unknown"){
@@ -75,7 +75,7 @@ abstract class Tool extends Item {
 	/**
 	 * TODO: Move this to each item
 	 *
-	 *  $type 1 for break, 2 for touch
+	 *	$type 1 for break, 2 for touch
 	 */
 	public function useOn($object, int $type = 1): bool{
 		if($this->isUnbreakable()){

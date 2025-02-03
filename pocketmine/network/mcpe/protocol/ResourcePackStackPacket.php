@@ -43,16 +43,16 @@ class ResourcePackStackPacket extends DataPacket {
 		/*$this->mustAccept = $this->getBool();
 		$behaviorPackCount = $this->getLShort();
 		while($behaviorPackCount-- > 0){
-		    $packId = $this->getString();
-		    $version = $this->getString();
-		    $this->behaviorPackStack[] = new ResourcePackInfoEntry($packId, $version);
+				$packId = $this->getString();
+				$version = $this->getString();
+				$this->behaviorPackStack[] = new ResourcePackInfoEntry($packId, $version);
 		}
 
 		$resourcePackCount = $this->getLShort();
 		while($resourcePackCount-- > 0){
-		    $packId = $this->getString();
-		    $version = $this->getString();
-		    $this->resourcePackStack[] = new ResourcePackInfoEntry($packId, $version);
+				$packId = $this->getString();
+				$version = $this->getString();
+				$this->resourcePackStack[] = new ResourcePackInfoEntry($packId, $version);
 		}*/
 	}
 

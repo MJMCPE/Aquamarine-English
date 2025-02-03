@@ -31,13 +31,13 @@ use pocketmine\Player;
 
 class MinecartChest extends Item{
 
-  public function __construct($meta = 0, $count = 1){
-    parent::__construct(self::MINECART_WITH_CHEST, $meta, $count, 'Minecart Chest');
-  }
+	public function __construct($meta = 0, $count = 1){
+		parent::__construct(self::MINECART_WITH_CHEST, $meta, $count, 'Minecart Chest');
+	}
 
-  public function getMaxStackSize(): int{
-    return 1;
-  }
+	public function getMaxStackSize(): int{
+		return 1;
+	}
 
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
 		if(!$target instanceof Rail){

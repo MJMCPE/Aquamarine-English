@@ -60,7 +60,7 @@ class ServerSocket extends Socket{
 
 	/**
 	 * @param string $source reference parameter
-	 * @param int    $port reference parameter
+	 * @param int		$port reference parameter
 	 *
 	 * @throws SocketException
 	 */

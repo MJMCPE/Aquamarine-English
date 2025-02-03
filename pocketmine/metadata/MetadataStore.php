@@ -35,8 +35,8 @@ abstract class MetadataStore {
 	/**
 	 * Adds a metadata value to an object.
 	 *
-	 * @param Metadatable   $subject
-	 * @param string        $metadataKey
+	 * @param Metadatable	 $subject
+	 * @param string				$metadataKey
 	 * @param MetadataValue $newMetadataValue
 	 */
 	public function setMetadata(Metadatable $subject, string $metadataKey, MetadataValue $newMetadataValue){
@@ -60,7 +60,7 @@ abstract class MetadataStore {
 	 * have attached metadata, each will value will be included.
 	 *
 	 * @param Metadatable $subject
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return MetadataValue[]
 	 */
@@ -77,7 +77,7 @@ abstract class MetadataStore {
 	 * Tests to see if a metadata attribute has been set on an object.
 	 *
 	 * @param Metadatable $subject
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return bool
 	 */
@@ -89,8 +89,8 @@ abstract class MetadataStore {
 	 * Removes a metadata item owned by a plugin from a subject.
 	 *
 	 * @param Metadatable $subject
-	 * @param string      $metadataKey
-	 * @param Plugin      $owningPlugin
+	 * @param string			$metadataKey
+	 * @param Plugin			$owningPlugin
 	 */
 	public function removeMetadata(Metadatable $subject, string $metadataKey, Plugin $owningPlugin){
 		$key = $this->disambiguate($subject, $metadataKey);
@@ -123,7 +123,7 @@ abstract class MetadataStore {
 	 * unique data from the subject with a metadataKey.
 	 *
 	 * @param Metadatable $subject
-	 * @param string      $metadataKey
+	 * @param string			$metadataKey
 	 *
 	 * @return string
 	 *

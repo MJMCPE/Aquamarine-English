@@ -53,7 +53,7 @@ class Wolf extends Animal {
 		return "Wolf";
 	}
 
-    public function getXpDropAmount(): int{
-        return mt_rand(1,3); // excludes baby animals
-    }
+		public function getXpDropAmount(): int{
+				return mt_rand(1,3); // excludes baby animals
+		}
 }

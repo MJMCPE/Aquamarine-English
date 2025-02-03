@@ -37,9 +37,9 @@ class InventoryClickEvent extends InventoryEvent implements Cancellable{
 
 	/**
 	 * @param Inventory $inventory
-	 * @param Player    $who
-	 * @param int       $slot
-	 * @param Item      $item
+	 * @param Player		$who
+	 * @param int			 $slot
+	 * @param Item			$item
 	 */
 	public function __construct(Inventory $inventory, Player $who, int $slot, Item $item){
 		$this->who = $who;

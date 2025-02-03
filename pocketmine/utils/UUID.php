@@ -26,10 +26,10 @@ class UUID {
 	/**
 	 * UUID constructor.
 	 *
-	 * @param int  $part1
-	 * @param int  $part2
-	 * @param int  $part3
-	 * @param int  $part4
+	 * @param int	$part1
+	 * @param int	$part2
+	 * @param int	$part3
+	 * @param int	$part4
 	 * @param null $version
 	 */
 	public function __construct($part1 = 0, $part2 = 0, $part3 = 0, $part4 = 0, $version = null){
@@ -61,7 +61,7 @@ class UUID {
 	 * Creates an UUID from an hexadecimal representation
 	 *
 	 * @param string $uuid
-	 * @param int    $version
+	 * @param int		$version
 	 *
 	 * @return UUID
 	 */
@@ -78,7 +78,7 @@ class UUID {
 	 * Creates an UUID from a binary representation
 	 *
 	 * @param string $uuid
-	 * @param int    $version
+	 * @param int		$version
 	 *
 	 * @return UUID
 	 */

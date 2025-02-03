@@ -46,26 +46,26 @@ class Blaze extends Hostile{
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
-    $this->setMaxHealth(20);
+		$this->setMaxHealth(20);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return match($this->getLevel()->getServer()->getDifficulty()){
-      1 => 2,
-      2 => 3,
-      3 => 4,
-      default => 0
-    };
-  }
+	public function getDamage(): int{
+		return match($this->getLevel()->getServer()->getDifficulty()){
+			1 => 2,
+			2 => 3,
+			3 => 4,
+			default => 0
+		};
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 1;
-  }
+	public function getMaxAttackDistance(): float{
+		return 1;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 48;
-  }
+	public function getMaxArgDistance(): int{
+		return 48;
+	}
 
 	public function isShooting(): bool{
 		return true;
@@ -82,7 +82,7 @@ class Blaze extends Hostile{
 		return parent::attack($source);
 	}
 
-  public function getDrops(): array{
+	public function getDrops(): array{
 		$cause = $this->lastDamageCause;
 		$lootingL = 0;
 		if($cause instanceof EntityDamageByEntityEvent){
@@ -97,6 +97,6 @@ class Blaze extends Hostile{
 	}
 
 	public function getXpDropAmount(): int{
-    return 10;
-  }
+		return 10;
+	}
 }

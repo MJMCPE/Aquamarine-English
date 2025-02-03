@@ -29,17 +29,17 @@ use pocketmine\Server;
 
 class PlayerUseCheat extends PlayerEvent implements Cancellable {
 
-    public static $handlerList = null;
-    protected $functionUse;
-    protected $cheatName;
-    protected $packet;
+		public static $handlerList = null;
+		protected $functionUse;
+		protected $cheatName;
+		protected $packet;
 
 	/**
 	 * PlayerUseCheat.
 	 *
-	 * @param Player     $player
-	 * @param string     $functionUse
-	 * @param string     $cheatName
+	 * @param Player		 $player
+	 * @param string		 $functionUse
+	 * @param string		 $cheatName
 	 * @param array|null $packet
 	 */
 	public function __construct(Player $player, $functionUse, $cheatName, $packet = null){
@@ -99,14 +99,14 @@ class PlayerUseCheat extends PlayerEvent implements Cancellable {
 		$this->packet = $packet;
 	}
 
-    /**
+		/**
 	 * @return array|null
 	 */
 	public function getOffset(){
 		return $this->packet->offset;
 	}
 
-    /**
+		/**
 	 * @return array|null
 	 */
 	public function getBuffer(){

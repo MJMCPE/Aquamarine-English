@@ -38,7 +38,7 @@ class EnderChestInventory extends ContainerInventory {
 	 * EnderChestInventory constructor.
 	 *
 	 * @param Human $owner
-	 * @param null  $contents
+	 * @param null	$contents
 	 */
 	public function __construct(Human $owner, $contents = null){
 		$this->owner = $owner;

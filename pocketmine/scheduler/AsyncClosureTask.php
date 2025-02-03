@@ -37,16 +37,16 @@ class AsyncClosureTask extends AsyncTask{
 
 	public function onRun(): void{
 		$this->closure->execute();
-    unset($this->closure);
+		unset($this->closure);
 	}
 
 	public function onCompletion(Server $server): void{
-    $closure = $this->fetchLocal();
-    if($closure === null){
-      return;
-    }
-    ($closure)($server);
-    unset($closure);
-    unset($this->closure);
+		$closure = $this->fetchLocal();
+		if($closure === null){
+			return;
+		}
+		($closure)($server);
+		unset($closure);
+		unset($this->closure);
 	}
 }

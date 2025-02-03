@@ -128,12 +128,12 @@ class ClientboundMapItemDataPacket extends DataPacket {
 			$this->putVarInt($this->yOffset);
 			for($y = 0; $y < $this->height; ++$y){
 				for($x = 0; $x < $this->width; ++$x){
-				    $color = @$this->colors[$y][$x];
-                    if($color !== null){
-                        $this->putUnsignedVarInt($color->toABGR());
-                    }else{
-                        throw new RuntimeException("Color $y:$x not filled!");
-                    }
+						$color = @$this->colors[$y][$x];
+										if($color !== null){
+												$this->putUnsignedVarInt($color->toABGR());
+										}else{
+												throw new RuntimeException("Color $y:$x not filled!");
+										}
 				}
 			}
 		}

@@ -116,7 +116,7 @@ class CraftingDataPacket extends DataPacket {
 	}
 
 	/**
-	 * @param              $entry
+	 * @param							$entry
 	 * @param BinaryStream $stream
 	 *
 	 * @return int
@@ -137,7 +137,7 @@ class CraftingDataPacket extends DataPacket {
 
 	/**
 	 * @param ShapelessRecipe $recipe
-	 * @param BinaryStream    $stream
+	 * @param BinaryStream		$stream
 	 *
 	 * @return int
 	 */
@@ -181,7 +181,7 @@ class CraftingDataPacket extends DataPacket {
 
 	/**
 	 * @param FurnaceRecipe $recipe
-	 * @param BinaryStream  $stream
+	 * @param BinaryStream	$stream
 	 *
 	 * @return int
 	 */

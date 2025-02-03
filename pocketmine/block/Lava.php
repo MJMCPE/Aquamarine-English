@@ -122,25 +122,25 @@ class Lava extends Liquid {
 			$ProtectL = $ev->getFireProtectL();
 		}
 
-    if(!$entity->isFireProof()){
-      $ev = new EntityCombustByBlockEvent($this, $entity, 15, $ProtectL);
-      Server::getInstance()->getPluginManager()->callEvent($ev);
-      if(!$ev->isCancelled()){
-        $entity->setOnFire($ev->getDuration());
-      }
-    }
+		if(!$entity->isFireProof()){
+			$ev = new EntityCombustByBlockEvent($this, $entity, 15, $ProtectL);
+			Server::getInstance()->getPluginManager()->callEvent($ev);
+			if(!$ev->isCancelled()){
+				$entity->setOnFire($ev->getDuration());
+			}
+		}
 
 		$entity->resetFallDistance();
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool

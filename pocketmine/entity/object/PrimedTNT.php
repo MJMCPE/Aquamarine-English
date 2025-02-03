@@ -66,11 +66,11 @@ class PrimedTNT extends Entity implements Explosive {
 	protected function initEntity(){
 		parent::initEntity();
 
-    if(isset($this->namedtag->Fuse)){
-      $this->fuse = (int) $this->namedtag["Fuse"];
-    }else{
-      $this->fuse = 80;
-    }
+		if(isset($this->namedtag->Fuse)){
+			$this->fuse = (int) $this->namedtag["Fuse"];
+		}else{
+			$this->fuse = 80;
+		}
 
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_IGNITED, true);
 		$this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuse);
@@ -87,8 +87,8 @@ class PrimedTNT extends Entity implements Explosive {
 
 	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
-      return false;
-    }
+			return false;
+		}
 
 		if($this->getLevel()->getExplodingTnts() > 2){
 			return true;
@@ -99,28 +99,28 @@ class PrimedTNT extends Entity implements Explosive {
 	}
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
-    if($this->closed){
-      return false;
-    }
+		if($this->closed){
+			return false;
+		}
 
-    $hasUpdate = parent::entityBaseTick($tickDiff);
+		$hasUpdate = parent::entityBaseTick($tickDiff);
 
-    if($this->fuse % 5 === 0){ //don't spam it every tick, it's not necessary
-      $this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuse);
-    }
+		if($this->fuse % 5 === 0){ //don't spam it every tick, it's not necessary
+			$this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuse);
+		}
 
-    if($this->isAlive()){
-      $this->fuse -= $tickDiff;
+		if($this->isAlive()){
+			$this->fuse -= $tickDiff;
 			$this->setForceMovementUpdate();
 
-      if($this->fuse <= 0){
+			if($this->fuse <= 0){
 				$this->explode();
 				$this->close();
-      }
-    }
+			}
+		}
 
-    return $hasUpdate or $this->fuse >= 0;
-  }
+		return $hasUpdate or $this->fuse >= 0;
+	}
 
 	public function explode(){
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));

@@ -316,11 +316,11 @@ class AxisAlignedBB{
 		}
 
 		if ( ($this->getIntersection($a->x - $this->minX, $b->x - $this->minX, $a, $b, $result) && $this->inBox($result, 1))
-		  || ($this->getIntersection($a->y - $this->minY, $b->y - $this->minY, $a, $b, $result) && $this->inBox($result, 2))
-		  || ($this->getIntersection($a->z - $this->minZ, $b->z - $this->minZ, $a, $b, $result) && $this->inBox($result, 3))
-		  || ($this->getIntersection($a->x - $this->maxX, $b->x - $this->maxX, $a, $b, $result) && $this->inBox($result, 1))
-		  || ($this->getIntersection($a->y - $this->maxY, $b->y - $this->maxY, $a, $b, $result) && $this->inBox($result, 2))
-		  || ($this->getIntersection($a->z - $this->maxZ, $b->z - $this->maxZ, $a, $b, $result) && $this->inBox($result, 3))) {
+			|| ($this->getIntersection($a->y - $this->minY, $b->y - $this->minY, $a, $b, $result) && $this->inBox($result, 2))
+			|| ($this->getIntersection($a->z - $this->minZ, $b->z - $this->minZ, $a, $b, $result) && $this->inBox($result, 3))
+			|| ($this->getIntersection($a->x - $this->maxX, $b->x - $this->maxX, $a, $b, $result) && $this->inBox($result, 1))
+			|| ($this->getIntersection($a->y - $this->maxY, $b->y - $this->maxY, $a, $b, $result) && $this->inBox($result, 2))
+			|| ($this->getIntersection($a->z - $this->maxZ, $b->z - $this->maxZ, $a, $b, $result) && $this->inBox($result, 3))) {
 
 			return true;
 		}
@@ -332,7 +332,7 @@ class AxisAlignedBB{
 	 * Returns whether any part of the specified AABB is inside (intersects with) this one.
 	 *
 	 * @param AxisAlignedBB $bb
-	 * @param float         $epsilon
+	 * @param float				 $epsilon
 	 *
 	 * @return bool
 	 */

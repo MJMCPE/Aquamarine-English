@@ -89,7 +89,7 @@ class AsyncWorker extends Worker{
 	 * want to use on this worker thread from multiple AsyncTasks.
 	 *
 	 * @param string $identifier
-	 * @param mixed  $value
+	 * @param mixed	$value
 	 */
 	public function saveToThreadStore(string $identifier, $value) : void{
 		self::$store[$identifier] = $value;

@@ -26,41 +26,41 @@ use pocketmine\level\generator\Generator;
 abstract class PopulatorCount extends Populator
 {
 
-    protected $randomAmount = 1;
-    protected $baseAmount;
-    protected $spreadChance = 0;
+		protected $randomAmount = 1;
+		protected $baseAmount;
+		protected $spreadChance = 0;
 
-    public function setRandomAmount(int $randomAmount): void
-    {
-        $this->randomAmount = $randomAmount + 1;
-    }
+		public function setRandomAmount(int $randomAmount): void
+		{
+				$this->randomAmount = $randomAmount + 1;
+		}
 
-    public function setBaseAmount(int $baseAmount): void
-    {
-        $this->baseAmount = $baseAmount;
-    }
+		public function setBaseAmount(int $baseAmount): void
+		{
+				$this->baseAmount = $baseAmount;
+		}
 
-    public function setSpreadChance(float $chance): void
-    {
-        $this->spreadChance = $chance;
-    }
+		public function setSpreadChance(float $chance): void
+		{
+				$this->spreadChance = $chance;
+		}
 
-    public function getAmount(Random $random): int{
-      return $this->baseAmount + $random->nextRange(0, $this->randomAmount + 1);
-    }
+		public function getAmount(Random $random): int{
+			return $this->baseAmount + $random->nextRange(0, $this->randomAmount + 1);
+		}
 
-    public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
-        $count = $this->baseAmount + $random->nextBoundedInt($this->randomAmount);
-        for ($i = 0; $i < $count; $i++) {
-            $this->populateCount($level, $chunkX, $chunkZ, $random);
-        }
-    }
+		public function populate(ChunkManager $level, int $chunkX, int $chunkZ, Random $random, Generator $generator): void{
+				$count = $this->baseAmount + $random->nextBoundedInt($this->randomAmount);
+				for ($i = 0; $i < $count; $i++) {
+						$this->populateCount($level, $chunkX, $chunkZ, $random);
+				}
+		}
 
-    protected abstract function populateCount(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void;
+		protected abstract function populateCount(ChunkManager $level, int $chunkX, int $chunkZ, Random $random): void;
 
-    protected function spread(int $x, int $y, int $z, ChunkManager $level): ?Vector3
-    {
-        return null;
-    }
+		protected function spread(int $x, int $y, int $z, ChunkManager $level): ?Vector3
+		{
+				return null;
+		}
 
 }

@@ -22,23 +22,23 @@ use pocketmine\level\generator\normal\populator\SpruceBigTreePopulator;
 class MegaTaigaBiome extends TaigaBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $bigTrees = new SpruceBigTreePopulator();
-        $bigTrees->setBaseAmount(30);
-        $bigTrees->setRandomAmount(40);
+				$bigTrees = new SpruceBigTreePopulator();
+				$bigTrees->setBaseAmount(30);
+				$bigTrees->setRandomAmount(40);
 
-        $this->addPopulator($bigTrees);
+				$this->addPopulator($bigTrees);
 
-        $this->setBaseHeight(0.2);
-        $this->setHeightVariation(0.2);
-    }
+				$this->setBaseHeight(0.2);
+				$this->setHeightVariation(0.2);
+		}
 
-    public function getName(): string
-    {
-        return "Mega Taiga";
-    }
+		public function getName(): string
+		{
+				return "Mega Taiga";
+		}
 
 }

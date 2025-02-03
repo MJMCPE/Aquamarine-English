@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 use pocketmine\entity\behavior\{
-    AngerBehavior, LookAtPlayerBehavior, RandomLookaroundBehavior, StrollBehavior
+		AngerBehavior, LookAtPlayerBehavior, RandomLookaroundBehavior, StrollBehavior
 };
 use pocketmine\entity\object\Lightning;
 use pocketmine\event\entity\CreeperPowerEvent;
@@ -41,8 +41,8 @@ class Creeper extends Hostile{
 
 	private int $timeSinceIgnited = 0;
 	private int $fuseTime = 30;
-  private bool $isPowered = false;
-  private bool $isIgnited = false;
+	private bool $isPowered = false;
+	private bool $isIgnited = false;
 
 	public float $width = 0.6;
 	public float $height = 1.8;
@@ -55,27 +55,27 @@ class Creeper extends Hostile{
 		$this->setMaxHealth(20);
 		parent::initEntity();
 
-    if(isset($this->namedtag->powered)){
+		if(isset($this->namedtag->powered)){
 			$this->setPowered((bool) $this->namedtag["powered"]);
 		}
 
-    if(isset($this->namedtag->ignited)){
+		if(isset($this->namedtag->ignited)){
 			$this->setIgnited((bool) $this->namedtag["ignited"]);
 		}
 
-    if(isset($this->namedtag->fuseTime)){
-      $this->fuseTime = (int) $this->namedtag["fuseTime"];
-    }
-    $this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime);
-    
-    $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
+		if(isset($this->namedtag->fuseTime)){
+			$this->fuseTime = (int) $this->namedtag["fuseTime"];
+		}
+		$this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime);
+		
+		$this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
 	}
 
-  public function saveNBT(): void{
-    $this->namedtag->powered = new ByteTag("powered", (int) $this->isPowered());
-    $this->namedtag->fuseTime = new IntTag("fuseTime", $this->fuseTime);
-    $this->namedtag->ignited = new ByteTag("ignited", (int) $this->isIgnited());
-  }
+	public function saveNBT(): void{
+		$this->namedtag->powered = new ByteTag("powered", (int) $this->isPowered());
+		$this->namedtag->fuseTime = new IntTag("fuseTime", $this->fuseTime);
+		$this->namedtag->ignited = new ByteTag("ignited", (int) $this->isIgnited());
+	}
 
 	public function getName(): string{
 		return "Creeper";
@@ -93,18 +93,18 @@ class Creeper extends Hostile{
 		return 15;
 	}
 
-  public function onInteract(Player $player, ItemItem $item): void{
-    if($item->getId() === ItemItem::FLINT_AND_STEEL){
-      if(!$this->isIgnited()){
-        $this->setIgnited();
-        $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_IGNITE);
-        $item->setDamage($item->getDamage() + 1);
-        if($item->getDamage() >= $item->getMaxDurability()){
-          $item = ItemItem::get(ItemItem::AIR, 0, 0);
-        }
+	public function onInteract(Player $player, ItemItem $item): void{
+		if($item->getId() === ItemItem::FLINT_AND_STEEL){
+			if(!$this->isIgnited()){
+				$this->setIgnited();
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_IGNITE);
+				$item->setDamage($item->getDamage() + 1);
+				if($item->getDamage() >= $item->getMaxDurability()){
+					$item = ItemItem::get(ItemItem::AIR, 0, 0);
+				}
 				$player->getInventory()->setItemInHand($item);
-      }
-    }
+			}
+		}
 		parent::onInteract($player, $item);
 	}
 
@@ -119,48 +119,48 @@ class Creeper extends Hostile{
 		}
 	}
 
-  public function entityBaseTick(int $diff = 1) : bool{
+	public function entityBaseTick(int $diff = 1) : bool{
 		$hasUpdate = parent::entityBaseTick($diff);
 
 		if($this->isIgnited()){
 			if($this->timeSinceIgnited === 0){
-        $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, 1);
+				$this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, 1);
 			}
 
-      $this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime - $this->timeSinceIgnited);
+			$this->setDataProperty(self::DATA_FUSE_LENGTH, self::DATA_TYPE_INT, $this->fuseTime - $this->timeSinceIgnited);
 
 			if($this->timeSinceIgnited++ >= $this->fuseTime){
 				$this->timeSinceIgnited = $this->fuseTime;
 				$this->explode();
-        $this->close();
+				$this->close();
 			}
 
-      $this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited);
+			$this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited);
 			if($this->timeSinceIgnited > 1){
-        $this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited - 1);
+				$this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, $this->timeSinceIgnited - 1);
 			}
 		}else{
 			if($this->timeSinceIgnited > 0){
-        $this->timeSinceIgnited = 0;
-        $this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
-        $this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, 0);
-        $this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, 0);
+				$this->timeSinceIgnited = 0;
+				$this->setDataProperty(self::DATA_SWELL_DIRECTION, self::DATA_TYPE_BYTE, -1);
+				$this->setDataProperty(self::DATA_SWELL, self::DATA_TYPE_BYTE, 0);
+				$this->setDataProperty(self::DATA_OLD_SWELL, self::DATA_TYPE_BYTE, 0);
 			}
 		}
 
 		return $hasUpdate;
 	}
 
-  public function setIgnited(bool $ignite = true): void{
-    if($ignite){
-      $this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
-    }
+	public function setIgnited(bool $ignite = true): void{
+		if($ignite){
+			$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_FUSE, 2849);
+		}
 
-    $this->setGenericFlag(self::DATA_FLAG_IGNITED, $ignite);
-    $this->isIgnited = $ignite;
-  }
+		$this->setGenericFlag(self::DATA_FLAG_IGNITED, $ignite);
+		$this->isIgnited = $ignite;
+	}
 
-  public function isIgnited(): bool{
+	public function isIgnited(): bool{
 		return $this->isIgnited;
 	}
 
@@ -170,7 +170,7 @@ class Creeper extends Hostile{
 
 		if(!$ev->isCancelled()){
 			$this->isPowered = $powered;
-      $this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_POWERED, $powered);
+			$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_POWERED, $powered);
 		}
 	}
 

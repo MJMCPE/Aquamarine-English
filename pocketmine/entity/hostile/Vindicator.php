@@ -48,7 +48,7 @@ class Vindicator extends Hostile {
 		return [ItemItem::get(ItemItem::EMERALD, 0, mt_rand(0, 1))];
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

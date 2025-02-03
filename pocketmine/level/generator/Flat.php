@@ -146,7 +146,7 @@ class Flat extends Generator {
 			}
 		}
 
-        //TODO: more error checking
+				//TODO: more error checking
 		preg_match_all('#(([0-9a-z_]{1,})\(?([0-9a-z_ =:]{0,})\)?),?#', $options, $matches);
 		foreach($matches[2] as $i => $option){
 			$params = true;
@@ -169,7 +169,7 @@ class Flat extends Generator {
 		$this->random = $random;
 
 		/*
-		  // Commented out : We want to delay this
+			// Commented out : We want to delay this
 		if(isset($this->options["preset"]) and $this->options["preset"] != ""){
 			$this->parsePreset($this->options["preset"]);
 		}else{

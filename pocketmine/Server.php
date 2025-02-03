@@ -55,56 +55,56 @@ use pocketmine\level\{
 	LevelException,
 };
 use pocketmine\metadata\{
-  EntityMetadataStore,
-  LevelMetadataStore,
-  PlayerMetadataStore,
+	EntityMetadataStore,
+	LevelMetadataStore,
+	PlayerMetadataStore,
 };
 use pocketmine\nbt\{
-  NBT,
-  tag\ByteTag,
-  tag\CompoundTag,
-  tag\DoubleTag,
-  tag\FloatTag,
-  tag\IntTag,
-  tag\ListTag,
-  tag\LongTag,
-  tag\ShortTag,
-  tag\StringTag,
+	NBT,
+	tag\ByteTag,
+	tag\CompoundTag,
+	tag\DoubleTag,
+	tag\FloatTag,
+	tag\IntTag,
+	tag\ListTag,
+	tag\LongTag,
+	tag\ShortTag,
+	tag\StringTag,
 };
 use pocketmine\network\{
-  AdvancedSourceInterface,
-  Network,
+	AdvancedSourceInterface,
+	Network,
 	mcpe\encryption\EncryptionContext,
-  mcpe\protocol\BatchPacket,
-  mcpe\protocol\DataPacket,
-  mcpe\protocol\ProtocolInfo,
-  mcpe\protocol\PlayerListPacket,
-  query\QueryHandler,
-  mcpe\raklib\RakLibInterface,
-  rcon\RCON,
-  upnp\UPnP,
+	mcpe\protocol\BatchPacket,
+	mcpe\protocol\DataPacket,
+	mcpe\protocol\ProtocolInfo,
+	mcpe\protocol\PlayerListPacket,
+	query\QueryHandler,
+	mcpe\raklib\RakLibInterface,
+	rcon\RCON,
+	upnp\UPnP,
 };
 use pocketmine\plugin\{
-  PharPluginLoader,
-  FolderPluginLoader,
-  Plugin,
-  PluginLoadOrder,
-  PluginManager,
-  ScriptPluginLoader,
+	PharPluginLoader,
+	FolderPluginLoader,
+	Plugin,
+	PluginLoadOrder,
+	PluginManager,
+	ScriptPluginLoader,
 };
 use pocketmine\thread\entries\EncodePacketEntry;
 use pocketmine\utils\{
-  Binary,
-  Color,
-  Config,
-  Internet,
-  MainLogger,
-  ServerException,
-  Terminal,
-  TextFormat,
-  Utils,
-  UUID,
-  VersionString,
+	Binary,
+	Color,
+	Config,
+	Internet,
+	MainLogger,
+	ServerException,
+	Terminal,
+	TextFormat,
+	Utils,
+	UUID,
+	VersionString,
 };
 use pocketmine\block\Block;
 use pocketmine\entity\{Entity, Living, EntityMoveHandler};
@@ -272,8 +272,8 @@ class Server{
 	public array $worldsForMobsSpawn = [];
 	public int $mobsNotSpawnRadius = 0;
 
-  /** @var SleeperHandler */
-  private $tickSleeper;
+	/** @var SleeperHandler */
+	private $tickSleeper;
 
 	protected PacketHandlerThread $packetHandler;
 	protected SleeperNotifier $packetHandlerSleeper;
@@ -284,11 +284,11 @@ class Server{
 	private array $entitiesToMove = [];
 	private array $entitiesToCollide = [];
 
-    /**
+		/**
 	 * @return string
 	 */
 	public function getName() : string{
-    return \pocketmine\NAME;
+		return \pocketmine\NAME;
 	}
 
 	public function getSoftwareName(): string{
@@ -701,8 +701,8 @@ class Server{
 	}
 
 	public function getResourcePackManager() : ResourcePackManager{
-	    return $this->resourceManager;
-    }
+			return $this->resourceManager;
+		}
 
 	/**
 	 * @return ServerScheduler
@@ -980,9 +980,9 @@ class Server{
 		unset($this->players[spl_object_id($player)]);
 	}
 
-  public function getPlayerByHash(string $hash) : ?Player{
-    return $this->players[$hash] ?? null;
-  }
+	public function getPlayerByHash(string $hash) : ?Player{
+		return $this->players[$hash] ?? null;
+	}
 
 	/**
 	 * @return Level[]
@@ -1116,7 +1116,7 @@ class Server{
 
 		$level->initLevel();
 
-        $this->getPluginManager()->callEvent(new LevelLoadEvent($level));
+				$this->getPluginManager()->callEvent(new LevelLoadEvent($level));
 
 		return true;
 	}
@@ -1125,9 +1125,9 @@ class Server{
 	 * Generates a new level if it does not exists
 	 *
 	 * @param string $name
-	 * @param int    $seed
+	 * @param int		$seed
 	 * @param string $generator Class name that extends pocketmine\level\generator\Noise
-	 * @param array  $options
+	 * @param array	$options
 	 *
 	 * @return bool
 	 */
@@ -1176,9 +1176,9 @@ class Server{
 
 		$this->getLogger()->notice($this->getLanguage()->translateString("pocketmine.level.backgroundGeneration", [$name]));
 
-        $spawnLocation = $level->getSpawnLocation();
-        $centerX = $spawnLocation->getFloorX() >> 4;
-        $centerZ = $spawnLocation->getFloorZ() >> 4;
+				$spawnLocation = $level->getSpawnLocation();
+				$centerX = $spawnLocation->getFloorX() >> 4;
+				$centerZ = $spawnLocation->getFloorZ() >> 4;
 
 		$order = [];
 
@@ -1230,7 +1230,7 @@ class Server{
 	 * @return Entity|null
 	 */
 	public function findEntity(int $entityId, Level $expectedLevel = null){
-        foreach($this->levels as $level){
+				foreach($this->levels as $level){
 			assert(!$level->isClosed());
 			if(($entity = $level->getEntity($entityId)) instanceof Entity){
 				return $entity;
@@ -1257,7 +1257,7 @@ class Server{
 
 	/**
 	 * @param string $variable
-	 * @param mixed  $defaultValue
+	 * @param mixed	$defaultValue
 	 *
 	 * @return mixed
 	 */
@@ -1284,7 +1284,7 @@ class Server{
 
 	/**
 	 * @param string $variable
-	 * @param int    $defaultValue
+	 * @param int		$defaultValue
 	 *
 	 * @return int
 	 */
@@ -1299,14 +1299,14 @@ class Server{
 
 	/**
 	 * @param string $variable
-	 * @param int    $value
+	 * @param int		$value
 	 */
 	public function setConfigInt($variable, $value){
 		$this->properties->set($variable, (int) $value);
 	}
 
 	/**
-	 * @param string  $variable
+	 * @param string	$variable
 	 * @param boolean $defaultValue
 	 *
 	 * @return boolean
@@ -1335,7 +1335,7 @@ class Server{
 
 	/**
 	 * @param string $variable
-	 * @param bool   $value
+	 * @param bool	 $value
 	 */
 	public function setConfigBool($variable, $value){
 		$this->properties->set($variable, $value ? "1" : "0");
@@ -1591,12 +1591,12 @@ class Server{
 	public function about(){
 $title = "§5
 
-_______                                              _____
-___    |_____ ____  _______ _______ _________ __________(_)___________
-__  /| |  __ `/  / / /  __ `/_  __ `__ \  __ `/_  ___/_  /__  __ \  _ \
-_  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
-/_/  |_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/    /_/  /_/ /_/\___/
-         /_/
+_______																							_____
+___		|_____ ____	_______ _______ _________ __________(_)___________
+__	/| |	__ `/	/ / /	__ `/_	__ `__ \	__ `/_	___/_	/__	__ \	_ \
+_	___ / /_/ // /_/ // /_/ /_	/ / / / / /_/ /_	/	 _	/ _	/ / /	__/
+/_/	|_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/		/_/	/_/ /_/\___/
+				 /_/
 
  §4Version: §d{$this->getPocketMineVersion()}
  §4MCPE versions: §d" . $this->getVersion() . "
@@ -1604,19 +1604,19 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
  §4PMMPThread version: §e" . phpversion("pmmpthread") . "
  §4OS: §6" . PHP_OS ."
  §4Main developer contacts:
-   §f- §bhttps://vk.com/maruselplay
-   §f- §bhttps://github.com/MaruselPlay
+	 §f- §bhttps://vk.com/maruselplay
+	 §f- §bhttps://github.com/MaruselPlay
 
 ";
 		$this->getLogger()->info($title);
 	}
 
 	/**
-	 * @param \ThreadSafeClassLoader    $autoloader
+	 * @param \ThreadSafeClassLoader		$autoloader
 	 * @param \ThreadedLogger $logger
-	 * @param string          $dataPath
-	 * @param string          $pluginPath
-	 * @param string          $defaultLang
+	 * @param string					$dataPath
+	 * @param string					$pluginPath
+	 * @param string					$defaultLang
 	 */
 	public function __construct(\ThreadSafeClassLoader $autoloader, \ThreadedLogger $logger, $dataPath, $pluginPath, $defaultLang = "unknown"){
 		if(self::$instance !== null){
@@ -1660,7 +1660,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			if(!file_exists($this->dataPath . "pocketmine.yml")){
 				if(file_exists($this->dataPath . "lang.txt")){
 					$langFile = new Config($configPath = $this->dataPath . "lang.txt", Config::ENUM, []);
-                    $wizardLang = null;
+										$wizardLang = null;
 					foreach ($langFile->getAll(true) as $langName) {
 						$wizardLang = $langName;
 						break;
@@ -1784,7 +1784,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->console = new CommandReader($consoleNotifier);
 			$this->tickSleeper->addNotifier($consoleNotifier, function() : void{
 				$this->checkConsole();
-      });
+			});
 			$this->console->start(Thread::INHERIT_CONSTANTS);
 
 			if($this->getConfigBoolean("enable-rcon", false)){
@@ -1896,18 +1896,18 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->profilingTickRate = (float) $this->getProperty("settings.profile-report-trigger", 20);
 			$this->pluginManager->registerInterface(PharPluginLoader::class);
 			if($this->folderpluginloader) {
-        $this->pluginManager->registerInterface(FolderPluginLoader::class);
-      }
+				$this->pluginManager->registerInterface(FolderPluginLoader::class);
+			}
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
 			$this->packetHandlerSleeper = new SleeperNotifier();
 			$this->packetHandler = new PacketHandlerThread($this->packetHandlerSleeper, $this->getLogger());
 			$this->getTickSleeper()->addNotifier($this->packetHandlerSleeper, function() : void{
 				Timings::$processPacketHandler->startTiming();
-        while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
-          $entry->onComplition($this);
-        }
-        Timings::$processPacketHandler->stopTiming();
+				while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
+					$entry->onComplition($this);
+				}
+				Timings::$processPacketHandler->stopTiming();
 			});
 			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
 
@@ -2052,7 +2052,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	}
 
 	/**
-	 * @param string        $tip
+	 * @param string				$tip
 	 * @param Player[]|null $recipients
 	 *
 	 * @return int
@@ -2078,7 +2078,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	}
 
 	/**
-	 * @param string        $popup
+	 * @param string				$popup
 	 * @param Player[]|null $recipients
 	 *
 	 * @return int
@@ -2106,9 +2106,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	/**
 	 * @param string $title
 	 * @param string $subtitle
-	 * @param int    $fadeIn Duration in ticks for fade-in. If -1 is given, client-sided defaults will be used.
-	 * @param int    $stay Duration in ticks to stay on screen for
-	 * @param int    $fadeOut Duration in ticks for fade-out.
+	 * @param int		$fadeIn Duration in ticks for fade-in. If -1 is given, client-sided defaults will be used.
+	 * @param int		$stay Duration in ticks to stay on screen for
+	 * @param int		$fadeOut Duration in ticks for fade-out.
 	 * @param Player[]|null $recipients
 	 *
 	 * @return int
@@ -2160,7 +2160,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	/**
 	 * Broadcasts a Minecraft packet to a list of players
 	 *
-	 * @param Player[]   $players
+	 * @param Player[]	 $players
 	 *
 	 * @return void
 	 */
@@ -2173,9 +2173,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	/**
 	 * Broadcasts a list of packets in a batch to a list of players
 	 *
-	 * @param Player[]            $players
+	 * @param Player[]						$players
 	 * @param DataPacket[]|string $packets
-	 * @param bool                $forceSync
+	 * @param bool								$forceSync
 	 */
 	public function batchPackets(array $players, array $packets, bool $forceSync = false, bool $immediate = false){
 		if(count($packets) === 0){
@@ -2210,7 +2210,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				}
 				return;
 			}
-      
+			
 			$this->compressBatch($pk, $targets);
 		}
 
@@ -2268,7 +2268,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	 * Executes a command from a CommandSender
 	 *
 	 * @param CommandSender $sender
-	 * @param string        $commandLine
+	 * @param string				$commandLine
 	 *
 	 * @return bool
 	 */
@@ -2319,8 +2319,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		$this->pluginManager->registerInterface(PharPluginLoader::class);
 		if($this->folderpluginloader) {
-      $this->pluginManager->registerInterface(FolderPluginLoader::class);
-    }
+			$this->pluginManager->registerInterface(FolderPluginLoader::class);
+		}
 		$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 		$this->pluginManager->loadPlugins($this->pluginPath);
 		$this->enablePlugins(PluginLoadOrder::STARTUP);
@@ -2330,7 +2330,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 	/**
 	 * Shutdowns the server correctly
-	 * @param bool   $restart
+	 * @param bool	 $restart
 	 * @param string $msg
 	 */
 	public function shutdown(bool $restart = false, string $msg = ""){
@@ -2552,24 +2552,24 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 					}
 				}/*elseif(\Phar::running(true) === ""){
 				$report = false;
-			    }*/
+					}*/
 
 				if($dump->getData()["error"]["type"] === \ParseError::class){
 					$report = false;
 				}
 
 				if($report){
-				    $reply = Internet::postURL("http://" . $this->getProperty("auto-report.host", "crash.pmmp.io") . "/submit/api", [
-					    "report" => "yes",
-					    "name" => $this->getName() . " " . $this->getPocketMineVersion(),
-					    "email" => "crash@pocketmine.net",
-					    "reportPaste" => base64_encode($dump->getEncodedData())
-				    ]);
+						$reply = Internet::postURL("http://" . $this->getProperty("auto-report.host", "crash.pmmp.io") . "/submit/api", [
+							"report" => "yes",
+							"name" => $this->getName() . " " . $this->getPocketMineVersion(),
+							"email" => "crash@pocketmine.net",
+							"reportPaste" => base64_encode($dump->getEncodedData())
+						]);
 
-                    if($reply !== false and ($data = json_decode($reply)) !== null and isset($data->crashId) and isset($data->crashUrl)){
-					    $reportId = $data->crashId;
-					    $reportUrl = $data->crashUrl;
-					    $this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.archive", [$reportUrl, $reportId]));
+										if($reply !== false and ($data = json_decode($reply)) !== null and isset($data->crashId) and isset($data->crashUrl)){
+							$reportId = $data->crashId;
+							$reportUrl = $data->crashUrl;
+							$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.archive", [$reportUrl, $reportId]));
 					}
 				}
 			}
@@ -2600,12 +2600,12 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		return [];
 	}
 
-    /**
-     * @return SleeperHandler
-     */
-    public function getTickSleeper() : SleeperHandler{
-        return $this->tickSleeper;
-    }
+		/**
+		 * @return SleeperHandler
+		 */
+		public function getTickSleeper() : SleeperHandler{
+				return $this->tickSleeper;
+		}
 
 	private function tickProcessor(){
 		$this->nextTick = microtime(true);
@@ -2792,9 +2792,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 	/**
 	 * @param AdvancedSourceInterface $interface
-	 * @param string                  $address
-	 * @param int                     $port
-	 * @param string                  $payload
+	 * @param string									$address
+	 * @param int										 $port
+	 * @param string									$payload
 	 *
 	 * TODO: move this to Network
 	 */
@@ -2826,8 +2826,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	}
 
 	/**
-	 * @param             $variable
-	 * @param null        $defaultValue
+	 * @param						 $variable
+	 * @param null				$defaultValue
 	 * @param Config|null $cfg
 	 * @return bool|mixed|null
 	 */
@@ -2928,12 +2928,12 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->network->updateName();
 			//$this->network->resetStatistics();
 
-      if($this->dserverConfig["enable"] and $this->dserverConfig["motdPlayers"]){
-		    $max = $this->getDServerMaxPlayers();
-		    $online = $this->getDServerOnlinePlayers();
-		    $name = $this->getNetwork()->getName().'['.$online.'/'.$max.']';
-		    $this->getNetwork()->setName($name);
-		    //TODO: (Проверить, заполнен ли он, разные цвета статуса) 检测是否爆满,不同状态颜色
+			if($this->dserverConfig["enable"] and $this->dserverConfig["motdPlayers"]){
+				$max = $this->getDServerMaxPlayers();
+				$online = $this->getDServerOnlinePlayers();
+				$name = $this->getNetwork()->getName().'['.$online.'/'.$max.']';
+				$this->getNetwork()->setName($name);
+				//TODO: (Проверить, заполнен ли он, разные цвета статуса) 检测是否爆满,不同状态颜色
 			}
 		}
 

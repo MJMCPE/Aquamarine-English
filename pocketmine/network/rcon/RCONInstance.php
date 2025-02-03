@@ -71,8 +71,8 @@ class RCONInstance extends Thread{
 	private ?SleeperNotifier $notifier;
 
 	/**
-	 * @param resource             $socket
-	 * @param resource             $ipcSocket
+	 * @param resource						 $socket
+	 * @param resource						 $ipcSocket
 	 */
 	public function __construct($socket, string $password, int $maxClients, ThreadedLogger $logger, $ipcSocket, ?SleeperNotifier $notifier){
 		$this->stop = false;
@@ -103,9 +103,9 @@ class RCONInstance extends Thread{
 
 	/**
 	 * @param resource $client
-	 * @param int      $requestID reference parameter
-	 * @param int      $packetType reference parameter
-	 * @param string   $payload reference parameter
+	 * @param int			$requestID reference parameter
+	 * @param int			$packetType reference parameter
+	 * @param string	 $payload reference parameter
 	 *
 	 * @return bool
 	 */

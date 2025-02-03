@@ -37,8 +37,8 @@ class PlayerQuitEvent extends PlayerEvent {
 	 * PlayerQuitEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param        $quitMessage
-	 * @param bool   $autoSave
+	 * @param				$quitMessage
+	 * @param bool	 $autoSave
 	 */
 	public function __construct(Player $player, $quitMessage, $autoSave = true){
 		$this->player = $player;

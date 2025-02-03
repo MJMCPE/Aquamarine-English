@@ -47,15 +47,15 @@ class Arrow extends Projectile {
 	
 	protected $sound = true;
 	protected $potionId = 0;
-    protected $damage = 2;
+		protected $damage = 2;
 
 	/**
 	 * Arrow constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 * @param Entity|null $shootingEntity
-	 * @param bool        $critical
+	 * @param bool				$critical
 	 */
 	public function __construct(Level $level, CompoundTag $nbt, Entity $shootingEntity = null, bool $critical = false){
 		if(!isset($nbt->Potion)){
@@ -63,25 +63,25 @@ class Arrow extends Projectile {
 		}
 		parent::__construct($level, $nbt, $shootingEntity);
 		$this->potionId = $this->namedtag->getShort("Potion", 0);
-        $this->setCritical($critical);
+				$this->setCritical($critical);
 	}
 
-    public function isCritical() : bool{
-        return $this->getGenericFlag(self::DATA_FLAG_CRITICAL);
-    }
+		public function isCritical() : bool{
+				return $this->getGenericFlag(self::DATA_FLAG_CRITICAL);
+		}
 
-    public function setCritical(bool $value = true){
-        $this->setGenericFlag(self::DATA_FLAG_CRITICAL, $value);
-    }
+		public function setCritical(bool $value = true){
+				$this->setGenericFlag(self::DATA_FLAG_CRITICAL, $value);
+		}
 
-    public function getResultDamage() : int{
-        $base = parent::getResultDamage();
-        if($this->isCritical()){
-            return ($base + mt_rand(0, (int) ($base / 2) + 1));
-        }else{
-            return $base;
-        }
-    }
+		public function getResultDamage() : int{
+				$base = parent::getResultDamage();
+				if($this->isCritical()){
+						return ($base + mt_rand(0, (int) ($base / 2) + 1));
+				}else{
+						return $base;
+				}
+		}
 
 	/**
 	 * @return int
@@ -90,63 +90,63 @@ class Arrow extends Projectile {
 		return $this->potionId;
 	}
 
-    public function entityBaseTick(int $tickDiff = 1) : bool{
-        if($this->closed){
-            return false;
-        }
+		public function entityBaseTick(int $tickDiff = 1) : bool{
+				if($this->closed){
+						return false;
+				}
 
-        $hasUpdate = parent::entityBaseTick($tickDiff);
+				$hasUpdate = parent::entityBaseTick($tickDiff);
 
-        if($this->onGround or $this->hadCollision){
-            $this->setCritical(false);
-            if($this->sound === true and $this->level !== null){ //Prevents error of $this->level returning null
-                $this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW_HIT);
-                $this->sound = false;
-            }
-        }
+				if($this->onGround or $this->hadCollision){
+						$this->setCritical(false);
+						if($this->sound === true and $this->level !== null){ //Prevents error of $this->level returning null
+								$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BOW_HIT);
+								$this->sound = false;
+						}
+				}
 
-        if($this->potionId != 0){
-            if(!$this->onGround or ($this->onGround and (Server::getInstance()->getTick() % 4) == 0)){
-                $color = Potion::getColor($this->potionId - 1)->toArray();
-                $this->level->addParticle(new MobSpellParticle($this->add(
-                    $this->width / 2 + mt_rand(-100, 100) / 500,
-                    $this->height / 2 + mt_rand(-100, 100) / 500,
-                    $this->width / 2 + mt_rand(-100, 100) / 500), $color[0], $color[1], $color[2]));
-            }
-            $hasUpdate = true;
-        }
+				if($this->potionId != 0){
+						if(!$this->onGround or ($this->onGround and (Server::getInstance()->getTick() % 4) == 0)){
+								$color = Potion::getColor($this->potionId - 1)->toArray();
+								$this->level->addParticle(new MobSpellParticle($this->add(
+										$this->width / 2 + mt_rand(-100, 100) / 500,
+										$this->height / 2 + mt_rand(-100, 100) / 500,
+										$this->width / 2 + mt_rand(-100, 100) / 500), $color[0], $color[1], $color[2]));
+						}
+						$hasUpdate = true;
+				}
 
-        if($this->age > 1200){
-            $this->flagForDespawn();
-            $hasUpdate = true;
-        }
+				if($this->age > 1200){
+						$this->flagForDespawn();
+						$hasUpdate = true;
+				}
 
-        return $hasUpdate;
-    }
+				return $hasUpdate;
+		}
 
 	public function onCollideWithPlayer(Player $player){
-        if(!$this->hadCollision){
-            return;
-        }
+				if(!$this->hadCollision){
+						return;
+				}
 
-        $item = Item::get(Item::ARROW);
+				$item = Item::get(Item::ARROW);
 
-        $playerInventory = $player->getInventory();
-        if($player->isSurvival() and !$playerInventory->canAddItem($item)){
-            return;
-        }
+				$playerInventory = $player->getInventory();
+				if($player->isSurvival() and !$playerInventory->canAddItem($item)){
+						return;
+				}
 
-        $this->server->getPluginManager()->callEvent($ev = new InventoryPickupArrowEvent($playerInventory, $this));
-        if($ev->isCancelled()){
-            return;
-        }
+				$this->server->getPluginManager()->callEvent($ev = new InventoryPickupArrowEvent($playerInventory, $this));
+				if($ev->isCancelled()){
+						return;
+				}
 
-        $pk = new TakeItemEntityPacket();
-        $pk->eid = $player->getId();
-        $pk->target = $this->getId();
-        $this->server->broadcastPacket($this->getViewers(), $pk);
+				$pk = new TakeItemEntityPacket();
+				$pk->eid = $player->getId();
+				$pk->target = $this->getId();
+				$this->server->broadcastPacket($this->getViewers(), $pk);
 
-        $playerInventory->addItem(clone $item);
-        $this->flagForDespawn();
+				$playerInventory->addItem(clone $item);
+				$this->flagForDespawn();
 	}
 }

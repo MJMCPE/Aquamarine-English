@@ -48,7 +48,7 @@ class Dropper extends Spawnable implements InventoryHolder, Container, Nameable 
 	/**
 	 * Dropper constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
@@ -123,7 +123,7 @@ class Dropper extends Spawnable implements InventoryHolder, Container, Nameable 
 	/**
 	 * This method should not be used by plugins, use the Inventory
 	 *
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $item
 	 *
 	 * @return bool

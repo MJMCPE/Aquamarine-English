@@ -120,11 +120,11 @@ class Piston extends RedstoneSource{
 			if(in_array($nextBlock->getId(), $this->noMoveBlocks) or !$nextBlock->isSolid()){
 				if(!$nextBlock->isSolid() and !$nextBlock->isTransparent()){
 					$drops = $nextBlock->getDrops(); //Fixes tile entities being deleted before getting drops
-          foreach($drops as $item){
+					foreach($drops as $item){
 						if($item->getCount() > 0) {
 							$this->getLevel()->dropItem($nextBlock->add(0.5, 0.5, 0.5), $item);
 						}
-          }
+					}
 					$nextBlock->onBreak();
 					return true;
 				}elseif($nextBlock->getId() !== 0){

@@ -96,7 +96,7 @@ class FurnaceInventory extends ContainerInventory {
 	}
 
 	/**
-	 * @param int  $index
+	 * @param int	$index
 	 * @param Item $before
 	 * @param bool $send
 	 */

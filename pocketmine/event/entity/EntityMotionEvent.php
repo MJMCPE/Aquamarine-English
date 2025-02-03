@@ -34,7 +34,7 @@ class EntityMotionEvent extends EntityEvent implements Cancellable {
 	/**
 	 * EntityMotionEvent constructor.
 	 *
-	 * @param Entity  $entity
+	 * @param Entity	$entity
 	 * @param Vector3 $mot
 	 */
 	public function __construct(Entity $entity, Vector3 $mot){

@@ -33,8 +33,8 @@ abstract class VanillaCommand extends Command {
 	 *
 	 * @param string $name
 	 * @param string $description
-	 * @param null   $usageMessage
-	 * @param array  $aliases
+	 * @param null	 $usageMessage
+	 * @param array	$aliases
 	 */
 	public function __construct($name, $description = "", $usageMessage = null, array $aliases = []){
 		parent::__construct($name, $description, $usageMessage, $aliases);
@@ -42,9 +42,9 @@ abstract class VanillaCommand extends Command {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param               $value
-	 * @param int           $min
-	 * @param int           $max
+	 * @param							 $value
+	 * @param int					 $min
+	 * @param int					 $max
 	 *
 	 * @return int
 	 */
@@ -61,11 +61,11 @@ abstract class VanillaCommand extends Command {
 	}
 
 	/**
-	 * @param               $original
+	 * @param							 $original
 	 * @param CommandSender $sender
-	 * @param               $input
-	 * @param int           $min
-	 * @param int           $max
+	 * @param							 $input
+	 * @param int					 $min
+	 * @param int					 $max
 	 *
 	 * @return float|int
 	 */
@@ -81,9 +81,9 @@ abstract class VanillaCommand extends Command {
 
 	/**
 	 * @param CommandSender $sender
-	 * @param               $value
-	 * @param int           $min
-	 * @param int           $max
+	 * @param							 $value
+	 * @param int					 $min
+	 * @param int					 $max
 	 *
 	 * @return float|int
 	 */

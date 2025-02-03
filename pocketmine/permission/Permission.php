@@ -93,9 +93,9 @@ class Permission {
 	/**
 	 * Creates a new Permission object to be attached to Permissible objects
 	 *
-	 * @param string       $name
-	 * @param string       $description
-	 * @param string       $defaultValue
+	 * @param string			 $name
+	 * @param string			 $description
+	 * @param string			 $defaultValue
 	 * @param Permission[] $children
 	 */
 	public function __construct($name, $description = null, $defaultValue = null, array $children = []){
@@ -172,7 +172,7 @@ class Permission {
 
 	/**
 	 * @param string|Permission $name
-	 * @param                   $value
+	 * @param									 $value
 	 *
 	 * @return Permission|null Permission if $name is a string, void if it's a Permission
 	 */
@@ -196,7 +196,7 @@ class Permission {
 
 	/**
 	 * @param array $data
-	 * @param       $default
+	 * @param			 $default
 	 *
 	 * @return Permission[]
 	 */
@@ -211,9 +211,9 @@ class Permission {
 
 	/**
 	 * @param string $name
-	 * @param array  $data
+	 * @param array	$data
 	 * @param string $default
-	 * @param array  $output
+	 * @param array	$output
 	 *
 	 * @return Permission
 	 *

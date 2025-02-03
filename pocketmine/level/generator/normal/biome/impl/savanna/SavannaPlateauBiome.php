@@ -19,15 +19,15 @@ namespace pocketmine\level\generator\normal\biome\impl\savanna;
 class SavannaPlateauBiome extends SavannaBiome
 {
 
-    public function __construct()
-    {
-      parent::__construct();
-        $this->setBaseHeight(1.5);
-        $this->setHeightVariation(0.025);
-    }
+		public function __construct()
+		{
+			parent::__construct();
+				$this->setBaseHeight(1.5);
+				$this->setHeightVariation(0.025);
+		}
 
-    public function getName(): string
-    {
-        return "Savanna Plateau";
-    }
+		public function getName(): string
+		{
+				return "Savanna Plateau";
+		}
 }

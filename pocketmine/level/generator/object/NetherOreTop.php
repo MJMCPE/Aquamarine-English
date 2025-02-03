@@ -32,7 +32,7 @@ class NetherOreTop {
 	/**
 	 * NetherOreTop constructor.
 	 *
-	 * @param Random  $random
+	 * @param Random	$random
 	 * @param OreType $type
 	 */
 	public function __construct(Random $random, OreType $type){
@@ -49,9 +49,9 @@ class NetherOreTop {
 
 	/**
 	 * @param ChunkManager $level
-	 * @param              $x
-	 * @param              $y
-	 * @param              $z
+	 * @param							$x
+	 * @param							$y
+	 * @param							$z
 	 *
 	 * @return bool
 	 */
@@ -61,9 +61,9 @@ class NetherOreTop {
 
 	/**
 	 * @param ChunkManager $level
-	 * @param              $x
-	 * @param              $y
-	 * @param              $z
+	 * @param							$x
+	 * @param							$y
+	 * @param							$z
 	 */
 	public function placeObject(ChunkManager $level, $x, $y, $z){
 		$clusterSize = (int) $this->type->clusterSize;

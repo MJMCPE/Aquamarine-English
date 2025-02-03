@@ -32,7 +32,7 @@ class Stray extends Skeleton {
 		return "Stray";
 	}
 
-  public function getXpDropAmount(): int{
-    return 5;
-  }
+	public function getXpDropAmount(): int{
+		return 5;
+	}
 }

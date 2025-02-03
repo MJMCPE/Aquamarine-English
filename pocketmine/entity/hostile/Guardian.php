@@ -39,30 +39,30 @@ class Guardian extends Animal {
 	public function initEntity(){
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
-    $this->setMaxHealth(30);
+		$this->setMaxHealth(30);
 		parent::initEntity();
 	}
 
-  public function getDamage(): int{
-    return 0;
-  }
+	public function getDamage(): int{
+		return 0;
+	}
 
-  public function getMaxAttackDistance(): float{
-    return 0;
-  }
+	public function getMaxAttackDistance(): float{
+		return 0;
+	}
 
-  public function getMaxArgDistance(): int{
-    return 0;
-  }
+	public function getMaxArgDistance(): int{
+		return 0;
+	}
 
-  public function getDrops(){
+	public function getDrops(){
 		return [
 			ItemItem::get(ItemItem::PRISMARINE_SHARD, 0, mt_rand(1, 2)),
 			ItemItem::get(ItemItem::RAW_FISH, 0, mt_rand(0, 1))
 		];;
 	}
 
-  public function getXpDropAmount(): int{
-    return 10;
-  }
+	public function getXpDropAmount(): int{
+		return 10;
+	}
 }

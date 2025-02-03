@@ -94,15 +94,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const MOTION_THRESHOLD = 0.00001;
 	public const STEP_CLIP_MULTIPLIER = 0.4;
 
-  public const NETWORK_ID = -1;
+	public const NETWORK_ID = -1;
 
-  public const DATA_TYPE_BYTE = 0;
-  public const DATA_TYPE_SHORT = 1;
-  public const DATA_TYPE_INT = 2;
-  public const DATA_TYPE_FLOAT = 3;
-  public const DATA_TYPE_STRING = 4;
-  public const DATA_TYPE_SLOT = 5;
-  public const DATA_NO_AI = 231321;
+	public const DATA_TYPE_BYTE = 0;
+	public const DATA_TYPE_SHORT = 1;
+	public const DATA_TYPE_INT = 2;
+	public const DATA_TYPE_FLOAT = 3;
+	public const DATA_TYPE_STRING = 4;
+	public const DATA_TYPE_SLOT = 5;
+	public const DATA_NO_AI = 231321;
 
 //other dataProperty values:
 //14 - age (0 - baby, 130000 - parent)
@@ -111,145 +111,145 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 //19 - charge value for creaper
 //20 - boat color
 //21 - in love (for those who can breed)
-  public const DATA_TYPE_POS = 6;
-  public const DATA_TYPE_LONG = 7;
-  public const DATA_TYPE_VECTOR3F = 8;
+	public const DATA_TYPE_POS = 6;
+	public const DATA_TYPE_LONG = 7;
+	public const DATA_TYPE_VECTOR3F = 8;
 
-  public const DATA_FLAGS = 0;
-  public const DATA_HEALTH = 1; //int (minecart/boat)
-  public const DATA_VARIANT = 2; //int
-  public const DATA_COLOR = 3, DATA_COLOUR = 3; //byte
-  public const DATA_NAMETAG = 4; //string
-  public const DATA_OWNER_EID = 5; //long
-  public const DATA_TARGET_EID = 6; //long
-  public const DATA_AIR = 7; //short
-  public const DATA_POTION_COLOR = 8; //int (ARGB!)
-  public const DATA_POTION_AMBIENT = 9; //byte
-  public const DATA_JUMP_DURATION = 10; //byte (or long)
-  public const DATA_HURT_TIME = 11; //int (minecart/boat)
-  public const DATA_HURT_DIRECTION = 12; //int (minecart/boat)
-  public const DATA_PADDLE_TIME_LEFT = 13; //float
-  public const DATA_PADDLE_TIME_RIGHT = 14; //float
-  public const DATA_EXPERIENCE_VALUE = 15; //int (xp orb)
-  public const DATA_MINECART_DISPLAY_BLOCK = 16; //int (id | (data << 16))
-  public const DATA_MINECART_DISPLAY_OFFSET = 17; //int
-  public const DATA_MINECART_HAS_DISPLAY = 18; //byte (must be 1 for minecart to show block inside)
-  public const DATA_SWELL = 19; //bype
-  public const DATA_OLD_SWELL = 20; //bype
-  public const DATA_SWELL_DIRECTION = 21; //byte
+	public const DATA_FLAGS = 0;
+	public const DATA_HEALTH = 1; //int (minecart/boat)
+	public const DATA_VARIANT = 2; //int
+	public const DATA_COLOR = 3, DATA_COLOUR = 3; //byte
+	public const DATA_NAMETAG = 4; //string
+	public const DATA_OWNER_EID = 5; //long
+	public const DATA_TARGET_EID = 6; //long
+	public const DATA_AIR = 7; //short
+	public const DATA_POTION_COLOR = 8; //int (ARGB!)
+	public const DATA_POTION_AMBIENT = 9; //byte
+	public const DATA_JUMP_DURATION = 10; //byte (or long)
+	public const DATA_HURT_TIME = 11; //int (minecart/boat)
+	public const DATA_HURT_DIRECTION = 12; //int (minecart/boat)
+	public const DATA_PADDLE_TIME_LEFT = 13; //float
+	public const DATA_PADDLE_TIME_RIGHT = 14; //float
+	public const DATA_EXPERIENCE_VALUE = 15; //int (xp orb)
+	public const DATA_MINECART_DISPLAY_BLOCK = 16; //int (id | (data << 16))
+	public const DATA_MINECART_DISPLAY_OFFSET = 17; //int
+	public const DATA_MINECART_HAS_DISPLAY = 18; //byte (must be 1 for minecart to show block inside)
+	public const DATA_SWELL = 19; //bype
+	public const DATA_OLD_SWELL = 20; //bype
+	public const DATA_SWELL_DIRECTION = 21; //byte
 
 	//TODO: add more properties
 
-  public const DATA_ENDERMAN_HELD_ITEM_ID = 23; //short
-  public const DATA_ENDERMAN_HELD_ITEM_DAMAGE = 24; //short
-  public const DATA_ENTITY_AGE = 25; //short
+	public const DATA_ENDERMAN_HELD_ITEM_ID = 23; //short
+	public const DATA_ENDERMAN_HELD_ITEM_DAMAGE = 24; //short
+	public const DATA_ENTITY_AGE = 25; //short
 
 	/* 27 (byte) player-specific flags
 	 * 28 (int) player "index"?
 	 * 29 (block coords) bed position */
-  public const DATA_FIREBALL_POWER_X = 30; //float
-  public const DATA_FIREBALL_POWER_Y = 31;
-  public const DATA_FIREBALL_POWER_Z = 32;
+	public const DATA_FIREBALL_POWER_X = 30; //float
+	public const DATA_FIREBALL_POWER_Y = 31;
+	public const DATA_FIREBALL_POWER_Z = 32;
 	/* 33 (unknown)
 	 * 34 (float) fishing bobber
 	 * 35 (float) fishing bobber
 	 * 36 (float) fishing bobber */
-  public const DATA_POTION_AUX_VALUE = 37; //short
-  public const DATA_LEAD_HOLDER_EID = 38; //long
-  public const DATA_SCALE = 39; //float
-  public const DATA_INTERACTIVE_TAG = 40; //string (button text)
-  public const DATA_NPC_SKIN_ID = 41; //string
-  public const DATA_URL_TAG = 42; //string
-  public const DATA_MAX_AIR = 43; //short
-  public const DATA_MARK_VARIANT = 44; //int
+	public const DATA_POTION_AUX_VALUE = 37; //short
+	public const DATA_LEAD_HOLDER_EID = 38; //long
+	public const DATA_SCALE = 39; //float
+	public const DATA_INTERACTIVE_TAG = 40; //string (button text)
+	public const DATA_NPC_SKIN_ID = 41; //string
+	public const DATA_URL_TAG = 42; //string
+	public const DATA_MAX_AIR = 43; //short
+	public const DATA_MARK_VARIANT = 44; //int
 	/* 45 (byte) container stuff
 	 * 46 (int) container stuff
 	 * 47 (int) container stuff */
-  public const DATA_BLOCK_TARGET = 48; //block coords (ender crystal)
-  public const DATA_WITHER_INVULNERABLE_TICKS = 49; //int
-  public const DATA_WITHER_TARGET_1 = 50; //long
-  public const DATA_WITHER_TARGET_2 = 51; //long
-  public const DATA_WITHER_TARGET_3 = 52; //long
-  public const DATA_WITHER_DONE = 53; //short
-  public const DATA_BOUNDING_BOX_WIDTH = 54; //float
-  public const DATA_BOUNDING_BOX_HEIGHT = 55; //float
-  public const DATA_FUSE_LENGTH = 56; //int
-  public const DATA_RIDER_SEAT_POSITION = 57; //vector3f
-  public const DATA_RIDER_ROTATION_LOCKED = 58; //byte
-  public const DATA_RIDER_MAX_ROTATION = 59; //float
-  public const DATA_RIDER_MIN_ROTATION = 60; //float
-  public const DATA_AREA_EFFECT_CLOUD_RADIUS = 61; //float
-  public const DATA_AREA_EFFECT_CLOUD_WAITING = 62; //int
-  public const DATA_AREA_EFFECT_CLOUD_PARTICLE_ID = 63; //int
+	public const DATA_BLOCK_TARGET = 48; //block coords (ender crystal)
+	public const DATA_WITHER_INVULNERABLE_TICKS = 49; //int
+	public const DATA_WITHER_TARGET_1 = 50; //long
+	public const DATA_WITHER_TARGET_2 = 51; //long
+	public const DATA_WITHER_TARGET_3 = 52; //long
+	public const DATA_WITHER_DONE = 53; //short
+	public const DATA_BOUNDING_BOX_WIDTH = 54; //float
+	public const DATA_BOUNDING_BOX_HEIGHT = 55; //float
+	public const DATA_FUSE_LENGTH = 56; //int
+	public const DATA_RIDER_SEAT_POSITION = 57; //vector3f
+	public const DATA_RIDER_ROTATION_LOCKED = 58; //byte
+	public const DATA_RIDER_MAX_ROTATION = 59; //float
+	public const DATA_RIDER_MIN_ROTATION = 60; //float
+	public const DATA_AREA_EFFECT_CLOUD_RADIUS = 61; //float
+	public const DATA_AREA_EFFECT_CLOUD_WAITING = 62; //int
+	public const DATA_AREA_EFFECT_CLOUD_PARTICLE_ID = 63; //int
 	/* 64 (int) shulker-related */
-  public const DATA_SHULKER_ATTACH_FACE = 65; //byte
+	public const DATA_SHULKER_ATTACH_FACE = 65; //byte
 	/* 66 (short) shulker-related */
-  public const DATA_SHULKER_ATTACH_POS = 67; //block coords
-  public const DATA_TRADING_PLAYER_EID = 68; //long
+	public const DATA_SHULKER_ATTACH_POS = 67; //block coords
+	public const DATA_TRADING_PLAYER_EID = 68; //long
 
 	/* 70 (byte) command-block */
-  public const DATA_COMMAND_BLOCK_COMMAND = 71; //string
-  public const DATA_COMMAND_BLOCK_LAST_OUTPUT = 72; //string
-  public const DATA_COMMAND_BLOCK_TRACK_OUTPUT = 73; //byte
-  public const DATA_CONTROLLING_RIDER_SEAT_NUMBER = 74; //byte
-  public const DATA_STRENGTH = 75; //int
-  public const DATA_MAX_STRENGTH = 76; //int
+	public const DATA_COMMAND_BLOCK_COMMAND = 71; //string
+	public const DATA_COMMAND_BLOCK_LAST_OUTPUT = 72; //string
+	public const DATA_COMMAND_BLOCK_TRACK_OUTPUT = 73; //byte
+	public const DATA_CONTROLLING_RIDER_SEAT_NUMBER = 74; //byte
+	public const DATA_STRENGTH = 75; //int
+	public const DATA_MAX_STRENGTH = 76; //int
 	/* 77 (int) */
-  public const DATA_ARMOR_STAND_POSE_INDEX = 78; //int
-  public const DATA_ENDER_CRYSTAL_TIME_OFFSET = 79; //int
-  public const DATA_FLAGS2 = 91; //long (extended data flags)
+	public const DATA_ARMOR_STAND_POSE_INDEX = 78; //int
+	public const DATA_ENDER_CRYSTAL_TIME_OFFSET = 79; //int
+	public const DATA_FLAGS2 = 91; //long (extended data flags)
 
 
-  public const DATA_FLAG_ONFIRE = 0;
-  public const DATA_FLAG_SNEAKING = 1;
-  public const DATA_FLAG_RIDING = 2;
-  public const DATA_FLAG_SPRINTING = 3;
-  public const DATA_FLAG_ACTION = 4;
-  public const DATA_FLAG_INVISIBLE = 5;
-  public const DATA_FLAG_TEMPTED = 6;
-  public const DATA_FLAG_INLOVE = 7;
-  public const DATA_FLAG_SADDLED = 8;
-  public const DATA_FLAG_POWERED = 9;
-  public const DATA_FLAG_IGNITED = 10;
-  public const DATA_FLAG_BABY = 11;
-  public const DATA_FLAG_CONVERTING = 12;
-  public const DATA_FLAG_CRITICAL = 13;
-  public const DATA_FLAG_CAN_SHOW_NAMETAG = 14;
-  public const DATA_FLAG_ALWAYS_SHOW_NAMETAG = 15;
-  public const DATA_FLAG_IMMOBILE = 16, DATA_FLAG_NO_AI = 16;
-  public const DATA_FLAG_SILENT = 17;
-  public const DATA_FLAG_WALLCLIMBING = 18;
-  public const DATA_FLAG_CAN_CLIMB = 19;
-  public const DATA_FLAG_SWIMMER = 20;
-  public const DATA_FLAG_CAN_FLY = 21;
-  public const DATA_FLAG_RESTING = 22;
-  public const DATA_FLAG_SITTING = 23;
-  public const DATA_FLAG_ANGRY = 24;
-  public const DATA_FLAG_INTERESTED = 25;
-  public const DATA_FLAG_CHARGED = 26;
-  public const DATA_FLAG_TAMED = 27;
-  public const DATA_FLAG_LEASHED = 28;
-  public const DATA_FLAG_SHEARED = 29; //голая овца, топ люблю
-  public const DATA_FLAG_GLIDING = 30;
-  public const DATA_FLAG_ELDER = 31;
-  public const DATA_FLAG_MOVING = 32;
-  public const DATA_FLAG_BREATHING = 33;
-  public const DATA_FLAG_CHESTED = 34;
-  public const DATA_FLAG_STACKABLE = 35;
-  public const DATA_FLAG_SHOWBASE = 36;
-  public const DATA_FLAG_REARING = 37;
-  public const DATA_FLAG_VIBRATING = 38;
-  public const DATA_FLAG_IDLING = 39;
-  public const DATA_FLAG_EVOKER_SPELL = 40;
-  public const DATA_FLAG_CHARGE_ATTACK = 41;
-  public const DATA_FLAG_WASD_CONTROLLED = 43;
-  public const DATA_FLAG_CAN_POWER_JUMP = 44;
-  public const DATA_FLAG_LINGER = 45;
+	public const DATA_FLAG_ONFIRE = 0;
+	public const DATA_FLAG_SNEAKING = 1;
+	public const DATA_FLAG_RIDING = 2;
+	public const DATA_FLAG_SPRINTING = 3;
+	public const DATA_FLAG_ACTION = 4;
+	public const DATA_FLAG_INVISIBLE = 5;
+	public const DATA_FLAG_TEMPTED = 6;
+	public const DATA_FLAG_INLOVE = 7;
+	public const DATA_FLAG_SADDLED = 8;
+	public const DATA_FLAG_POWERED = 9;
+	public const DATA_FLAG_IGNITED = 10;
+	public const DATA_FLAG_BABY = 11;
+	public const DATA_FLAG_CONVERTING = 12;
+	public const DATA_FLAG_CRITICAL = 13;
+	public const DATA_FLAG_CAN_SHOW_NAMETAG = 14;
+	public const DATA_FLAG_ALWAYS_SHOW_NAMETAG = 15;
+	public const DATA_FLAG_IMMOBILE = 16, DATA_FLAG_NO_AI = 16;
+	public const DATA_FLAG_SILENT = 17;
+	public const DATA_FLAG_WALLCLIMBING = 18;
+	public const DATA_FLAG_CAN_CLIMB = 19;
+	public const DATA_FLAG_SWIMMER = 20;
+	public const DATA_FLAG_CAN_FLY = 21;
+	public const DATA_FLAG_RESTING = 22;
+	public const DATA_FLAG_SITTING = 23;
+	public const DATA_FLAG_ANGRY = 24;
+	public const DATA_FLAG_INTERESTED = 25;
+	public const DATA_FLAG_CHARGED = 26;
+	public const DATA_FLAG_TAMED = 27;
+	public const DATA_FLAG_LEASHED = 28;
+	public const DATA_FLAG_SHEARED = 29; //голая овца, топ люблю
+	public const DATA_FLAG_GLIDING = 30;
+	public const DATA_FLAG_ELDER = 31;
+	public const DATA_FLAG_MOVING = 32;
+	public const DATA_FLAG_BREATHING = 33;
+	public const DATA_FLAG_CHESTED = 34;
+	public const DATA_FLAG_STACKABLE = 35;
+	public const DATA_FLAG_SHOWBASE = 36;
+	public const DATA_FLAG_REARING = 37;
+	public const DATA_FLAG_VIBRATING = 38;
+	public const DATA_FLAG_IDLING = 39;
+	public const DATA_FLAG_EVOKER_SPELL = 40;
+	public const DATA_FLAG_CHARGE_ATTACK = 41;
+	public const DATA_FLAG_WASD_CONTROLLED = 43;
+	public const DATA_FLAG_CAN_POWER_JUMP = 44;
+	public const DATA_FLAG_LINGER = 45;
 
-  public const SOUTH = 0;
-  public const WEST = 1;
-  public const NORTH = 2;
-  public const EAST = 3;
+	public const SOUTH = 0;
+	public const WEST = 1;
+	public const NORTH = 2;
+	public const EAST = 3;
 
 	public static int $entityCount = 1;
 	public static array $knownEntities = [];
@@ -309,7 +309,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	protected int $age = 0;
 	protected int $id;
 	protected int $dataFlags = 0;
-	protected ?int $linkedType = null; /** 0  - no linked. 1 - linked other. 2 - was linked */
+	protected ?int $linkedType = null; /** 0	- no linked. 1 - linked other. 2 - was linked */
 	protected float $baseOffset = 0.0;
 	protected float $gravity = 0.08;
 	protected float $drag = 0.02;
@@ -430,23 +430,23 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public static function createBaseNBT(Vector3 $position, Vector3 $motion, float $yaw, float $pitch) : CompoundTag{
-        return new CompoundTag("", [
-            "Pos" => new ListTag("Pos", [
-                new DoubleTag("", $position->x),
-                new DoubleTag("", $position->y),
-                new DoubleTag("", $position->z)
-            ]),
-            "Motion" => new ListTag("Motion", [
-                new DoubleTag("", $motion->x),
-                new DoubleTag("", $motion->y),
-                new DoubleTag("", $motion->z)
-            ]),
-            "Rotation" => new ListTag("Rotation", [
-                new FloatTag("", $yaw),
-                new FloatTag("", $pitch),
-            ]),
-        ]);
-    }
+				return new CompoundTag("", [
+						"Pos" => new ListTag("Pos", [
+								new DoubleTag("", $position->x),
+								new DoubleTag("", $position->y),
+								new DoubleTag("", $position->z)
+						]),
+						"Motion" => new ListTag("Motion", [
+								new DoubleTag("", $motion->x),
+								new DoubleTag("", $motion->y),
+								new DoubleTag("", $motion->z)
+						]),
+						"Rotation" => new ListTag("Rotation", [
+								new FloatTag("", $yaw),
+								new FloatTag("", $pitch),
+						]),
+				]);
+		}
 
 	//add original function (use create AI etc)
 
@@ -761,8 +761,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				if($hasExpired and !$ev->getEffect()->hasExpired()){ //altered duration of an expired effect to make it not get removed
 					$ev->getEffect()->add($this, true);
 				}
-			    return false;
-		    }
+					return false;
+				}
 
 			unset($this->effects[$effectId]);
 			$effect->remove($this);
@@ -860,10 +860,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param int|string  $type
-	 * @param Level       $level
+	 * @param int|string	$type
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
-	 * @param             $args
+	 * @param						 $args
 	 *
 	 * @return Entity|Projectile
 	 */
@@ -884,7 +884,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param      $className
+	 * @param			$className
 	 * @param bool $force
 	 *
 	 * @return bool
@@ -1079,14 +1079,14 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	/**
 	 * @param Player[]|Player $player
-	 * @param array           $data Properly formatted entity data, defaults to everything
+	 * @param array					 $data Properly formatted entity data, defaults to everything
 	 */
 	public function sendData($player, array $data = null){
 		if(!is_array($player)){
 			$player = [$player];
 		}
 
-        //frida-trace -U -i "_ZN19SetEntityDataPacket4readER12BinaryStream" com.mojang.minecraftpe
+				//frida-trace -U -i "_ZN19SetEntityDataPacket4readER12BinaryStream" com.mojang.minecraftpe
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
 		$pk->metadata = $data ?? $this->dataProperties;
@@ -1131,7 +1131,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param float             $damage
+	 * @param float						 $damage
 	 * @param EntityDamageEvent $source
 	 *
 	 * @return bool
@@ -1186,7 +1186,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param float                   $amount
+	 * @param float									 $amount
 	 * @param EntityRegainHealthEvent $source
 	 *
 	 */
@@ -1538,8 +1538,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$pk->eid = $this->id;
 		$fix = $this->getOffsetPosition($this);
 		$pk->x = $fix->x;
-    $pk->y = $fix->y;
-    $pk->z = $fix->z;
+		$pk->y = $fix->y;
+		$pk->z = $fix->z;
 		$pk->yaw = $this->yaw;
 		$pk->headYaw = $this->yaw;
 		$pk->pitch = $this->pitch;
@@ -1832,8 +1832,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 					}
 				}
 
-        $this->fall($this->fallDistance);
-        $this->resetFallDistance();
+				$this->fall($this->fallDistance);
+				$this->resetFallDistance();
 			}
 		}elseif($distanceThisTick < $this->fallDistance){
 			//we've fallen some distance (distanceThisTick is negative)
@@ -2009,13 +2009,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return false;
 	}
 
-    /**
+		/**
 	 * @return bool
 	 */
 	public function InWater(): bool{
 		if($this->getLevel() === null){
-      return false;
-    }
+			return false;
+		}
 		$blockId = $this->getLevel()->getBlockIdAt($this->getFloorX(), $this->getFloorY(), $this->getFloorZ());
 		if($blockId === Block::STILL_WATER or $blockId === Block::WATER){
 			return true;
@@ -2216,7 +2216,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public function move(float $dx, float $dy, float $dz): void{
 		Timings::$entityMoveTimer->startTiming();
 		try{
-      $this->moveNormal($dx, $dy, $dz);
+			$this->moveNormal($dx, $dy, $dz);
 			$this->updateMovement();
 		}finally{
 			Timings::$entityMoveTimer->stopTiming();
@@ -2563,8 +2563,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param int   $id
-	 * @param int   $type
+	 * @param int	 $id
+	 * @param int	 $type
 	 * @param mixed $value
 	 *
 	 * @return bool
@@ -2595,7 +2595,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param int    $type
+	 * @param int		$type
 	 * @param Entity $entity
 	 *
 	 * @return bool
@@ -2707,10 +2707,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	/**
-	 * @param      $propertyId
-	 * @param      $id
+	 * @param			$propertyId
+	 * @param			$id
 	 * @param bool $value
-	 * @param int  $type
+	 * @param int	$type
 	 */
 	public function setDataFlag($propertyId, $id, $value = true, $type = self::DATA_TYPE_LONG){
 		if($this->getDataFlag($propertyId, $id) !== $value){

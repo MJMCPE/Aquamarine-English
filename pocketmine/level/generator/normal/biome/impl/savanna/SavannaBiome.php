@@ -24,20 +24,20 @@ use pocketmine\level\generator\normal\populator\tree\AcaciaTreePopulator;
 class SavannaBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $tree = new AcaciaTreePopulator();
-        $tree->setBaseAmount(2);
-        $this->addPopulator($tree);
+				$tree = new AcaciaTreePopulator();
+				$tree->setBaseAmount(2);
+				$this->addPopulator($tree);
 
-        $this->setBaseHeight(0.125);
-        $this->setHeightVariation(0.05);
-    }
+				$this->setBaseHeight(0.125);
+				$this->setHeightVariation(0.05);
+		}
 
-    public function getName(): string
-    {
-        return "Savanna";
-    }
+		public function getName(): string
+		{
+				return "Savanna";
+		}
 }

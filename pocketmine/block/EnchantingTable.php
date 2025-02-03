@@ -70,13 +70,13 @@ class EnchantingTable extends Transparent {
 	}
 
 	/**
-	 * @param Item        $item
-	 * @param Block       $block
-	 * @param Block       $target
-	 * @param int         $face
-	 * @param float       $fx
-	 * @param float       $fy
-	 * @param float       $fz
+	 * @param Item				$item
+	 * @param Block			 $block
+	 * @param Block			 $target
+	 * @param int				 $face
+	 * @param float			 $fx
+	 * @param float			 $fy
+	 * @param float			 $fz
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -134,7 +134,7 @@ class EnchantingTable extends Transparent {
 	}
 
 	/**
-	 * @param Item        $item
+	 * @param Item				$item
 	 * @param Player|null $player
 	 *
 	 * @return bool
@@ -153,25 +153,25 @@ class EnchantingTable extends Transparent {
 			if($t instanceof EnchantTable){
 				$tile = $t;
 			}else{
-			    $this->getLevel()->setBlock($this, $this, true, true);
-			    $nbt = new CompoundTag("", [
-				    new StringTag("id", Tile::ENCHANT_TABLE),
-				    new IntTag("x", $this->x),
-				    new IntTag("y", $this->y),
-			    	new IntTag("z", $this->z)
-			    ]);
+					$this->getLevel()->setBlock($this, $this, true, true);
+					$nbt = new CompoundTag("", [
+						new StringTag("id", Tile::ENCHANT_TABLE),
+						new IntTag("x", $this->x),
+						new IntTag("y", $this->y),
+						new IntTag("z", $this->z)
+					]);
 
-			    if($item->hasCustomName()){
-				    $nbt->CustomName = new StringTag("CustomName", $item->getCustomName());
-		    	}
+					if($item->hasCustomName()){
+						$nbt->CustomName = new StringTag("CustomName", $item->getCustomName());
+					}
 
-			    if($item->hasCustomBlockData()){
-				    foreach($item->getCustomBlockData() as $key => $v){
-					    $nbt->{$key} = $v;
-				    }
-			    }
+					if($item->hasCustomBlockData()){
+						foreach($item->getCustomBlockData() as $key => $v){
+							$nbt->{$key} = $v;
+						}
+					}
 
-			    $tile = Tile::createTile(Tile::ENCHANT_TABLE, $this->getLevel(), $nbt);
+					$tile = Tile::createTile(Tile::ENCHANT_TABLE, $this->getLevel(), $nbt);
 			}
 
 			$player->addWindow(new EnchantInventory($tile));

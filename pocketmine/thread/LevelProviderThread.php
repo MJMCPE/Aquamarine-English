@@ -52,11 +52,11 @@ class LevelProviderThread extends Thread{
 	private int $levelId;
 	private ?string $name = null;
 	private ?int $worldHeight = null;
-  private ?string $generator = null;
-  private ?int $time = null;
-  private ?string $generatorOptions = null;
-  private ?string $spawn = null;
-  private $seed = null;
+	private ?string $generator = null;
+	private ?int $time = null;
+	private ?string $generatorOptions = null;
+	private ?string $spawn = null;
+	private $seed = null;
 
 	public function __construct(SleeperNotifier $sleeper, ThreadedLogger $logger, string $provider, string $path, int $levelId){
 		$this->externalQueue = new ThreadSafeArray;
@@ -65,133 +65,133 @@ class LevelProviderThread extends Thread{
 		$this->mainThreadNotifier = $sleeper;
 		$this->provider = $provider;
 		$this->path = $path;
-    $this->levelId = $levelId;
+		$this->levelId = $levelId;
 	}
 
 	public function onRun(): void{
-    gc_enable();
-    register_shutdown_function([$this, "shutdownHandler"]);
-    Block::init();
-    self::$instance = $this;
+		gc_enable();
+		register_shutdown_function([$this, "shutdownHandler"]);
+		Block::init();
+		self::$instance = $this;
 		new LevelProviderStorage($this->provider, $this->path, $this->levelId, $this);
 	}
 
-  public static function getInstance(): LevelProviderThread{
-    return self::$instance;
-  }
-  
-  public function getTicksPerSecondAverage(): float{
+	public static function getInstance(): LevelProviderThread{
+		return self::$instance;
+	}
+	
+	public function getTicksPerSecondAverage(): float{
 		return $this->averageTPS;
 	}
 
-  public function getName(): string{
-    if($this->name === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_NAME));
-      $this->handleInfoEntry();
-    }
-    return $this->name;
-  }
+	public function getName(): string{
+		if($this->name === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_NAME));
+			$this->handleInfoEntry();
+		}
+		return $this->name;
+	}
 
-  public function getWorldHeight(): int{
-    if($this->worldHeight === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_WORLD_HEIGHT));
-      $this->handleInfoEntry();
-    }
-    return $this->worldHeight;
-  }
+	public function getWorldHeight(): int{
+		if($this->worldHeight === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_WORLD_HEIGHT));
+			$this->handleInfoEntry();
+		}
+		return $this->worldHeight;
+	}
 
-  public function getGenerator(): string{
-    if($this->generator === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_GENERATOR));
-      $this->handleInfoEntry();
-    }
-    return $this->generator;
-  }
+	public function getGenerator(): string{
+		if($this->generator === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_GENERATOR));
+			$this->handleInfoEntry();
+		}
+		return $this->generator;
+	}
 
-  public function getTime(): int{
-    if($this->time === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_TIME));
-      $this->handleInfoEntry();
-    }
-    return $this->time;
-  }
+	public function getTime(): int{
+		if($this->time === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_TIME));
+			$this->handleInfoEntry();
+		}
+		return $this->time;
+	}
 
-  public function getGeneratorOptions(): array{
-    if($this->generatorOptions === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_GENERATOR_OPTIONS));
-      $this->handleInfoEntry();
-    }
-    return unserialize($this->generatorOptions);
-  }
+	public function getGeneratorOptions(): array{
+		if($this->generatorOptions === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_GENERATOR_OPTIONS));
+			$this->handleInfoEntry();
+		}
+		return unserialize($this->generatorOptions);
+	}
 
-  public function getSpawn(): Vector3{
-    if($this->spawn === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_SPAWN));
-      $this->handleInfoEntry();
-    }
-    return unserialize($this->spawn);
-  }
+	public function getSpawn(): Vector3{
+		if($this->spawn === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_SPAWN));
+			$this->handleInfoEntry();
+		}
+		return unserialize($this->spawn);
+	}
 
-  public function getSeed(){
-    if($this->seed === null){
-      $this->pushMainToThread(new InfoEntry(InfoEntry::GET_SEED));
-      $this->handleInfoEntry();
-    }
-    return $this->seed;
-  }
+	public function getSeed(){
+		if($this->seed === null){
+			$this->pushMainToThread(new InfoEntry(InfoEntry::GET_SEED));
+			$this->handleInfoEntry();
+		}
+		return $this->seed;
+	}
 
-  public function setTime(int $time): void{
-    $this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::TIME, $time));
-  }
+	public function setTime(int $time): void{
+		$this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::TIME, $time));
+	}
 
-  public function setSpawn(Vector3 $spawn): void{
-    $this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SPAWN, $spawn));
-  }
-  
-  public function setSeed(int $seed): void{
-    $this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SEED, $seed));
-  }
+	public function setSpawn(Vector3 $spawn): void{
+		$this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SPAWN, $spawn));
+	}
+	
+	public function setSeed(int $seed): void{
+		$this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SEED, $seed));
+	}
 
-  public function saveLevelData() : void{
-    $this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SAVE_LEVEL_DATA));
-  }
+	public function saveLevelData() : void{
+		$this->pushMainToThread(new UpdateInfoEntry(UpdateInfoEntry::SAVE_LEVEL_DATA));
+	}
 
-  public function saveChunk(Chunk|array $chunks): void{
-    $this->pushMainToThread(new SaveChunkEntry($chunks));
-  }
+	public function saveChunk(Chunk|array $chunks): void{
+		$this->pushMainToThread(new SaveChunkEntry($chunks));
+	}
 
-  public function close(): void{
-    $this->quit();
-  }
+	public function close(): void{
+		$this->quit();
+	}
 
-  public function handleInfoEntry(): void{
-    while(true){
-      $entry = $this->readThreadToMain();
-      if($entry === null){
-        continue;
-      }
-      if($entry instanceof InfoEntry){
-        if($entry->getId() === InfoEntry::GET_NAME){
-          $this->name = $entry->getInfo();
-        }elseif($entry->getId() === InfoEntry::GET_WORLD_HEIGHT){
-          $this->worldHeight = $entry->getInfo();
-        }elseif($entry->getId() === InfoEntry::GET_GENERATOR){
-          $this->generator = $entry->getInfo();
-        }elseif($entry->getId() === InfoEntry::GET_TIME){
-          $this->time = $entry->getInfo();
-        }elseif($entry->getId() === InfoEntry::GET_GENERATOR_OPTIONS){
-          $this->generatorOptions = serialize($entry->getInfo());
-        }elseif($entry->getId() === InfoEntry::GET_SPAWN){
-          $this->spawn = serialize($entry->getInfo());
-        }elseif($entry->getId() === InfoEntry::GET_SEED){
-          $this->seed = $entry->getInfo();
-        }
-        break;
-      }else{
-        $entry->onComplition(Server::getInstance()->getLevel($this->levelId));
-      }
-    }
-  }
+	public function handleInfoEntry(): void{
+		while(true){
+			$entry = $this->readThreadToMain();
+			if($entry === null){
+				continue;
+			}
+			if($entry instanceof InfoEntry){
+				if($entry->getId() === InfoEntry::GET_NAME){
+					$this->name = $entry->getInfo();
+				}elseif($entry->getId() === InfoEntry::GET_WORLD_HEIGHT){
+					$this->worldHeight = $entry->getInfo();
+				}elseif($entry->getId() === InfoEntry::GET_GENERATOR){
+					$this->generator = $entry->getInfo();
+				}elseif($entry->getId() === InfoEntry::GET_TIME){
+					$this->time = $entry->getInfo();
+				}elseif($entry->getId() === InfoEntry::GET_GENERATOR_OPTIONS){
+					$this->generatorOptions = serialize($entry->getInfo());
+				}elseif($entry->getId() === InfoEntry::GET_SPAWN){
+					$this->spawn = serialize($entry->getInfo());
+				}elseif($entry->getId() === InfoEntry::GET_SEED){
+					$this->seed = $entry->getInfo();
+				}
+				break;
+			}else{
+				$entry->onComplition(Server::getInstance()->getLevel($this->levelId));
+			}
+		}
+	}
 
 	public function shutdownHandler(): void{
 		if($this->running){

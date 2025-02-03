@@ -36,7 +36,7 @@ class PlayStatusPacket extends DataPacket {
 	const LOGIN_FAILED_VANILLA_EDU = 5;
 	const LOGIN_FAILED_EDU_VANILLA = 6;
 
-    /** @var int */
+		/** @var int */
 	public $status;
 
 	/**

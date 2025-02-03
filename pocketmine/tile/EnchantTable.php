@@ -31,7 +31,7 @@ class EnchantTable extends Spawnable implements Nameable {
 	/**
 	 * EnchantTable constructor.
 	 *
-	 * @param Level       $level
+	 * @param Level			 $level
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){

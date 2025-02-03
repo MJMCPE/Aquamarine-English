@@ -94,8 +94,8 @@ abstract class FlyingEntity extends Living{
 
 	public function updateMove(){
 		if($this->isKnockBack()){
-	  	$this->knockback--;
-	  }
+			$this->knockback--;
+		}
 
 		if($this->isImmobile()) return;
 

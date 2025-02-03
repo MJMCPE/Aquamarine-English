@@ -15,20 +15,20 @@ use FG\ASN1\Identifier;
 
 class VisibleString extends AbstractString
 {
-    /**
-     * Creates a new ASN.1 Visible String.
-     * TODO The encodable characters of this type are not yet checked.
-     *
-     * @param string $string
-     */
-    public function __construct($string)
-    {
-        $this->value = $string;
-        $this->allowAll();
-    }
+		/**
+		 * Creates a new ASN.1 Visible String.
+		 * TODO The encodable characters of this type are not yet checked.
+		 *
+		 * @param string $string
+		 */
+		public function __construct($string)
+		{
+				$this->value = $string;
+				$this->allowAll();
+		}
 
-    public function getType()
-    {
-        return Identifier::VISIBLE_STRING;
-    }
+		public function getType()
+		{
+				return Identifier::VISIBLE_STRING;
+		}
 }

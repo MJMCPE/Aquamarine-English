@@ -46,10 +46,10 @@ class BlockPlaceEvent extends BlockEvent implements Cancellable {
 	 * BlockPlaceEvent constructor.
 	 *
 	 * @param Player $player
-	 * @param Block  $blockPlace
-	 * @param Block  $blockReplace
-	 * @param Block  $blockAgainst
-	 * @param Item   $item
+	 * @param Block	$blockPlace
+	 * @param Block	$blockReplace
+	 * @param Block	$blockAgainst
+	 * @param Item	 $item
 	 */
 	public function __construct(Player $player, Block $blockPlace, Block $blockReplace, Block $blockAgainst, Item $item){
 		$this->block = $blockPlace;

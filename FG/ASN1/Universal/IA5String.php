@@ -22,15 +22,15 @@ class IA5String extends AbstractString
 {
 
 	public function __construct($string)
-    {
-        parent::__construct($string);
-        for ($i = 1; $i < 128; $i++) {
-            $this->allowCharacter(chr($i));
-        }
-    }
+		{
+				parent::__construct($string);
+				for ($i = 1; $i < 128; $i++) {
+						$this->allowCharacter(chr($i));
+				}
+		}
 
-    public function getType()
-    {
-        return Identifier::IA5_STRING;
-    }
+		public function getType()
+		{
+				return Identifier::IA5_STRING;
+		}
 }

@@ -133,14 +133,14 @@ class AnvilInventory extends TemporaryInventory {
 			ItemIds::CHAIN_LEGGINGS => "Chain Leggings",
 			ItemIds::CHAIN_CHESTPLATE => "Chain Chestplate",
 			ItemIds::CHAIN_HELMET => "Chainmail Helmet"
-		  ];
+			];
 		
-		  $customNames = [
+			$customNames = [
 			ItemIds::CHAIN_BOOTS => "§rНезеритовые ботинки",
 			ItemIds::CHAIN_LEGGINGS => "§rНезеритовые поножи",
 			ItemIds::CHAIN_CHESTPLATE => "§rНезеритовая кираса",
 			ItemIds::CHAIN_HELMET => "§rНезеритовый шлем"
-		  ];
+			];
 		if(count($floatingContents) === 1){
 			$firstItem = null;
 			foreach($floatingContents as $unknownItem){
@@ -168,7 +168,7 @@ class AnvilInventory extends TemporaryInventory {
 						$real->setCustomName($customNames[$real->getId()]);
 						$player->getFloatingInventory()->addItem($real);
 					}else{
-					    $player->getFloatingInventory()->addItem($real);
+							$player->getFloatingInventory()->addItem($real);
 					}
 				}
 			}
@@ -200,7 +200,7 @@ class AnvilInventory extends TemporaryInventory {
 						$real->setCustomName($customNames[$real->getId()]);
 						$player->getFloatingInventory()->addItem($real);
 					}else{
-					    $player->getFloatingInventory()->addItem($real);
+							$player->getFloatingInventory()->addItem($real);
 					}
 				}
 			}

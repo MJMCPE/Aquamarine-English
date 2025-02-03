@@ -61,7 +61,7 @@ abstract class Liquid extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function isBreakable(Item  $item): bool{
+	public function isBreakable(Item	$item): bool{
 		return false;
 	}
 
@@ -121,7 +121,7 @@ abstract class Liquid extends Transparent{
 			return -1;
 		}
 
-	    return $block->getDamage();
+			return $block->getDamage();
 	}
 
 	protected function getEffectiveFlowDecay(Block $block) : int{
@@ -212,7 +212,7 @@ abstract class Liquid extends Transparent{
 	}
 
 	/**
-	 * @param Entity  $entity
+	 * @param Entity	$entity
 	 * @param Vector3 $vector
 	 */
 	public function addVelocityToEntity(Entity $entity, Vector3 $vector){
@@ -247,7 +247,7 @@ abstract class Liquid extends Transparent{
 			$this->checkForHarden();
 			$this->level->scheduleDelayedBlockUpdate($this, $this->tickRate());
 
-		   return $type;
+			 return $type;
 		}elseif($type === Level::BLOCK_UPDATE_SCHEDULED){
 			$decay = $this->getFlowDecay($this);
 			$multiplier = $this->getFlowDecayPerBlock();
@@ -334,7 +334,7 @@ abstract class Liquid extends Transparent{
 
 	/**
 	 * @param Block $block
-	 * @param       $newFlowDecay
+	 * @param			 $newFlowDecay
 	 */
 	protected function flowIntoBlock(Block $block, int $newFlowDecay) : void{
 		if($this->canFlowInto($block) and !($block instanceof Liquid)){

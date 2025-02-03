@@ -28,41 +28,41 @@ use pocketmine\block\Flower;
 class SwampBiome extends GrassyBiome
 {
 
-    public function __construct()
-    {
-        parent::__construct();
+		public function __construct()
+		{
+				parent::__construct();
 
-        $lilypad = new LilyPadPopulator();
-        $lilypad->setBaseAmount(4);
-        $lilypad->setRandomAmount(2);
-        $this->addPopulator($lilypad);
+				$lilypad = new LilyPadPopulator();
+				$lilypad->setBaseAmount(4);
+				$lilypad->setRandomAmount(2);
+				$this->addPopulator($lilypad);
 
-        $trees = new SwampTreePopulator();
-        $trees->setBaseAmount(2);
-        $this->addPopulator($trees);
+				$trees = new SwampTreePopulator();
+				$trees->setBaseAmount(2);
+				$this->addPopulator($trees);
 
-        $flower = new FlowerPopulator();
-        $flower->setBaseAmount(3);
-        $flower->setRandomAmount(2);
-        $flower->addType(Block::RED_FLOWER, Flower::TYPE_BLUE_ORCHID);
-        $this->addPopulator($flower);
+				$flower = new FlowerPopulator();
+				$flower->setBaseAmount(3);
+				$flower->setRandomAmount(2);
+				$flower->addType(Block::RED_FLOWER, Flower::TYPE_BLUE_ORCHID);
+				$this->addPopulator($flower);
 
-        $mushroom = new MushroomPopulator();
-        $mushroom->setBaseAmount(-10);
-        $mushroom->setRandomAmount(15);
-        $this->addPopulator($mushroom);
+				$mushroom = new MushroomPopulator();
+				$mushroom->setBaseAmount(-10);
+				$mushroom->setRandomAmount(15);
+				$this->addPopulator($mushroom);
 
-        $smallMushroom = new SmallMushroomPopulator();
-        $smallMushroom->setBaseAmount(0);
-        $smallMushroom->setRandomAmount(7);
-        $this->addPopulator($smallMushroom);
+				$smallMushroom = new SmallMushroomPopulator();
+				$smallMushroom->setBaseAmount(0);
+				$smallMushroom->setRandomAmount(7);
+				$this->addPopulator($smallMushroom);
 
-        $this->setBaseHeight(-0.2);
-        $this->setHeightVariation(0.1);
-    }
+				$this->setBaseHeight(-0.2);
+				$this->setHeightVariation(0.1);
+		}
 
-    public function getName(): string
-    {
-        return "Swamp";
-    }
+		public function getName(): string
+		{
+				return "Swamp";
+		}
 }

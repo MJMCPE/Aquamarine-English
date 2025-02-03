@@ -28,51 +28,51 @@ class UTCTime extends AbstractTime implements Parsable
 {
 
 	public function getType()
-    {
-        return Identifier::UTC_TIME;
-    }
+		{
+				return Identifier::UTC_TIME;
+		}
 
-    protected function calculateContentLength()
-    {
-        return 13; // Content is a string o the following format: YYMMDDhhmmssZ (13 octets)
-    }
+		protected function calculateContentLength()
+		{
+				return 13; // Content is a string o the following format: YYMMDDhhmmssZ (13 octets)
+		}
 
-    protected function getEncodedValue()
-    {
-        return $this->value->format('ymdHis').'Z';
-    }
+		protected function getEncodedValue()
+		{
+				return $this->value->format('ymdHis').'Z';
+		}
 
-    public static function fromBinary(&$binaryData, &$offsetIndex = 0)
-    {
-        self::parseIdentifier($binaryData[$offsetIndex], Identifier::UTC_TIME, $offsetIndex++);
-        $contentLength = self::parseContentLength($binaryData, $offsetIndex, 11);
+		public static function fromBinary(&$binaryData, &$offsetIndex = 0)
+		{
+				self::parseIdentifier($binaryData[$offsetIndex], Identifier::UTC_TIME, $offsetIndex++);
+				$contentLength = self::parseContentLength($binaryData, $offsetIndex, 11);
 
-        $format = 'ymdGi';
-        $dateTimeString = substr($binaryData, $offsetIndex, 10);
-        $offsetIndex += 10;
+				$format = 'ymdGi';
+				$dateTimeString = substr($binaryData, $offsetIndex, 10);
+				$offsetIndex += 10;
 
-        // extract optional seconds part
-        if ($binaryData[$offsetIndex] != 'Z'
-        && $binaryData[$offsetIndex] != '+'
-        && $binaryData[$offsetIndex] != '-') {
-            $dateTimeString .= substr($binaryData, $offsetIndex, 2);
-            $offsetIndex += 2;
-            $format .= 's';
-        }
+				// extract optional seconds part
+				if ($binaryData[$offsetIndex] != 'Z'
+				&& $binaryData[$offsetIndex] != '+'
+				&& $binaryData[$offsetIndex] != '-') {
+						$dateTimeString .= substr($binaryData, $offsetIndex, 2);
+						$offsetIndex += 2;
+						$format .= 's';
+				}
 
-        $dateTime = \DateTime::createFromFormat($format, $dateTimeString, new \DateTimeZone('UTC'));
+				$dateTime = \DateTime::createFromFormat($format, $dateTimeString, new \DateTimeZone('UTC'));
 
-        // extract time zone settings
-        if ($binaryData[$offsetIndex] == '+'
-        || $binaryData[$offsetIndex] == '-') {
-            $dateTime = static::extractTimeZoneData($binaryData, $offsetIndex, $dateTime);
-        } elseif ($binaryData[$offsetIndex++] != 'Z') {
-            throw new ParserException('Invalid UTC String', $offsetIndex);
-        }
+				// extract time zone settings
+				if ($binaryData[$offsetIndex] == '+'
+				|| $binaryData[$offsetIndex] == '-') {
+						$dateTime = static::extractTimeZoneData($binaryData, $offsetIndex, $dateTime);
+				} elseif ($binaryData[$offsetIndex++] != 'Z') {
+						throw new ParserException('Invalid UTC String', $offsetIndex);
+				}
 
-        $parsedObject = new self($dateTime);
-        $parsedObject->setContentLength($contentLength);
+				$parsedObject = new self($dateTime);
+				$parsedObject->setContentLength($contentLength);
 
-        return $parsedObject;
-    }
+				return $parsedObject;
+		}
 }
