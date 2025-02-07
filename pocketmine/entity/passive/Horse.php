@@ -66,7 +66,6 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		if($this->linkedEntity !== null){
 			$this->linkedEntity->resetFallDistance();
 			$this->updateMovement();
-			return Living::onUpdate($currentTick);
 		}
 		return parent::onUpdate($currentTick);
 	}

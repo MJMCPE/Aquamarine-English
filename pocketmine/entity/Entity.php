@@ -1653,7 +1653,40 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		return count($this->getViewers()) > 0;
+		return $this->shouldUpdateNextTick();
+	}
+
+	//TODO: eto tut vremenno
+	private bool $hasNearPlayers = false;
+	private int $lastNearPlayersUpdated = -1;
+
+	public function shouldUpdateNextTick(): bool{
+		if($this->lastNearPlayersUpdated === -1 or $this->currentTick - $this->lastNearPlayersUpdated > 40){
+			$this->hasNearPlayers = false;
+			if($this->getViewers() > 0){
+				foreach($this->getViewers() as $viewer){
+					if($this->distance($viewer) <= 10){
+						$this->hasNearPlayers = true;
+						break;
+					}
+				}
+			}
+			$this->lastNearPlayersUpdated = $this->currentTick;
+		}
+
+		if($this->hasNearPlayers){
+			return true;
+		}
+
+		if($this->hasMovementUpdate()){
+			return true;
+		}
+
+		if($this instanceof Creature and $this->getCurrentBehavior() !== null){
+			return true;
+		}
+		
+		return false;
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{
