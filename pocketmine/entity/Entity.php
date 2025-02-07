@@ -1653,15 +1653,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 		$this->timings->stopTiming();
 
-		return $this->shouldUpdateNextTick();
+		return $this->shouldUpdateNextTick($currentTick);
 	}
 
 	//TODO: eto tut vremenno
 	private bool $hasNearPlayers = false;
 	private int $lastNearPlayersUpdated = -1;
 
-	public function shouldUpdateNextTick(): bool{
-		if($this->lastNearPlayersUpdated === -1 or $this->lastUpdate - $this->lastNearPlayersUpdated > 40){
+	public function shouldUpdateNextTick(int $currentTick): bool{
+		if($this->lastNearPlayersUpdated === -1 or $currentTick - $this->lastNearPlayersUpdated > 40){
 			$this->hasNearPlayers = false;
 			if($this->getViewers() > 0){
 				foreach($this->getViewers() as $viewer){
@@ -1671,7 +1671,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 					}
 				}
 			}
-			$this->lastNearPlayersUpdated = $this->lastUpdate;
+			$this->lastNearPlayersUpdated = $currentTick;
 		}
 
 		if($this->hasNearPlayers){
