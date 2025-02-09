@@ -1591,12 +1591,12 @@ class Server{
 	public function about(){
 $title = "§5
 
-_______																							_____
-___		|_____ ____	_______ _______ _________ __________(_)___________
-__	/| |	__ `/	/ / /	__ `/_	__ `__ \	__ `/_	___/_	/__	__ \	_ \
-_	___ / /_/ // /_/ // /_/ /_	/ / / / / /_/ /_	/	 _	/ _	/ / /	__/
-/_/	|_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/		/_/	/_/ /_/\___/
-				 /_/
+_______                                              _____             
+___    |_____ ____  _______ _______ _________ __________(_)___________ 
+__  /| |  __ `/  / / /  __ `/_  __ `__ \  __ `/_  ___/_  /__  __ \  _ \
+_  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
+/_/  |_\__, / \__,_/ \__,_/ /_/ /_/ /_/\__,_/ /_/    /_/  /_/ /_/\___/ 
+         /_/                                                           
 
  §4Version: §d{$this->getPocketMineVersion()}
  §4MCPE versions: §d" . $this->getVersion() . "
@@ -1604,8 +1604,8 @@ _	___ / /_/ // /_/ // /_/ /_	/ / / / / /_/ /_	/	 _	/ _	/ / /	__/
  §4PMMPThread version: §e" . phpversion("pmmpthread") . "
  §4OS: §6" . PHP_OS ."
  §4Main developer contacts:
-	 §f- §bhttps://vk.com/maruselplay
-	 §f- §bhttps://github.com/MaruselPlay
+   §f- §bhttps://vk.com/maruselplay
+   §f- §bhttps://github.com/MaruselPlay
 
 ";
 		$this->getLogger()->info($title);
@@ -2939,9 +2939,9 @@ _	___ / /_/ // /_/ // /_/ /_	/ / / / / /_/ /_	/	 _	/ _	/ / /	__/
 
 		if($this->autoSave and ++$this->autoSaveTicker >= $this->autoSaveTicks){
 			$this->autoSaveTicker = 0;
-			$this->getLogger()->debug("[Auto Save] Saving worlds...");
+			$this->getLogger()->debug("[Auto Save] Saving worlds... (autosave вырезан)");
 			$start = microtime(true);
-			$this->doAutoSave();
+			//$this->doAutoSave();
 			$time = (microtime(true) - $start);
 			$this->getLogger()->debug("[Auto Save] Save completed in " . ($time >= 1 ? round($time, 3) . "s" : round($time * 1000) . "ms"));
 		}
