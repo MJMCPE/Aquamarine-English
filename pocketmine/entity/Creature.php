@@ -39,11 +39,6 @@ abstract class Creature extends Living {
 		parent::initEntity();
 
 		$this->setMoving($this->getLevel()->getServer()->enableMobsBehavior);
-
-		if(isset($this->namedtag->Mooving)){
-			$this->namedtag->Moving = new ByteTag("Moving", (int) $this->namedtag["Mooving"]);
-			unset($this->namedtag->Mooving);
-		}
 		if(isset($this->namedtag->Moving)){
 			$this->setMoving($this->namedtag["Moving"]);
 		}
