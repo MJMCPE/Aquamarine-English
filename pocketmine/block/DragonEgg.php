@@ -68,6 +68,7 @@ class DragonEgg extends Fallable {
 				$this->getLevel()->setBlock($randomPosition, $this, true);
 			}
 	  }
+		parent::onUpdate($type);
 	}
 
 	/**
