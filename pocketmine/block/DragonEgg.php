@@ -47,27 +47,25 @@ class DragonEgg extends Fallable {
 		if ($type === Level::BLOCK_UPDATE_TOUCH) {
 			$attempts = 0;
 			do {
-					$x = mt_rand($this->x - 31, $this->x + 31);
-					$y = mt_rand($this->y - 5, $this->y + 5) + 5;
-					$z = mt_rand($this->z - 31, $this->z + 31);
-					for ($i = $y; $i > 0; $i--) {
-							$blockBelow = $this->getLevel()->getBlock(new Vector3($x, $i, $z));
-							if ($blockBelow->isSolid()) {
-									$y = $i + 1;
-									break;
-							}
+				$x = mt_rand($this->x - 31, $this->x + 31);
+				$y = mt_rand($this->y - 5, $this->y + 5) + 5;
+				$z = mt_rand($this->z - 31, $this->z + 31);
+				for ($i = $y; $i > 0; $i--) {
+					$blockBelow = $this->getLevel()->getBlock(new Vector3($x, $i, $z));
+					if ($blockBelow->isSolid()) {
+						$y = $i + 1;
+						break;
 					}
+				}
 
-					$randomPosition = new Vector3($x, $y, $z);
-					$targetBlock = $this->getLevel()->getBlock($randomPosition);
-					$isEmpty = $targetBlock->isTransparent() or $targetBlock->getId() === BlockIds::AIR;
-
-					$attempts++;
+				$randomPosition = new Vector3($x, $y, $z);
+				$targetBlock = $this->getLevel()->getBlock($randomPosition);
+				$isEmpty = $targetBlock->isTransparent() or $targetBlock->getId() === BlockIds::AIR;
+				$attempts++;
 			} while (!$isEmpty and $attempts < 30);
 			if ($isEmpty) {
-					$this->getLevel()->setBlock($this, Block::get(BlockIds::AIR), true);
-					$this->getLevel()->setBlock($randomPosition, $this, true);
-					var_dump("Egg moved to: " . $randomPosition->x . ", " . $randomPosition->y . ", " . $randomPosition->z);
+				$this->getLevel()->setBlock($this, Block::get(BlockIds::AIR), true);
+				$this->getLevel()->setBlock($randomPosition, $this, true);
 			}
 	  }
 	}
