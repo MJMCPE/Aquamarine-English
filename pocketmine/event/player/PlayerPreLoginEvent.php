@@ -22,6 +22,7 @@
 namespace pocketmine\event\player;
 
 use pocketmine\event\Cancellable;
+use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\Player;
 
 /**
@@ -29,6 +30,8 @@ use pocketmine\Player;
  */
 class PlayerPreLoginEvent extends PlayerEvent implements Cancellable {
 	public static $handlerList = null;
+
+	private $packet;
 
 	/** @var string */
 	protected $kickMessage;
@@ -38,12 +41,21 @@ class PlayerPreLoginEvent extends PlayerEvent implements Cancellable {
 	 *
 	 * @param Player $player
 	 * @param				$kickMessage
+	 * @param DataPacket $packet
 	 */
-	public function __construct(Player $player, $kickMessage){
+	public function __construct(Player $player, $kickMessage, DataPacket $packet){
 		$this->player = $player;
 		$this->kickMessage = $kickMessage;
+		$this->packet = $packet;
 	}
 
+	/**
+	 * @return DataPacket
+	 */
+	public function getPacket(){
+		return $this->packet;
+	}
+	
 	/**
 	 * @param $kickMessage
 	 */
