@@ -2393,16 +2393,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		if($this->getUniqueId()->getVersion() !== 3){
 			$this->close("", "disconnectionScreen.invalidName", true);
-			var_dump("getVersion");
-			var_dump($this->getUniqueId()->getVersion());
 			$this->server->getNetwork()->blockAddress($this->getAddress(), 5);
 			return;
 		}
 
 		if($this->getPing() < 5){
 			$this->close("", "disconnectionScreen.invalidName", true);
-			var_dump("Ping");
-			var_dump($this->getPing());
 			$this->server->getNetwork()->blockAddress($this->getAddress(), 5);
 			return;
 		}
@@ -2565,8 +2561,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				if(!self::isValidUserName($packet->username)){
-					var_dump("isValidUserName");
-			    var_dump($packet->username);
 					$this->close("", "disconnectionScreen.invalidName");
 					break;
 				}
@@ -2610,7 +2604,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 				$this->setSkin($packet->skin, $packet->skinId);
 
-				$this->server->getPluginManager()->callEvent($ev = new PlayerPreLoginEvent($this, "Plugin reason", $packet));
+				$this->server->getPluginManager()->callEvent($ev = new PlayerPreLoginEvent($this, "Plugin reason"));
 				if($ev->isCancelled()){
 					$this->close("", $ev->getKickMessage());
 

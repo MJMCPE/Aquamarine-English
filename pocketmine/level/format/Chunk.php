@@ -738,6 +738,134 @@ class Chunk{
 			return $this->netherPortals[$id] ?? null;
 		}
 
+		public function getEntityId($entityName): int|null {
+			$entities = [
+				"minecraft:chicken" => EntityIds::CHICKEN,
+				"minecraft:cow" => EntityIds::COW,
+				"minecraft:pig" => EntityIds::PIG,
+				"minecraft:sheep" => EntityIds::SHEEP,
+				"minecraft:wolf" => EntityIds::WOLF,
+				"minecraft:villager" => EntityIds::VILLAGER,
+				"minecraft:mooshroom" => EntityIds::MOOSHROOM,
+				"minecraft:squid" => EntityIds::SQUID,
+				"minecraft:rabbit" => EntityIds::RABBIT,
+				"minecraft:bat" => EntityIds::BAT,
+				"minecraft:iron_golem" => EntityIds::IRON_GOLEM,
+				"minecraft:snow_golem" => EntityIds::SNOW_GOLEM,
+				"minecraft:ocelot" => EntityIds::OCELOT,
+				"minecraft:horse" => EntityIds::HORSE,
+				"minecraft:donkey" => EntityIds::DONKEY,
+				"minecraft:mule" => EntityIds::MULE,
+				"minecraft:skeleton_horse" => EntityIds::SKELETON_HORSE,
+				"minecraft:zombie_horse" => EntityIds::ZOMBIE_HORSE,
+				"minecraft:polar_bear" => EntityIds::POLAR_BEAR,
+				"minecraft:llama" => EntityIds::LLAMA,
+				"minecraft:parrot" => EntityIds::PARROT,
+
+				"minecraft:zombie" => EntityIds::ZOMBIE,
+				"minecraft:creeper" => EntityIds::CREEPER,
+				"minecraft:skeleton" => EntityIds::SKELETON,
+				"minecraft:spider" => EntityIds::SPIDER,
+				"minecraft:zombie_pigman" => EntityIds::ZOMBIE_PIGMAN,
+				"minecraft:slime" => EntityIds::SLIME,
+				"minecraft:enderman" => EntityIds::ENDERMAN,
+				"minecraft:silverfish" => EntityIds::SILVERFISH,
+				"minecraft:cave_spider" => EntityIds::CAVE_SPIDER,
+				"minecraft:ghast" => EntityIds::GHAST,
+				"minecraft:magma_cube" => EntityIds::MAGMA_CUBE,
+				"minecraft:blaze" => EntityIds::BLAZE,
+				"minecraft:zombie_villager" => EntityIds::ZOMBIE_VILLAGER,
+				"minecraft:witch" => EntityIds::WITCH,
+				"minecraft:stray" => EntityIds::STRAY,
+				"minecraft:husk" => EntityIds::HUSK,
+				"minecraft:wither_skeleton" => EntityIds::WITHER_SKELETON,
+				"minecraft:guardian" => EntityIds::GUARDIAN,
+				"minecraft:elder_guardian" => EntityIds::ELDER_GUARDIAN,
+				"minecraft:npc" => EntityIds::NPC,
+				"minecraft:wither" => EntityIds::WITHER,
+				"minecraft:ender_dragon" => EntityIds::ENDER_DRAGON,
+				"minecraft:shulker" => EntityIds::SHULKER,
+				"minecraft:endermite" => EntityIds::ENDERMITE,
+				"minecraft:learn_to_code_mascot" => EntityIds::LEARN_TO_CODE_MASCOT,
+				"minecraft:vindicator" => EntityIds::VINDICATOR,
+
+				"minecraft:armor_stand" => EntityIds::ARMOR_STAND,
+				"minecraft:tripod_camera" => EntityIds::TRIPOD_CAMERA,
+				"minecraft:player" => EntityIds::PLAYER,
+				"minecraft:item" => EntityIds::ITEM,
+				"minecraft:tnt" => EntityIds::TNT,
+				"minecraft:falling_block" => EntityIds::FALLING_BLOCK,
+				"minecraft:moving_block" => EntityIds::MOVING_BLOCK,
+				"minecraft:xp_bottle" => EntityIds::XP_BOTTLE,
+				"minecraft:xp_orb" => EntityIds::XP_ORB,
+				"minecraft:eye_of_ender_signal" => EntityIds::EYE_OF_ENDER_SIGNAL,
+				"minecraft:ender_crystal" => EntityIds::ENDER_CRYSTAL,
+				"minecraft:fireworks_rocket" => EntityIds::FIREWORKS_ROCKET,
+
+				"minecraft:shulker_bullet" => EntityIds::SHULKER_BULLET,
+				"minecraft:fishing_hook" => EntityIds::FISHING_HOOK,
+				"minecraft:chalkboard" => EntityIds::CHALKBOARD,
+				"minecraft:dragon_fireball" => EntityIds::DRAGON_FIREBALL,
+				"minecraft:arrow" => EntityIds::ARROW,
+				"minecraft:snowball" => EntityIds::SNOWBALL,
+				"minecraft:egg" => EntityIds::EGG,
+				"minecraft:painting" => EntityIds::PAINTING,
+				"minecraft:minecart" => EntityIds::MINECART,
+				"minecraft:large_fireball" => EntityIds::LARGE_FIREBALL,
+				"minecraft:splash_potion" => EntityIds::SPLASH_POTION,
+				"minecraft:thrown_potion" => EntityIds::THROWN_POTION,
+				"minecraft:ender_pearl" => EntityIds::ENDER_PEARL,
+				"minecraft:leash_knot" => EntityIds::LEASH_KNOT,
+				"minecraft:wither_skull" => EntityIds::WITHER_SKULL,
+				"minecraft:boat" => EntityIds::BOAT,
+				"minecraft:wither_skull_dangerous" => EntityIds::WITHER_SKULL_DANGEROUS,
+				"minecraft:lightning_bolt" => EntityIds::LIGHTNING_BOLT,
+				"minecraft:small_fireball" => EntityIds::SMALL_FIREBALL,
+				"minecraft:area_effect_cloud" => EntityIds::AREA_EFFECT_CLOUD,
+				"minecraft:hopper_minecart" => EntityIds::HOPPER_MINECART,
+				"minecraft:tnt_minecart" => EntityIds::TNT_MINECART,
+				"minecraft:chest_minecart" => EntityIds::CHEST_MINECART,
+
+				"minecraft:command_block_minecart" => EntityIds::COMMAND_BLOCK_MINECART,
+				"minecraft:lingering_potion" => EntityIds::LINGERING_POTION,
+				"minecraft:llama_spit" => EntityIds::LLAMA_SPIT,
+				"minecraft:evocation_fang" => EntityIds::EVOCATION_FANG,
+				"minecraft:evocation_illager" => EntityIds::EVOCATION_ILLAGER,
+				"minecraft:evoker" => EntityIds::EVOKER,
+				"minecraft:vex" => EntityIds::VEX,
+			];
+	
+			return $entities[$entityName] ?? null;
+	  }
+	
+		public function getTileId($tileEntityName): string|null {
+			$tileEntities = [
+					"minecraft:brewing_stand" => Tile::BREWING_STAND,
+					"minecraft:chest" => Tile::CHEST,
+					"minecraft:day_light_detector" => Tile::DL_DETECTOR,
+					"minecraft:enchant_table" => Tile::ENCHANT_TABLE,
+					"minecraft:flower_pot" => Tile::FLOWER_POT,
+					"minecraft:furnace" => Tile::FURNACE,
+					"minecraft:mob_spawner" => Tile::MOB_SPAWNER,
+					"minecraft:sign" => Tile::SIGN,
+					"minecraft:skull" => Tile::SKULL,
+					"minecraft:item_frame" => Tile::ITEM_FRAME,
+					"minecraft:dispenser" => Tile::DISPENSER,
+					"minecraft:dropper" => Tile::DROPPER,
+					"minecraft:cauldron" => Tile::CAULDRON,
+					"minecraft:hopper" => Tile::HOPPER,
+					"minecraft:beacon" => Tile::BEACON,
+					"minecraft:ender_chest" => Tile::ENDER_CHEST,
+					"minecraft:bed" => Tile::BED,
+					"minecraft:dl_detector" => Tile::DAY_LIGHT_DETECTOR,
+					"minecraft:shulker_box" => Tile::SHULKER_BOX,
+					"minecraft:piston_arm" => Tile::PISTON_ARM,
+			];
+	
+			return $tileEntities[$tileEntityName] ?? null;
+	  }
+	
+
 		/**
 		 * Deserializes tiles and entities from NBT
 		 *
@@ -755,7 +883,11 @@ class Chunk{
 									continue;
 								}
 
-								if($nbt["id"] === "MinecartChest"){
+								if(($id = $this->getEntityId($nbt["id"])) !== null){
+									$nbt["id"] = $id;
+								}
+
+								if($nbt["id"] === EntityIds::CHEST_MINECART){
 									if(isset($nbt->LootTable)){
 										if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
 											try{
@@ -824,6 +956,10 @@ class Chunk{
 									continue;
 								}
 
+								if(($id = $this->getTileId($nbt["id"])) !== null){
+									$nbt["id"] = $id;
+								}
+
 								if(($nbt["x"] >> 4) !== $this->x or ($nbt["z"] >> 4) !== $this->z){
 									$changed = true;
 									continue; //Fixes tiles allocated in wrong chunks.
@@ -851,8 +987,13 @@ class Chunk{
 										}else{
 											if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
 												$id = $nbt->SpawnPotentials[0]->Entity["id"];
-												if(!is_numeric($id)){										 
+												if(($entityId = $this->getEntityId($nbt->SpawnPotentials[0]->Entity["id"])) !== null){
+													$id = $entityId;
+												}
+												if(!is_numeric($id)){								 
 													$nbt->EntityId = new IntTag("EntityId", Entity::$knownEntitiesId[$id]);
+												}else{
+													$nbt->EntityId = new IntTag("EntityId", $id);
 												}
 											}
 										}

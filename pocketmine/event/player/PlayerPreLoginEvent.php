@@ -31,8 +31,6 @@ use pocketmine\Player;
 class PlayerPreLoginEvent extends PlayerEvent implements Cancellable {
 	public static $handlerList = null;
 
-	private $packet;
-
 	/** @var string */
 	protected $kickMessage;
 
@@ -43,19 +41,11 @@ class PlayerPreLoginEvent extends PlayerEvent implements Cancellable {
 	 * @param				$kickMessage
 	 * @param DataPacket $packet
 	 */
-	public function __construct(Player $player, $kickMessage, DataPacket $packet){
+	public function __construct(Player $player, $kickMessage){
 		$this->player = $player;
 		$this->kickMessage = $kickMessage;
-		$this->packet = $packet;
 	}
 
-	/**
-	 * @return DataPacket
-	 */
-	public function getPacket(){
-		return $this->packet;
-	}
-	
 	/**
 	 * @param $kickMessage
 	 */
