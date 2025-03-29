@@ -1596,7 +1596,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			return false;
 		}
 		if($this->server->getTicksPerSecond() <= 10){
-			return false;
+			return true;
 		}
 		if($this->lastUpdate === -1){
 			$this->close();
