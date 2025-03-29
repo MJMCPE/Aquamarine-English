@@ -1977,9 +1977,14 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 					if($netherLevel instanceof Level){
 						if($this->getLevel() !== $netherLevel){
-							$this->startTeleport($netherLevel);
+							$l = $netherLevel;
 						}else{
-							$this->startTeleport($this->server->getDefaultLevel());
+							$l = $this->server->getDefaultLevel();
+						}
+						$event = new PlayerUsePortalEvent($this, $this->getLevel(), $l, false);
+						$this->server->getPluginManager()->callEvent($event);
+						if(!$event->isCancelled()){
+						  $this->startTeleport($l);
 						}
 						$this->portalTime = 0;
 					}

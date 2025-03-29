@@ -2153,7 +2153,9 @@ class Level implements ChunkManager, Metadatable{
 						}
 
 						$this->server->getPluginManager()->callEvent($ev);
-						$target->onUpdate(self::BLOCK_UPDATE_TOUCH);
+						if(!$player->isSpectator()){
+						  $target->onUpdate(self::BLOCK_UPDATE_TOUCH);
+						}
 						if (!$ev->isCancelled()) {
 								if (!$player->isSneaking()) {
 										if ($target->onActivate($item, $player)) {

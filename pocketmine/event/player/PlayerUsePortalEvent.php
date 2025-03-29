@@ -28,7 +28,10 @@ class PlayerUsePortalEvent extends PlayerEvent implements Cancellable {
 	public Level $targetLevel;
 	public Level $fromLevel;
 
-	public function __construct(Human $player, Level $fromLevel, Level $targetLevel){
+	public bool $useEnder = true;
+
+	public function __construct(Human $player, Level $fromLevel, Level $targetLevel, bool $useEnder = true){
+		$this->useEnder = $useEnder;
 		$this->fromLevel = $fromLevel;
 		$this->targetLevel = $targetLevel;
 		$this->player = $player;
@@ -48,5 +51,9 @@ class PlayerUsePortalEvent extends PlayerEvent implements Cancellable {
 
 	public function setFromLevel(Level $fromLevel){
 		$this->fromLevel = $fromLevel;
+	}
+
+	public function isUseEnder(): bool{
+		return $this->useEnder;
 	}
 }
