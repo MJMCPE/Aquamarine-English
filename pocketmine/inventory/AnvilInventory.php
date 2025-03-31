@@ -105,7 +105,7 @@ class AnvilInventory extends TemporaryInventory {
 		if($result === null){
 			return false;
 		}
-		if(!$this->equals($result, $after, true, false)){
+		if(!$this->equals($result, $after, false)){
 			return false;
 		}
 		if($this->checkEnchantments($after)){
@@ -133,14 +133,15 @@ class AnvilInventory extends TemporaryInventory {
 			ItemIds::CHAIN_LEGGINGS => "Chain Leggings",
 			ItemIds::CHAIN_CHESTPLATE => "Chain Chestplate",
 			ItemIds::CHAIN_HELMET => "Chainmail Helmet"
-			];
+		];
 		
-			$customNames = [
+		$customNames = [
 			ItemIds::CHAIN_BOOTS => "§rНезеритовые ботинки",
 			ItemIds::CHAIN_LEGGINGS => "§rНезеритовые поножи",
 			ItemIds::CHAIN_CHESTPLATE => "§rНезеритовая кираса",
 			ItemIds::CHAIN_HELMET => "§rНезеритовый шлем"
-			];
+		];
+		
 		if(count($floatingContents) === 1){
 			$firstItem = null;
 			foreach($floatingContents as $unknownItem){
@@ -224,7 +225,7 @@ class AnvilInventory extends TemporaryInventory {
 		return false;
 	}
 
-	public function equals(Item $item1, Item $item2, bool $paired = false, bool $checkDamage = true): bool{
+	public function equals(Item $item1, Item $item2, bool $checkDamage = true): bool{
 		if($item1->getId() !== $item2->getId()){
 			return false;
 		}
@@ -236,18 +237,26 @@ class AnvilInventory extends TemporaryInventory {
 		}
 		$enchantments1 = $item1->getEnchantments();
 		$enchantments2 = $item2->getEnchantments();
-		if(count($enchantments1) !== count($enchantments2) and !$paired){
+		if(count($enchantments1) !== count($enchantments2)){
 			return false;
 		}
+
 		$count = 0;
 		foreach($enchantments1 as $ench){
 			if(!$item2->hasEnchantment($ench->getId(), $ench->getLevel(), true)){
 				$count++;
 			}
 		}
-		if($count > 0 and !$paired or ($paired and $count > 1)){
+		foreach($enchantments2 as $ench){
+			if(!$item1->hasEnchantment($ench->getId(), $ench->getLevel(), true)){
+				$count++;
+			}
+		}
+
+		if($count > 0){
 			return false;
 		}
+
 		return true;
 	}
 
