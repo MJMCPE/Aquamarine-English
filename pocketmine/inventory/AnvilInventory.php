@@ -141,7 +141,7 @@ class AnvilInventory extends TemporaryInventory {
 			ItemIds::CHAIN_CHESTPLATE => "§rНезеритовая кираса",
 			ItemIds::CHAIN_HELMET => "§rНезеритовый шлем"
 		];
-		
+
 		if(count($floatingContents) === 1){
 			$firstItem = null;
 			foreach($floatingContents as $unknownItem){
@@ -261,16 +261,60 @@ class AnvilInventory extends TemporaryInventory {
 	}
 
 	public function addEnchantments(Item $item, Item $result): Item{
+		$allowedEnchantments = $item->getEnchantments();
+		foreach($result->getEnchantments() as $enchantment){
+			$allowedEnchantments = $this->removeConflictEnchantment($enchantment, $allowedEnchantments);
+		}
+
 		foreach($item->getEnchantments() as $ench){
 			if(($level = $result->getEnchantmentLevel($ench->getId())) > 0){
-				if($level == $ench->getLevel()){
-					$finalLevel = $level + 1;
-				}else{
-					$finalLevel = max($level, $ench->getLevel());
-				}
+				$finalLevel = $level === $ench->getLevel() ? min($level + 1, Enchantment::getEnchantMaxLevel($ench->getId())) : max($level, $ench->getLevel());
 				$ench->setLevel($finalLevel);
 			}
-			$result->addEnchantment($ench);
+
+			foreach($$allowedEnchantments as $enchantment){
+				if($ench->getId() === $enchantment->getId()){
+					$result->addEnchantment($ench);
+					break;
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	public function removeConflictEnchantment(Enchantment $enchantment, array $enchantments): array{
+		if(count($enchantments) > 0){
+			foreach($enchantments as $id){
+				if($id == $enchantment->getId()){
+					unset($enchantments[$id]);
+					continue;
+				}
+
+				if($id >= 0 and $id <= 4 and $enchantment->getId() >= 0 and $enchantment->getId() <= 4){
+					//Protection
+					unset($enchantments[$id]);
+					continue;
+				}
+
+				if($id >= 9 and $id <= 14 and $enchantment->getId() >= 9 and $enchantment->getId() <= 14){
+					//Weapon
+					unset($enchantments[$id]);
+					continue;
+				}
+
+				if(($id === Enchantment::TYPE_MINING_SILK_TOUCH and $enchantment->getId() === Enchantment::TYPE_MINING_FORTUNE) or ($id === Enchantment::TYPE_MINING_FORTUNE and $enchantment->getId() === Enchantment::TYPE_MINING_SILK_TOUCH)){
+					//Protection
+					unset($enchantments[$id]);
+					continue;
+				}
+			}
+		}
+		$result = [];
+		if(count($enchantments) > 0){
+			foreach($enchantments as $enchantment){
+				$result[] = $enchantment;
+			}
 		}
 		return $result;
 	}
@@ -279,11 +323,12 @@ class AnvilInventory extends TemporaryInventory {
 		if($item1->getId() === 0 or $item2->getId() === 0){
 			return null;
 		}
+
 		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2->getId() === Item::ENCHANTED_BOOK)){
 			if($item1->getId() !== Item::ENCHANTED_BOOK){
 				$result = $this->addEnchantments($item2, clone $item1);
-			}elseif($item2->getId() !== Item::ENCHANTED_BOOK){
-				$result = $this->addEnchantments($item1, clone $item2);
+			//}elseif($item2->getId() !== Item::ENCHANTED_BOOK){
+				//$result = $this->addEnchantments($item1, clone $item2); //вроде лишнее (могут быть баги, не убирать комментарий!!)
 			}elseif($item1->getId() === Item::ENCHANTED_BOOK and $item2->getId() === Item::ENCHANTED_BOOK){
 				$result = $this->addEnchantments($item2, clone $item1);
 			}
