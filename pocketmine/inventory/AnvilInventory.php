@@ -285,38 +285,32 @@ class AnvilInventory extends TemporaryInventory {
 
 	public function removeConflictEnchantment(Enchantment $enchantment, array $enchantments): array{
 		if(count($enchantments) > 0){
-			foreach($enchantments as $id){
-				if($id == $enchantment->getId()){
-					unset($enchantments[$id]);
+			foreach($enchantments as $ench){
+				if($ench->getId() == $enchantment->getId()){
+					unset($enchantments[$ench->getId()]);
 					continue;
 				}
 
-				if($id >= 0 and $id <= 4 and $enchantment->getId() >= 0 and $enchantment->getId() <= 4){
+				if($ench->getId() >= 0 and $ench->getId() <= 4 and $enchantment->getId() >= 0 and $enchantment->getId() <= 4){
 					//Protection
-					unset($enchantments[$id]);
+					unset($enchantments[$ench->getId()]);
 					continue;
 				}
 
-				if($id >= 9 and $id <= 14 and $enchantment->getId() >= 9 and $enchantment->getId() <= 14){
+				if($ench->getId() >= 9 and $ench->getId() <= 14 and $enchantment->getId() >= 9 and $enchantment->getId() <= 14){
 					//Weapon
-					unset($enchantments[$id]);
+					unset($enchantments[$ench->getId()]);
 					continue;
 				}
 
-				if(($id === Enchantment::TYPE_MINING_SILK_TOUCH and $enchantment->getId() === Enchantment::TYPE_MINING_FORTUNE) or ($id === Enchantment::TYPE_MINING_FORTUNE and $enchantment->getId() === Enchantment::TYPE_MINING_SILK_TOUCH)){
+				if(($ench->getId() === Enchantment::TYPE_MINING_SILK_TOUCH and $enchantment->getId() === Enchantment::TYPE_MINING_FORTUNE) or ($ench->getId() === Enchantment::TYPE_MINING_FORTUNE and $enchantment->getId() === Enchantment::TYPE_MINING_SILK_TOUCH)){
 					//Protection
-					unset($enchantments[$id]);
+					unset($enchantments[$ench->getId()]);
 					continue;
 				}
 			}
 		}
-		$result = [];
-		if(count($enchantments) > 0){
-			foreach($enchantments as $enchantment){
-				$result[] = $enchantment;
-			}
-		}
-		return $result;
+		return $enchantments;
 	}
 
 	public function pairItems(Item $item1, Item $item2): ?Item{
