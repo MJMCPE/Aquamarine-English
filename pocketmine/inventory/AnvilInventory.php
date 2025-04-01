@@ -252,9 +252,9 @@ class AnvilInventory extends TemporaryInventory {
 				$count++;
 			}
 		}
-
+		var_dump($count);
 		if($count > 0){
-			return false;
+			//return false; TODO: HACK!!!
 		}
 
 		return true;
@@ -272,7 +272,7 @@ class AnvilInventory extends TemporaryInventory {
 				$ench->setLevel($finalLevel);
 			}
 
-			foreach($$allowedEnchantments as $enchantment){
+			foreach($allowedEnchantments as $enchantment){
 				if($ench->getId() === $enchantment->getId()){
 					$result->addEnchantment($ench);
 					break;
