@@ -317,7 +317,7 @@ class AnvilInventory extends TemporaryInventory {
 		if($item1->getId() === 0 or $item2->getId() === 0){
 			return null;
 		}
-
+		$result = null;
 		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2->getId() === Item::ENCHANTED_BOOK)){
 			if($item1->getId() !== Item::ENCHANTED_BOOK){
 				$result = $this->addEnchantments($item2, clone $item1);
