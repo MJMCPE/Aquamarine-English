@@ -43,6 +43,7 @@ class MinecartChest extends Item{
 		if(!$target instanceof Rail){
 			return false;
 		}
+		
 		$minecart = new MinecartChestEntity($player->getLevel(), new CompoundTag("", [
 			"Pos" => new ListTag("Pos", [
 				new DoubleTag("", $block->getX() + 0.5),

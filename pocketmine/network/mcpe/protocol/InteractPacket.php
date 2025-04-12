@@ -29,9 +29,9 @@ class InteractPacket extends DataPacket {
 	const NETWORK_ID = ProtocolInfo::INTERACT_PACKET;
 
 	const ACTION_RIGHT_CLICK = 1;
-	const ACTION_LEFT_CLICK = 2;
+	const ACTION_LEFT_CLICK = 2;//DAMAGE
 	const ACTION_LEAVE_VEHICLE = 3;
-	const ACTION_MOUSEOVER = 4;
+	const ACTION_MOUSEOVER = 4;//HOVER
 
 	const ACTION_OPEN_INVENTORY = 6;
 

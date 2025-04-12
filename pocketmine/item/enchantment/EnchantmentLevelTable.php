@@ -22,6 +22,7 @@
 namespace pocketmine\item\enchantment;
 
 use pocketmine\item\Item;
+use pocketmine\item\ItemIds;
 use pocketmine\utils\Range;
 
 class EnchantmentLevelTable {
@@ -189,12 +190,13 @@ class EnchantmentLevelTable {
 	 *
 	 * @return Enchantment[]
 	 */
-	public static function getPossibleEnchantments(Item $item){
+	public static function getPossibleEnchantments(Item $item): array{
 		$enchantmentIds = [];
 
-		if($item->getId() == Item::ENCHANTED_BOOK){
+		if($item->getId() === ItemIds::ENCHANTED_BOOK){
 			$enchantmentIds = array_keys(self::$map);
-		}elseif($item->isArmor()){
+		}
+		if($item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROTECTION;
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_FIRE_PROTECTION;
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION;
@@ -211,7 +213,8 @@ class EnchantmentLevelTable {
 				$enchantmentIds[] = Enchantment::TYPE_WATER_AFFINITY;
 			}
 
-		}elseif($item->isSword()){
+		}
+		if($item->isSword()){
 			$enchantmentIds[] = Enchantment::TYPE_WEAPON_SHARPNESS;
 			$enchantmentIds[] = Enchantment::TYPE_WEAPON_SMITE;
 			$enchantmentIds[] = Enchantment::TYPE_WEAPON_ARTHROPODS;
@@ -219,21 +222,23 @@ class EnchantmentLevelTable {
 			$enchantmentIds[] = Enchantment::TYPE_WEAPON_FIRE_ASPECT;
 			$enchantmentIds[] = Enchantment::TYPE_WEAPON_LOOTING;
 
-		}elseif($item->isTool()){
+		}
+		if($item->isTool()){
 			$enchantmentIds[] = Enchantment::TYPE_MINING_EFFICIENCY;
 			$enchantmentIds[] = Enchantment::TYPE_MINING_SILK_TOUCH;
 			$enchantmentIds[] = Enchantment::TYPE_MINING_FORTUNE;
 
-		}elseif($item->getId() == Item::BOW){
+		}
+		if($item->getId() === ItemIds::BOW){
 			$enchantmentIds[] = Enchantment::TYPE_BOW_POWER;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_KNOCKBACK;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_FLAME;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_INFINITY;
 
-		}elseif($item->getId() == Item::FISHING_ROD){
+		}
+		if($item->getId() === ItemIds::FISHING_ROD){
 			$enchantmentIds[] = Enchantment::TYPE_FISHING_FORTUNE;
 			$enchantmentIds[] = Enchantment::TYPE_FISHING_LURE;
-
 		}
 
 		if($item->isTool() or $item->isArmor()){

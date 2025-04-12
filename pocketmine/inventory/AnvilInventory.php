@@ -252,7 +252,6 @@ class AnvilInventory extends TemporaryInventory {
 				$count++;
 			}
 		}
-		var_dump($count);
 		if($count > 0){
 			//return false; TODO: HACK!!!
 		}
