@@ -190,7 +190,7 @@ class EnchantmentLevelTable {
 	 *
 	 * @return Enchantment[]
 	 */
-	public static function getPossibleEnchantments(Item $item){
+	public static function getPossibleEnchantments(Item $item): array{
 		$enchantmentIds = [];
 
 		if($item->getId() === ItemIds::ENCHANTED_BOOK){

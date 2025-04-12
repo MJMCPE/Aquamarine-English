@@ -210,6 +210,7 @@ class AnvilInventory extends TemporaryInventory {
 	}
 
 	public function checkEnchantments(Item $item): bool{
+		var_dump(print_r($item, true));
 		$possible = EnchantmentLevelTable::getPossibleEnchantments($item);
 		foreach($item->getEnchantments() as $enchantment){
 			if($enchantment->getLevel() > Enchantment::getEnchantMaxLevel($enchantment->getId())){
