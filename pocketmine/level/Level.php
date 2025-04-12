@@ -3452,6 +3452,9 @@ class Level implements ChunkManager, Metadatable{
 						$maxUnload = 96;
 						$now = microtime(true);
 						foreach($this->unloadQueue as $index => $time){
+								if(!$force and microtime(true) * 1000 - $now * 1000 > 50){
+										break;
+								}
 								Level::getXZ($index, $X, $Z);
 
 								if(!$force){
