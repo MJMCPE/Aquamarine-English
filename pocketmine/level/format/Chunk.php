@@ -915,7 +915,7 @@ class Chunk{
 									}
 								}
 
-								if($nbt["id"] === "ItemFrame" and $nbt["Item"]["id"] === "minecraft:elytra"){
+								if(($nbt["id"] === "minecraft:item_frame" or $nbt["id"] === "ItemFrame") and $nbt["Item"]["id"] === "minecraft:elytra"){
 									$meta = 0;
 									if(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.03125){
 										$meta = 4;

@@ -738,18 +738,18 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->mobSpawn->startTiming();
 			$this->spawnTicks--;
 			if($this->spawnTicks <= 0){
-				$this->spawnTicks = 20 * 60;
+				$this->spawnTicks = 20 * 15;
 				foreach($this->getPlayers() as $player){
 					$entities = 0;
 					$mobs = [];
 					foreach($this->getEntities() as $entity){
 						$t = new Vector2($entity->x, $entity->z);
 						$s = new Vector2($player->x, $player->z);
-						if($s->distance($t) < 70){
+						if($s->distance($t) < 60){
 							$entities++;
 						}
 					}
-					if($entities < 10){
+					if($entities < 25){
 						$x = mt_rand($player->getFloorX() - 35, $player->getFloorX() + 35);
 						$z = mt_rand($player->getFloorZ() - 35, $player->getFloorZ() + 35);
 						if($this->getChunk($x >> 4, $z >> 4) === null){
@@ -780,7 +780,7 @@ class Level implements ChunkManager, Metadatable{
 									break;
 								}
 							}
-							if(mt_rand(0, 10) === 0){
+							if(mt_rand(0, 8) === 0){
 								$mobs[] = "Enderman";
 							}
 							if(mt_rand(0, 3) === 0){
