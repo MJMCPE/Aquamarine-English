@@ -218,6 +218,7 @@ class AnvilInventory extends TemporaryInventory {
 			}
 
 			if(!in_array($enchantment->getId(), $possible)){
+				var_dump("item: ". $enchantment->getId() .", possible:" . print_r($possible, true));
 				return true;
 			}
 		}
@@ -252,7 +253,6 @@ class AnvilInventory extends TemporaryInventory {
 				$count++;
 			}
 		}
-		var_dump($count);
 		if($count > 0){
 			//return false; TODO: HACK!!!
 		}
