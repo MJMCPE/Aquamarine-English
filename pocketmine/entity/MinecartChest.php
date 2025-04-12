@@ -114,7 +114,9 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	}
 
 	public function onInteract(Player $player, ItemItem $item){
-		$player->addWindow($this->getInventory());
+		if(!$player->isSpectator() or $player->isOp()){
+		  $player->addWindow($this->getInventory());
+		}
 		parent::onInteract($player, $item);
 	}
 
