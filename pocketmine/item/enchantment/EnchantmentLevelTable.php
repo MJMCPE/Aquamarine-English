@@ -22,6 +22,7 @@
 namespace pocketmine\item\enchantment;
 
 use pocketmine\item\Item;
+use pocketmine\item\ItemIds;
 use pocketmine\utils\Range;
 
 class EnchantmentLevelTable {
@@ -192,7 +193,7 @@ class EnchantmentLevelTable {
 	public static function getPossibleEnchantments(Item $item){
 		$enchantmentIds = [];
 
-		if($item->getId() == Item::ENCHANTED_BOOK){
+		if($item->getId() === ItemIds::ENCHANTED_BOOK){
 			$enchantmentIds = array_keys(self::$map);
 		}elseif($item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_ARMOR_PROTECTION;
@@ -224,13 +225,13 @@ class EnchantmentLevelTable {
 			$enchantmentIds[] = Enchantment::TYPE_MINING_SILK_TOUCH;
 			$enchantmentIds[] = Enchantment::TYPE_MINING_FORTUNE;
 
-		}elseif($item->getId() == Item::BOW){
+		}elseif($item->getId() === ItemIds::BOW){
 			$enchantmentIds[] = Enchantment::TYPE_BOW_POWER;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_KNOCKBACK;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_FLAME;
 			$enchantmentIds[] = Enchantment::TYPE_BOW_INFINITY;
 
-		}elseif($item->getId() == Item::FISHING_ROD){
+		}elseif($item->getId() === ItemIds::FISHING_ROD){
 			$enchantmentIds[] = Enchantment::TYPE_FISHING_FORTUNE;
 			$enchantmentIds[] = Enchantment::TYPE_FISHING_LURE;
 
