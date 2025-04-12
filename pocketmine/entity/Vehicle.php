@@ -71,7 +71,7 @@ class Vehicle extends Entity implements Rideable {
 
 	public function mount(Entity $rider): void{
 		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
-		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 1, 0]);
+		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 1.02, 0]);
 
 		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_RIDE);
 		$this->broadcastPacketToViewers($pk);

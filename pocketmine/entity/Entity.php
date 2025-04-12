@@ -139,17 +139,18 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_SWELL_DIRECTION = 21; //byte
 
 	//TODO: add more properties
-
+	/*22 - CHARGE_AMOUNT=0*/
+	public const DATA_CHARGE_AMOUNT = 22; //byte
 	public const DATA_ENDERMAN_HELD_ITEM_ID = 23; //short
 	public const DATA_ENDERMAN_HELD_ITEM_DAMAGE = 24; //short
 	public const DATA_ENTITY_AGE = 25; //short
-
-	/* 27 (byte) player-specific flags
-	 * 28 (int) player "index"?
-	 * 29 (block coords) bed position */
-	public const DATA_FIREBALL_POWER_X = 30; //float
-	public const DATA_FIREBALL_POWER_Y = 31;
-	public const DATA_FIREBALL_POWER_Z = 32;
+   /*LEASH_HOLDER_EID=0*/
+	public const DATA_PLAYER_FLAGS = 27; //(byte)
+	public const DATA_PLAYER_INDEX = 28; //int
+	public const DATA_BED_POSITION = 29; //(0, 0, 0) playerlistpacket
+	public const DATA_FIREBALL_X_POWER = 30; //float
+	public const DATA_FIREBALL_Y_POWER = 31; //float
+	public const DATA_FIREBALL_Z_POWER = 32; //float
 	/* 33 (unknown)
 	 * 34 (float) fishing bobber
 	 * 35 (float) fishing bobber
@@ -162,9 +163,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_URL_TAG = 42; //string
 	public const DATA_MAX_AIR = 43; //short
 	public const DATA_MARK_VARIANT = 44; //int
-	/* 45 (byte) container stuff
-	 * 46 (int) container stuff
-	 * 47 (int) container stuff */
+	public const DATA_CONTAINER_TYPE = 45; //byte (minecart*InventoryNetworkIds)
+	public const DATA_CONTAINER_BASE_SIZE = 46; //int (minecart size chest)
+	public const DATA_CONTAINER_STRENGTH_MODIFIER = 47; //int (minecart)
 	public const DATA_BLOCK_TARGET = 48; //block coords (ender crystal)
 	public const DATA_WITHER_INVULNERABLE_TICKS = 49; //int
 	public const DATA_WITHER_TARGET_1 = 50; //long
@@ -186,15 +187,15 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/* 66 (short) shulker-related */
 	public const DATA_SHULKER_ATTACH_POS = 67; //block coords
 	public const DATA_TRADING_PLAYER_EID = 68; //long
-
-	/* 70 (byte) command-block */
+  /** TODO 69 */
+	public const DATA_COMMAND_BLOCK_ENABLED = 70; //byte
 	public const DATA_COMMAND_BLOCK_COMMAND = 71; //string
 	public const DATA_COMMAND_BLOCK_LAST_OUTPUT = 72; //string
 	public const DATA_COMMAND_BLOCK_TRACK_OUTPUT = 73; //byte
-	public const DATA_CONTROLLING_RIDER_SEAT_NUMBER = 74; //byte
+	public const DATA_CONTROLLING_RIDER_SEAT_INDEX = 74; //byte
 	public const DATA_STRENGTH = 75; //int
 	public const DATA_MAX_STRENGTH = 76; //int
-	/* 77 (int) */
+	public const DATA_EVOKER_SPELL_COLOR = 77; //int
 	public const DATA_ARMOR_STAND_POSE_INDEX = 78; //int
 	public const DATA_ENDER_CRYSTAL_TIME_OFFSET = 79; //int
 	public const DATA_FLAGS2 = 91; //long (extended data flags)
@@ -210,8 +211,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_FLAG_INLOVE = 7;
 	public const DATA_FLAG_SADDLED = 8;
 	public const DATA_FLAG_POWERED = 9;
-	public const DATA_FLAG_IGNITED = 10;
-	public const DATA_FLAG_BABY = 11;
+	public const DATA_FLAG_IGNITED = 10;//для мерцания тнт/крипер
+	public const DATA_FLAG_BABY = 11;//для маленькой лошади и не только
 	public const DATA_FLAG_CONVERTING = 12;
 	public const DATA_FLAG_CRITICAL = 13;
 	public const DATA_FLAG_CAN_SHOW_NAMETAG = 14;
@@ -232,7 +233,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_FLAG_SHEARED = 29; //голая овца, топ люблю
 	public const DATA_FLAG_GLIDING = 30;
 	public const DATA_FLAG_ELDER = 31;
-	public const DATA_FLAG_MOVING = 32;
+	public const DATA_FLAG_MOVING = 32;//( DATA_FLAGS minecart invisible)
 	public const DATA_FLAG_BREATHING = 33;
 	public const DATA_FLAG_CHESTED = 34;
 	public const DATA_FLAG_STACKABLE = 35;

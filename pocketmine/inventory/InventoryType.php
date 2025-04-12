@@ -56,6 +56,7 @@ class InventoryType {
 	const SHULKER_BOX = 15;
 	const TRADING = 16;
 	const MINECART_CHEST = 17;
+	const MINECART_HOPPER = 18;
 
 	const PLAYER_FLOATING = 254;
 
@@ -98,7 +99,8 @@ class InventoryType {
 			static::BEACON => new InventoryType(0, "Beacon", InventoryNetworkIds::BEACON), //信标
 			static::SHULKER_BOX => new InventoryType(27, "ShulkerBox", InventoryNetworkIds::CONTAINER),
 			static::TRADING => new InventoryType(3, "Trading", InventoryNetworkIds::TRADING),
-			static::MINECART_CHEST => new InventoryType(27, "Minecart", InventoryNetworkIds::MINECART_CHEST),
+			static::MINECART_CHEST => new InventoryType(27, "Minecart Chest", InventoryNetworkIds::CONTAINER),
+			static::MINECART_HOPPER => new InventoryType(5, "Minecart Hopper", InventoryNetworkIds::HOPPER), //5 CONTAINER
 
 			static::PLAYER_FLOATING => new InventoryType(36, "Floating", null) //Mirror all slots of main inventory (needed for large item pickups)
 		];

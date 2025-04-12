@@ -13,6 +13,8 @@ use pocketmine\event\TextContainer;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\InteractPacket;
 use pocketmine\level\sound\MilkSound;
+use pocketmine\entity\MinecartChest;
+use pocketmine\entity\Minecart;
 
 class InteractPacketHandler extends PacketHandler{
 
@@ -93,6 +95,12 @@ class InteractPacketHandler extends PacketHandler{
 		elseif($target instanceof MinecartChest && $target->distance($this->player) <= 4){
 			if(!$this->player->isSneaking()){
 				$this->player->setInteractiveTag(new TextContainer("action.interact.opencontainer"));
+			}else{
+				$this->player->removeInteractiveTag();
+			}
+		}elseif($target instanceof Minecart && $target->distance($this->player) <= 4){
+			if(!$this->player->isSneaking()){
+				$this->player->setInteractiveTag(new TextContainer("action.interact.ride.minecart"));
 			}else{
 				$this->player->removeInteractiveTag();
 			}

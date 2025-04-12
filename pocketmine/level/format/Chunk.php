@@ -891,7 +891,10 @@ class Chunk{
 									if(isset($nbt->LootTable)){
 										if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
 											try{
-												$pos = new Position((int) $nbt["Pos"][0], (int) $nbt["Pos"][1], (int) $nbt["Pos"][2], $level);
+												if($this->fillChest($nbt)){
+													$nbt->wasFilled = new ByteTag("wasFilled", 1);
+												}
+												/*$pos = new Position((int) $nbt["Pos"][0], (int) $nbt["Pos"][1], (int) $nbt["Pos"][2], $level);
 												$level->setBlock($pos->add(0, 1, 0), Block::get(Block::AIR));
 												$level->setBlock($pos, Block::get(Block::CHEST));
 												$nbt = new CompoundTag("", [
@@ -904,14 +907,12 @@ class Chunk{
 												if($this->fillChest($nbt)){
 													$nbt->wasFilled = new ByteTag("wasFilled", 1);
 												}
-												$tile = Tile::createTile(Tile::CHEST, $level, $nbt);
+												$tile = Tile::createTile(Tile::CHEST, $level, $nbt);*/
 											}catch(\Throwable $e){
 												$level->getServer()->getLogger()->logException($e);
-												$tile = null;
 											}
 										}
 									}
-									continue;
 								}
 
 								if($nbt["id"] === "ItemFrame" and $nbt["Item"]["id"] === "minecraft:elytra"){

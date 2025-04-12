@@ -93,6 +93,7 @@ use pocketmine\{
 	Player, Server,
 	plugin\Plugin,
 };
+use pocketmine\event\entity\ExplosionPrimeEvent;
 use pocketmine\event\level\ChunkNetworkSendEvent;
 use pocketmine\tile\{Chest, Container, Tile};
 use pocketmine\utils\ReversePriorityQueue;
@@ -904,10 +905,14 @@ class Level implements ChunkManager, Metadatable{
 				$this->doingTick = true;
 				try{
 						$this->actuallyDoTick($currentTick);
-				}finally{
+				}catch(\Exception $e){
+					$this->doingTick = false;
+					$this->timings->doTick->stopTiming();
+					$this->getServer()->getLogger()->critical($e);
+				}/*{
 						$this->doingTick = false;
 						$this->timings->doTick->stopTiming();
-				}
+				}*/
 		}
 
 		protected function actuallyDoTick(int $currentTick) : void{
@@ -1002,8 +1007,19 @@ class Level implements ChunkManager, Metadatable{
 			//Update entities that need update
 			Timings::$tickEntityTimer->startTiming();
 			foreach($this->updateEntities as $id => $entity){
-				if($entity->isClosed() or !$entity->onUpdate($currentTick)){
-					unset($this->updateEntities[$id]);
+				try{
+					if($entity->isClosed() or !$entity->onUpdate($currentTick)){
+						unset($this->updateEntities[$id]);
+					}
+				}catch(\Throwable $e){
+					try{
+						$this->getServer()->getLogger()->critical("onUpdate entity " . $entity->getName() . ": " . $e);
+						if(!$entity->isClosed()){
+							$entity->close();
+						}
+					}catch(\Throwable $e){
+						$this->getServer()->getLogger()->error($e);
+					}
 				}
 			}
 			Timings::$tickEntityTimer->stopTiming();
@@ -3526,4 +3542,12 @@ class Level implements ChunkManager, Metadatable{
 				$player->dataPacket($pk);
 			}
 		}
+
+	public function explode(Position $position, float $damage, bool $isBlockBreaking = true): void{
+		$explosion = new Explosion($position, 5, $position, true);
+		if($isBlockBreaking){
+			$explosion->explodeA();
+		}
+		$explosion->explodeB();
+	}
 }

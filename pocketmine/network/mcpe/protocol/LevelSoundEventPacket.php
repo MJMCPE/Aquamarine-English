@@ -142,8 +142,8 @@ class LevelSoundEventPacket extends DataPacket {
 	public $z;
 	public $extraData = -1;
 	public $pitch = 1;
-	public $unknownBool = false;
-	public $unknownBool2 = false;
+	public $babySound = false;
+	public $relativeVolumeDisabled = false;
 
 	/**
 	 *
@@ -153,8 +153,8 @@ class LevelSoundEventPacket extends DataPacket {
 		$this->getVector3f($this->x, $this->y, $this->z);
 		$this->extraData = $this->getVarInt();
 		$this->pitch = $this->getVarInt();
-		$this->unknownBool = $this->getBool();
-		$this->unknownBool2 = $this->getBool();
+		$this->babySound = $this->getBool();
+		$this->relativeVolumeDisabled = $this->getBool();
 	}
 
 	/**
@@ -166,8 +166,8 @@ class LevelSoundEventPacket extends DataPacket {
 		$this->putVector3f($this->x, $this->y, $this->z);
 		$this->putVarInt($this->extraData);
 		$this->putVarInt($this->pitch);
-		$this->putBool($this->unknownBool);
-		$this->putBool($this->unknownBool2);
+		$this->putBool($this->babySound);
+		$this->putBool($this->relativeVolumeDisabled);
 	}
 
 	/**

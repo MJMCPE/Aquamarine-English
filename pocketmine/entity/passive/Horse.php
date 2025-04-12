@@ -195,7 +195,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		return $this->movementSpeed;
 	}
 
-	public function setMovementSpeed(float $movementSpeed){
+	public function setMovementSpeed(float $movementSpeed): void{
 		$this->movementSpeed = $movementSpeed;
 
 		$attr = $this->attributeMap->getAttribute(Attribute::MOVEMENT_SPEED);

@@ -23,14 +23,14 @@ use pocketmine\entity\MinecartChest;
 use pocketmine\inventory\{ContainerInventory, InventoryType};
 use pocketmine\Player;
 
-class MinecartChestInventory extends ContainerInventory{
+class MinecartChestInventory extends ContainerInventory {
 
-	public function __construct(MinecartChest $minecart){
+	public function __construct(private MinecartChest $minecart){
 		parent::__construct($minecart, InventoryType::get(InventoryType::MINECART_CHEST));
 	}
 
-	public function getHolder(){
-		return $this->holder;
+ 	public function getHolder(){
+		return $this->holder; 
 	}
 
 	public function getContents(bool $includeEmpty = false) : array{
