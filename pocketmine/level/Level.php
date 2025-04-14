@@ -3228,7 +3228,6 @@ class Level implements ChunkManager, Metadatable{
 				$index = Level::chunkHash($x, $z);
 
 				$chunk = $this->chunks[$index] ?? null;
-				var_dump($chunk->getX() . "/" . $chunk->getZ());
 
 				if ($chunk !== null) {
 						$this->server->getPluginManager()->callEvent($ev = new ChunkUnloadEvent($this, $chunk));
