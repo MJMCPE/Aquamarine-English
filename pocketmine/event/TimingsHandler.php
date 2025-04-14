@@ -33,6 +33,7 @@ class TimingsHandler {
 	public static $peaks = [];
 
 	private $name;
+	private $defultName;
 	/** @var TimingsHandler */
 	private $parent = null;
 
@@ -51,6 +52,7 @@ class TimingsHandler {
 	 */
 	public function __construct($name, TimingsHandler $parent = null){
 		$this->name = $name;
+		$this->defultName = $name;
 		if($parent !== null){
 			$this->parent = $parent;
 		}
@@ -172,6 +174,26 @@ class TimingsHandler {
 
 	public function remove(){
 		unset(self::$HANDLERS[spl_object_id($this)]);
+	}
+
+	public function setName(string $name){
+		$this->name = $name;
+	}
+
+	public function addName(string $name){
+		$this->name = $this->name . " " . $name;
+	}
+
+	public function getName(){
+		return $this->name;
+	}
+
+	public function getDefultName(){
+		return $this->defultName;
+	}
+
+	public function getPeak(){
+		return $this->peak;
 	}
 
 }
