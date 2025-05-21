@@ -4,6 +4,7 @@ namespace pocketmine\level\generator\ender\populator;
 
 use pocketmine\block\Block;
 use pocketmine\entity\Entity;
+use pocketmine\entity\EnderCrystal;
 use pocketmine\math\Vector3;
 use pocketmine\level\ChunkManager;
 use pocketmine\level\generator\populator\Populator;
@@ -39,7 +40,8 @@ class EnderPilar extends Populator{
 		$generator->addClosure(new ThreadSafeClosure(function($level) use ($centerX, $height, $centerZ){
 			$nbt = Entity::createBaseNBT(new Vector3($centerX + 0.5, $height + 1, $centerZ + 0.5), new Vector3(0, 0, 0), 0, 0);
 			$crystal = Entity::createEntity("EnderCrystal", $level, $nbt);
-			if($crystal instanceof Entity){
+			if($crystal instanceof EnderCrystal){
+				$crystal->setShowBottom();
 				$crystal->spawnToAll();
 			}
 		}));

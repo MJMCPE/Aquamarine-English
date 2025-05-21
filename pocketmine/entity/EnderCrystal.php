@@ -21,6 +21,7 @@ namespace pocketmine\entity;
 use pocketmine\Player;
 use pocketmine\level\Level;
 use pocketmine\entity\Entity;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\level\{Position, Explosion};
 use pocketmine\event\entity\EntityDamageEvent;
@@ -29,17 +30,26 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 class EnderCrystal extends Entity{
 
-	const NETWORK_ID = 71;
+	const NETWORK_ID = self::ENDER_CRYSTAL;
 
 	public float $height = 1;
 	public float $width = 1;
 	private bool $dropItem = true;
 	private bool $needExplode = false;
 
+	private bool $isBottom = false;
+
 	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
+		if(isset($this->namedtag->bottom)){
+			$this->setShowBottom((bool) $this->namedtag["bottom"]);
+		}
 	}
-
+	
+  public function saveNBT(): void{
+		$this->namedtag->powered = new ByteTag("bottom", (int) $this->isShowBottom());
+		parent::saveNBT();
+	}
 	/**
 	 * @return string
 	 */
@@ -70,6 +80,15 @@ class EnderCrystal extends Entity{
 		$this->scheduleUpdate();
 
 		return true;
+	}
+
+	public function setShowBottom($value = true): void{
+		$this->isBottom = true;
+		$this->setDataFlag(Entity::DATA_FLAGS, self::DATA_FLAG_SHOW_BOTTOM, $value);
+	}
+
+	public function isShowBottom(): bool{
+		return $this->isBottom;
 	}
 
 	public function explode(){

@@ -237,7 +237,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_FLAG_BREATHING = 33;
 	public const DATA_FLAG_CHESTED = 34;
 	public const DATA_FLAG_STACKABLE = 35;
-	public const DATA_FLAG_SHOWBASE = 36;
+	public const DATA_FLAG_SHOW_BOTTOM = 36;//enderrystal 
 	public const DATA_FLAG_REARING = 37;
 	public const DATA_FLAG_VIBRATING = 38;
 	public const DATA_FLAG_IDLING = 39;
