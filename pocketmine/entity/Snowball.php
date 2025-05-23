@@ -65,16 +65,13 @@ class Snowball extends Projectile {
 
 		$this->timings->startTiming();
 
-		$hasUpdate = parent::onUpdate($currentTick);
-
 		if($this->age > 1200 or $this->onGround or $this->hadCollision){
-			$this->kill();
-			$hasUpdate = true;
+			$this->close();
 		}
 
 		$this->timings->stopTiming();
 
-		return $hasUpdate;
+		return parent::onUpdate($currentTick);
 	}
 
 	/**

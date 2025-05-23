@@ -360,6 +360,15 @@ class Effect {
 		return [$this->color >> 16, ($this->color >> 8) & 0xff, $this->color & 0xff];
 	}
 
+	public function getColorARGB(): int{
+    $r = $this->color >> 16;
+    $g = ($this->color >> 8) & 0xff;
+    $b = $this->color & 0xff;
+    $a = 0xff;
+    
+    return ($a << 24) | ($r << 16) | ($g << 8) | $b;
+}
+
 	/**
 	 * @param $r
 	 * @param $g

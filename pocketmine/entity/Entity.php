@@ -77,7 +77,7 @@ use pocketmine\utils\Binary;
 use pocketmine\entity\object\{FallingSand, Lightning, PrimedTNT, ExperienceOrb};
 use pocketmine\entity\passive\{Villager, Cow, Pig, Mooshroom, Chicken, Sheep, Horse};
 use pocketmine\entity\neutral\{Enderman, Spider, ZombiePigman};
-use pocketmine\entity\boss\{Wither};
+use pocketmine\entity\boss\{Wither, EnderDragon};
 use pocketmine\entity\hostile\{
 	Blaze, CaveSpider, Creeper, Endermite, Evoker, Ghast, Guardian, Husk,
 	Skeleton, Zombie, ZombieVillager, WitherSkeleton, Silverfish, Slime, MagmaCube
@@ -86,6 +86,7 @@ use pocketmine\entity\utility\{
 	SnowGolem, IronGolem
 };
 use pocketmine\entity\projectile\FishingHook;
+use pocketmine\entity\object\{AreaEffectCloud, EnderDragonPotionCloud};
 use pocketmine\entity\Item as DroppedItem;
 use stdClass;
 
@@ -282,6 +283,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public float $lastMotionX = 0;
 	public float $lastMotionY = 0;
 	public float $lastMotionZ = 0;
+	public float $headYaw = 0;
 	public float $lastYaw = 0;
 	public float $lastPitch = 0;
 	public float $height = 0;
@@ -1518,7 +1520,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->lastYaw = $this->yaw;
 			$this->lastPitch = $this->pitch;
 
-			$this->level->addEntityMovement($this->chunk->getX(), $this->chunk->getZ(), $this->id, $this->x, $this->y + $this->baseOffset, $this->z, $this->yaw, $this->pitch, $this->yaw);
+			$this->level->addEntityMovement($this->chunk->getX(), $this->chunk->getZ(), $this->id, $this->x, $this->y + $this->baseOffset, $this->z, $this->yaw, $this->pitch, $this->headYaw);
 		}
 
 		if($diffMotion > 0.0025 or ($diffMotion > 0.0001 and $this->getMotion()->lengthSquared() <= 0.0001)){ //0.05 ** 2
@@ -2336,8 +2338,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 	}
 
-	public function setRotation(float $yaw, float $pitch) : void{
+	public function setRotation(float $yaw, float $pitch, float $headYaw = null) : void{
 		$this->yaw = $yaw;
+		$this->headYaw = $headYaw ?? $yaw;
 		$this->pitch = $pitch;
 		$this->scheduleUpdate();
 	}
@@ -2799,14 +2802,17 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public static function init(){
+		Entity::registerEntity(AreaEffectCloud::class);
 		Entity::registerEntity(Arrow::class);
 		Entity::registerEntity(Boat::class);
 		Entity::registerEntity(BlueWitherSkull::class);
 		Entity::registerEntity(BlackWitherSkull::class);
 		Entity::registerEntity(DroppedItem::class);
+		Entity::registerEntity(DragonFireBall::class);
 		Entity::registerEntity(Egg::class);
 		Entity::registerEntity(EnderPearl::class);
 		Entity::registerEntity(EnderCrystal::class);
+		Entity::registerEntity(EnderDragonPotionCloud::class);
 		Entity::registerEntity(FallingSand::class);
 		Entity::registerEntity(FishingHook::class);
 		Entity::registerEntity(Lightning::class);
@@ -2838,6 +2844,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		Entity::registerEntity(Skeleton::class);
 		Entity::registerEntity(Zombie::class);
 		Entity::registerEntity(Enderman::class);
+		Entity::registerEntity(EnderDragon::class);
 		Entity::registerEntity(Silverfish::class);
 		Entity::registerEntity(Spider::class);
 		Entity::registerEntity(WitherSkeleton::class);

@@ -29,6 +29,8 @@ use pocketmine\math\AxisAlignedBB;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ShortTag;
+use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\Player;
 
 class AreaEffectCloud extends Entity {
 	const NETWORK_ID = self::AREA_EFFECT_CLOUD;
@@ -36,7 +38,7 @@ class AreaEffectCloud extends Entity {
 	public float $width = 5;
 	public float $height = 1;
 
-	private int $PotionId = 0;
+	private int $PotionId = Potion::HEALING;
 	private float $Radius = 3;
 	private float $RadiusOnUse = -0.5;
 	private float $RadiusPerTick = -0.005;
@@ -90,6 +92,21 @@ class AreaEffectCloud extends Entity {
 		$this->setDataProperty(Entity::DATA_POTION_AMBIENT, Entity::DATA_TYPE_BYTE, 1);
 	}
 
+	public function setDuration(int $duration): void{
+		$this->namedtag->Duration = new IntTag("Duration", $duration);
+		$this->Duration = $duration;
+	}
+
+	public function setPotionId(int $potionId): void{
+		$this->namedtag->PotionId = new ShortTag("PotionId", $potionId);
+		$this->PotionId = $potionId;
+	}
+
+	public function setRadius(float $radius): void{
+		$this->namedtag->Radius = new FloatTag("Radius", $radius);
+		$this->Radius = $radius;
+	}
+
 	public function entityBaseTick(int $tickDiff = 1): bool{
 		if($this->closed){
 			return false;
@@ -112,7 +129,7 @@ class AreaEffectCloud extends Entity {
 			}
 			/** @var Effect[] $effects */
 			$firsteffect = $effects[0]; //Todo multiple effects
-			$this->setDataProperty(Entity::DATA_POTION_COLOR, Entity::DATA_TYPE_INT, $firsteffect->getColor()->toARGB());
+			$this->setDataProperty(Entity::DATA_POTION_COLOR, Entity::DATA_TYPE_INT, $firsteffect->getColorARGB());
 			$this->Radius += $this->RadiusPerTick;
 			$this->setDataProperty(Entity::DATA_BOUNDING_BOX_WIDTH, Entity::DATA_TYPE_FLOAT, $this->Radius * 2);
 			if($this->WaitTime > 0){
@@ -148,6 +165,23 @@ class AreaEffectCloud extends Entity {
 
 	public function getName(): string{
 		return "Area Effect Cloud";
+	}
+
+	public function spawnTo(Player $player): void{
+		parent::spawnTo($player);
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->type = self::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = $this->motionX;
+		$pk->speedY = $this->motionY;
+		$pk->speedZ = $this->motionZ;
+		$pk->yaw = $this->yaw;
+		$pk->pitch = $this->pitch;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
 	}
 
 	public function canCollideWith(Entity $entity) : bool{

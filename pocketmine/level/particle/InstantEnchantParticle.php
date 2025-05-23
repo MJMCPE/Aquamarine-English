@@ -29,7 +29,7 @@ class InstantEnchantParticle extends GenericParticle {
 	 *
 	 * @param Vector3 $pos
 	 */
-	public function __construct(Vector3 $pos){
-		parent::__construct($pos, Particle::TYPE_MOB_SPELL_INSTANTANEOUS);
+	public function __construct(Vector3 $pos, $r, $g, $b, $a = 255){
+		parent::__construct($pos, Particle::TYPE_MOB_SPELL_INSTANTANEOUS, (($a & 0xff) << 24) | (($r & 0xff) << 16) | (($g & 0xff) << 8) | ($b & 0xff));
 	}
 }

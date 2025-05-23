@@ -206,6 +206,7 @@ abstract class Creature extends Living {
 		$pk->yaw = $this->yaw;
 		$pk->pitch = $this->pitch;
 		$pk->metadata = $this->dataProperties;
+		$pk->attributes = $this->attributeMap->getAll();
 		$player->dataPacket($pk);
 
 		parent::spawnTo($player);
