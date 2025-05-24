@@ -30,24 +30,23 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 class EnderCrystal extends Entity{
 
-	const NETWORK_ID = self::ENDER_CRYSTAL;
+	public const NETWORK_ID = self::ENDER_CRYSTAL;
 
 	public float $height = 1;
 	public float $width = 1;
 	private bool $dropItem = true;
 	private bool $needExplode = false;
-
-	private bool $isBottom = false;
+	private bool $hasBottom = false;
 
 	public function __construct(Level $level, CompoundTag $nbt){
 		parent::__construct($level, $nbt);
-		if(isset($this->namedtag->bottom)){
-			$this->setShowBottom((bool) $this->namedtag["bottom"]);
+		if(isset($this->namedtag->hasBottom)){
+			$this->setShowBottom((bool) $this->namedtag["hasBottom"]);
 		}
 	}
 	
   public function saveNBT(): void{
-		$this->namedtag->powered = new ByteTag("bottom", (int) $this->isShowBottom());
+		$this->namedtag->hasBottom = new ByteTag("hasBottom", $this->isShowBottom());
 		parent::saveNBT();
 	}
 	/**
@@ -83,15 +82,15 @@ class EnderCrystal extends Entity{
 	}
 
 	public function setShowBottom($value = true): void{
-		$this->isBottom = true;
+		$this->hasBottom = $value;
 		$this->setDataFlag(Entity::DATA_FLAGS, self::DATA_FLAG_SHOW_BOTTOM, $value);
 	}
 
 	public function isShowBottom(): bool{
-		return $this->isBottom;
+		return $this->hasBottom;
 	}
 
-	public function explode(){
+	public function explode(): void{
 		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
 		if(!$ev->isCancelled()){
 			$explosion = new Explosion(Position::fromObject($this->add(0, $this->height / 2, 0), $this->level), $ev->getForce(), $this, $ev->dropItem());
@@ -102,10 +101,12 @@ class EnderCrystal extends Entity{
 		}
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
+		parent::spawnTo($player);
+
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
-		$pk->type = EnderCrystal::NETWORK_ID;
+		$pk->type = self::NETWORK_ID;
 		$pk->x = $this->x;
 		$pk->y = $this->y;
 		$pk->z = $this->z;
@@ -116,7 +117,5 @@ class EnderCrystal extends Entity{
 		$pk->pitch = 0;
 		$pk->metadata = $this->dataProperties;
 		$player->dataPacket($pk);
-
-		parent::spawnTo($player);
 	}
 }
