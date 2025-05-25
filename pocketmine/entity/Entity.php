@@ -1554,17 +1554,14 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
  }
 
 	public function updateMovement(bool $teleport = false){
-		if($this->chunk === null){
-			return;
-		}
-		/*$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
+		$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
 		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
 
 		$diffMotion = $this->getMotion()->subtract($this->getLastMotion())->lengthSquared();
 
 		$still = $this->getMotion()->lengthSquared() == 0.0;
 		$wasStill = $this->getLastMotion()->lengthSquared() == 0.0;
-		if($this instanceof Player and $wasStill !== $still){
+		if($wasStill !== $still){
 			//TODO: hack for client-side AI interference: prevent client sided movement when motion is 0
 			$this->setImmobile($still);
 		}
@@ -1586,8 +1583,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->lastMotionZ = $this->motionZ;
 
 			$this->broadcastMotion();
-		}*/
-		$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
+		}
+		/*$diffPosition = ($this->x - $this->lastX) ** 2 + ($this->y - $this->lastY) ** 2 + ($this->z - $this->lastZ) ** 2;
 		$diffRotation = ($this->yaw - $this->lastYaw) ** 2 + ($this->pitch - $this->lastPitch) ** 2;
 
 		$diffMotion = ($this->motionX - $this->lastMotionX) ** 2 + ($this->motionY - $this->lastMotionY) ** 2 + ($this->motionZ - $this->lastMotionZ) ** 2;
@@ -1609,7 +1606,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->lastMotionZ = $this->motionZ;
 
 			$this->level->addEntityMotion($this->chunk->getX(), $this->chunk->getZ(), $this->id, $this->motionX, $this->motionY, $this->motionZ);
-		}
+		}*/
 	}
 
 	public function getOffsetPosition(Vector3 $vector3) : Vector3{
@@ -1626,7 +1623,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$pk->yaw = $this->yaw;
 		$pk->headYaw = $this->yaw;
 		$pk->pitch = $this->pitch;
-		//$pk->onGround = $this->onGround;
+		$pk->onGround = $this->onGround;
 		$pk->teleported = $teleport;
 
 		if($this instanceof Player and $this->linkedEntity instanceof Boat){
