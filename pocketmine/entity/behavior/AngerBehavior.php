@@ -137,8 +137,7 @@ class AngerBehavior extends Behavior{
 
 		$entity = $this->entity;
 		if($entity->knockbackTicks > 0){
-			$entity->yaw = -atan2($entity->motionX, $entity->motionZ) * 180 / M_PI;
-			$entity->pitch = -atan2($this->target->y - $this->entity->y, sqrt(($this->target->x - $entity->x) ** 2 + ($this->target->z - $entity->z) ** 2)) / M_PI * 180;
+			$entity->setMotion(new Vector3($entity->getMotion()->x * 1.1, $entity->getMotion()->y, $entity->getMotion()->z * 1.1));
 			return;
 		}
 		$finalX = $this->target->x - $entity->x;
