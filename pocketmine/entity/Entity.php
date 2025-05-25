@@ -1272,7 +1272,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 
 		if($this->attributeMap->getAttribute(Attribute::HEALTH) !== null){
-			$this->attributeMap->getAttribute(Attribute::HEALTH)->setValue(max(0, $amount), false, true);
+			$this->attributeMap->getAttribute(Attribute::HEALTH)->setValue(max(0, $amount), true, true);
 		}
 
 		if($this->hasBossBar){
