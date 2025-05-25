@@ -173,6 +173,10 @@ class EnderDragon extends Monster {
 		$this->movements = $movements;
 	}
 
+	public function setMotion(Vector3 $motion, bool $update = true): bool{
+		return false;
+	}
+
 	public function getDirectionVector(): Vector3{
 		$y = -sin(deg2rad($this->pitch + 40));
 		$xz = cos(deg2rad($this->pitch + 40));
