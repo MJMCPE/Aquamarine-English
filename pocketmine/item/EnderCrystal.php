@@ -22,7 +22,9 @@
 namespace pocketmine\item;
 
 use pocketmine\block\Block;
+use pocketmine\block\BlockIds;
 use pocketmine\level\Level;
+use pocketmine\math\Vector3;
 use pocketmine\{Player, Server};
 use pocketmine\nbt\tag\{CompoundTag, ListTag, FloatTag, DoubleTag};
 use pocketmine\entity\{Entity, EnderCrystal as EnderCrystalEntity};
@@ -99,6 +101,35 @@ class EnderCrystal extends Item {
 		}
 
 		$entity->spawnToAll();
+		/*if($level->getDimension() === Level::DIMENSION_END){
+			$respawnDragon = false;
+			$portalFound = false;
+			for($y = 100; $y > 40; $y--){
+				if($level->getBlockAt(0, $y, 0)->getId() === BlockIds::BEDROCK){
+					$portalFound = true;
+					break;
+				}
+			}
+			$requiredPositions = [
+				new Vector3(0.5, $y - 3, 3.5),
+				new Vector3(3.5, $y - 3, 0.5),
+				new Vector3(-2.5, $y - 3, 0.5),
+				new Vector3(0.5, $y - 3, -2.5)
+			];
+			foreach($level->getEntities() as $entity){
+				if($entity instanceof EnderCrystalEntity){
+					foreach($requiredPositions as $key => $pos){
+						if($entity->distance($pos) < 0.1){
+							unset($requiredPositions[$key]);
+							if(count($requiredPositions) === 0){
+								$respawnDragon = true;
+								break;
+							}
+						}
+					}
+				}
+			}
+		}*/
 		return true;
 	}
 }

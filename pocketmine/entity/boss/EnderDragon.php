@@ -188,6 +188,9 @@ class EnderDragon extends Monster {
 	}
 
 	public function attack(EntityDamageEvent $source): bool{
+		if($source->getCause() === EntityDamageEvent::CAUSE_SUFFOCATION){
+			return false;
+		}
 		if($source instanceof EntityDamageByEntityEvent){
 			$source->setKnockBack(0);
 		}
