@@ -133,7 +133,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		$this->namedtag->MovementSpeed = new FloatTag("MovementSpeed", $this->movementSpeed);
 	}
 
-	protected function addAttributes(){
+	protected function addAttributes(): void{
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::ABSORPTION));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH)->setMinValue(0)->setMaxValue(30));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::MOVEMENT_SPEED));
@@ -145,34 +145,8 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		return $this->inventory;
 	}
 
-	public function setMaxHealth(int $amount){
-		parent::setMaxHealth($amount);
-
-		$attr = $this->attributeMap->getAttribute(Attribute::HEALTH);
-		if($attr !== null){
-			$attr->setMaxValue($amount);
-			if($this->linkedEntity instanceof Player) {
-				$this->syncAttributes($this->linkedEntity);
-			}
-		}
-	}
-
-	public function setHealth(float $amount){
-		parent::setHealth($amount);
-
-		$attr = $this->attributeMap->getAttribute(Attribute::HEALTH);
-		if($attr !== null){
-			$attr->setValue($amount, true);
-			if($this->linkedEntity instanceof Player){
-				$this->syncAttributes($this->linkedEntity);
-			}
-		}
-	}
-
 	public function mount(Entity $rider){
-		if($rider instanceof Player){
-			$this->syncAttributes($rider);
-		}
+		$this->sendAttributes();
 		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
 		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
 
@@ -201,9 +175,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		$attr = $this->attributeMap->getAttribute(Attribute::MOVEMENT_SPEED);
 		if($attr !== null){
 			$attr->setValue($movementSpeed, true);
-			if($this->linkedEntity instanceof Player){
-				$this->syncAttributes($this->linkedEntity);
-			}
+			$this->sendAttributes();
 		}
 	}
 
@@ -218,9 +190,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		$attr = $this->attributeMap->getAttribute(Attribute::HORSE_JUMP_STRENGTH);
 		if($attr !== null){
 			$attr->setValue($jumpStrength, true);
-			if($this->linkedEntity instanceof Player){
-				$this->syncAttributes($this->linkedEntity);
-			}
+			$this->sendAttributes();
 		}
 	}
 
@@ -266,7 +236,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		parent::spawnTo($player);
 	}
 
-	public function syncChestPlate(?array $players = null){
+	public function syncChestPlate(?array $players = null): void{
 		$pk = new MobArmorEquipmentPacket();
 		$pk->eid = $this->getId();
 		$pk->slots = [
@@ -280,17 +250,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		}
 	}
 
-	private function syncAttributes(Player $player){
-		$entries = $this->attributeMap->getAll();
-		if(count($entries) > 0){
-			$pk = new UpdateAttributesPacket();
-			$pk->entityId = $this->id;
-			$pk->entries = $entries;
-			$player->dataPacket($pk);
-		}
-	}
-
-	public function onInteract(Player $player, ItemItem $item){
+	public function onInteract(Player $player, ItemItem $item): void{
 		if($this->canEat($item)){
 			$this->eat($item);
 		}elseif($player->isSneaking()){

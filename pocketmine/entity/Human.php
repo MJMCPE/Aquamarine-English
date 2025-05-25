@@ -890,7 +890,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		if(strlen($this->skin) < 64 * 32 * 4){
 			$e = new InvalidStateException((new ReflectionClass($this))->getShortName() . " must have a valid skin set");
 			$this->server->getLogger()->logException($e);

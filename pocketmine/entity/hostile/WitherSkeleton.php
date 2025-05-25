@@ -90,7 +90,7 @@ class WitherSkeleton extends Hostile {
 		return $drops;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		parent::spawnTo($player);
 		$pk = new MobEquipmentPacket();
 		$pk->eid = $this->getId();

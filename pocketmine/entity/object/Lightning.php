@@ -84,7 +84,7 @@ class Lightning extends Entity {
 		parent::spawnTo($player);
 	}
 
-	public function spawnToAll(){
+	public function spawnToAll(): void{
 		parent::spawnToAll();
 
 		if($this->getLevel()->getServer()->lightningFire){

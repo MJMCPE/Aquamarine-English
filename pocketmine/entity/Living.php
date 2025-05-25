@@ -73,7 +73,7 @@ abstract class Living extends Entity implements Damageable{
 	/**
 	 * @param int $amount
 	 */
-	public function setHealth(float $amount){
+	public function setHealth(float $amount): void{
 		$wasAlive = $this->isAlive();
 		parent::setHealth((float) $amount);
 		if($this->isAlive() and !$wasAlive){
@@ -198,7 +198,7 @@ abstract class Living extends Entity implements Damageable{
 		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
 	}
 
-	protected function addAttributes(){
+	protected function addAttributes(): void{
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::HEALTH));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::FOLLOW_RANGE));
 		$this->attributeMap->addAttribute(Attribute::getAttribute(Attribute::KNOCKBACK_RESISTANCE));

@@ -77,13 +77,13 @@ class FireworksRocket extends Projectile{
 				parent::initEntity();
 		}
 
-		public function spawnTo(Player $player){
+		public function spawnTo(Player $player): void{
 				$this->setMotion($this->getDirectionVector());
 				$this->level->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_BLAST);
 				parent::spawnTo($player);
 		}
 
-		public function despawnFromAll(){
+		public function despawnFromAll(): void{
 				$this->broadcastEntityEvent(EntityEventPacket::FIREWORK_PARTICLES, 0);
 
 				parent::despawnFromAll();

@@ -66,7 +66,7 @@ class Lightning extends Animal {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = self::NETWORK_ID;
@@ -92,7 +92,7 @@ class Lightning extends Animal {
 		parent::spawnTo($player);
 	}
 
-	public function spawnToAll(){
+	public function spawnToAll(): void{
 		parent::spawnToAll();
 
 		if($this->getLevel()->getServer()->lightningFire){

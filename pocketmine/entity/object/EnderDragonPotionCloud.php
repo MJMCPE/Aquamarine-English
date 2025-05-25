@@ -33,8 +33,8 @@ class EnderDragonPotionCloud extends Entity{
 
 	public const NETWORK_ID = 31415;
 
-	public float $width = 4;
-	public float $height = 1;
+	public float $width = 0;
+	public float $height = 0;
 
 	private float $radius = 4;
 	private int $duration = 600;

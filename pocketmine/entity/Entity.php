@@ -62,6 +62,7 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ShortTag;
 use pocketmine\nbt\tag\StringTag;
+use pocketmine\network\mcpe\protocol\BossEventPacket;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\network\mcpe\protocol\MobEffectPacket;
@@ -70,6 +71,7 @@ use pocketmine\network\mcpe\protocol\RemoveEntityPacket;
 use pocketmine\network\mcpe\protocol\SetEntityDataPacket;
 use pocketmine\network\mcpe\protocol\SetEntityMotionPacket;
 use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
+use pocketmine\network\mcpe\protocol\UpdateAttributesPacket;
 use pocketmine\Player;
 use pocketmine\plugin\Plugin;
 use pocketmine\Server;
@@ -258,6 +260,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public static array $knownEntitiesId = [];
 	public static array $shortNames = [];
 
+	public bool $hasBossBar = false;
 	public bool $isCollided = false;
 	public bool $closed = false;
 	public bool $isCollidedHorizontally = false;
@@ -404,7 +407,12 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 		$this->invulnerable = $this->namedtag["Invulnerable"] > 0 ? true : false;
 
+		if(isset($this->namedtag->hasBossBar)){
+			$this->hasBossBar = (bool) $this->namedtag["hasBossBar"];
+		}
+
 		$this->attributeMap = new AttributeMap();
+		$this->addAttributes();
 
 		$this->initEntity();
 		if($this->closed){
@@ -499,56 +507,59 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @return mixed
 	 */
-	public function getScale(){
+	public function getScale(): float{
 		return $this->getDataProperty(self::DATA_SCALE);
 	}
 
 	/**
 	 * @return string
 	 */
-	public function getNameTag(){
+	public function getNameTag(): string{
 		return $this->getDataProperty(self::DATA_NAMETAG);
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function isNameTagVisible(){
+	public function isNameTagVisible(): bool{
 		return $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_CAN_SHOW_NAMETAG);
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function isNameTagAlwaysVisible(){
+	public function isNameTagAlwaysVisible(): bool{
 		return $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ALWAYS_SHOW_NAMETAG);
 	}
 
 	/**
 	 * @param string $name
 	 */
-	public function setNameTag($name){
+	public function setNameTag($name): void{
 		$this->setDataProperty(self::DATA_NAMETAG, self::DATA_TYPE_STRING, $name);
+		if($this->hasBossBar){
+			$this->updateBossBar();
+		}
 	}
 
 	/**
 	 * @param bool $value
 	 */
-	public function setNameTagVisible($value = true){
+	public function setNameTagVisible($value = true): void{
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_CAN_SHOW_NAMETAG, $value);
 	}
 
 	/**
 	 * @param bool $value
 	 */
-	public function setNameTagAlwaysVisible($value = true){
+	public function setNameTagAlwaysVisible($value = true): void{
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_ALWAYS_SHOW_NAMETAG, $value);
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function isSneaking(){
+	public function isSneaking(): bool{
 		return $this->getDataFlag(self::DATA_FLAGS, self::DATA_FLAG_SNEAKING);
 	}
 
@@ -977,6 +988,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->namedtag->IsCollided = new ByteTag("IsCollided", $this->isCollided ? 1 : 0);
 		$this->namedtag->Invulnerable = new ByteTag("Invulnerable", $this->invulnerable ? 1 : 0);
 		$this->namedtag->Scale = new FloatTag("Scale", $this->getScale());
+		$this->namedtag->hasBossBar = new ByteTag("hasBossBar", $this->hasBossBar ? 1 : 0);
 
 		if(count($this->effects) > 0){
 			$effects = [];
@@ -1014,8 +1026,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->setScale($this->namedtag["Scale"]);
 		}
 
-		$this->addAttributes();
-
 		if(isset($this->namedtag->ActiveEffects)){
 			foreach($this->namedtag->ActiveEffects->getValue() as $e){
 				$amplifier = Binary::unsignByte($e->Amplifier->getValue()); //0-255 only
@@ -1033,7 +1043,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 
 	}
 
-	protected function addAttributes(){
+	protected function addAttributes(): void{
 	}
 
 	/**
@@ -1043,7 +1053,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return $this->hasSpawned;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		if(
 			!isset($this->hasSpawned[$player->getLoaderId()]) and
 			$this->chunk !== null and
@@ -1066,7 +1076,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @param Player $player
 	 */
-	public function sendPotionEffects(Player $player){
+	public function sendPotionEffects(Player $player): void{
 		foreach($this->effects as $effect){
 			$pk = new MobEffectPacket();
 			$pk->eid = $this->id;
@@ -1080,11 +1090,31 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 	}
 
+	public function sendAttributes(bool $sendAll = false): void{
+		$entries = $sendAll ? $this->attributeMap->getAll() : $this->attributeMap->needSend();
+		if(count($entries) > 0){
+			$pk = new UpdateAttributesPacket();
+			$pk->entityId = $this->id;
+			$pk->entries = $entries;
+
+			foreach($this->getViewers() as $player){
+				$player->dataPacket($pk);
+			}
+			if($this instanceof Player){
+				$this->dataPacket($pk);
+			}
+
+			foreach($entries as $entry){
+				$entry->markSynchronized();
+			}
+		}
+	}
+
 	/**
 	 * @param Player[]|Player $player
 	 * @param array					 $data Properly formatted entity data, defaults to everything
 	 */
-	public function sendData($player, array $data = null){
+	public function sendData($player, array $data = null): void{
 		if(!is_array($player)){
 			$player = [$player];
 		}
@@ -1156,7 +1186,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
 			$damager = $source->getDamager();
 			if($damager instanceof Living){
-				if($this->distance($source->getDamager()) > 5){ //3.38 is max distance normal player can attack
+				if($this->distance($source->getDamager()) > ($this instanceof EnderDragon ? 7 : 4)){ //3.38 is max distance normal player can attack
 					$source->setCancelled();
 					return false;
 				}
@@ -1236,9 +1266,17 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 *
 	 * @param float $amount
 	 */
-	public function setHealth(float $amount){
+	public function setHealth(float $amount): void{
 		if($amount === $this->health){
 			return;
+		}
+
+		if($this->attributeMap->getAttribute(Attribute::HEALTH) !== null){
+			$this->attributeMap->getAttribute(Attribute::HEALTH)->setValue(max(0, $amount), false, true);
+		}
+
+		if($this->hasBossBar){
+			$this->updateBossBar();
 		}
 
 		if($amount <= 0){
@@ -1251,6 +1289,45 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}else{
 			$this->health = $this->getMaxHealth();
 		}
+	}
+
+	public function updateBossBar(Player $player = null): void{
+		if(!$this->hasBossBar){
+			return;
+		}
+
+		$pk = new BossEventPacket();
+		$pk->eid = $this->getId();
+		$pk->type = BossEventPacket::TYPE_SHOW;
+		$pk->healthPercent = $this->getHealth();
+		$pk->title = $this->getName();
+		$pk->unknownShort = 1;
+		$pk->color = 1;
+		$pk->overlay = 1;
+		if($player === null){
+			foreach($this->getViewers() as $player){
+				$player->dataPacket($pk);
+			}
+		}else{
+			$player->dataPacket($pk);
+		}
+
+		$pk = new BossEventPacket;
+		$pk->eid = $this->getId();
+		$pk->type = BossEventPacket::TYPE_HEALTH_PERCENT;
+		$pk->healthPercent = max(0, $this->getHealth());
+		if($player === null){
+			foreach($this->getViewers() as $player){
+				$player->dataPacket($pk);
+			}
+		}else{
+			$player->dataPacket($pk);
+		}
+	}
+
+	public function addBossBar(): void{
+		$this->hasBossBar = true;
+		$this->updateBossBar();
 	}
 
 	/**
@@ -1281,7 +1358,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @param int $amount
 	 */
-	public function setMaxHealth(int $amount){
+	public function setMaxHealth(int $amount): void{
+		if($this->attributeMap->getAttribute(Attribute::HEALTH) !== null){
+			$this->attributeMap->getAttribute(Attribute::HEALTH)->setMaxValue($amount);
+		}
 		$this->maxHealth = $amount;
 	}
 
@@ -1575,7 +1655,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @return Vector3
 	 */
-	public function getDirectionVector(){
+	public function getDirectionVector(): Vector3{
 		$y = -sin(deg2rad($this->pitch));
 		$xz = cos(deg2rad($this->pitch));
 		$x = -$xz * sin(deg2rad($this->yaw));
@@ -1612,6 +1692,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			return true;
 		}
 		$this->lastUpdate = $currentTick;
+
+		$this->sendAttributes();
 
 		if(!$this->isAlive()){
 			$this->deadTicks += $tickDiff;
@@ -2530,14 +2612,14 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return $this->id;
 	}
 
-	public function respawnToAll(){
+	public function respawnToAll(): void{
 		foreach($this->hasSpawned as $key => $player){
 			unset($this->hasSpawned[$key]);
 			$this->spawnTo($player);
 		}
 	}
 
-	public function spawnToAll(){
+	public function spawnToAll(): void{
 		if($this->chunk === null or $this->closed){
 			return;
 		}
@@ -2552,7 +2634,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 * @deprecated WARNING: This function DOES NOT permanently hide the entity from viewers. As soon as the entity or
 	 * player moves, viewers will once again be able to see the entity.
 	 */
-	public function despawnFromAll(){
+	public function despawnFromAll(): void{
 		foreach($this->getViewers() as $player){
 			$this->despawnFrom($player);
 		}
@@ -2801,7 +2883,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->server->getEntityMetadata()->removeMetadata($this, $metadataKey, $plugin);
 	}
 
-	public static function init(){
+	public static function init(): void{
 		Entity::registerEntity(AreaEffectCloud::class);
 		Entity::registerEntity(Arrow::class);
 		Entity::registerEntity(Boat::class);

@@ -199,7 +199,7 @@ class Item extends Entity {
 		$this->thrower = $thrower;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddItemEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->x = $this->x;

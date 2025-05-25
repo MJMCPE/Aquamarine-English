@@ -45,7 +45,7 @@ class Painting extends Hanging {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddPaintingPacket();
 		$pk->eid = $this->getId();
 		$pk->x = $this->x;

@@ -43,7 +43,7 @@ abstract class Spawnable extends Tile{
 		return $pk;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): bool{
 		if($this->closed){
 			return false;
 		}
@@ -64,7 +64,7 @@ abstract class Spawnable extends Tile{
 		$this->spawnToAll();
 	}
 
-	public function spawnToAll(){
+	public function spawnToAll(): void{
 		if($this->closed){
 			return;
 		}

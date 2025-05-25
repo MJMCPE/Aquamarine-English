@@ -27,7 +27,7 @@ use pocketmine\level\sound\MinecraftSound;
 use pocketmine\Player;
 
 class Wither extends Boss{
-	const NETWORK_ID = self::WITHER;
+	public const NETWORK_ID = self::WITHER;
 
 	public float $width = 1;
 	public float $height = 3;
@@ -41,7 +41,7 @@ class Wither extends Boss{
 		return "Wither";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this, 5));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
@@ -76,7 +76,7 @@ class Wither extends Boss{
 		return parent::attack($source);
 	}
 
-	public function breakBlocksAround(){
+	public function breakBlocksAround(): void{
 		$minX = (int) floor($this->x - 1);
 		$minY = (int) floor($this->y - 0.5);
 		$minZ = (int) floor($this->z - 1);
@@ -106,7 +106,7 @@ class Wither extends Boss{
 		}
 	}
 
-	public function shoot(Entity $entity){
+	public function shoot(Entity $entity): void{
 		if($this->shootDelay < 40){
 			return;
 		}
@@ -157,7 +157,7 @@ class Wither extends Boss{
 		return $hasUpdate;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		parent::spawnTo($player);
 		if($this->getHealth() <= 150){
 			$this->setDataProperty(self::DATA_WITHER_DONE, self::DATA_TYPE_SHORT, 0);

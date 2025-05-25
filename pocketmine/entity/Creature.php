@@ -22,13 +22,12 @@ use pocketmine\Player;
 use pocketmine\block\Water;
 use pocketmine\event\Timings;
 use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\level\Level;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\{FloatTag, DoubleTag, ListTag, CompoundTag, ByteTag};
 use pocketmine\entity\behavior\Behavior;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
-abstract class Creature extends Living {
+abstract class Creature extends Living{
 
 	public int $knockbackTicks = 0;
 	protected array $behaviors = [];
@@ -122,7 +121,7 @@ abstract class Creature extends Living {
 		return parent::onUpdate($currentTick);
 	}
 
-	public function checkCollision(){
+	public function checkCollision(): void{
 		/*$this->getLevel()->getServer()->addAsyncCollision([
 			"eid" => $this->getId(),
 			"levelId" => $this->getLevel()->getId(),
@@ -143,7 +142,7 @@ abstract class Creature extends Living {
 		}*/
 	}
 
-	private function checkBehavior(int $tickDiff){
+	private function checkBehavior(int $tickDiff): ?Behavior{
 		foreach($this->behaviors as $index => $behavior){
 			if($behavior == $this->currentBehavior){
 				if($behavior->canContinue()){
@@ -169,19 +168,19 @@ abstract class Creature extends Living {
 		return $this->currentBehavior;
 	}
 
-	public function setCurrentBehavior(?Behavior $behavior){
+	public function setCurrentBehavior(?Behavior $behavior): void{
 		$this->currentBehavior = $behavior;
 	}
 
-	public function addBehavior(Behavior $behavior){
+	public function addBehavior(Behavior $behavior): void{
 		$this->behaviors[] = $behavior;
 	}
 
-	public function setBehavior(int $index, Behavior $b){
+	public function setBehavior(int $index, Behavior $b): void{
 		$this->behaviors[$index] = $b;
 	}
 
-	public function removeBehavior(int $key){
+	public function removeBehavior(int $key): void{
 		unset($this->behaviors[$key]);
 	}
 
@@ -189,11 +188,11 @@ abstract class Creature extends Living {
 		return $this->behaviorEnabled;
 	}
 
-	public function setbehaviorEnabled(bool $value = true){
+	public function setbehaviorEnabled(bool $value = true): void{
 		$this->behaviorEnabled = $value;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = static::NETWORK_ID;
@@ -208,6 +207,10 @@ abstract class Creature extends Living {
 		$pk->metadata = $this->dataProperties;
 		$pk->attributes = $this->attributeMap->getAll();
 		$player->dataPacket($pk);
+
+		if($this->hasBossBar){
+			$this->updateBossBar($player);
+		}
 
 		parent::spawnTo($player);
 	}

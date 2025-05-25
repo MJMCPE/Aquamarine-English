@@ -477,7 +477,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->allowMovementCheats = $value;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		if($this->spawned and $player->spawned and $this->isAlive() and $player->isAlive() and $player->canSee($this) and !$this->isSpectator()){
 			parent::spawnTo($player);
 		}
@@ -1910,22 +1910,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public int $starvationTick = 0;
 
 	public int $foodUsageTime = 0;
-
-	/**
-	 * @return void
-	 */
-	public function sendAttributes(bool $sendAll = false){
-		$entries = $sendAll ? $this->attributeMap->getAll() : $this->attributeMap->needSend();
-		if(count($entries) > 0){
-			$pk = new UpdateAttributesPacket();
-			$pk->entityId = $this->id;
-			$pk->entries = $entries;
-			$this->dataPacket($pk);
-			foreach($entries as $entry){
-				$entry->markSynchronized();
-			}
-		}
-	}
 
 	/**
 	 * @return void
@@ -4890,7 +4874,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->setHealth(0);
 	}
 
-	public function setHealth(float $amount){
+	public function setHealth(float $amount): void{
 		parent::setHealth($amount);
 		if($this->spawned){
 			$this->foodTick = 0;

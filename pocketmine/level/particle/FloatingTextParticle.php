@@ -135,7 +135,7 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$this->hasSpawned[$player->getLoaderId()] = $player;
 		$this->currentViewers[$player->getLoaderId()] = $player;
 
@@ -189,13 +189,13 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function spawnToAll(){
+	public function spawnToAll(): void{
 		foreach($this->getLevel()->getPlayers() as $player){
 			$this->spawnTo($player);
 		}
 	}
 
-	public function despawnFromAll(){
+	public function despawnFromAll(): void{
 		foreach($this->getLevel()->getPlayers() as $player){
 			$this->despawnFrom($player);
 		}

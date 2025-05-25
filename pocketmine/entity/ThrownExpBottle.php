@@ -88,7 +88,7 @@ class ThrownExpBottle extends Projectile {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->type = ThrownExpBottle::NETWORK_ID;
 		$pk->eid = $this->getId();

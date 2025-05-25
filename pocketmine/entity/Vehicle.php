@@ -88,7 +88,7 @@ class Vehicle extends Entity implements Rideable {
 		$rider->linkedEntity = null;
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = $this::NETWORK_ID;

@@ -134,7 +134,7 @@ class PrimedTNT extends Entity implements Explosive {
 		}
 	}
 
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->type = PrimedTNT::NETWORK_ID;
 		$pk->eid = $this->getId();

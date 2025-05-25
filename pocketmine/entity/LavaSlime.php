@@ -41,7 +41,7 @@ class LavaSlime extends Living {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player){
+	public function spawnTo(Player $player): void{
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = LavaSlime::NETWORK_ID;
