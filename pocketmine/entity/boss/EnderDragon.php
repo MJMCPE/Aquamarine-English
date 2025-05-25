@@ -23,6 +23,7 @@ namespace pocketmine\entity\boss;
 use pocketmine\block\Block;
 use pocketmine\block\BlockIds;
 use pocketmine\entity\Attribute;
+use pocketmine\entity\EnderCrystal;
 use pocketmine\entity\Entity;
 use pocketmine\entity\Monster;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -249,7 +250,16 @@ class EnderDragon extends Monster {
 
 		if($currentTick % 20 === 0){
 			if($this->getHealth() > 0 and $this->getHealth() < $this->getMaxHealth()){
-				$this->setHealth($this->getHealth() + 1);
+				$canRegenerate = false;
+				foreach($this->level->getEntities() as $entity){
+					if($entity instanceof EnderCrystal){
+						$canRegenerate = true;
+						break;
+					}
+				}
+				if($canRegenerate){
+					$this->setHealth($this->getHealth() + 2);
+				}
 			}
 
 			if(mt_rand(1, 5) === 1){

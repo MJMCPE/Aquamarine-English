@@ -65,7 +65,12 @@ class EnderDragonPotionCloud extends Entity{
 	}
 
 	public function onUpdate(int $currentTick): bool{
-		if($this->closed or $this->age > $this->duration or $this->radius <= 0){
+		if($this->closed){
+			return false;
+		}
+
+		if($this->age > $this->duration or $this->radius <= 0){
+			$this->close();
 			return false;
 		}
 
@@ -86,9 +91,9 @@ class EnderDragonPotionCloud extends Entity{
 		if($this->lastDamage > 0){
 			$this->lastDamage--;
 		}else{
-			$bb = new AxisAlignedBB($this->x - $this->radius, $this->y, $this->z - $this->radius, $this->x + $this->radius, $this->y + $this->height, $this->z + $this->radius);
+			$bb = new AxisAlignedBB($this->x - $this->radius, $this->y - 0.5, $this->z - $this->radius, $this->x + $this->radius, $this->y + 1, $this->z + $this->radius);
 			foreach($this->getLevel()->getCollidingEntities($bb, $this) as $collidingEntity){
-				if($collidingEntity instanceof Living && $collidingEntity->distanceSquared($this) <= $this->radius ** 2){
+				if($collidingEntity instanceof Living && $collidingEntity->distance($this) <= $this->radius){
 					$collidingEntity->addEffect(Effect::getEffect(Effect::HARMING)->setDuration(1)->setAmplifier(1));
 				}
 			}
