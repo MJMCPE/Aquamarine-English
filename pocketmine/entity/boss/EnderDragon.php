@@ -276,6 +276,70 @@ class EnderDragon extends Monster {
 		return Entity::onUpdate($currentTick);
 	}
 
+	protected function onDeathUpdate(int $tickDiff): bool{
+		if($this->deadTicks >= $this->maxDeadTicks){ //по идеи вызывается только один раз. Исправить если это не так
+			$this->level->setBlock($this->center, Block::get(BlockIds::DRAGON_EGG));
+			$this->fillPortal();
+			$this->placeEndGateway();
+		}
+		return parent::onDeathUpdate($tickDiff);
+	}
+
+	public function fillPortal(): void{
+		$this->level->setBlock($this->center->add(0, -4, 1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(0, -4, -1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(0, -4, 2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(0, -4, -2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(1, -4, 1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(1, -4, -1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(1, -4, 2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(1, -4, -2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(1, -4, 0), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(2, -4, 1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(2, -4, 0), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(2, -4, -1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-1, -4, 0), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-1, -4, -1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-1, -4, -2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-1, -4, 1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-1, -4, 2), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-2, -4, 1), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-2, -4, 0), Block::get(BlockIds::END_PORTAL));
+		$this->level->setBlock($this->center->add(-2, -4, -1), Block::get(BlockIds::END_PORTAL));
+	}
+
+	public function placeEndGateway(): void{
+		$angle = deg2rad(mt_rand(0, 360));
+		$radius = 85;
+		$pos = new Vector3($radius * cos($angle), $this->y, $radius * sin($angle));
+		$tempPos = new Vector3(0, 72, 0);
+		for($yOffset = -2; $yOffset <= 2; $yOffset++){
+			for($xOffset = -1; $xOffset <= 1; $xOffset++){
+				for($zOffset = -1; $zOffset <= 1; $zOffset++){
+					$tempPos->x = $pos->x + $xOffset;
+					$tempPos->y = $pos->y + $yOffset;
+					$tempPos->z = $pos->z + $zOffset;
+					$xCenter = $tempPos->x === $pos->x;
+					$yCenter = $tempPos->y === $pos->y;
+					$zCenter = $tempPos->z === $pos->z;
+					$center = abs($yOffset) === 2;
+
+					if($xCenter and $yCenter and $zCenter){
+						$this->level->setBlock($tempPos, Block::get(BlockIds::END_GATEWAY));
+					}elseif($yCenter){
+						$this->level->setBlock($tempPos, Block::get(BlockIds::AIR));
+					}elseif($center and $xCenter and $zCenter){
+						$this->level->setBlock($tempPos, Block::get(BlockIds::BEDROCK));
+					}elseif(($xCenter or $zCenter) and !$center){
+						$this->level->setBlock($tempPos, Block::get(BlockIds::BEDROCK));
+					}else{
+						$this->level->setBlock($tempPos, Block::get(BlockIds::AIR));
+					}
+				}
+			}
+		}
+	}
+
 	public function tryShoot(): void{
 		$viewers = array_filter($this->getViewers(), function($viewer): bool{
 			return $viewer->isSurvival() and $viewer->isAlive() and $viewer->distance($this) < 200;
