@@ -147,7 +147,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const DATA_ENDERMAN_HELD_ITEM_ID = 23; //short
 	public const DATA_ENDERMAN_HELD_ITEM_DAMAGE = 24; //short
 	public const DATA_ENTITY_AGE = 25; //short
-   /*LEASH_HOLDER_EID=0*/
+	public const LEASH_HOLDER_EID = 26; // ?(int/byte)
 	public const DATA_PLAYER_FLAGS = 27; //(byte)
 	public const DATA_PLAYER_INDEX = 28; //int
 	public const DATA_BED_POSITION = 29; //(0, 0, 0) playerlistpacket
@@ -2150,7 +2150,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public function isInsideOfSolid(): bool{
-		$block = $this->getLevel()->getBlockAt($this->getFloorX(), $this->getFloorY(), $this->getFloorZ());
+		$block = $this->getLevel()->getBlockAt($this->getFloorX(), $this->getFloorY() + (int)$this->getEyeHeight(), $this->getFloorZ());
 		return $block->isSolid() and !$block->isTransparent() and $block->collidesWithBB($this->getBoundingBox());
 	}
 
