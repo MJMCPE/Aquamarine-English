@@ -80,7 +80,7 @@ class AnvilInventory extends TemporaryInventory {
 	public function onRepair(Player $player, Item $before, Item $before1, Item $after, int $slot): bool{
 		$result = $this->tryRepair($before, $before1);
 		if($result !== null){
-			if(!$this->equals($result["result"], $after)){
+			if(!$this->equals($result["result"], $after, false)){
 				return false;
 			}
 
@@ -238,7 +238,7 @@ class AnvilInventory extends TemporaryInventory {
 		$enchantments1 = $item1->getEnchantments();
 		$enchantments2 = $item2->getEnchantments();
 		if(count($enchantments1) !== count($enchantments2)){
-			return false;
+			//return false;  TODO: HACK!!!
 		}
 
 		$count = 0;
