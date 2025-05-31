@@ -46,7 +46,7 @@ class Skeleton extends Hostile implements ProjectileSource {
 	public bool $readyForShoot = false;
 	public ItemItem $bow;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

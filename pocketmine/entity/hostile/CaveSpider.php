@@ -36,7 +36,7 @@ class CaveSpider extends Hostile {
 		return "Cave Spider";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

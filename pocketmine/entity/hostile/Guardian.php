@@ -36,7 +36,7 @@ class Guardian extends Animal {
 		return "Guardian";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->setMaxHealth(30);

@@ -56,7 +56,7 @@ abstract class Projectile extends Entity{
 		return false;
 	}
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		$this->setMaxHealth(1);

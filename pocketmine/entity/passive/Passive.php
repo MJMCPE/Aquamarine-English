@@ -23,7 +23,7 @@ use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAt
 
 class Passive extends Animal{
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new PanicBehavior($this, 4));
 		$this->addBehavior(new RandomLookaroundBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

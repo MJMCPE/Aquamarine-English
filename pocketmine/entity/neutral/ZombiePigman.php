@@ -38,7 +38,7 @@ class ZombiePigman extends Neutral{
 	//public float $drag = 0.2;
 	//public float $gravity = 0.3;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this, 4));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

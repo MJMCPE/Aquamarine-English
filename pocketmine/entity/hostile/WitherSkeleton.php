@@ -39,7 +39,7 @@ class WitherSkeleton extends Hostile {
 		return "Wither Skeleton";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this, 2.5));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

@@ -42,7 +42,7 @@ class Squid extends WaterAnimal implements Ageable {
 
 	private int $switchDirectionTicker = 0;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(10);
 		parent::initEntity();
 	}

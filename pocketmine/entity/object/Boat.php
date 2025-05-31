@@ -38,7 +38,7 @@ class Boat extends Vehicle {
 	public float $gravity = 0.5;
 	public float $drag = 0.1;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->WoodID)){

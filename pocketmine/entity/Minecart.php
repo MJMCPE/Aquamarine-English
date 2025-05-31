@@ -53,7 +53,7 @@ class Minecart extends Vehicle {
 	private int $moovingTime = 0;
 	private array $moveVector = [];
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(6);
 		$this->setHealth($this->getMaxHealth());
 		$this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);

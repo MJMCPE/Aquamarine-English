@@ -73,7 +73,7 @@ class Parrot extends FlyingAnimal {
 				return "Parrot";
 		}
 
-		public function initEntity(){
+		public function initEntity(): void{
 				$this->setHealth(6);
 				parent::initEntity();
 		}

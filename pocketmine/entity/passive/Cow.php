@@ -32,7 +32,7 @@ class Cow extends Passive {
 	public float $width = 0.9;
 	public float $height = 1.12;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(10);
 		parent::initEntity();
 	}

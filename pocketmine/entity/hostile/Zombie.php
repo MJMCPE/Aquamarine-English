@@ -34,7 +34,7 @@ class Zombie extends Hostile {
 	public float $width = 0.6;
 	public float $height = 1.95;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

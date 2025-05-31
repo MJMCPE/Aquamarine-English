@@ -34,7 +34,7 @@ class SkeletonHorse extends Passive {
 		return "SkeletonHorse";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

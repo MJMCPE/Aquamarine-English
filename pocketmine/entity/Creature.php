@@ -34,12 +34,12 @@ abstract class Creature extends Living{
 	public ?Behavior $currentBehavior = null;
 	protected bool $behaviorEnabled = false;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 
 		$this->setMoving($this->getLevel()->getServer()->enableMobsBehavior);
 		if(isset($this->namedtag->Moving)){
-			$this->setMoving($this->namedtag["Moving"]);
+			$this->setMoving((bool) $this->namedtag["Moving"]);
 		}
 	}
 

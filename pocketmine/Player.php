@@ -2167,7 +2167,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->setNameTag($this->username);
 	}
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 		$this->addDefaultWindows();
 	}

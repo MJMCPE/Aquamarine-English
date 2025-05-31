@@ -92,7 +92,7 @@ class ExperienceOrb extends Entity {
 	 *
 	protected ?int $targetPlayerRuntimeId = null;
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->Age)){
@@ -242,7 +242,7 @@ class ExperienceOrb extends Entity {
 
 	protected $range = 6;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 		if(isset($this->namedtag->Experience)){
 			$this->experience = $this->namedtag["Experience"];

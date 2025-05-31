@@ -47,7 +47,7 @@ class Villager extends Passive implements Ageable, InventoryHolder {
 
 	public ?VillagerTradeInventory $inventory = null;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->Profession)){

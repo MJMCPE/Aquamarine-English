@@ -35,7 +35,7 @@ class Vex extends Hostile {
 		return "Vex";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new FlyBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));

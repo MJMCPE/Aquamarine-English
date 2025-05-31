@@ -52,7 +52,7 @@ class FallingSand extends Entity {
 	protected int $damage = 0;
 	protected Block $block;
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		if(isset($this->namedtag->TileID)){

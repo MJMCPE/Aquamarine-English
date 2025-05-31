@@ -63,7 +63,7 @@ class PrimedTNT extends Entity implements Explosive {
 		return false;
 	}
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		if(isset($this->namedtag->Fuse)){

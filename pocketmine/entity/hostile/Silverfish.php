@@ -33,7 +33,7 @@ class Silverfish extends Hostile {
 		return "Silverfish";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));

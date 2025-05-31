@@ -46,7 +46,7 @@ class AreaEffectCloud extends Entity {
 	private int $Duration = 600;
 	private int $DurationOnUse = 0;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->PotionId)){

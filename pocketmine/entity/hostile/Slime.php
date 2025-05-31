@@ -49,7 +49,7 @@ class Slime extends Hostile{
 		return "Slime";
 	}
 
-	public function fall($fallDistance){
+	public function fall($fallDistance): void{
 		if($fallDistance > 5){
 			$this->getLevel()->addParticle(new DestroyBlockParticle($this, $this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0))));
 		}
@@ -68,7 +68,7 @@ class Slime extends Hostile{
 		}
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerJumpBehavior($this));
 		$this->addBehavior(new JumpBehavior($this));
 		$this->addBehavior(new RandomLookaroundBehavior($this));

@@ -31,7 +31,7 @@ class Chicken extends Passive {
 	public float $width = 0.6;
 	public float $height = 0.8;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(4);
 		parent::initEntity();
 	}

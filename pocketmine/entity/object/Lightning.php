@@ -40,7 +40,7 @@ class Lightning extends Entity {
 		return "Lightning";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 		$this->setMaxHealth(2);
 		$this->setHealth(2);

@@ -40,7 +40,7 @@ class Enderman extends Neutral {
 	public bool $shouldTeleport = false;
 	public ?Block $block = null;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new AngerBehavior($this, 6));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

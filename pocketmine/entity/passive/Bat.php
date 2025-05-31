@@ -40,7 +40,7 @@ class Bat extends FlyingPassive {
 		return "Bat";
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(6);
 		parent::initEntity();
 

@@ -34,7 +34,7 @@ class Painting extends Hanging {
 
 	private int $motive;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(1);
 		parent::initEntity();
 

@@ -50,7 +50,7 @@ abstract class Living extends Entity implements Damageable{
 	protected float $jumpVelocity = 0.4;
 	protected int $attackTime = 0;
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		$health = $this->getMaxHealth();

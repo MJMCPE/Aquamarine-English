@@ -38,7 +38,7 @@ class ThrownPotion extends Projectile {
 
 	private bool $hasSplashed = false;
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->PotionId)){
@@ -69,7 +69,7 @@ class ThrownPotion extends Projectile {
 		}
 	}
 
-	public function fall(float $fallDistance){
+	public function fall(float $fallDistance): void{
 
 	}
 

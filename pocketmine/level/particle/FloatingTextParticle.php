@@ -52,7 +52,7 @@ class FloatingTextParticle extends Entity{
 
 	public function __destruct(){}
 
-	public function initEntity(){}
+	public function initEntity(): void{}
 
 	public function getText(): string{
 		return $this->text;

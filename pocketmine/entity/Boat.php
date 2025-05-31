@@ -43,7 +43,7 @@ class Boat extends Vehicle {
 		$this->setDataProperty(self::DATA_VARIANT, self::DATA_TYPE_INT, $this->getWoodID());
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(6);
 		$this->setHealth($this->getMaxHealth());
 		parent::initEntity();

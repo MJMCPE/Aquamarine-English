@@ -981,6 +981,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			new FloatTag(1, $this->pitch)
 		]);
 
+		$this->namedtag->Age = new ShortTag("Age", $this->age);
 		$this->namedtag->FallDistance = new FloatTag("FallDistance", $this->fallDistance);
 		$this->namedtag->Fire = new ShortTag("Fire", $this->fireTicks);
 		$this->namedtag->Air = new ShortTag("Air", $this->getDataProperty(self::DATA_AIR));
@@ -1008,9 +1009,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 	}
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		if(!($this->namedtag instanceof CompoundTag)){
 			throw new InvalidArgumentException("Expecting CompoundTag, received " . get_class($this->namedtag));
+		}
+
+		if(isset($this->namedtag->Age)){
+			$this->age = (int) $this->namedtag["Age"];
 		}
 
 		if(isset($this->namedtag->CustomName)){
@@ -1022,6 +1027,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				$this->setNameTagAlwaysVisible($this->namedtag["CustomNameAlwaysVisible"] > 0);
 			}
 		}
+
 		if(isset($this->namedtag->Scale)){
 			$this->setScale($this->namedtag["Scale"]);
 		}
@@ -1981,7 +1987,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		);
 	}
 
-	public function fall(float $fallDistance){
+	public function fall(float $fallDistance): void{
 		if($this instanceof Player and $this->isSpectator()){
 			return;
 		}

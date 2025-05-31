@@ -29,7 +29,7 @@ use pocketmine\network\mcpe\protocol\AddItemEntityPacket;
 use pocketmine\Player;
 
 class Item extends Entity {
-	const NETWORK_ID = 64;
+	public const int NETWORK_ID = EntityIds::ITEM;
 
 	protected ?string $owner = null;
 	protected ?string $thrower = null;
@@ -47,16 +47,14 @@ class Item extends Entity {
 
 	public bool $canCollide = false;
 
-	protected function initEntity(){
+	protected function initEntity(): void{
 		parent::initEntity();
 
 		$this->setMaxHealth(5);
 		$this->setHealth((int) $this->namedtag["Health"]);
-		if(isset($this->namedtag->Age)){
-			$this->age = $this->namedtag["Age"];
-		}
+
 		if(isset($this->namedtag->PickupDelay)){
-			$this->pickupDelay = $this->namedtag["PickupDelay"];
+			$this->pickupDelay = (int) $this->namedtag["PickupDelay"];
 		}
 		if(isset($this->namedtag->Owner)){
 			$this->owner = $this->namedtag["Owner"];
@@ -64,6 +62,7 @@ class Item extends Entity {
 		if(isset($this->namedtag->Thrower)){
 			$this->thrower = $this->namedtag["Thrower"];
 		}
+
 		if(!isset($this->namedtag->Item)){
 			$this->close();
 			return;
@@ -78,11 +77,11 @@ class Item extends Entity {
 		$this->server->getPluginManager()->callEvent(new ItemSpawnEvent($this));
 	}
 
-	public function getName() : string{
+	public function getName(): string{
 		return "Item";
 	}
 
-	public function fall(float $fallDistance){}
+	public function fall(float $fallDistance): void{}
 
 	public function attack(EntityDamageEvent $source): bool{
 		if(
@@ -100,19 +99,23 @@ class Item extends Entity {
 	public function onUpdate(int $currentTick): bool{
 		$hasUpdate = parent::onUpdate($currentTick);
 		if($currentTick % 20 === 0 or !$hasUpdate){
-			$changed = false;
-			foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){
-				if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item) and $this->item->getMaxStackSize() >= $entity->getItem()->getCount() + $this->item->getCount()){
-					$this->item->setCount($this->item->getCount() + $entity->getItem()->getCount());
-					$changed = true;
-					$entity->close();
-				}
-			}
-			if($changed){
+			if($this->tryStacking()){
 				$this->respawnToAll();
 			}
 		}
 		return $hasUpdate;
+	}
+
+	protected function tryStacking(): bool{
+		$changed = false;
+		foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){
+			if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item) and $this->item->getMaxStackSize() >= $entity->getItem()->getCount() + $this->item->getCount()){
+				$this->item->setCount($this->item->getCount() + $entity->getItem()->getCount());
+				$changed = true;
+				$entity->close();
+			}
+		}
+		return $changed;
 	}
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
@@ -153,7 +156,6 @@ class Item extends Entity {
 		parent::saveNBT();
 		$this->namedtag->Item = $this->item->nbtSerialize(-1, "Item");
 		$this->namedtag->Health = new ShortTag("Health", (int) $this->getHealth());
-		$this->namedtag->Age = new ShortTag("Age", $this->age);
 		$this->namedtag->PickupDelay = new ShortTag("PickupDelay", $this->pickupDelay);
 		if($this->owner !== null){
 			$this->namedtag->Owner = new StringTag("Owner", $this->owner);
@@ -179,7 +181,7 @@ class Item extends Entity {
 		return $this->pickupDelay;
 	}
 
-	public function setPickupDelay(int $delay){
+	public function setPickupDelay(int $delay): void{
 		$this->pickupDelay = $delay;
 	}
 
@@ -187,7 +189,7 @@ class Item extends Entity {
 		return $this->owner;
 	}
 
-	public function setOwner(string $owner){
+	public function setOwner(string $owner): void{
 		$this->owner = $owner;
 	}
 
@@ -195,11 +197,13 @@ class Item extends Entity {
 		return $this->thrower;
 	}
 
-	public function setThrower(string $thrower){
+	public function setThrower(string $thrower): void{
 		$this->thrower = $thrower;
 	}
 
 	public function spawnTo(Player $player): void{
+		parent::spawnTo($player);
+
 		$pk = new AddItemEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->x = $this->x;
@@ -212,7 +216,5 @@ class Item extends Entity {
 		$player->dataPacket($pk);
 
 		$this->sendData($player);
-
-		parent::spawnTo($player);
 	}
 }

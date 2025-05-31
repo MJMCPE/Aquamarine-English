@@ -31,7 +31,7 @@ class Pig extends Passive {
 	public float $width = 0.45;
 	public float $height = 0.45;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->setMaxHealth(10);
 		parent::initEntity();
 	}

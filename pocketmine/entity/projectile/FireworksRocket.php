@@ -69,7 +69,7 @@ class FireworksRocket extends Projectile{
 				parent::__construct($level, $nbt, $shootingEntity);
 		}
 
-		protected function initEntity(){
+		protected function initEntity(): void{
 				$this->setGenericFlag(self::DATA_FLAG_AFFECTED_BY_GRAVITY, true);
 				$this->setGenericFlag(self::DATA_FLAG_HAS_COLLISION, true);
 				$this->propertyManager->setItem(16, $this->fireworks);

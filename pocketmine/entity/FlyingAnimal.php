@@ -123,7 +123,7 @@ abstract class FlyingAnimal extends Creature implements Ageable {
 		return new Vector3(mt_rand(-1000, 1000) / 1000, mt_rand(-500, 500) / 1000, mt_rand(-1000, 1000) / 1000);
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 		$this->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_BABY, false);
 	}

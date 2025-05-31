@@ -89,7 +89,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		}
 	}
 
-	public function initEntity(){
+	public function initEntity(): void{
 		if(!isset($this->namedtag->MaxHealth)){
 			$this->namedtag->MaxHealth = new IntTag("MaxHealth", mt_rand(15, 30));
 		}

@@ -40,7 +40,7 @@ class EnderDragonPotionCloud extends Entity{
 	private int $duration = 600;
 	private int $lastDamage = 0;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->Radius)){

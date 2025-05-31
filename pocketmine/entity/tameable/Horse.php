@@ -46,7 +46,7 @@ class Horse extends Animal{
 	const GRAY = 3;
 	const BLACK = 4;
 
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));

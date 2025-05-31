@@ -38,7 +38,7 @@ class Mule extends Animal {
 	public $drag = 0.2;
 	public $gravity = 0.3;
 	
-	public function initEntity(){
+	public function initEntity(): void{
 		$this->addBehavior(new PanicBehavior($this, 0.25, 2.0));
 		$this->addBehavior(new StrollBehavior($this));
 		$this->addBehavior(new LookAtPlayerBehavior($this));
