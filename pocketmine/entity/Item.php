@@ -109,7 +109,7 @@ class Item extends Entity {
 	protected function tryStacking(): bool{
 		$changed = false;
 		foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){
-			if($entity instanceof Item and $entity->getId() !== $this->getId() and $entity->getItem()->equals($this->item) and $this->item->getMaxStackSize() >= $entity->getItem()->getCount() + $this->item->getCount()){
+			if($entity instanceof Item and $entity->getId() !== $this->getId() ans $entity instanceof $this and $entity->getItem()->equals($this->item) and $this->item->getMaxStackSize() >= $entity->getItem()->getCount() + $this->item->getCount()){
 				$this->item->setCount($this->item->getCount() + $entity->getItem()->getCount());
 				$changed = true;
 				$entity->close();
