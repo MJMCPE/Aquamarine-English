@@ -238,7 +238,7 @@ class AnvilInventory extends TemporaryInventory {
 		$enchantments1 = $item1->getEnchantments();
 		$enchantments2 = $item2->getEnchantments();
 		if(count($enchantments1) !== count($enchantments2)){
-			//return false;  TODO: HACK!!!
+			return false;
 		}
 
 		$count = 0;
@@ -253,7 +253,7 @@ class AnvilInventory extends TemporaryInventory {
 			}
 		}
 		if($count > 0){
-			//return false; TODO: HACK!!!
+			return false;
 		}
 
 		return true;
