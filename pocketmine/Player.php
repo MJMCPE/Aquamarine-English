@@ -164,6 +164,7 @@ use pocketmine\network\mcpe\{VerifyLoginTask, PacketLimiter};
 use pocketmine\network\mcpe\raklib\RakLibInterface;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
+use pocketmine\scheduler\ClosureTask;
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
 use pocketmine\metadata\MetadataValue;
@@ -216,6 +217,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private bool $resourcePacksSend = false;
 	public bool $playedBefore = false;
 	public bool $awaitingTeleport = false;
+	public bool $awaitingDimensionChange = false;
 	public bool $spawned = false;
 	public bool $loggedIn = false;
 	public bool $bypassInventoryCheck = false;
@@ -786,9 +788,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->usedChunks = [];
 			$this->loadQueue = [];
 
-			$this->getLevel()->sendTime($this);
-
-			if($targetLevel->getDimension() !== $oldLevel->getDimension()){
+			if($oldLevel->getDimension() !== $targetLevel->getDimension()){
 				$pk = new ChangeDimensionPacket();
 				$pk->dimension = $targetLevel->getDimension();
 				if($oldLevel->getDimension() === Level::DIMENSION_NETHER and $targetLevel->getDimension() === Level::DIMENSION_NORMAL){
@@ -804,8 +804,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					$pk->y = $this->y;
 					$pk->z = $this->z;
 				}
-				$this->dataPacket($pk, false, true);
+				$this->dataPacket($pk);
+			}else{
+				$pk = new ChangeDimensionPacket();
+				$pk->dimension = Level::DIMENSION_NETHER;
+				$pk->x = $this->x;
+				$pk->y = $this->y + 1;
+				$pk->z = $this->z;
+				$this->dataPacket($pk);
+				$this->awaitingDimensionChange = true;
 			}
+
+			$this->getLevel()->sendTime($this);
 			$targetLevel->getWeather()->sendWeather($this);
 
 			if($this->spawned){
@@ -3113,11 +3123,25 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->stopSleep();
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_NETHER:
-						if(!$this->awaitingTeleport){
+						if($this->awaitingDimensionChange){
+							$this->awaitingDimensionChange = false;
+							$pk = new ChangeDimensionPacket();
+							$pk->dimension = $this->getLevel()->getDimension();
+							$pk->x = $this->x;
+							$pk->y = $this->y + 1.5;
+							$pk->z = $this->z;
+							$this->dataPacket($pk);
+
+							$this->nextChunkOrderRun = 0;
+							$this->usedChunks = [];
+							$this->loadQueue = [];
 							break;
 						}
-						$this->awaitingTeleport = false;
-						$this->teleportThroughPortal();
+						if($this->awaitingTeleport){
+							$this->awaitingTeleport = false;
+							$this->teleportThroughPortal();
+							break;
+						}
 						break;
 					case PlayerActionPacket::ACTION_SPAWN_SAME_DIMENSION:
 					case PlayerActionPacket::ACTION_SPAWN_OVERWORLD:
