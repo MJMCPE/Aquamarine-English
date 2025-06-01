@@ -37,4 +37,8 @@ class ChainChestplate extends Armor{
 	public function getMaxDurability() : int{
 		return 529;//241
 	}
+
+	public function isChestplate(): bool{
+		return true;
+	}
 }

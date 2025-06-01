@@ -21,16 +21,16 @@
 
 namespace pocketmine\inventory;
 
+use pocketmine\block\BlockIds;
 use pocketmine\event\inventory\AnvilProcessEvent;
-use pocketmine\item\EnchantedBook;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIds;
 use pocketmine\level\Position;
+use pocketmine\nbt\tag\IntTag;
 use pocketmine\Player;
 use pocketmine\Server;
 use pocketmine\item\enchantment\EnchantmentLevelTable;
 use pocketmine\item\enchantment\Enchantment;
-use pocketmine\event\player\cheat\PlayerUseCheat;
 
 class AnvilInventory extends TemporaryInventory {
 
@@ -40,18 +40,18 @@ class AnvilInventory extends TemporaryInventory {
 		parent::__construct(new FakeBlockMenu($this, $pos), InventoryType::get(InventoryType::ANVIL));
 	}
 
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		parent::onClose($who);
 		if(isset($this->players[$who->getName()])){
 			unset($this->players[$who->getName()]);
 		}
 	}
 
-	public function onResolve(Player $player, int $takeOffLevel){
+	public function onResolve(Player $player, int $takeOffLevel): void{
 		if($player->getXpLevel() < $takeOffLevel){
 			return;
 		}
@@ -83,11 +83,6 @@ class AnvilInventory extends TemporaryInventory {
 			if(!$this->equals($result["result"], $after, false)){
 				return false;
 			}
-
-			if($this->checkEnchantments($after)){
-				Server::getInstance()->getLogger()->notice("Player " . $player->getName() . " adds an enchantment to an item that is not available for that enchantment!");
-				return false;
-			}
 			
 			Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
 			if($ev->isCancelled()){
@@ -100,29 +95,26 @@ class AnvilInventory extends TemporaryInventory {
 			return true;
 		}
 
-		$result = $this->pairItems($before, $before1);
+		$possibleResults = $this->pairItems($before, $before1);
 
-		if($result === null){
+		if(count($possibleResults) === 0){
 			return false;
 		}
-		if(!$this->equals($result, $after, false)){
-			return false;
+		foreach($possibleResults as $result){
+			if($this->equals($result, $after, false)){
+				Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
+				if($ev->isCancelled()){
+					return false;
+				}
+				$player->getInventory()->setItem($slot, $after);
+				$player->getFloatingInventory()->clearAll();
+				return true;
+			}
 		}
-		if($this->checkEnchantments($after)){
-			Server::getInstance()->getLogger()->notice("Player " . $player->getName() . " adds an enchantment to an item that is not available for that enchantment!");
-			return false;
-		}
-
-		Server::getInstance()->getPluginManager()->callEvent($ev = new AnvilProcessEvent($this));
-		if($ev->isCancelled()){
-			return false;
-		}
-		$player->getInventory()->setItem($slot, $after);
-		$player->getFloatingInventory()->clearAll();
-		return true;
+		return false;
 	}
 
-	public function handleChange(Player $player, Item $real, Item $item, int $slot){
+	public function handleChange(Player $player, Item $real, Item $item, int $slot): void{
 		if(!isset($this->players[$player->getName()])){
 			return;
 		}
@@ -153,24 +145,18 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 
-			if($firstItem === null){
-				return;
-			}
-
-			if($firstItem->getId() === Item::AIR){
+			if($firstItem === null or $firstItem->getId() === BlockIds::AIR){
 				return;
 			}
 
 			if($this->onRename($player, $firstItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
 				$player->getFloatingInventory()->clearAll();
-				if($real->getId() !== Item::AIR){
+				if($real->getId() !== BlockIds::AIR){
 					if(in_array($real->getName(), $itemsToReplace)){
 						$real->setCustomName($customNames[$real->getId()]);
-						$player->getFloatingInventory()->addItem($real);
-					}else{
-							$player->getFloatingInventory()->addItem($real);
 					}
+					$player->getFloatingInventory()->addItem($real);
 				}
 			}
 		}elseif(count($floatingContents) === 2){
@@ -187,42 +173,30 @@ class AnvilInventory extends TemporaryInventory {
 				}
 			}
 
-			if($firstItem === null or $secondItem === null){
-				return;
-			}
-			if($firstItem->getId() === Item::AIR or $secondItem->getId() === Item::AIR){
+			if($firstItem === null or $secondItem === null or $firstItem->getId() === BlockIds::AIR or $secondItem->getId() === BlockIds::AIR){
 				return;
 			}
 
 			if($this->onRepair($player, $firstItem, $secondItem, $item, $slot)){
 				$player->takeXpLevel($this->players[$player->getName()]);
-				if($real->getId() !== Item::AIR){
+				if($real->getId() !== BlockIds::AIR){
 					if(in_array($real->getName(), $itemsToReplace)){
 						$real->setCustomName($customNames[$real->getId()]);
-						$player->getFloatingInventory()->addItem($real);
-					}else{
-							$player->getFloatingInventory()->addItem($real);
 					}
+					$player->getFloatingInventory()->addItem($real);
 				}
 			}
 		}
 		unset($this->players[$player->getName()]);
 	}
 
-	public function checkEnchantments(Item $item): bool{
+	public function removeWrongEnchantmentsForItemType(Item $item): void{
 		$possible = EnchantmentLevelTable::getPossibleEnchantments($item);
 		foreach($item->getEnchantments() as $enchantment){
-			if($enchantment->getLevel() > Enchantment::getEnchantMaxLevel($enchantment->getId())){
-				Server::getInstance()->getLogger()->notice("Tried to enchant id {$enchantment->getId()} on item {$item->getName()} of level {$enchantment->getLevel()} when max level is " . Enchantment::getEnchantMaxLevel($enchantment->getId()));
-				return true;
-			}
-
 			if(!in_array($enchantment->getId(), $possible)){
-				return true;
+				$item->removeEnchantment($enchantment->getId());
 			}
 		}
-
-		return false;
 	}
 
 	public function equals(Item $item1, Item $item2, bool $checkDamage = true): bool{
@@ -259,73 +233,92 @@ class AnvilInventory extends TemporaryInventory {
 		return true;
 	}
 
-	public function addEnchantments(Item $item, Item $result): Item{
-		$allowedEnchantments = $item->getEnchantments();
+	public function addEnchantments(Item $item1, Item $item2): Item{
+		$result = clone $item1;
 		foreach($result->getEnchantments() as $enchantment){
+			$result->removeEnchantment($enchantment->getId());
+		}
+
+		$allowedEnchantments = $item1->getEnchantments();
+		foreach($item2->getEnchantments() as $enchantment){
+			$allowedEnchantments[] = $enchantment;
+		}
+
+		foreach($item1->getEnchantments() as $enchantment){
 			$allowedEnchantments = $this->removeConflictEnchantment($enchantment, $allowedEnchantments);
 		}
 
-		foreach($item->getEnchantments() as $ench){
-			if(($level = $result->getEnchantmentLevel($ench->getId())) > 0){
-				$finalLevel = $level === $ench->getLevel() ? min($level + 1, Enchantment::getEnchantMaxLevel($ench->getId())) : max($level, $ench->getLevel());
-				$ench->setLevel($finalLevel);
+		foreach($allowedEnchantments as $enchantment){
+			if(($level = $result->getEnchantmentLevel($enchantment->getId())) > 0){
+				$finalLevel = $level === $enchantment->getLevel() ? min($level + 1, Enchantment::getEnchantMaxLevel($enchantment->getId())) : max($level, $enchantment->getLevel());
+				$enchantment->setLevel($finalLevel);
 			}
-
-			foreach($allowedEnchantments as $enchantment){
-				if($ench->getId() === $enchantment->getId()){
-					$result->addEnchantment($ench);
-					break;
-				}
-			}
+			$result->addEnchantment($enchantment);
 		}
-
+		
+		$cost = 0;
+		if($result->getNamedTag()->hasTag("RepairCost")){
+			$cost = $result->getNamedTag()->getInt("RepairCost");
+		}
+		$result->getNamedTag()->setTag(new IntTag("RepairCost", $cost + 1));
+		$this->removeWrongEnchantmentsForItemType($result);
 		return $result;
 	}
 
 	public function removeConflictEnchantment(Enchantment $enchantment, array $enchantments): array{
-		if(count($enchantments) > 0){
-			foreach($enchantments as $ench){
-				if($ench->getId() == $enchantment->getId()){
-					unset($enchantments[$ench->getId()]);
-					continue;
-				}
+		foreach($enchantments as $key => $ench){
+			if($ench->getId() === $enchantment->getId()){
+				continue;
+			}
 
-				if($ench->getId() >= 0 and $ench->getId() <= 4 and $enchantment->getId() >= 0 and $enchantment->getId() <= 4){
-					//Protection
-					unset($enchantments[$ench->getId()]);
-					continue;
-				}
+			$conflicts = [Enchantment::TYPE_WEAPON_SHARPNESS, Enchantment::TYPE_WEAPON_SMITE, Enchantment::TYPE_WEAPON_ARTHROPODS];
+			if(in_array($ench->getId(), $conflicts) and in_array($enchantment->getId(), $conflicts)){
+				unset($enchantments[$key]);
+				continue;
+			}
 
-				if($ench->getId() >= 9 and $ench->getId() <= 14 and $enchantment->getId() >= 9 and $enchantment->getId() <= 14){
-					//Weapon
-					unset($enchantments[$ench->getId()]);
-					continue;
-				}
+			$conflicts = [Enchantment::TYPE_ARMOR_PROJECTILE_PROTECTION, Enchantment::TYPE_ARMOR_PROTECTION, Enchantment::TYPE_ARMOR_FIRE_PROTECTION, Enchantment::TYPE_ARMOR_EXPLOSION_PROTECTION];
+			if(in_array($ench->getId(), $conflicts) and in_array($enchantment->getId(), $conflicts)){
+				unset($enchantments[$key]);
+				continue;
+			}
 
-				if(($ench->getId() === Enchantment::TYPE_MINING_SILK_TOUCH and $enchantment->getId() === Enchantment::TYPE_MINING_FORTUNE) or ($ench->getId() === Enchantment::TYPE_MINING_FORTUNE and $enchantment->getId() === Enchantment::TYPE_MINING_SILK_TOUCH)){
-					//Protection
-					unset($enchantments[$ench->getId()]);
-					continue;
-				}
+			$conflicts = [Enchantment::TYPE_MENDING, Enchantment::TYPE_BOW_INFINITY];
+			if(in_array($ench->getId(), $conflicts) and in_array($enchantment->getId(), $conflicts)){
+				unset($enchantments[$key]);
+				continue;
+			}
+
+			$conflicts = [Enchantment::TYPE_MINING_FORTUNE, Enchantment::TYPE_MINING_SILK_TOUCH];
+			if(in_array($ench->getId(), $conflicts) and in_array($enchantment->getId(), $conflicts)){
+				unset($enchantments[$key]);
+				continue;
+			}
+			
+			$conflicts = [Enchantment::TYPE_WATER_SPEED, Enchantment::TYPE_FROST_WALKER];
+			if(in_array($ench->getId(), $conflicts) and in_array($enchantment->getId(), $conflicts)){
+				unset($enchantments[$key]);
+				continue;
 			}
 		}
 		return $enchantments;
 	}
 
-	public function pairItems(Item $item1, Item $item2): ?Item{
+	/**
+	 * @return Item[] possibleResults
+	 */
+	public function pairItems(Item $item1, Item $item2): array{
 		if($item1->getId() === 0 or $item2->getId() === 0){
-			return null;
+			return [];
 		}
-		$result = null;
-		if(($item1->getId() === $item2->getId()) or ($item1->getId() === Item::ENCHANTED_BOOK or $item2->getId() === Item::ENCHANTED_BOOK)){
-			if($item1->getId() !== Item::ENCHANTED_BOOK){
-				$result = $this->addEnchantments($item2, clone $item1);
-			//}elseif($item2->getId() !== Item::ENCHANTED_BOOK){
-				//$result = $this->addEnchantments($item1, clone $item2); //вроде лишнее (могут быть баги, не убирать комментарий!!)
-			}elseif($item1->getId() === Item::ENCHANTED_BOOK and $item2->getId() === Item::ENCHANTED_BOOK){
-				$result = $this->addEnchantments($item2, clone $item1);
-			}
-			if($item1->getId() === $item2->getId()){
+		if($item1->getId() !== $item2->getId() and $item1->getId() !== Item::ENCHANTED_BOOK and $item2->getId() !== Item::ENCHANTED_BOOK){
+			return [];
+		}
+		$possibleResults = [];
+		$possibleResults[] = $this->addEnchantments($item1, $item2);
+		$possibleResults[] = $this->addEnchantments($item2, $item1);
+		foreach($possibleResults as $result){
+			if($item1->getId() === $item2->getId() and $item1->getId() !== Item::ENCHANTED_BOOK and $item2->getId() !== Item::ENCHANTED_BOOK){
 				if($item1->getDamage() > 0){
 					$damage = $item2->getDamage() - $item1->getDamage();
 					$damage = $damage < 0 ? 0 : $damage;
@@ -336,9 +329,8 @@ class AnvilInventory extends TemporaryInventory {
 					$result->setDamage($damage);
 				}
 			}
-			return $result;
 		}
-		return null;
+		return $possibleResults;
 	}
 
 	public function tryRepair(Item $item1, Item $item2): ?array{

@@ -37,4 +37,8 @@ class IronBoots extends Armor{
 	public function getMaxDurability() : int{
 		return 196;
 	}
+
+	public function isBoots(): bool{
+		return true;
+	}
 }

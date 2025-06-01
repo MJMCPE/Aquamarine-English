@@ -37,4 +37,8 @@ class ChainBoots extends Armor{
 	public function getMaxDurability() : int{
 		return 430;//196
 	}
+
+	public function isBoots(): bool{
+		return true;
+	}
 }

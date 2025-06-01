@@ -33,4 +33,8 @@ class GoldHelmet extends Armor{
 	public function getMaxDurability() : int{
 		return 78;
 	}
+
+	public function isHelmet(): bool{
+		return true;
+	}
 }

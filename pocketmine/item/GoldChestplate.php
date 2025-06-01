@@ -33,4 +33,8 @@ class GoldChestplate extends Armor{
 	public function getMaxDurability() : int{
 		return 113;
 	}
+
+	public function isChestplate(): bool{
+		return true;
+	}
 }

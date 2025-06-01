@@ -37,4 +37,8 @@ class DiamondHelmet extends Armor{
 	public function getMaxDurability() : int{
 		return 364;
 	}
+
+	public function isHelmet(): bool{
+		return true;
+	}
 }

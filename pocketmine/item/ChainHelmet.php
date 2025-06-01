@@ -37,4 +37,8 @@ class ChainHelmet extends Armor{
 	public function getMaxDurability() : int{
 		return 364;//166
 	}
+
+	public function isHelmet(): bool{
+		return true;
+	}
 }

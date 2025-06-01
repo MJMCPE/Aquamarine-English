@@ -37,4 +37,8 @@ class LeatherCap extends Armor{
 	public function getMaxDurability() : int{
 		return 56;
 	}
+
+	public function isHelmet(): bool{
+		return true;
+	}
 }

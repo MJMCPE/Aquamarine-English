@@ -188,7 +188,7 @@ class EnchantmentLevelTable {
 	 * @param Item $item
 	 * @param int	$modifiedLevel
 	 *
-	 * @return Enchantment[]
+	 * @return int[]
 	 */
 	public static function getPossibleEnchantments(Item $item): array{
 		$enchantmentIds = [];
@@ -206,6 +206,7 @@ class EnchantmentLevelTable {
 
 			if($item->isBoots()){
 				$enchantmentIds[] = Enchantment::TYPE_ARMOR_FALL_PROTECTION;
+				$enchantmentIds[] = Enchantment::TYPE_FROST_WALKER;
 			}
 
 			if($item->isHelmet()){
@@ -243,6 +244,7 @@ class EnchantmentLevelTable {
 
 		if($item->isTool() or $item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_MINING_DURABILITY;
+			$enchantmentIds[] = Enchantment::TYPE_MENDING;
 		}
 
 		return $enchantmentIds;

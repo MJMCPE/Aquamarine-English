@@ -98,6 +98,8 @@ class Enchantment {
 	const TYPE_BOW_INFINITY = 22;
 	const TYPE_FISHING_FORTUNE = 23;
 	const TYPE_FISHING_LURE = 24;
+	const TYPE_FROST_WALKER = 25;
+	const TYPE_MENDING = 26;
 
 	const RARITY_COMMON = 10;
 	const RARITY_UNCOMMON = 5;
@@ -167,6 +169,8 @@ class Enchantment {
 		self::$enchantments[self::TYPE_BOW_INFINITY] = new Enchantment(self::TYPE_BOW_INFINITY, "%enchantment.bow.infinity", self::RARITY_UNCOMMON, self::ACTIVATION_EQUIP, self::SLOT_BOW);
 		self::$enchantments[self::TYPE_FISHING_FORTUNE] = new Enchantment(self::TYPE_FISHING_FORTUNE, "%enchantment.fishing.fortune", self::RARITY_UNCOMMON, self::ACTIVATION_EQUIP, self::SLOT_FISHING_ROD);
 		self::$enchantments[self::TYPE_FISHING_LURE] = new Enchantment(self::TYPE_FISHING_LURE, "%enchantment.fishing.lure", self::RARITY_UNCOMMON, self::ACTIVATION_EQUIP, self::SLOT_FISHING_ROD);
+		self::$enchantments[self::TYPE_FROST_WALKER] = new Enchantment(self::TYPE_FROST_WALKER, "%enchantment.frostwalker", self::RARITY_UNCOMMON, self::ACTIVATION_EQUIP, self::SLOT_FEET);
+		self::$enchantments[self::TYPE_MENDING] = new Enchantment(self::TYPE_MENDING, "%enchantment.mending", self::RARITY_UNCOMMON, self::ACTIVATION_EQUIP, self::SLOT_TOOL);
 
 	}
 
@@ -179,7 +183,7 @@ class Enchantment {
 		if(isset(self::$enchantments[$id])){
 			return clone self::$enchantments[(int) $id];
 		}
-		return new Enchantment(self::TYPE_INVALID, "unknown", 0, 0, 0);
+		return new Enchantment($id, "unknown", 0, 0, 0);
 	}
 
 	/**
@@ -194,7 +198,7 @@ class Enchantment {
 	public static function registerEnchantment($id, $name, $rarity, $activationType, $slot){
 		if(isset(self::$enchantments[$id])){
 			Server::getInstance()->getLogger()->debug("Unable to register enchantment with id $id.");
-			return new Enchantment(self::TYPE_INVALID, "unknown", 0, 0, 0);
+			return new Enchantment($id, "unknown", 0, 0, 0);
 		}
 		self::$enchantments[$id] = new Enchantment($id, $name, $rarity, $activationType, $slot);
 		return new Enchantment($id, $name, $rarity, $activationType, $slot);

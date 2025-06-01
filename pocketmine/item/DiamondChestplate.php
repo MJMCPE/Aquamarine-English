@@ -37,4 +37,8 @@ class DiamondChestplate extends Armor{
 	public function getMaxDurability() : int{
 		return 529;
 	}
+
+	public function isChestplate(): bool{
+		return true;
+	}
 }

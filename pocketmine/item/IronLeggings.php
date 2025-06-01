@@ -37,4 +37,8 @@ class IronLeggings extends Armor{
 	public function getMaxDurability() : int{
 		return 226;
 	}
+
+	public function isLeggings(): bool{
+		return true;
+	}
 }
