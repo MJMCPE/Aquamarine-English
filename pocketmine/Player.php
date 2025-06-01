@@ -3135,6 +3135,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$this->nextChunkOrderRun = 0;
 							$this->usedChunks = [];
 							$this->loadQueue = [];
+							
+							foreach($this->getLevel()->getViewersForPosition($this) as $viewer){
+								$viewer->despawnFrom($this);
+								$viewer->spawnTo($this);
+							}
 							break;
 						}
 						if($this->awaitingTeleport){
