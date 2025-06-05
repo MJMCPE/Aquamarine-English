@@ -50,13 +50,13 @@ class MinecartTNT extends Minecart{
 
 	public function onInteract(Player $player, ItemItem $item){
 		if($item->getId() === ItemItem::FLINT_AND_STEEL){
-			$this->explode();
-			$this->close();
 			$item->setDamage($item->getDamage() + 1);
 			if($item->getDamage() >= $item->getMaxDurability()){
 				$item = ItemItem::get(ItemItem::AIR, 0, 0);
 			}
 			$player->getInventory()->setItemInHand($item);
+			$this->explode();
+			$this->close();
 		}
 		parent::onInteract($player, $item);
 	}
