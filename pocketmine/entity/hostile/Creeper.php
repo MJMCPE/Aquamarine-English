@@ -23,7 +23,7 @@ namespace pocketmine\entity\hostile;
 use pocketmine\entity\behavior\{
 		AngerBehavior, LookAtPlayerBehavior, RandomLookaroundBehavior, StrollBehavior
 };
-use pocketmine\entity\object\Lightning;
+use pocketmine\entity\Lightning;
 use pocketmine\event\entity\CreeperPowerEvent;
 use pocketmine\event\entity\ExplosionPrimeEvent;
 use pocketmine\level\Explosion;
