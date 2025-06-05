@@ -35,9 +35,11 @@ use pocketmine\network\mcpe\protocol\ContainerSetDataPacket;
 use pocketmine\Server;
 
 class BrewingStand extends Spawnable implements InventoryHolder, Container, Nameable {
-	const MAX_BREW_TIME = 400;
-	/** @var BrewingInventory */
-	protected $inventory;
+
+	private const int MAX_BREW_TIME = 400;
+
+	private ?BrewingInventory $inventory;
+	private int $cookTime = 0;
 
 	public static $ingredients = [
 		Item::NETHER_WART => 0,
@@ -66,21 +68,21 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 	 * @param CompoundTag $nbt
 	 */
 	public function __construct(Level $level, CompoundTag $nbt){
-		if(!isset($nbt->CookedTime) or !($nbt->CookedTime instanceof ShortTag)){
-			$nbt->CookedTime = new ShortTag("CookedTime", 0);
+		if(!isset($nbt->CookTime)){
+			$nbt->CookTime = new ShortTag("CookTime", 0);
 		}
+		$this->cookTime = (int) $nbt["CookTime"];
 		parent::__construct($level, $nbt);
-		$this->inventory = new BrewingInventory($this);
-		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
+
+		if(!isset($this->namedtag->Items)){
 			$this->namedtag->Items = new ListTag("Items", []);
 			$this->namedtag->Items->setTagType(NBT::TAG_Compound);
 		}
+		$this->inventory = new BrewingInventory($this);
 		for($i = 0; $i < $this->getSize(); ++$i){
 			$this->inventory->setItem($i, $this->getItem($i), false);
 		}
-		/*if($this->namedtag["CookTime"] < self::MAX_BREW_TIME){
-			$this->scheduleUpdate();
-		}*/
+		$this->scheduleUpdate();
 	}
 
 	/**
@@ -119,12 +121,12 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 		}
 	}
 
-	public function saveNBT(){
-		$this->namedtag->Items = new ListTag("Items", []);
-		$this->namedtag->Items->setTagType(NBT::TAG_Compound);
+	public function saveNBT(): void{
+		parent::saveNBT();
 		for($index = 0; $index < $this->getSize(); ++$index){
 			$this->setItem($index, $this->inventory->getItem($index));
 		}
+		$this->namedtag->CookTime = new ShortTag("CookTime", $this->cookTime);
 	}
 
 	/**
@@ -215,8 +217,7 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 		return false;
 	}
 
-	public function updateSurface(){
-		$this->saveNBT();
+	public function updateSurface(): void{
 		$this->onChanged();
 	}
 
@@ -266,21 +267,22 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 		}
 
 		if($canBrew){
-			$this->namedtag->CookTime = new ShortTag("CookTime", $this->namedtag["CookTime"] - 1);
-
+			if($this->cookTime <= 0){
+				$this->cookTime = self::MAX_BREW_TIME;
+			}
+			$this->cookTime--;
 			foreach($this->getInventory()->getViewers() as $player){
 				$windowId = $player->getWindowId($this->getInventory());
 				if($windowId > 0){
 					$pk = new ContainerSetDataPacket();
 					$pk->windowid = $windowId;
 					$pk->property = 0; //Brew
-					$pk->value = $this->namedtag["CookTime"];
+					$pk->value = $this->cookTime;
 					$player->dataPacket($pk);
 				}
 			}
 
-			if($this->namedtag["CookTime"] <= 0){
-				$this->namedtag->CookTime = new ShortTag("CookTime", self::MAX_BREW_TIME);
+			if($this->cookTime <= 0){
 				for($i = 1; $i <= 3; $i++){
 					$potion = $this->inventory->getItem($i);
 					$recipe = Server::getInstance()->getCraftingManager()->matchBrewingRecipe($ingredient, $potion);
@@ -295,18 +297,6 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 			}
 
 			$ret = true;
-		}else{
-			$this->namedtag->CookTime = new ShortTag("CookTime", self::MAX_BREW_TIME);
-			foreach($this->getInventory()->getViewers() as $player){
-				$windowId = $player->getWindowId($this->getInventory());
-				if($windowId > 0){
-					$pk = new ContainerSetDataPacket();
-					$pk->windowid = $windowId;
-					$pk->property = 0; //Brew
-					$pk->value = 0;
-					$player->dataPacket($pk);
-				}
-			}
 		}
 		$this->lastUpdate = microtime(true);
 
@@ -324,7 +314,7 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 			new IntTag("x", (int) $this->x),
 			new IntTag("y", (int) $this->y),
 			new IntTag("z", (int) $this->z),
-			new ShortTag("CookTime", self::MAX_BREW_TIME),
+			new ShortTag("CookTime", $this->cookTime),
 			$this->namedtag->Items,
 		]);
 
