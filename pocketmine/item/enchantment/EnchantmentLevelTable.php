@@ -180,7 +180,9 @@ class EnchantmentLevelTable {
 				new Range(15, 65),
 				new Range(24, 74),
 				new Range(33, 83)
-			]
+			],
+			Enchantment::TYPE_FROST_WALKER => [],
+			Enchantment::TYPE_MENDING => []
 		];
 	}
 
@@ -269,6 +271,7 @@ class EnchantmentLevelTable {
 			if($item->isBoots()){
 				$enchantmentIds[] = Enchantment::TYPE_ARMOR_FALL_PROTECTION;//TODO: frost walker
 				$enchantmentIds[] = Enchantment::TYPE_WATER_SPEED;
+				$enchantmentIds[] = Enchantment::TYPE_FROST_WALKER;
 			}
 
 			if($item->isHelmet()){
@@ -307,6 +310,7 @@ class EnchantmentLevelTable {
 
 		if($item->isTool() or $item->isArmor()){
 			$enchantmentIds[] = Enchantment::TYPE_MINING_DURABILITY;
+			$enchantmentIds[] = Enchantment::TYPE_MENDING;
 		}
 
 		return $enchantmentIds;
