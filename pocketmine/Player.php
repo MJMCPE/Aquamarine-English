@@ -806,13 +806,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 				$this->dataPacket($pk);
 			}else{
-				$pk = new ChangeDimensionPacket();
+				/*$pk = new ChangeDimensionPacket();
 				$pk->dimension = Level::DIMENSION_NETHER;
 				$pk->x = $this->x;
 				$pk->y = $this->y + 1;
 				$pk->z = $this->z;
 				$this->dataPacket($pk);
-				$this->awaitingDimensionChange = true;
+				$this->awaitingDimensionChange = true;*/
 			}
 
 			$this->getLevel()->sendTime($this);
