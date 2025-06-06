@@ -37,7 +37,7 @@ class BrewingInventory extends ContainerInventory {
 	/**
 	 * @return BrewingStand
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
@@ -60,7 +60,7 @@ class BrewingInventory extends ContainerInventory {
 	 * @param Item $before
 	 * @param bool $send
 	 */
-	public function onSlotChange($index, $before, $send){
+	public function onSlotChange(int $index, Item $before, bool $send): void{
 		parent::onSlotChange($index, $before, $send);
 
 		$this->getHolder()->scheduleUpdate();

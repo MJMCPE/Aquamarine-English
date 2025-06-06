@@ -77,14 +77,14 @@ class EnderChestInventory extends ContainerInventory {
 	/**
 	 * @return FakeBlockMenu
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
 	/**
 	 * @param Player $who
 	 */
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 
 		if(count($this->getViewers()) === 1){
@@ -103,7 +103,7 @@ class EnderChestInventory extends ContainerInventory {
 	/**
 	 * @param Player $who
 	 */
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		if(count($this->getViewers()) === 1){
 			$pk = new BlockEventPacket();
 			$pk->x = $this->getHolder()->getX();

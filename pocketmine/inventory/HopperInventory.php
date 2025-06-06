@@ -36,7 +36,7 @@ class HopperInventory extends ContainerInventory {
 	/**
 	 * @return Hopper
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 }

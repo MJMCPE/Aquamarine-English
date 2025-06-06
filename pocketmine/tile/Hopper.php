@@ -204,7 +204,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	/**
 	 * @return int
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return 5;
 	}
 

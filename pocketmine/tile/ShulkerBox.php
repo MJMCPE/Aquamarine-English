@@ -99,7 +99,7 @@ class ShulkerBox extends Spawnable implements InventoryHolder, Container, Nameab
 		/**
 		 * @return int
 		 */
-		public function getSize(){
+		public function getSize(): int{
 				return 27;
 		}
 

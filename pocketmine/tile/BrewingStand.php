@@ -132,7 +132,7 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 	/**
 	 * @return int
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return 4;
 	}
 

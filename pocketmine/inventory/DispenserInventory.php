@@ -36,7 +36,7 @@ class DispenserInventory extends ContainerInventory {
 	/**
 	 * @return Dispenser
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 }

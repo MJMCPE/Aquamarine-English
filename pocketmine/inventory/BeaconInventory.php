@@ -46,7 +46,7 @@ class BeaconInventory extends ContainerInventory {
 	/**
 	 * @return InventoryHolder
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 }

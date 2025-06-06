@@ -72,7 +72,7 @@ class AsyncPool{
 	/**
 	 * @return int
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return $this->size;
 	}
 

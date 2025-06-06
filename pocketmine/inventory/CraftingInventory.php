@@ -57,7 +57,7 @@ class CraftingInventory extends BaseInventory {
 	/**
 	 * @return mixed
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return $this->getResultInventory()->getSize() + parent::getSize();
 	}
 }

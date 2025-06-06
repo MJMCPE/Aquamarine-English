@@ -56,7 +56,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 	/**
 	 * @return Chest
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->left->getHolder();
 	}
 
@@ -65,7 +65,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 	 *
 	 * @return Item
 	 */
-	public function getItem($index){
+	public function getItem(int $index): Item{
 		return $index < $this->left->getSize() ? $this->left->getItem($index) : $this->right->getItem($index - $this->left->getSize());
 	}
 
@@ -76,7 +76,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		 * @param bool $send
 		 * @return bool
 		 */
-	public function setItem($index, Item $item, $send = true){
+	public function setItem(int $index, Item $item, bool $send = false): bool{
 		$old = $this->getItem($index);
 		if($index < $this->left->getSize() ? $this->left->setItem($index, $item, $send) : $this->right->setItem($index - $this->left->getSize(), $item, $send)){
 			$this->onSlotChange($index, $old, $send);
@@ -107,7 +107,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		 * @param Item[] $items
 		 * @param bool $send
 		 */
-	public function setContents(array $items, $send = true){
+	public function setContents(array $items, bool $send = true): void{
 		if(count($items) > $this->size){
 			$items = array_slice($items, 0, $this->size, true);
 		}
@@ -131,7 +131,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 	/**
 	 * @param Player $who
 	 */
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 
 		if(count($this->getViewers()) === 1){
@@ -150,7 +150,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 	/**
 	 * @param Player $who
 	 */
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		if(count($this->getViewers()) === 1){
 			$pk = new BlockEventPacket();
 			$pk->x = $this->right->getHolder()->getX();

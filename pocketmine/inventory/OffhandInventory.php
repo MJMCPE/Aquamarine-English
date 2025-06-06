@@ -13,8 +13,8 @@ use pocketmine\Player;
 
 class OffhandInventory extends BaseInventory{
 
-		/** @var Player|Human */
-		protected $holder;
+		/** @var Human */
+		protected InventoryHolder $holder;
 
 		public function __construct(Human $holder){
 				parent::__construct($holder, InventoryType::get(InventoryType::PLAYER), [], 1);
@@ -28,7 +28,7 @@ class OffhandInventory extends BaseInventory{
 				$this->setItem(0, $item);
 		}
 
-		public function onSlotChange($index, $before, $send){
+		public function onSlotChange(int $index, Item $before, bool $send): void{
 				if($send){
 					if($this->holder instanceof Player){
 						$this->sendSlot($index, $this->holder);
@@ -39,7 +39,7 @@ class OffhandInventory extends BaseInventory{
 				}
 		}
 
-		public function sendContents($target){
+		public function sendContents(array|Player $target): void{
 				if($target instanceof Player){
 						$target = [$target];
 				}
@@ -67,7 +67,7 @@ class OffhandInventory extends BaseInventory{
 				}
 		}
 
-		public function sendSlot($index, $target){
+		public function sendSlot(int $index, array|Player $target): void{
 				if($target instanceof Player){
 						$target = [$target];
 				}

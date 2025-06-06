@@ -18,7 +18,7 @@ class HorseInventory extends BaseInventory
 		parent::__construct($holder, InventoryType::get(InventoryType::CHEST), $items);
 	}
 
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 
 		$who->dataPacket(
@@ -36,7 +36,7 @@ class HorseInventory extends BaseInventory
 		}
 	}
 
-	public function onSlotChange($index, $before, $send){
+	public function onSlotChange(int $index, Item $before, bool $send): void{
 		parent::onSlotChange($index, $before, $send);
 
 		if ($index == 0) {

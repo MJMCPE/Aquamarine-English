@@ -41,7 +41,7 @@ class ChestInventory extends ContainerInventory {
 	/**
 	 * @return Chest
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
@@ -65,7 +65,7 @@ class ChestInventory extends ContainerInventory {
 	/**
 	 * @param Player $who
 	 */
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 
 		if(count($this->getViewers()) === 1){
@@ -95,7 +95,7 @@ class ChestInventory extends ContainerInventory {
 	/**
 	 * @param Player $who
 	 */
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		if($this->getHolder()->getLevel() instanceof Level){
 			/** @var TrappedChest $block */
 			$block = $this->getHolder()->getBlock();

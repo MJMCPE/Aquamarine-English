@@ -46,11 +46,11 @@ class EnchantInventory extends TemporaryInventory{
 		parent::__construct(new FakeBlockMenu($this, $pos), InventoryType::get(InventoryType::ENCHANT_TABLE));
 	}
 
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 		if($this->levels === null){
 			$this->bookshelfAmount = $this->countBookshelf();
@@ -80,7 +80,7 @@ class EnchantInventory extends TemporaryInventory{
 		$this->players[$player->getName()] = $takeOffLevel;
 	}
 
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		parent::onClose($who);
 
 		if(isset($this->players[$who->getName()])){

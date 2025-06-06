@@ -43,7 +43,7 @@ class WindowInventory extends CustomInventory{
 				parent::__construct($holder, InventoryType::get(InventoryType::CHEST));
 		}
 
-		public function onOpen(Player $who){
+		public function onOpen(Player $who): void{
 				$this->holder = $holder = new WindowHolder($who->getFloorX(), $who->getFloorY() - 3, $who->getFloorZ(), $this);
 
 		$pk = new UpdateBlockPacket();
@@ -84,7 +84,7 @@ class WindowInventory extends CustomInventory{
 				$this->sendContents($who);
 		}
 
-		public function onClose(Player $who){
+		public function onClose(Player $who): void{
 				$holder = $this->holder;
 				$pk = new UpdateBlockPacket();
 				$pk->x = $holder->x;

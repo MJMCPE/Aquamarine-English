@@ -25,7 +25,7 @@ use pocketmine\Player;
 
 abstract class TemporaryInventory extends ContainerInventory{
 
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		$this->clearAll();
 	}
 }

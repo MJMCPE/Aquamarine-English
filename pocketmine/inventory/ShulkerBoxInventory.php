@@ -30,7 +30,6 @@ use pocketmine\Player;
 use pocketmine\tile\ShulkerBox;
 
 class ShulkerBoxInventory extends ContainerInventory{
-		protected $holder;
 
 		/**
 		 * ShulkerBoxInventory constructor.
@@ -64,11 +63,11 @@ class ShulkerBoxInventory extends ContainerInventory{
 		/**
 		 * @return ShulkerBox
 		 */
-		public function getHolder(){
+		public function getHolder(): InventoryHolder{
 				return $this->holder;
 		}
 
-		public function onOpen(Player $who){
+		public function onOpen(Player $who): void{
 				parent::onOpen($who);
 				if(count($this->getViewers()) === 1){
 						$pk = new BlockEventPacket();
@@ -84,7 +83,7 @@ class ShulkerBoxInventory extends ContainerInventory{
 				}
 		}
 
-		public function onClose(Player $who){
+		public function onClose(Player $who): void{
 				if(count($this->getViewers()) === 1){
 						$pk = new BlockEventPacket();
 						$pk->x = $this->getHolder()->getX();
@@ -107,8 +106,8 @@ class ShulkerBoxInventory extends ContainerInventory{
 				$pk->x = (int)$holder->x;
 				$pk->y = (int)$holder->y;
 				$pk->z = (int)$holder->z;
-				$pk->eventType = 1;
-				$pk->eventData = +$isOpen;
+				//$pk->eventType = 1;
+				//$pk->eventData = +$isOpen;
 				$holder->getLevel()->addChunkPacket($holder->getX() >> 4, $holder->getZ() >> 4, $pk);
 		}
 }

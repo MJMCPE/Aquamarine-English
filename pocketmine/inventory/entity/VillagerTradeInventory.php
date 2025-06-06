@@ -55,7 +55,7 @@ class VillagerTradeInventory extends ContainerInventory{
 		return $this->holder;
 	}
 
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		$offers = $this->holder->getOffers();
 		if(empty($offers->Recipes)){
 			$this->onClose($who);
@@ -78,7 +78,7 @@ class VillagerTradeInventory extends ContainerInventory{
 		$who->dataPacket($pk);
 	}
 
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		/*foreach ($this->getContents() as $slot => $content) {
 			if($who->getInventory()->canAddItem($content)){
 				$who->getInventory()->addItem($content);

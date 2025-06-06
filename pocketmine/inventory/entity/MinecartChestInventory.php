@@ -20,7 +20,7 @@ namespace pocketmine\inventory\entity;
 
 use pocketmine\level\Level;
 use pocketmine\entity\MinecartChest;
-use pocketmine\inventory\{ContainerInventory, InventoryType};
+use pocketmine\inventory\{ContainerInventory, InventoryHolder, InventoryType};
 use pocketmine\Player;
 
 class MinecartChestInventory extends ContainerInventory {
@@ -29,7 +29,7 @@ class MinecartChestInventory extends ContainerInventory {
 		parent::__construct($minecart, InventoryType::get(InventoryType::MINECART_CHEST));
 	}
 
- 	public function getHolder(){
+ 	public function getHolder(): InventoryHolder{
 		return $this->holder; 
 	}
 

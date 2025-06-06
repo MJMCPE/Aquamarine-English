@@ -29,115 +29,67 @@ use pocketmine\network\mcpe\protocol\ContainerSetSlotPacket;
 use pocketmine\Player;
 use pocketmine\Server;
 
-abstract class BaseInventory implements Inventory {
+abstract class BaseInventory implements Inventory{
 
-	/** @var InventoryType */
-	protected $type;
-	/** @var int */
-	protected $maxStackSize = Inventory::MAX_STACK;
-	/** @var int */
-	protected $size;
-	/** @var string */
-	protected $name;
-	/** @var string */
-	protected $title;
+	protected InventoryType $type;
+	protected int $maxStackSize = Inventory::MAX_STACK;
+	protected int $size;
+	protected string $name;
+	protected string $title;
 	/** @var Item[] */
-	protected $slots = [];
+	protected array $slots = [];
 	/** @var Player[] */
-	protected $viewers = [];
-	/** @var InventoryHolder */
-	protected $holder;
+	protected array $viewers = [];
+	protected InventoryHolder $holder;
 
-	/**
-	 * @param InventoryHolder $holder
-	 * @param InventoryType	 $type
-	 * @param Item[]					$items
-	 * @param int						 $overrideSize
-	 * @param string					$overrideTitle
-	 */
-	public function __construct(InventoryHolder $holder, InventoryType $type, array $items = [], $overrideSize = null, $overrideTitle = null){
+	public function __construct(InventoryHolder $holder, InventoryType $type, array $items = [], ?int $overrideSize = null, ?string $overrideTitle = null){
 		$this->holder = $holder;
 
 		$this->type = $type;
-		if($overrideSize !== null){
-			$this->size = (int) $overrideSize;
-		}else{
-			$this->size = $this->type->getDefaultSize();
-		}
-
-		if($overrideTitle !== null){
-			$this->title = $overrideTitle;
-		}else{
-			$this->title = $this->type->getDefaultTitle();
-		}
-
+		$this->size = $overrideSize ?? $this->type->getDefaultSize();
+		$this->title = $overrideTitle ?? $this->type->getDefaultTitle();
 		$this->name = $this->type->getDefaultTitle();
 
 		$this->setContents($items, false);
 	}
 
 	public function __destruct(){
-		$this->holder = null;
+		unset($this->holder);
 		$this->slots = [];
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getSize(){
+	public function getSize(): int{
 		return $this->size;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getHotbarSize(){
+	public function getHotbarSize(): int{
 		return 0;
 	}
 
-	/**
-	 * @param $size
-	 */
-	public function setSize($size){
-		$this->size = (int) $size;
+	public function setSize(int $size): void{
+		$this->size = $size;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getMaxStackSize(){
+	public function getMaxStackSize(): int{
 		return $this->maxStackSize;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return $this->name;
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getTitle(){
+	public function getTitle(): string{
 		return $this->title;
 	}
 
-	/**
-	 * @param int $index
-	 *
-	 * @return Item
-	 */
-	public function getItem($index){
+	public function getItem(int $index): Item{
 		return isset($this->slots[$index]) ? clone $this->slots[$index] : Item::get(Item::AIR, 0, 0);
 	}
 
 	/**
-	 * @param bool $includeEmpty
-	 *
 	 * @return Item[]
 	 */
-	public function getContents(bool $includeEmpty = false) : array{
+	public function getContents(bool $includeEmpty = false): array{
 		$contents = [];
 		$air = null;
 
@@ -154,9 +106,8 @@ abstract class BaseInventory implements Inventory {
 
 	/**
 	 * @param Item[] $items
-	 * @param bool	 $send
 	 */
-	public function setContents(array $items, bool $send = true){
+	public function setContents(array $items, bool $send = true): void{
 		if(count($items) > $this->size){
 			$items = array_slice($items, 0, $this->size, true);
 		}
@@ -181,11 +132,8 @@ abstract class BaseInventory implements Inventory {
 	/**
 	 * Drops the contents of the inventory into the specified Level at the specified position and clears the inventory
 	 * contents.
-	 *
-	 * @param Level	 $level
-	 * @param Vector3 $position
 	 */
-	public function dropContents(Level $level, Vector3 $position) : void{
+	public function dropContents(Level $level, Vector3 $position): void{
 		foreach($this->getContents() as $item){
 			$level->dropItem($position, $item);
 		}
@@ -193,14 +141,7 @@ abstract class BaseInventory implements Inventory {
 		$this->clearAll();
 	}
 
-	/**
-	 * @param int	$index
-	 * @param Item $item
-	 * @param bool $send
-	 *
-	 * @return bool
-	 */
-	public function setItem($index, Item $item, $send = true){
+	public function setItem(int $index, Item $item, bool $send = true): bool{
 		$item = clone $item;
 		if($index < 0 or $index >= $this->size){
 			return false;
@@ -225,12 +166,7 @@ abstract class BaseInventory implements Inventory {
 		return true;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return bool
-	 */
-	public function contains(Item $item){
+	public function contains(Item $item): bool{
 		$count = max(1, $item->getCount());
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
@@ -246,14 +182,7 @@ abstract class BaseInventory implements Inventory {
 		return false;
 	}
 
-	/**
-	 * @param			$slot
-	 * @param Item $item
-	 * @param bool $matchCount
-	 *
-	 * @return bool
-	 */
-	public function slotContains($slot, Item $item, $matchCount = false){
+	public function slotContains(int $slot, Item $item, bool $matchCount = false): bool{
 		if($matchCount){
 			return $this->getItem($slot)->equals($item, true, true, true);
 		}else{
@@ -261,12 +190,7 @@ abstract class BaseInventory implements Inventory {
 		}
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function all(Item $item){
+	public function all(Item $item): array{
 		$slots = [];
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
@@ -279,11 +203,7 @@ abstract class BaseInventory implements Inventory {
 		return $slots;
 	}
 
-	/**
-	 * @param Item $item
-	 * @param bool $send
-	 */
-	public function remove(Item $item, $send = true){
+	public function remove(Item $item, bool $send = true): void{
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
 		$checkCount = $item->getCount() === null ? false : true;
@@ -296,12 +216,7 @@ abstract class BaseInventory implements Inventory {
 		}
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return int|string
-	 */
-	public function first(Item $item){
+	public function first(Item $item): int{
 		$count = max(1, $item->getCount());
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
@@ -315,16 +230,12 @@ abstract class BaseInventory implements Inventory {
 		return -1;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function firstEmpty(){
+	public function firstEmpty(): int{
 		for($i = 0; $i < $this->size; ++$i){
 			if($this->getItem($i)->getId() === Item::AIR){
 				return $i;
 			}
 		}
-
 		return -1;
 	}
 
@@ -332,10 +243,7 @@ abstract class BaseInventory implements Inventory {
 		return $this->slots[$index] === null or $this->slots[$index]->isNull();
 	}
 
-	/**
-	 * @return int
-	 */
-	public function firstOccupied(){
+	public function firstOccupied(): int{
 		for($i = 0; $i < $this->size; $i++){
 			if(($item = $this->getItem($i))->getId() !== Item::AIR and $item->getCount() > 0){
 				return $i;
@@ -344,12 +252,7 @@ abstract class BaseInventory implements Inventory {
 		return -1;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return bool
-	 */
-	public function canAddItem(Item $item){
+	public function canAddItem(Item $item): bool{
 		$item = clone $item;
 		$checkDamage = !$item->hasAnyDamageValue();
 		$checkTags = $item->hasCompoundTag();
@@ -367,18 +270,13 @@ abstract class BaseInventory implements Inventory {
 				return true;
 			}
 		}
-
 		return false;
 	}
 
 	/**
-	 * @param Item ...$slots
-	 *
 	 * @return Item[]
 	 */
-	public function addItem(...$slots){
-		/** @var Item[] $itemSlots */
-		/** @var Item[] $slots */
+	public function addItem(Item ...$slots): array{
 		$itemSlots = [];
 		foreach($slots as $slot){
 			if(!($slot instanceof Item)){
@@ -437,13 +335,9 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param Item ...$slots
-	 *
 	 * @return Item[]
 	 */
-	public function removeItem(...$slots){
-		/** @var Item[] $itemSlots */
-		/** @var Item[] $slots */
+	public function removeItem(Item ...$slots): array{
 		$itemSlots = [];
 		foreach($slots as $slot){
 			if(!($slot instanceof Item)){
@@ -480,13 +374,7 @@ abstract class BaseInventory implements Inventory {
 		return $itemSlots;
 	}
 
-	/**
-	 * @param int	$index
-	 * @param bool $send
-	 *
-	 * @return bool
-	 */
-	public function clear($index, $send = true){
+	public function clear(int $index, bool $send = true): bool{
 		if(isset($this->slots[$index])){
 			$item = Item::get(Item::AIR, 0, 0);
 			$old = $this->slots[$index];
@@ -510,10 +398,7 @@ abstract class BaseInventory implements Inventory {
 		return true;
 	}
 
-	/**
-	 * @param bool $send
-	 */
-	public function clearAll($send = true){
+	public function clearAll(bool $send = true): void{
 		foreach($this->getContents() as $index => $i){
 			$this->clear($index, $send);
 		}
@@ -522,99 +407,65 @@ abstract class BaseInventory implements Inventory {
 	/**
 	 * @return Player[]
 	 */
-	public function getViewers(){
+	public function getViewers(): array{
 		return $this->viewers;
 	}
 
 	/**
 	 * Removes the inventory window from all players currently viewing it.
 	 *
-	 * @param bool $force Force removal of permanent windows such as the player's own inventory. Used internally.
+	 * @param bool $force Force removal of permanent windows such as the player's own inventory (only server side).
 	 */
-	public function removeAllViewers(bool $force = false) : void{
+	public function removeAllViewers(bool $force = false): void{
 		foreach($this->viewers as $hash => $viewer){
 			$viewer->removeWindow($this, $force);
 			unset($this->viewers[$hash]);
 		}
 	}
 
-	/**
-	 * @return InventoryHolder
-	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return $this->holder;
 	}
 
-	/**
-	 * @param int $size
-	 */
-	public function setMaxStackSize($size){
-		$this->maxStackSize = (int) $size;
+	public function setMaxStackSize(int $size): void{
+		$this->maxStackSize = $size;
 	}
 
-	/**
-	 * @param Player $who
-	 *
-	 * @return bool
-	 */
 	public function open(Player $who): bool{
 		$who->getServer()->getPluginManager()->callEvent($ev = new InventoryOpenEvent($this, $who));
 		if($ev->isCancelled()){
 			return false;
 		}
 		$this->onOpen($who);
-
 		return true;
 	}
 
-	/**
-	 * @param Player $who
-	 *
-	 * @return mixed|void
-	 */
-	public function close(Player $who){
+	public function close(Player $who): void{
 		$this->onClose($who);
 	}
 
-	/**
-	 * @param Player $who
-	 */
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		$this->viewers[spl_object_id($who)] = $who;
 	}
 
-	/**
-	 * @param Player $who
-	 */
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		unset($this->viewers[spl_object_id($who)]);
 	}
 
-	/**
-	 * @param int	$index
-	 * @param Item $before
-	 * @param bool $send
-	 */
-	public function onSlotChange($index, $before, $send){
+	public function onSlotChange(int $index, Item $before, bool $send): void{
 		if($send){
 			$this->sendSlot($index, $this->getViewers());
 		}
 	}
 
-	/**
-	 * @param Transaction $transaction
-	 *
-	 * @return bool
-	 */
-	public function processSlotChange(Transaction $transaction) : bool{
+	public function processSlotChange(Transaction $transaction): bool{
 		return true;
 	}
-
 
 	/**
 	 * @param Player|Player[] $target
 	 */
-	public function sendContents($target){
+	public function sendContents(array|Player $target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}
@@ -637,10 +488,9 @@ abstract class BaseInventory implements Inventory {
 	}
 
 	/**
-	 * @param int						 $index
 	 * @param Player|Player[] $target
 	 */
-	public function sendSlot($index, $target){
+	public function sendSlot(int $index, array|Player $target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}
@@ -659,10 +509,7 @@ abstract class BaseInventory implements Inventory {
 		}
 	}
 
-	/**
-	 * @return InventoryType
-	 */
-	public function getType(){
+	public function getType(): InventoryType{
 		return $this->type;
 	}
 

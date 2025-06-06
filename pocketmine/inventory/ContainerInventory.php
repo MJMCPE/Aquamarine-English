@@ -31,7 +31,7 @@ abstract class ContainerInventory extends BaseInventory{
 	/**
 	 * @param Player $who
 	 */
-	public function onOpen(Player $who){
+	public function onOpen(Player $who): void{
 		parent::onOpen($who);
 		$pk = new ContainerOpenPacket();
 		$pk->windowid = $who->getWindowId($this);
@@ -57,7 +57,7 @@ abstract class ContainerInventory extends BaseInventory{
 	/**
 	 * @param Player $who
 	 */
-	public function onClose(Player $who){
+	public function onClose(Player $who): void{
 		$pk = new ContainerClosePacket();
 		$pk->windowid = $who->getWindowId($this);
 		$who->dataPacket($pk, false, true);

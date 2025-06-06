@@ -56,7 +56,7 @@ class EnchantmentList {
 	/**
 	 * @return int
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return $this->enchantments->getSize();
 	}
 

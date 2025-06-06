@@ -26,6 +26,7 @@ use pocketmine\event\entity\EntityArmorChangeEvent;
 use pocketmine\event\entity\EntityInventoryChangeEvent;
 use pocketmine\event\player\PlayerItemHeldEvent;
 use pocketmine\item\Item;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\network\mcpe\protocol\ContainerSetContentPacket;
 use pocketmine\network\mcpe\protocol\ContainerSetSlotPacket;
@@ -36,22 +37,16 @@ use pocketmine\Server;
 
 class PlayerInventory extends BaseInventory{
 
-	protected $itemInHandIndex = 0;
-	/** @var int[] */
-	protected $hotbar;
+	protected int $itemInHandIndex = 0;
+	protected array $hotbar;
 
-	/**
-	 * PlayerInventory constructor.
-	 *
-	 * @param Human $player
-	 * @param null $contents
-	 */
-	public function __construct(Human $player, $contents = null){
+	public function __construct(Human $player, ?ListTag $contents = null){
 		$this->hotbar = range(0, $this->getHotbarSize() - 1, 1);
 		parent::__construct($player, InventoryType::get(InventoryType::PLAYER));
 
 		if($contents !== null){
 			if($contents instanceof ListTag){ //Saved data to be loaded into the inventory
+				/** @var CompoundTag|array $item */
 				foreach($contents as $item){
 					if($item["Slot"] >= 0 and $item["Slot"] < $this->getHotbarSize()){ //Hotbar
 						if(isset($item["TrueSlot"])){
@@ -81,14 +76,14 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @return int
 	 */
-	public function getSize(){
+	public function getSize(): int{
 		return parent::getSize() - 4; //Remove armor slots
 	}
 
 	/**
 	 * @param $size
 	 */
-	public function setSize($size){
+	public function setSize(int $size): void{
 		parent::setSize($size + 4);
 		$this->sendContents($this->getViewers());
 	}
@@ -260,7 +255,7 @@ class PlayerInventory extends BaseInventory{
 	 * @param Item $before
 	 * @param bool $send
 	 */
-	public function onSlotChange($index, $before, $send){
+	public function onSlotChange(int $index, Item $before, bool $send): void{
 		if($send){
 			$holder = $this->getHolder();
 			if(!$holder instanceof Player or !$holder->spawned){
@@ -284,7 +279,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @return int
 	 */
-	public function getHotbarSize(){
+	public function getHotbarSize(): int{
 		return 9;
 	}
 
@@ -393,7 +388,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setItem($index, Item $item, $send = true){
+	public function setItem(int $index, Item $item, bool $send = false): bool{
 		if($index < 0 or $index >= $this->size){
 			return false;
 		}elseif($item->getId() === 0 or $item->getCount() <= 0){
@@ -430,7 +425,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function clear($index, $send = true){
+	public function clear(int $index, bool $send = true): bool{
 		if(isset($this->slots[$index])){
 			$item = Item::get(Item::AIR, 0, 0);
 			$old = $this->slots[$index];
@@ -482,7 +477,7 @@ class PlayerInventory extends BaseInventory{
 		return $armor;
 	}
 
-	public function clearAll($send = true){
+	public function clearAll(bool $send = true): void{
 		$limit = $this->getSize() + 4;
 		for($index = 0; $index < $limit; ++$index){
 			$this->clear($index, false);
@@ -572,7 +567,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @param Player|Player[] $target
 	 */
-	public function sendContents($target){
+	public function sendContents(array|Player $target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}
@@ -610,7 +605,7 @@ class PlayerInventory extends BaseInventory{
 	 * @param int $index
 	 * @param Player|Player[] $target
 	 */
-	public function sendSlot($index, $target){
+	public function sendSlot(int $index, array|Player $target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}
@@ -638,7 +633,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @return Human|Player
 	 */
-	public function getHolder(){
+	public function getHolder(): InventoryHolder{
 		return parent::getHolder();
 	}
 
