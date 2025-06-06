@@ -42,7 +42,7 @@ interface Inventory{
 	 * If a plugin refuses the update or $index is invalid, it'll return false
 	 * If a source Player is specified, it won't send a Inventory update to it
 	 */
-	public function setItem(int $index, Item $item, bool $send = false): bool;
+	public function setItem(int $index, Item $item, bool $send = true): bool;
 	/**
 	 * Stores the given Items in the inventory. This will try to fill
 	 * existing stacks and empty slots as well as it can.

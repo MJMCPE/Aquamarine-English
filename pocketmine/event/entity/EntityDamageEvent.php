@@ -302,7 +302,7 @@ class EntityDamageEvent extends EntityEvent implements Cancellable {
 				foreach($this->usedArmors as $index => $cost){
 					$i = $this->entity->getInventory()->getArmorItem($index);
 					if($i->isArmor()){
-						$this->entity->getInventory()->damageArmor($index, $cost);
+						$this->entity->getInventory()->damageArmor($index);
 					}
 				}
 			}

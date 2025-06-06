@@ -194,7 +194,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * Sets the item in the inventory slot the player is currently holding.
 	 */
-	public function setItemInHand(Item $item){
+	public function setItemInHand(Item $item): bool{
 		return $this->setItem($this->getHeldItemSlot(), $item);
 	}
 
@@ -203,7 +203,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * Returns an array of hotbar indices
 	 */
-	public function getHotbar(){
+	public function getHotbar(): array{
 		return $this->hotbar;
 	}
 
@@ -212,22 +212,14 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * Returns the inventory slot index of the currently equipped slot
 	 */
-	public function getHeldItemSlot(){
+	public function getHeldItemSlot(): int{
 		return $this->getHotbarSlotIndex($this->itemInHandIndex);
-	}
-
-	/**
-	 * @param int $slot
-	 * @deprecated
-	 *
-	 */
-	public function setHeldItemSlot($slot){
 	}
 
 	/**
 	 * @param Player|Player[] $target
 	 */
-	public function sendHeldItem($target){
+	public function sendHeldItem(array|Player $target): void{
 		$item = $this->getItemInHand();
 
 		$pk = new MobEquipmentPacket();
@@ -250,11 +242,6 @@ class PlayerInventory extends BaseInventory{
 		}
 	}
 
-	/**
-	 * @param int $index
-	 * @param Item $before
-	 * @param bool $send
-	 */
 	public function onSlotChange(int $index, Item $before, bool $send): void{
 		if($send){
 			$holder = $this->getHolder();
@@ -276,29 +263,15 @@ class PlayerInventory extends BaseInventory{
 		}
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getHotbarSize(): int{
 		return 9;
 	}
 
-	/**
-	 * @param $index
-	 *
-	 * @return Item
-	 */
-	public function getArmorItem($index){
+	public function getArmorItem(int $index): Item{
 		return $this->getItem($this->getSize() + $index);
 	}
 
-	/**
-	 * @param			$index
-	 * @param Item $item
-	 *
-	 * @return bool
-	 */
-	public function setArmorItem($index, Item $item){
+	public function setArmorItem(int $index, Item $item): bool{
 		return $this->setItem($this->getSize() + $index, $item);
 	}
 
@@ -306,7 +279,7 @@ class PlayerInventory extends BaseInventory{
 	 * @param $index
 	 * @param $cost
 	 */
-	public function damageArmor($index, $cost){
+	public function damageArmor(int $index): void{
 		$itemIndex = $this->getSize() + $index;
 
 		$this->slots[$itemIndex]->useOn($this->slots[$itemIndex]);
@@ -320,28 +293,28 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @return Item
 	 */
-	public function getHelmet(){
+	public function getHelmet(): Item{
 		return $this->getItem($this->getSize());
 	}
 
 	/**
 	 * @return Item
 	 */
-	public function getChestplate(){
+	public function getChestplate(): Item{
 		return $this->getItem($this->getSize() + 1);
 	}
 
 	/**
 	 * @return Item
 	 */
-	public function getLeggings(){
+	public function getLeggings(): Item{
 		return $this->getItem($this->getSize() + 2);
 	}
 
 	/**
 	 * @return Item
 	 */
-	public function getBoots(){
+	public function getBoots(): Item{
 		return $this->getItem($this->getSize() + 3);
 	}
 
@@ -350,7 +323,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setHelmet(Item $helmet){
+	public function setHelmet(Item $helmet): bool{
 		return $this->setItem($this->getSize(), $helmet);
 	}
 
@@ -359,7 +332,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setChestplate(Item $chestplate){
+	public function setChestplate(Item $chestplate): bool{
 		return $this->setItem($this->getSize() + 1, $chestplate);
 	}
 
@@ -368,7 +341,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setLeggings(Item $leggings){
+	public function setLeggings(Item $leggings): bool{
 		return $this->setItem($this->getSize() + 2, $leggings);
 	}
 
@@ -377,7 +350,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setBoots(Item $boots){
+	public function setBoots(Item $boots): bool{
 		return $this->setItem($this->getSize() + 3, $boots);
 	}
 
@@ -388,7 +361,7 @@ class PlayerInventory extends BaseInventory{
 	 *
 	 * @return bool
 	 */
-	public function setItem(int $index, Item $item, bool $send = false): bool{
+	public function setItem(int $index, Item $item, bool $send = true): bool{
 		if($index < 0 or $index >= $this->size){
 			return false;
 		}elseif($item->getId() === 0 or $item->getCount() <= 0){
@@ -467,7 +440,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @return Item[]
 	 */
-	public function getArmorContents(){
+	public function getArmorContents(): array{
 		$armor = [];
 
 		for($i = 0; $i < 4; ++$i){
@@ -489,7 +462,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @param Player|Player[] $target
 	 */
-	public function sendArmorContents($target){
+	public function sendArmorContents($target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}
@@ -518,7 +491,7 @@ class PlayerInventory extends BaseInventory{
 	/**
 	 * @param Item[] $items
 	 */
-	public function setArmorContents(array $items){
+	public function setArmorContents(array $items): void{
 		for($i = 0; $i < 4; ++$i){
 			if(!isset($items[$i]) or !($items[$i] instanceof Item)){
 				$items[$i] = Item::get(Item::AIR, 0, 0);
@@ -537,7 +510,7 @@ class PlayerInventory extends BaseInventory{
 	 * @param int $index
 	 * @param Player|Player[] $target
 	 */
-	public function sendArmorSlot($index, $target){
+	public function sendArmorSlot(int $index, array|Player $target): void{
 		if($target instanceof Player){
 			$target = [$target];
 		}

@@ -76,7 +76,7 @@ class DoubleChestInventory extends ChestInventory implements InventoryHolder {
 		 * @param bool $send
 		 * @return bool
 		 */
-	public function setItem(int $index, Item $item, bool $send = false): bool{
+	public function setItem(int $index, Item $item, bool $send = true): bool{
 		$old = $this->getItem($index);
 		if($index < $this->left->getSize() ? $this->left->setItem($index, $item, $send) : $this->right->setItem($index - $this->left->getSize(), $item, $send)){
 			$this->onSlotChange($index, $old, $send);
