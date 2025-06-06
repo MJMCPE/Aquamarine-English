@@ -22,12 +22,13 @@ use pocketmine\entity\Entity;
 use pocketmine\level\Position;
 use pocketmine\level\Level;
 use pocketmine\network\mcpe\protocol\{AddEntityPacket, RemoveEntityPacket, SetEntityDataPacket};
+use pocketmine\network\mcpe\protocol\MoveEntityPacket;
 use pocketmine\Player;
 
 class FloatingTextParticle extends Entity{
 
 	private array $lines = [];
-	private string $title;
+	/** @var Player[] */
 	private array $currentViewers = [];
 
 	private static $flags = (
@@ -36,7 +37,7 @@ class FloatingTextParticle extends Entity{
 		(1 << Entity::DATA_FLAG_IMMOBILE)
 	);
 
-	public function __construct(Position $position, string $text = "", string $title = ""){
+	public function __construct(Position $position, private string $text = "", private string $title = "", private bool $autoSpawnToEveryone = false){
 		if(!$position->getLevel() instanceof Level){
 			throw new \InvalidArgumentException("No level given");
 		}
@@ -62,7 +63,8 @@ class FloatingTextParticle extends Entity{
 		return $this->title;
 	}
 
-	public function setText(string $text){
+	public function setText(string $text): void{
+		$this->text = $text;
 		$lines = explode("\n", $text);
 		if(count($lines) < count($this->lines)){
 			for($i = count($this->lines); $i > count($lines); $i--){
@@ -75,14 +77,14 @@ class FloatingTextParticle extends Entity{
 		$this->updateText();
 	}
 
-	public function setLine(int $index, string $text){
+	public function setLine(int $index, string $text): void{
 		$this->lines[$index]["text"] = $text;
 		if(!isset($this->lines[$index]["id"])){
 			$this->lines[$index]["id"] = Entity::$entityCount++;
 		}
 	}
 
-	public function removeLine(int $index){
+	public function removeLine(int $index): void{
 		$pk = new RemoveEntityPacket();
 		$pk->eid = $this->lines[$index]["id"];
 		foreach($this->currentViewers as $player){
@@ -90,17 +92,25 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function setTitle(string $title){
+	public function setTitle(string $title): void{
 		$this->title = $title;
 		$this->updateTitle();
 	}
 
-	public function update(){
+	public function setAutoSpawnToEveryone(bool $autoSpawn): void{
+		$this->autoSpawnToEveryone = $autoSpawn;
+	}
+
+	public function isAutoSpawnToEveryone(): bool{
+		return $this->autoSpawnToEveryone;
+	}
+
+	public function update(): void{
 		$this->updateTitle();
 		$this->updateText();
 	}
 
-	public function updateTitle(){
+	public function updateTitle(): void{
 		$pk = new SetEntityDataPacket();
 		$pk->eid = $this->getId();
 		$pk->metadata = [
@@ -114,7 +124,7 @@ class FloatingTextParticle extends Entity{
 		}
 	}
 
-	public function updateText(){
+	public function updateText(): void{
 		foreach($this->lines as $index => $data){
 			$pk = new SetEntityDataPacket();
 			$pk->eid = $data["id"];
@@ -155,12 +165,20 @@ class FloatingTextParticle extends Entity{
 		];
 		$player->dataPacket($pk);
 
+		$pk = new MoveEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->yaw = $pk->headYaw = $pk->pitch = 0;
+		$player->dataPacket($pk);
+
 		foreach($this->lines as $index => $data){
 			$pk = new AddEntityPacket();
 			$pk->type = 19;
 			$pk->eid = $data["id"];
 			$pk->x = $this->x;
-			$pk->y = $this->y - ($index / 3.6) - 0.5;
+			$pk->y = $this->y - $index / 3.6 - 0.5;
 			$pk->z = $this->z;
 			$pk->speedX = 0;
 			$pk->speedY = 0;
@@ -171,10 +189,18 @@ class FloatingTextParticle extends Entity{
 				Entity::DATA_SCALE => [Entity::DATA_TYPE_FLOAT, 0]
 			];
 			$player->dataPacket($pk);
+
+			$pk = new MoveEntityPacket();
+			$pk->eid = $data["id"];
+			$pk->x = $this->x;
+			$pk->y = $this->y - $index / 3.6 - 0.5;
+			$pk->z = $this->z;
+			$pk->yaw = $pk->headYaw = $pk->pitch = 0;
+			$player->dataPacket($pk);
 		}
 	}
 
-	public function despawnFrom(Player $player, bool $fully = true){
+	public function despawnFrom(Player $player, bool $fully = true): void{
 		foreach($this->lines as $index => $text){
 			$pk = new RemoveEntityPacket();
 			$pk->eid = $this->lines[$index]["id"];
@@ -215,7 +241,7 @@ class FloatingTextParticle extends Entity{
 			}
 
 			foreach($viewersForPosition as $player){
-				if(isset($this->hasSpawned[$player->getLoaderId()])){
+				if($this->autoSpawnToEveryone or isset($this->hasSpawned[$player->getLoaderId()])){
 					if(!isset($this->currentViewers[$player->getLoaderId()])){
 						$this->spawnTo($player);
 					}
@@ -226,5 +252,25 @@ class FloatingTextParticle extends Entity{
 		return true;
 	}
 
-	public function saveNBT(){}
+	public function close(): void{
+		if(!$this->closed){
+			$this->closed = true;
+
+			$this->despawnFromAll();
+			$this->hasSpawned = [];
+
+			if($this->chunk !== null){
+				$this->chunk->removeEntity($this);
+				$this->chunk = null;
+			}
+
+			if($this->isValid()){
+				$this->getLevel()->removeEntity($this);
+			}
+
+			$this->namedtag = null;
+		}
+	}
+
+	public function saveNBT(): void{}
 }

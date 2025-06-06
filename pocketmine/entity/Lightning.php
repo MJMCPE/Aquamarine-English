@@ -22,6 +22,7 @@
 namespace pocketmine\entity;
 
 use pocketmine\block\Liquid;
+use pocketmine\entity\hostile\Creeper;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
