@@ -159,6 +159,18 @@ class Bed extends Transparent{
 		return null;
 	}
 
+	public function explode(){
+		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
+
+		if(!$ev->isCancelled()){
+			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
+			if($ev->isBlockBreaking()){
+				$explosion->explodeA();
+			}
+			$explosion->explodeB();
+		}
+	}
+
 	/**
 	 * @param Item				$item
 	 * @param Player|null $player
@@ -167,9 +179,12 @@ class Bed extends Transparent{
 	 */
 	public function onActivate(Item $item, Player $player = null){
 		$dimension = $this->getLevel()->getDimension();
-		if($dimension == Level::DIMENSION_NETHER or $dimension == Level::DIMENSION_END){
-			$explosion = new Explosion($this, 6, $this, true, $player);
-			$explosion->explodeA();
+		if($dimension === Level::DIMENSION_NETHER or $dimension === Level::DIMENSION_END){
+			$this->getLevel()->setBlock($this, Block::get(Block::AIR));
+			if(($other = $this->getOtherHalf()) !== null){
+				this->getLevel()->setBlock($other, Block::get(Block::AIR));
+			}
+			$this->explode();
 			return true;
 		}
 
