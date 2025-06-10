@@ -35,6 +35,7 @@ use pocketmine\Player;
 use pocketmine\tile\Bed as TileBed;
 use pocketmine\tile\Tile;
 use pocketmine\utils\TextFormat;
+use pocketmine\event\entity\ExplosionPrimeEvent;
 
 class Bed extends Transparent{
 	const BITFLAG_OCCUPIED = 0x04;
@@ -159,18 +160,6 @@ class Bed extends Transparent{
 		return null;
 	}
 
-	public function explode(){
-		$this->server->getPluginManager()->callEvent($ev = new ExplosionPrimeEvent($this, 4, $this->dropItem));
-
-		if(!$ev->isCancelled()){
-			$explosion = new Explosion($this, $ev->getForce(), $this, $ev->dropItem());
-			if($ev->isBlockBreaking()){
-				$explosion->explodeA();
-			}
-			$explosion->explodeB();
-		}
-	}
-
 	/**
 	 * @param Item				$item
 	 * @param Player|null $player
@@ -182,9 +171,9 @@ class Bed extends Transparent{
 		if($dimension === Level::DIMENSION_NETHER or $dimension === Level::DIMENSION_END){
 			$this->getLevel()->setBlock($this, Block::get(Block::AIR));
 			if(($other = $this->getOtherHalf()) !== null){
-				this->getLevel()->setBlock($other, Block::get(Block::AIR));
+				$this->getLevel()->setBlock($other, Block::get(Block::AIR));
 			}
-			$this->explode();
+			$this->getLevel()->explode($this, 6);
 			return true;
 		}
 
