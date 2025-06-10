@@ -23,6 +23,7 @@ namespace pocketmine\block;
 
 use pocketmine\event\TranslationContainer;
 use pocketmine\item\Item;
+use pocketmine\level\Explosion;
 use pocketmine\level\Level;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector3;
@@ -158,6 +159,14 @@ class Bed extends Transparent{
 		return null;
 	}
 
+	public function explode(float $damage, bool $isBlockBreaking = true){
+		$explosion = new Explosion($this, 5, $this, true);
+		if($isBlockBreaking){
+			$explosion->explodeA();
+		}
+		$explosion->explodeB();
+	}
+
 	/**
 	 * @param Item				$item
 	 * @param Player|null $player
@@ -171,7 +180,7 @@ class Bed extends Transparent{
 			if(($other = $this->getOtherHalf()) !== null){
 				$this->getLevel()->setBlock($other, Block::get(Block::AIR));
 			}
-			$this->getLevel()->explode($this, 6);
+			$this->explode(6);
 			return true;
 		}
 
