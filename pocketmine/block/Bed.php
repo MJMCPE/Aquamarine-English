@@ -23,7 +23,6 @@ namespace pocketmine\block;
 
 use pocketmine\event\TranslationContainer;
 use pocketmine\item\Item;
-use pocketmine\level\Explosion;
 use pocketmine\level\Level;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector3;
@@ -35,7 +34,6 @@ use pocketmine\Player;
 use pocketmine\tile\Bed as TileBed;
 use pocketmine\tile\Tile;
 use pocketmine\utils\TextFormat;
-use pocketmine\event\entity\ExplosionPrimeEvent;
 
 class Bed extends Transparent{
 	const BITFLAG_OCCUPIED = 0x04;
