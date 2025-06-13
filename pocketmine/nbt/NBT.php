@@ -481,6 +481,7 @@ class NBT {
 	 * @param bool $network
 	 */
 	public function putString($v, bool $network = false){
+		$v = $v ?? ""; // Convert null to empty string
 		if($network === true){
 			$len = strlen($v);
 				if($len > 32767){
