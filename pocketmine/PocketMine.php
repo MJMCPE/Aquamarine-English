@@ -332,9 +332,8 @@ JIT_WARNING
 
 	$logger->info("Stopping other threads");
 
-	$killer = new ServerKiller(8);
+	$killer = new ServerKiller(20);
 	$killer->start(Thread::INHERIT_NONE);
-	usleep(10000); //Fixes ServerKiller not being able to start on single-core machines
 
 	$logger->shutdown();
 
