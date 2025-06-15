@@ -74,7 +74,6 @@ class TimingsHandler {
 			$avg = $timings->totalTime / $timings->count;
 
 			fwrite($fp, "  " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . PHP_EOL);
-			self::$peaks[$timings->name] = $timings->peak;
 		}
 
 		fwrite($fp, "# Version " . Server::getInstance()->getVersion() . PHP_EOL);
@@ -93,6 +92,20 @@ class TimingsHandler {
 
 		fwrite($fp, "# Entities " . $entities . PHP_EOL);
 		fwrite($fp, "# LivingEntities " . $livingEntities . PHP_EOL);
+	}
+
+	public static function calculatePeaks(): void{
+		foreach(self::$HANDLERS as $timings){
+			if($timings->count === 0){
+				continue;
+			}
+
+			self::$peaks[$timings->name] = $timings->peak;
+		}
+	}
+
+	public static function getPeaks(): array{
+		return self::$peaks;
 	}
 
 	public static function reload(){
