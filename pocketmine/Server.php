@@ -2198,9 +2198,10 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				$pk->setCompressionLevel($this->networkCompressionLevel);
 			}else{
 				$pk->setCompressionLevel(0); //Do not compress packets under the threshold
+				$forceSync = true;
 			}
 
-			if($immediate or $pk->isEncoded){
+			if($immediate or $pk->isEncoded or $forceSync){
 				if(!$pk->isEncoded){
 					$pk->encode();
 					$pk->isEncoded = true;
@@ -2870,6 +2871,12 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		Timings::$serverTickTimer->startTiming();
 
 		++$this->tickCounter;
+
+		Timings::$processPacketHandler->startTiming();
+		while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
+			$entry->onComplition($this);
+		}
+		Timings::$processPacketHandler->stopTiming();
 
 		/*Timings::$connectionTimer->startTiming();
 		$this->network->processInterfaces();
