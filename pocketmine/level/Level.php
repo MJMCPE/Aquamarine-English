@@ -2053,7 +2053,7 @@ class Level implements ChunkManager, Metadatable{
 					$player->breakcooldown = microtime(true);
 				}
 
-				$drops = $ev->getDrops($item);
+				$drops = $ev->getDrops();
 
 				if($player->isSurvival() and $this->getServer()->expEnabled and $item->getEnchantmentLevel(Enchantment::TYPE_MINING_SILK_TOUCH) === 0){
 					$exp = match($target->getId()){
@@ -2071,13 +2071,10 @@ class Level implements ChunkManager, Metadatable{
 			}
 
 			if($this->obfuscateChunks){
-				$blocks = [$target->asVector3()];
-				$players = $this->getChunkPlayers($target->getFloorX() >> 4, $target->getFloorZ() >> 4);
+				$blocks = [];
+				$players = $this->getViewersForPosition($target);
 				foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
-					$side = $blocks[0]->getSide($side);
-					/*foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side_2){
-						$blocks[] = $side->getSide($side_2);
-					}*/
+					$side = $target->getSide($side);
 					$blocks[] = $side;
 				}
 				$this->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);
