@@ -70,7 +70,7 @@ class TimingsHandler {
 			}
 
 			$avg = $timings->totalTime / $timings->count;
-			fwrite($fp, "    " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . " RecordId: 0" . " ParentRecordId: none" . " TimerId: 0" . " Ticks: 0" . " Peak: " . round($timings->peak * 1000000) . PHP_EOL);
+			fwrite($fp, "    " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . " RecordId: 0" . " ParentRecordId: none" . " TimerId: 0" . " Ticks: 0" . " Peak: " . round($timings->peak * 1000000000) . PHP_EOL);
 		}
 		
 		fwrite($fp, "# Version " . Server::getInstance()->getVersion() . PHP_EOL);
