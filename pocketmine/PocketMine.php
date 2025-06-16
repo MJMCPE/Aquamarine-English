@@ -250,8 +250,12 @@ namespace pocketmine {
 		$logger->warning("You are running " . \pocketmine\NAME . " with xdebug enabled. This has a major impact on performance.");
 	}
 
-	if(!extension_loaded("chunkutils2")){
+	if(!extension_loaded("chunkutils")){
 		$logger->warning("ChunkUtils extension is missing. Anvil-format worlds will experience degraded performance.");
+	}
+
+	if(!extension_loaded("chunkutils2")){
+		$logger->warning("ChunkUtils2 extension is missing. Anvil-format worlds will experience degraded performance.");
 	}
 
 	if(!extension_loaded("encoding")){

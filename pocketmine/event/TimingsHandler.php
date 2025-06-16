@@ -29,22 +29,20 @@ use pocketmine\Server;
 class TimingsHandler {
 
 	/** @var TimingsHandler[] */
-	private static $HANDLERS = [];
-	public static $peaks = [];
+	private static array $HANDLERS = [];
 
-	private $name;
-	private $defultName;
-	/** @var TimingsHandler */
-	private $parent = null;
+	private string $name;
+	private string $defultName;
+	private ?TimingsHandler $parent = null;
 
-	private $count = 0;
-	private $curCount = 0;
-	private $start = 0;
-	private $timingDepth = 0;
-	private $totalTime = 0;
-	private $curTickTotal = 0;
-	private $violations = 0;
-	private $peak = 0;
+	private int $count = 0;
+	private int $curCount = 0;
+	private float $start = 0;
+	private int $timingDepth = 0;
+	private float $totalTime = 0;
+	private float $curTickTotal = 0;
+	private int $violations = 0;
+	private float $peak = 0;
 
 	/**
 	 * @param string				 $name
@@ -72,12 +70,11 @@ class TimingsHandler {
 			}
 
 			$avg = $timings->totalTime / $timings->count;
-
-			fwrite($fp, "  " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . PHP_EOL);
+			fwrite($fp, "    " . $timings->name . " Time: " . round($timings->totalTime * 1000000000) . " Count: " . $timings->count . " Avg: " . round($avg * 1000000000) . " Violations: " . $timings->violations . " RecordId: 0" . " ParentRecordId: none" . " TimerId: 0" . " Ticks: 0" . " Peak: " . round($timings->peak * 1000000) . PHP_EOL);
 		}
-
+		
 		fwrite($fp, "# Version " . Server::getInstance()->getVersion() . PHP_EOL);
-		fwrite($fp, "# " . Server::getInstance()->getName() . " " . Server::getInstance()->getPocketMineVersion() . PHP_EOL);
+		fwrite($fp, "# PocketMine-MP " . Server::getInstance()->getName() . " " . Server::getInstance()->getPocketMineVersion() . PHP_EOL);
 
 		$entities = 0;
 		$livingEntities = 0;
@@ -92,23 +89,22 @@ class TimingsHandler {
 
 		fwrite($fp, "# Entities " . $entities . PHP_EOL);
 		fwrite($fp, "# LivingEntities " . $livingEntities . PHP_EOL);
-	}
-
-	public static function calculatePeaks(): void{
-		foreach(self::$HANDLERS as $timings){
-			if($timings->count === 0){
-				continue;
-			}
-
-			self::$peaks[$timings->name] = $timings->peak;
-		}
+		fwrite($fp, "# FormatVersion 3" . PHP_EOL);
 	}
 
 	public static function getPeaks(): array{
-		return self::$peaks;
+		$peaks = [];
+		foreach(self::$HANDLERS as $timing){
+			if($timing->count === 0){
+				continue;
+			}
+
+			$peaks[$timing->name] = $timing->getPeak();
+		}
+		return $peaks;
 	}
 
-	public static function reload(){
+	public static function reload(): void{
 		if(Server::getInstance()->getPluginManager()->useTimings()){
 			foreach(self::$HANDLERS as $timings){
 				$timings->reset();
@@ -120,7 +116,7 @@ class TimingsHandler {
 	/**
 	 * @param bool $measure
 	 */
-	public static function tick($measure = true){
+	public static function tick($measure = true): void{
 		if(PluginManager::$useTimings){
 			if($measure){
 				foreach(self::$HANDLERS as $timings){
@@ -144,7 +140,7 @@ class TimingsHandler {
 		}
 	}
 
-	public function startTiming(){
+	public function startTiming(): void{
 		if(PluginManager::$useTimings and ++$this->timingDepth === 1){
 			$this->start = microtime(true);
 			if($this->parent !== null and ++$this->parent->timingDepth === 1){
@@ -153,7 +149,7 @@ class TimingsHandler {
 		}
 	}
 
-	public function stopTiming(){
+	public function stopTiming(): void{
 		if(PluginManager::$useTimings){
 			if(--$this->timingDepth !== 0 or $this->start === 0){
 				return;
@@ -174,7 +170,7 @@ class TimingsHandler {
 		}
 	}
 
-	public function reset(){
+	public function reset(): void{
 		$this->count = 0;
 		$this->curCount = 0;
 		$this->violations = 0;
@@ -182,18 +178,18 @@ class TimingsHandler {
 		$this->totalTime = 0;
 		$this->start = 0;
 		$this->timingDepth = 0;
-		self::$peaks = [];
+		$this->peak = 0;
 	}
 
-	public function remove(){
+	public function remove(): void{
 		unset(self::$HANDLERS[spl_object_id($this)]);
 	}
 
-	public function setName(string $name){
+	public function setName(string $name): void{
 		$this->name = $name;
 	}
 
-	public function addName(string $name){
+	public function addName(string $name): void{
 		$this->name = $this->name . " " . $name;
 	}
 
@@ -201,12 +197,11 @@ class TimingsHandler {
 		return $this->name;
 	}
 
-	public function getDefultName(){
+	public function getDefultName(): string{
 		return $this->defultName;
 	}
 
-	public function getPeak(){
+	public function getPeak(): float{
 		return $this->peak;
 	}
-
 }
