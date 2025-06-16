@@ -3242,19 +3242,19 @@ class Level implements ChunkManager, Metadatable{
 
 						if($trySave and $this->getAutoSave() and $chunk->isGenerated()){
 								if($chunk->hasChanged() or count($chunk->getTiles()) > 0 or count($chunk->getSavableEntities()) > 0){
-									$xChunk = $chunk->getX() << 4;
-                  $zChunk = $chunk->getZ() << 4;
+									//$xChunk = $chunk->getX() << 4;
+                  //$zChunk = $chunk->getZ() << 4;
 									$timing = $this->timings->syncChunkSaveTimer;
-									$timing->addName("x:" . $xChunk);
+									/*$timing->addName("x:" . $xChunk); идея хорошая, реализация нет
 									$timing->addName("z:" . $zChunk);
 									$timing->addName("tiles:" . count($chunk->getTiles()));
-									$timing->addName("entity:" . count($chunk->getSavableEntities()));
+									$timing->addName("entity:" . count($chunk->getSavableEntities()));*/
 									$timing->startTiming();
 										try{
 												$this->provider->saveChunk($chunk);
 										}finally{
 												$this->timings->syncChunkSaveTimer->stopTiming();
-												$peak = $this->timings->syncChunkSaveTimer->getPeak();
+												/*$peak = $this->timings->syncChunkSaveTimer->getPeak();
 													$time = round($peak * 1000);
 													if($time > 0){
 														$unit = "ms";
@@ -3262,7 +3262,7 @@ class Level implements ChunkManager, Metadatable{
 														$time = round($peak * 1000 * 1000);
 														$unit = "μs";
 													}
-												$timing->addName("data:" . $time . "-". $unit);
+												$timing->addName("time:" . $time);*/
 										}
 								}
 						}
