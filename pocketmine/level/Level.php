@@ -966,7 +966,11 @@ class Level implements ChunkManager, Metadatable{
 
 			//Delayed updates
 			$processed = 0;
+			$time = microtime(true) * 1000;
 			while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
+				if(microtime(true) * 1000 - $time > 70){
+					break;
+				}
 				if($processed > 70){
 					break;
 				}
@@ -981,7 +985,11 @@ class Level implements ChunkManager, Metadatable{
 
 			//Normal updates
 			$processed = 0;
+			$time = microtime(true) * 1000;
 			while($this->neighbourBlockUpdateQueue->count() > 0){
+				if(microtime(true) * 1000 - $time > 70){
+					break;
+				}
 				if($processed > 300){
 					break;
 				}
@@ -1006,7 +1014,11 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->entityTick->startTiming();
 			//Update entities that need update
 			Timings::$tickEntityTimer->startTiming();
+			$time = microtime(true) * 1000;
 			foreach($this->updateEntities as $id => $entity){
+				if(microtime(true) * 1000 - $time > 70 and !$entity instanceof Player){
+					continue;
+				}
 				try{
 					if($entity->isClosed() or !$entity->onUpdate($currentTick)){
 						unset($this->updateEntities[$id]);
@@ -1027,8 +1039,12 @@ class Level implements ChunkManager, Metadatable{
 
 			$this->timings->tileEntityTick->startTiming();
 			Timings::$tickTileEntityTimer->startTiming();
-				//Update tiles that need update
+			//Update tiles that need update
+			$time = microtime(true) * 1000;
 			foreach($this->updateTiles as $id => $tile){
+				if(microtime(true) * 1000 - $time > 70){
+					break;
+				}
 				if(!$tile->onUpdate()){
 					unset($this->updateTiles[$id]);
 				}
@@ -3244,14 +3260,17 @@ class Level implements ChunkManager, Metadatable{
 								if($chunk->hasChanged() or count($chunk->getTiles()) > 0 or count($chunk->getSavableEntities()) > 0){
 									//$xChunk = $chunk->getX() << 4;
                   //$zChunk = $chunk->getZ() << 4;
-									$timing = $this->timings->syncChunkSaveTimer;
+									$this->timings->syncChunkSaveTimer->startTiming();
 									/*$timing->addName("x:" . $xChunk); идея хорошая, реализация нет
 									$timing->addName("z:" . $zChunk);
 									$timing->addName("tiles:" . count($chunk->getTiles()));
 									$timing->addName("entity:" . count($chunk->getSavableEntities()));*/
-									$timing->startTiming();
 										try{
+												$time = time();
 												$this->provider->saveChunk($chunk);
+												if(time() - $time > 2){
+													$this->timings->syncChunkSaveTimer->addName("\nx: {$chunk->getX()}, z: {$chunk->getZ()}, took " . (time() - $time) . "s");
+												}
 										}finally{
 												$this->timings->syncChunkSaveTimer->stopTiming();
 												/*$peak = $this->timings->syncChunkSaveTimer->getPeak();
