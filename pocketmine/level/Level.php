@@ -32,6 +32,7 @@ use pocketmine\entity\{
 	Lightning,
 	ExperienceOrb,
 };
+use pocketmine\entity\Creature;
 use pocketmine\event\{
 	entity\EntityGenerateEvent,
 	block\BlockBreakEvent,
@@ -966,11 +967,7 @@ class Level implements ChunkManager, Metadatable{
 
 			//Delayed updates
 			$processed = 0;
-			$time = microtime(true) * 1000;
 			while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
-				if(microtime(true) * 1000 - $time > 70){
-					break;
-				}
 				if($processed > 70){
 					break;
 				}
@@ -985,11 +982,7 @@ class Level implements ChunkManager, Metadatable{
 
 			//Normal updates
 			$processed = 0;
-			$time = microtime(true) * 1000;
 			while($this->neighbourBlockUpdateQueue->count() > 0){
-				if(microtime(true) * 1000 - $time > 70){
-					break;
-				}
 				if($processed > 300){
 					break;
 				}
@@ -1016,7 +1009,7 @@ class Level implements ChunkManager, Metadatable{
 			Timings::$tickEntityTimer->startTiming();
 			$time = microtime(true) * 1000;
 			foreach($this->updateEntities as $id => $entity){
-				if(microtime(true) * 1000 - $time > 70 and !$entity instanceof Player){
+				if(microtime(true) * 1000 - $time > 70 and $entity instanceof Creature){
 					continue;
 				}
 				try{
@@ -1123,22 +1116,23 @@ class Level implements ChunkManager, Metadatable{
 
 		public function processChunkRequestQueue(): void{
 			if(count($this->chunkRequestQueue) > 0){
-				$entry = new NonThreadSafeValue(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
+				$this->getServer()->getPacketHandler()->pushMainToThread(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
+				/*$entry = new NonThreadSafeValue(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
 				$this->getServer()->getScheduler()->scheduleAsyncTask(new AsyncClosureTask(function() use ($entry): void{
-					/**
+					/
 				 * @var AsyncClosureTask $this
-				 */
+				 /
 					ini_set("memory_limit", '-1');
 					$entry = $entry->deserialize();
 					$entry->execute();
 					$this->setResult($entry);
 				}, function(Server $server): void{
-					/**
+					/
 				 * @var AsyncClosureTask $this
-				 */
+				 /
 					$this->getResult()->onComplition($server);
 					$this->setResult(null);
-				}));
+				}));*/
 				$this->chunkRequestQueue = [];
 			}
 		}
