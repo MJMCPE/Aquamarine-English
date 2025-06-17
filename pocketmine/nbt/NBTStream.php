@@ -140,11 +140,7 @@ abstract class NBTStream extends NBT{
 	 */
 	public function writeCompressed(int $compression = ZLIB_ENCODING_GZIP, $level = 7){
 		if(($write = $this->write($data)) !== false){
-			return match($compression){
-				ZLIB_ENCODING_RAW => libdeflate_deflate_compress($write, $level),
-				ZLIB_ENCODING_DEFLATE => libdeflate_zlib_compress($write, $level),
-				ZLIB_ENCODING_GZIP => libdeflate_gzip_compress($write, $level)
-			};
+			return zlib_encode($write, $compression, $level);
 		}
 
 		return false;
