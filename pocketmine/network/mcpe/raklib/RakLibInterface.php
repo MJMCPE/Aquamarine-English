@@ -193,10 +193,10 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				return;
 			}
 
-			//Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
-			$entry = new DecodeBatchEntry($buffer, $sessionId);
+			Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
+			/*$entry = new DecodeBatchEntry($buffer, $sessionId);
 			$entry->execute();
-			$entry->onComplition(Server::getInstance());
+			$entry->onComplition(Server::getInstance());*/
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($player->getAddress(), 5);
