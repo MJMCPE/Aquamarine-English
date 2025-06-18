@@ -1116,23 +1116,23 @@ class Level implements ChunkManager, Metadatable{
 
 		public function processChunkRequestQueue(): void{
 			if(count($this->chunkRequestQueue) > 0){
-				//$this->getServer()->getPacketHandler()->pushMainToThread(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
-				$entry = new NonThreadSafeValue(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
+				$this->getServer()->getPacketHandler()->pushMainToThread(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId())); 
+				/*$entry = new NonThreadSafeValue(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
 				$this->getServer()->getScheduler()->scheduleAsyncTask(new AsyncClosureTask(function() use ($entry): void{
-					/*
+					/
 				 * @var AsyncClosureTask $this
-				 */
+				 /
 					ini_set("memory_limit", '-1');
 					$entry = $entry->deserialize();
 					$entry->execute();
 					$this->setResult($entry);
 				}, function(Server $server): void{
-					/*
+					/
 				 * @var AsyncClosureTask $this
-				 */
+				 /
 					$this->getResult()->onComplition($server);
 					$this->setResult(null);
-				}));
+				}));*/
 				$this->chunkRequestQueue = [];
 			}
 		}
