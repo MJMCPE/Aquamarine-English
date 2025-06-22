@@ -79,8 +79,8 @@ abstract class Timings{
 	public static array $pluginTaskTimingMap = [];
 	public static TimingsHandler $queryUpdate;
 	public static TimingsHandler $connection;
-	public static TimingsHandler $processEntityMoveResponce;
 	public static TimingsHandler $processPacketHandler;
+	public static TimingsHandler $processLevelProvder;
 	public static TimingsHandler $processChunkLoadResult;
 
 	public static function init(){
@@ -135,8 +135,8 @@ abstract class Timings{
 		self::$playerCommandTimer = new TimingsHandler("** playerCommand");
 		self::$craftingDataCacheRebuildTimer = new TimingsHandler("** craftingDataCacheRebuild");
 		self::$connection = new TimingsHandler("** RakLibInterface");
-		self::$processEntityMoveResponce = new TimingsHandler("** processEntityMoveResponce");
 		self::$processPacketHandler = new TimingsHandler("** processPacketHandler");
+		self::$processLevelProvder = new TimingsHandler("** processLevelProvder");
 		self::$processChunkLoadResult = new TimingsHandler("** processChunkLoadResult");
 	}
 

@@ -35,6 +35,7 @@ use pocketmine\level\format\io\ChunkException;
 use pocketmine\level\Level;
 use pocketmine\item\enchantment\{Enchantment, EnchantmentLevelTable};
 use pocketmine\level\NetherPortal;
+use pocketmine\nbt\BigEndianNBTStream;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
@@ -43,6 +44,7 @@ use pocketmine\Server;
 use pocketmine\tile\Spawnable;
 use pocketmine\tile\Tile;
 use pocketmine\utils\BinaryStream;
+use SplFixedArray;
 use function array_fill;
 use function array_filter;
 use function array_values;
@@ -80,8 +82,7 @@ class Chunk{
 		/** @var int */
 		protected $height = Chunk::MAX_SUBCHUNKS;
 
-		/** @var SplFixedArray[] $subChunks */
-		protected $subChunks;
+		protected SplFixedArray $subChunks;
 
 		/** @var EmptySubChunk */
 		protected $emptySubChunk;
@@ -127,11 +128,11 @@ class Chunk{
 
 				$this->height = Chunk::MAX_SUBCHUNKS; //TODO: add a way of changing this
 
-				$this->subChunks = new \SplFixedArray($this->height);
+				$this->subChunks = new SplFixedArray($this->height);
 				$this->emptySubChunk = EmptySubChunk::getInstance();
 
 				foreach($this->subChunks as $y => $null){
-			$this->subChunks[$y] = $subChunks[$y] ?? $this->emptySubChunk;
+					$this->subChunks[$y] = $subChunks[$y] ?? $this->emptySubChunk;
 				}
 
 				if(count($heightMap) === 256){
@@ -1159,11 +1160,7 @@ class Chunk{
 				return true;
 		}
 
-		/**
-	 * @return \SplFixedArray|SubChunkInterface[]
-	 * @phpstan-return \SplFixedArray<SubChunkInterface>
-	 */
-	public function getSubChunks() : \SplFixedArray{
+	public function getSubChunks() : SplFixedArray{
 		return $this->subChunks;
 	}
 
@@ -1202,6 +1199,11 @@ class Chunk{
 								}
 						}
 				}
+		}
+
+		public function threadSerialize(): string{
+			$chunk = clone $this;
+
 		}
 
 		/**
@@ -1299,80 +1301,150 @@ class Chunk{
 		 * Fast-serializes the chunk for passing between threads
 		 * TODO: tiles and entities
 		 */
-		public function fastSerialize() : string{
-				$stream = new BinaryStream();
-				$stream->putInt($this->x);
-				$stream->putInt($this->z);
-				$stream->putByte(($this->lightPopulated ? 4 : 0) | ($this->terrainPopulated ? 2 : 0) | ($this->terrainGenerated ? 1 : 0));
-				if($this->terrainGenerated){
-						//subchunks
-						$count = 0;
-						$subChunks = "";
-						foreach($this->subChunks as $y => $subChunk){
-								if($subChunk instanceof EmptySubChunk){
-										continue;
-								}
-								++$count;
-								$subChunks .= chr($y) . $subChunk->getBlockIdArray() . $subChunk->getBlockDataArray();
-								if($this->lightPopulated){
-										$subChunks .= $subChunk->getSkyLightArray() . $subChunk->getBlockLightArray();
-								}
-						}
-						$stream->putByte($count);
-						$stream->put($subChunks);
+		public function fastSerialize(bool $serializeTilesAndEntities = false) : string{
+			$stream = new BinaryStream();
+			$stream->putInt($this->x);
+			$stream->putInt($this->z);
+			$stream->putByte(($this->lightPopulated ? 4 : 0) | ($this->terrainPopulated ? 2 : 0) | ($this->terrainGenerated ? 1 : 0));
+			if($this->terrainGenerated){
+					//subchunks
+					$count = 0;
+					$subChunks = "";
+					foreach($this->subChunks as $y => $subChunk){
+							if($subChunk instanceof EmptySubChunk){
+									continue;
+							}
+							++$count;
+							$subChunks .= chr($y) . $subChunk->getBlockIdArray() . $subChunk->getBlockDataArray();
+							if($this->lightPopulated){
+									$subChunks .= $subChunk->getSkyLightArray() . $subChunk->getBlockLightArray();
+							}
+					}
+					$stream->putByte($count);
+					$stream->put($subChunks);
 
-						//biomes
-						$stream->put($this->biomeIds);
-						if($this->lightPopulated){
-								$stream->put(pack("v*", ...$this->heightMap));
-						}
+					//biomes
+					$stream->put($this->biomeIds);
+					if($this->lightPopulated){
+							$stream->put(pack("v*", ...$this->heightMap));
+					}
+			}
+
+			if($serializeTilesAndEntities){
+				if($this->nbtSaved){
+					$stream->putShort(count($this->NBTentities));
+					$this->writeTagsSaved($this->NBTentities);
+
+					$stream->putShort(count($this->NBTtiles));
+					$stream->put($this->writeTagsSaved($this->NBTtiles));
+				}else{
+					$stream->putShort(count($this->getEntities()));
+					$stream->put($this->writeTags($this->getEntities()));
+
+					$stream->putShort(count($this->getTiles()));
+					$stream->put($this->writeTags($this->getTiles()));
 				}
+			}
 
-				return $stream->getBuffer();
+			return $stream->getBuffer();
 		}
+
+		private function writeTagsSaved(array $targets): string{
+			$nbt = new NBT(NBT::LITTLE_ENDIAN);
+
+			if(!empty($targets)){
+				$nbt->setData($targets);
+				return $nbt->write();
+			}
+			return "";
+		}
+		
+		private function writeTags(array $targets): string{
+			$nbt = new NBT(NBT::LITTLE_ENDIAN);
+			$out = [];
+			foreach($targets as $target){
+				if(!$target->closed){
+					$target->saveNBT();
+					if(!isset($target->namedtag)){
+						continue;
+					}
+					$out[] = $target->namedtag;
+				}
+			}
+
+			if(!empty($targets)){
+				$nbt->setData($out);
+				return $nbt->write();
+			}
+			return "";
+		}
+
 
 		/**
 		 * Deserializes a fast-serialized chunk
 		 */
-		public static function fastDeserialize(string $data) : Chunk{
-				$stream = new BinaryStream($data);
+		public static function fastDeserialize(string $data, bool $deserializeTilesAndEntities = false) : Chunk{
+			$stream = new BinaryStream($data);
 
-				$x = $stream->getInt();
-				$z = $stream->getInt();
-				$flags = $stream->getByte();
-				$lightPopulated = (bool) ($flags & 4);
-				$terrainPopulated = (bool) ($flags & 2);
-				$terrainGenerated = (bool) ($flags & 1);
+			$x = $stream->getInt();
+			$z = $stream->getInt();
+			$flags = $stream->getByte();
+			$lightPopulated = (bool) ($flags & 4);
+			$terrainPopulated = (bool) ($flags & 2);
+			$terrainGenerated = (bool) ($flags & 1);
 
-				$subChunks = [];
-				$biomeIds = "";
-				$heightMap = [];
-				if($terrainGenerated){
-						$count = $stream->getByte();
-						for($y = 0; $y < $count; ++$y){
-								$subChunks[$stream->getByte()] = new SubChunk(
-										$stream->get(4096), //blockids
-										$stream->get(2048), //blockdata
-										$lightPopulated ? $stream->get(2048) : "", //skylight
-										$lightPopulated ? $stream->get(2048) : "" //blocklight
-								);
-						}
+			$subChunks = [];
+			$biomeIds = "";
+			$heightMap = [];
+			if($terrainGenerated){
+					$count = $stream->getByte();
+					for($y = 0; $y < $count; ++$y){
+							$subChunks[$stream->getByte()] = new SubChunk(
+									$stream->get(4096), //blockids
+									$stream->get(2048), //blockdata
+									$lightPopulated ? $stream->get(2048) : "", //skylight
+									$lightPopulated ? $stream->get(2048) : "" //blocklight
+							);
+					}
 
-						$biomeIds = $stream->get(256);
-						if($lightPopulated){
-								/** @var int[] $unpackedHeightMap */
-								$unpackedHeightMap = unpack("v*", $stream->get(512)); //unpack() will never fail here
-								$heightMap = array_values($unpackedHeightMap);
-						}
+					$biomeIds = $stream->get(256);
+					if($lightPopulated){
+							/** @var int[] $unpackedHeightMap */
+							$unpackedHeightMap = unpack("v*", $stream->get(512)); //unpack() will never fail here
+							$heightMap = array_values($unpackedHeightMap);
+					}
+			}
+
+			$entities = [];
+			$tiles = [];
+			if($deserializeTilesAndEntities){
+				$entitiesCount = $stream->getShort();
+				if($entitiesCount > 0){
+						$nbt = new NBT(NBT::LITTLE_ENDIAN);
+						$nbt->read($stream->get($stream->getInt()), true);
+						$entities = $nbt->getData();
 				}
 
-				$chunk = new Chunk($x, $z, $subChunks, [], [], $biomeIds, $heightMap);
-				$chunk->setGenerated($terrainGenerated);
-				$chunk->setPopulated($terrainPopulated);
-				$chunk->setLightPopulated($lightPopulated);
-				$chunk->setChanged(false);
+				$tilesCount = $stream->getShort();
+				if($tilesCount > 0){
+						$nbt = new NBT(NBT::LITTLE_ENDIAN);
+						$nbt->read($stream->get($stream->getInt()), true);
+						$tiles = $nbt->getData();
+				}
+			}
 
-				return $chunk;
+			$chunk = new Chunk($x, $z, $subChunks, $entities, $tiles, $biomeIds, $heightMap);
+			if($deserializeTilesAndEntities){
+				$chunk->nbtSaved = true;
+			}
+			
+
+			$chunk->setGenerated($terrainGenerated);
+			$chunk->setPopulated($terrainPopulated);
+			$chunk->setLightPopulated($lightPopulated);
+			$chunk->setChanged(false);
+
+			return $chunk;
 		}
 
 		/**

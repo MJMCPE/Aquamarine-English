@@ -35,7 +35,7 @@ final class ThreadSafeClosure extends ThreadSafe{
 		return $this->closure;
 	}
 
-	public function execute(array $args = []): void{
-		call_user_func_array($this->closure, $args);
+	public function execute(mixed ...$args): mixed{
+		return ($this->closure)(...$args);
 	}
 }

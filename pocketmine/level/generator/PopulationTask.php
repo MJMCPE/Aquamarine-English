@@ -92,7 +92,7 @@ class PopulationTask extends AsyncTask{
 				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
 				$chunks[$i]->setGenerated();
 
-				$chunks[$i]->populateSkyLight($manager);
+				$chunks[$i]->populateSkyLight();
 				$chunks[$i]->setLightPopulated();
 			}
 		}
@@ -103,7 +103,7 @@ class PopulationTask extends AsyncTask{
 		$chunk->setPopulated();
 
 		//$chunk->recalculateHeightMap();
-		$chunk->populateSkyLight($manager);
+		$chunk->populateSkyLight();
 		$chunk->setLightPopulated();
 
 		$this->chunk = $chunk->fastSerialize();
@@ -138,7 +138,7 @@ class PopulationTask extends AsyncTask{
 
 			if($this->onCompletionClosures !== null){
 				while(($closure = $this->onCompletionClosures->shift()) !== null){
-					$closure->execute([$level]);
+					$closure->execute($level);
 				}
 			}
 		}

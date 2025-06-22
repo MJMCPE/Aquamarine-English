@@ -21,7 +21,6 @@ namespace pocketmine\thread\entries;
 use pocketmine\block\Block;
 use pocketmine\block\BlockIds;
 use pocketmine\level\format\Chunk;
-use pocketmine\level\format\EmptySubChunk;
 use pocketmine\level\Level;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\{BatchPacket, FullChunkDataPacket};
@@ -57,16 +56,14 @@ class EncodeChunkEntry extends PacketHandlerEntry{
 		foreach($this->chunks as $data){
 			$batch = new BatchPacket();
 
-			$chunk = Chunk::fastDeserialize($data->chunk);
-
 			if($data->obfuscate){
-				self::obfuscateChunk($chunk);
+				//self::obfuscateChunk($chunk);
 			}
 
 			$pk = new FullChunkDataPacket();
-			$pk->chunkX = $chunk->getX();
-			$pk->chunkZ = $chunk->getZ();
-			$pk->data = $chunk->networkSerialize($data->tiles);
+			$pk->chunkX = $data->x;
+			$pk->chunkZ = $data->z;
+			$pk->data = $data->chunk;
 
 			$batch->addPacket($pk);
 			if($this->maxBatchSize >= 0 and strlen($batch->payload) >= $this->maxBatchSize){
@@ -77,8 +74,8 @@ class EncodeChunkEntry extends PacketHandlerEntry{
 			$batch->encode();
 
 			$result = new stdClass();
-			$result->x = $chunk->getX();
-			$result->z = $chunk->getZ();
+			$result->x = $data->x;
+			$result->z = $data->z;
 			$result->buffer = $batch->buffer;
 			$processed[] = $result;
 		}
@@ -112,7 +109,7 @@ class EncodeChunkEntry extends PacketHandlerEntry{
 		}
 	}
 
-	public function onComplition(Server $server): void{
+	public function onCompletion(Server $server): void{
 		$level = $server->getLevel($this->levelId);
 		if($level instanceof Level){
 			foreach($this->chunks as $chunk){

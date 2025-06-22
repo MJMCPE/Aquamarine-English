@@ -128,7 +128,6 @@ abstract class Generator{
 			$this->closures = new ThreadSafeArray;
 		}
 		$this->closures[] = $closure;
-		//$this->closures[] = new NonThreadSafeValue($closure);
 	}
 
 	/**

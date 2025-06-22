@@ -118,7 +118,7 @@ use pocketmine\resourcepacks\ResourcePackManager;
 use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
 use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
-use pocketmine\thread\{Thread, EntityThread, PacketHandlerThread};
+use pocketmine\thread\{Thread, LevelProviderThread, PacketHandlerThread};
 /**
  * The class that manages everything
  */
@@ -275,11 +275,8 @@ class Server{
 	/** @var SleeperHandler */
 	private $tickSleeper;
 
-	protected PacketHandlerThread $packetHandler;
-	protected SleeperNotifier $packetHandlerSleeper;
-
-	protected EntityThread $entityThread;
-	protected SleeperNotifier $entityMoveSleeper;
+	private PacketHandlerThread $packetHandler;
+	private LevelProviderThread $levelProviderThread;
 
 	private array $entitiesToMove = [];
 	private array $entitiesToCollide = [];
@@ -601,6 +598,10 @@ class Server{
 
 	public function getPacketHandler(): PacketHandlerThread{
 		return $this->packetHandler;
+	}
+
+	public function getLevelProviderThread(): LevelProviderThread{
+		return $this->levelProviderThread;
 	}
 
 	/**
@@ -1900,16 +1901,27 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			}
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
-			$this->packetHandlerSleeper = new SleeperNotifier();
-			$this->packetHandler = new PacketHandlerThread($this->packetHandlerSleeper, $this->getLogger());
-			$this->getTickSleeper()->addNotifier($this->packetHandlerSleeper, function() : void{
+			$packetHandlerSleeper = new SleeperNotifier();
+			$this->packetHandler = new PacketHandlerThread($packetHandlerSleeper, $this->getLogger());
+			$this->getTickSleeper()->addNotifier($packetHandlerSleeper, function() : void{
 				Timings::$processPacketHandler->startTiming();
 				while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
-					$entry->onComplition($this);
+					$entry->onCompletion($this);
 				}
 				Timings::$processPacketHandler->stopTiming();
 			});
 			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
+
+			$levelProviderThreadSleeper = new SleeperNotifier();
+			$this->levelProviderThread = new LevelProviderThread($levelProviderThreadSleeper, $this->getLogger());
+			$this->getTickSleeper()->addNotifier($levelProviderThreadSleeper, function() : void{
+				Timings::$processLevelProvder->startTiming();
+				while(($closure = $this->getLevelProviderThread()->readThreadToMain()) !== null){
+					$closure->execute($this);
+				}
+				Timings::$processLevelProvder->stopTiming();
+			});
+			$this->levelProviderThread->start(Thread::INHERIT_CONSTANTS);
 
 			/*$this->entityMoveSleeper = new SleeperNotifier();
 			$this->entityThread = new EntityThread($this->entityMoveSleeper, $this->getLogger());
@@ -2874,7 +2886,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		Timings::$processPacketHandler->startTiming();
 		while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
-			$entry->onComplition($this);
+			$entry->onCompletion($this);
 		}
 		Timings::$processPacketHandler->stopTiming();
 

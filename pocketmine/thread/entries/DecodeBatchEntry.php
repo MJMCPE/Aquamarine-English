@@ -18,9 +18,6 @@
 
 namespace pocketmine\thread\entries;
 
-use pocketmine\block\Block;
-use pocketmine\item\Item;
-use pocketmine\inventory\InventoryType;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\Network;
 use pocketmine\Server;
@@ -92,7 +89,7 @@ class DecodeBatchEntry extends PacketHandlerEntry{
 		$this->packets = $packets;
 	}
 
-	public function onComplition(Server $server): void{
+	public function onCompletion(Server $server): void{
 		$interface = Server::getInstance()->getMainInterface();
 		$player = $interface->getPlayerBySessionId($this->sessionId);
 

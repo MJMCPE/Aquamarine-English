@@ -36,7 +36,7 @@ class EncodePacketEntry extends PacketHandlerEntry{
 		$this->packet->isEncoded = true;
 	}
 
-	public function onComplition(Server $server): void{
+	public function onCompletion(Server $server): void{
 		foreach($this->targets as $hash){
 			if(($player = $server->getPlayerByHash($hash)) !== null){
 				$player->dataPacket($this->packet);

@@ -18,6 +18,7 @@ namespace pocketmine\level\generator\normal\object;
 
 use pocketmine\level\generator\normal\populator\helper\PopulatorHelpers;
 use pocketmine\level\generator\Generator;
+use pocketmine\level\Level;
 use pocketmine\thread\ThreadSafeClosure;
 use pocketmine\nbt\tag\{CompoundTag, IntTag, StringTag};
 use pocketmine\block\Block;
@@ -108,7 +109,7 @@ class Dungeon{
 			$zz = round($zSide[array_rand($zSide)]);
 			$levelX = ($this->chunkX << 4) + $xx;
 			$levelZ = ($this->chunkZ << 4) + $zz;
-			$this->generator->addClosure(new ThreadSafeClosure(function($level) use ($levelX, $levelY, $levelZ){
+			$this->generator->addClosure(new ThreadSafeClosure(function(Level $level) use ($levelX, $levelY, $levelZ){
 				$chest = Tile::createTile(Tile::CHEST, $level, new CompoundTag("", [
 					new StringTag("id", Tile::CHEST),
 					new IntTag("x", (int) $levelX),
