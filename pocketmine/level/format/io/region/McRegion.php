@@ -219,6 +219,7 @@ class McRegion extends BaseLevelProvider{
 				$biomeIds,
 				$heightMap
 			);
+			$result->nbtSaved = true;
 			$result->setLightPopulated(isset($chunk->LightPopulated) ? ((bool) $chunk->LightPopulated->getValue()) : false);
 			$result->setPopulated(isset($chunk->TerrainPopulated) ? ((bool) $chunk->TerrainPopulated->getValue()) : false);
 			$result->setGenerated(true);

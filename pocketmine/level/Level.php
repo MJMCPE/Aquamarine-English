@@ -1361,8 +1361,7 @@ class Level implements ChunkManager, Metadatable{
 				$this->server->getPluginManager()->callEvent(new LevelSaveEvent($this));
 
 				$this->threadedProvider->getProviderInfo()->setTime($this->time);
-				$this->threadedProvider->getProviderInfo()->saveDataToThread();
-
+				
 				$this->saveChunks();
 				$this->threadedProvider->saveLevelData();
 

@@ -1332,17 +1332,11 @@ class Chunk{
 
 			if($serializeTilesAndEntities){
 				if($this->nbtSaved){
-					$stream->putShort(count($this->NBTentities));
-					$this->writeTagsSaved($this->NBTentities);
-
-					$stream->putShort(count($this->NBTtiles));
-					$stream->put($this->writeTagsSaved($this->NBTtiles));
+					$stream->putString($this->writeTagsSaved($this->NBTentities));
+					$stream->putString($this->writeTagsSaved($this->NBTtiles));
 				}else{
-					$stream->putShort(count($this->getEntities()));
-					$stream->put($this->writeTags($this->getEntities()));
-
-					$stream->putShort(count($this->getTiles()));
-					$stream->put($this->writeTags($this->getTiles()));
+					$stream->putString($this->writeTags($this->getSavableEntities()));
+					$stream->putString($this->writeTags($this->getTiles()));
 				}
 			}
 
@@ -1418,27 +1412,28 @@ class Chunk{
 			$entities = [];
 			$tiles = [];
 			if($deserializeTilesAndEntities){
-				$entitiesCount = $stream->getShort();
-				if($entitiesCount > 0){
-						$nbt = new NBT(NBT::LITTLE_ENDIAN);
-						$nbt->read($stream->get($stream->getInt()), true);
-						$entities = $nbt->getData();
+				$entityData = $stream->getString();
+				if(strlen($entityData) > 0){
+					$nbt = new NBT(NBT::LITTLE_ENDIAN);
+					$nbt->read($entityData, true);
+					$entities = $nbt->getData();
+					if(!is_array($entities)){
+						$entities = [$entities];
+					}
 				}
 
-				$tilesCount = $stream->getShort();
-				if($tilesCount > 0){
-						$nbt = new NBT(NBT::LITTLE_ENDIAN);
-						$nbt->read($stream->get($stream->getInt()), true);
-						$tiles = $nbt->getData();
+				$tileData = $stream->getString();
+				if(strlen($tileData) > 0){
+					$nbt = new NBT(NBT::LITTLE_ENDIAN);
+					$nbt->read($tileData, true);
+					$tiles = $nbt->getData();
+					if(!is_array($tiles)){
+						$tiles = [$tiles];
+					}
 				}
 			}
 
 			$chunk = new Chunk($x, $z, $subChunks, $entities, $tiles, $biomeIds, $heightMap);
-			if($deserializeTilesAndEntities){
-				$chunk->nbtSaved = true;
-			}
-			
-
 			$chunk->setGenerated($terrainGenerated);
 			$chunk->setPopulated($terrainPopulated);
 			$chunk->setLightPopulated($lightPopulated);
