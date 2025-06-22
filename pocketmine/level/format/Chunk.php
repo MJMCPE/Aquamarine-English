@@ -1335,7 +1335,7 @@ class Chunk{
 					$stream->putString($this->writeTagsSaved($this->NBTentities));
 					$stream->putString($this->writeTagsSaved($this->NBTtiles));
 				}else{
-					$stream->putString($this->writeTags(array_filter($this->entities, function(Entity $entity) : bool{ return $entity->canSaveWithChunk() and !$entity->isClosed(); });));
+					$stream->putString($this->writeTags(array_filter($this->entities, function(Entity $entity) : bool{ return $entity->canSaveWithChunk() and !$entity->isClosed(); })));
 					$stream->putString($this->writeTags($this->getTiles()));
 				}
 			}
