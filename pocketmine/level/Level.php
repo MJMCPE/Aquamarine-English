@@ -3434,11 +3434,12 @@ class Level implements ChunkManager, Metadatable{
 						return false;
 				}
 
+				if($this->threadedProvider->isChunkInLoadQueue($x, $z)){
+						return false;
+				}
+
 				$chunk = $this->getChunk($x, $z, true);
 				if(!$chunk->isPopulated()){
-						if($this->threadedProvider->isChunkInLoadQueue($x, $z)){
-								return false;
-						}
 						Timings::$populationTimer->startTiming();
 						$populate = true;
 						for($xx = -1; $xx <= 1; ++$xx){
