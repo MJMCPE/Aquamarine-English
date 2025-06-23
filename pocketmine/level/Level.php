@@ -486,7 +486,6 @@ class Level implements ChunkManager, Metadatable{
 				$this->unregisterGenerator();
 
 				$this->threadedProvider->close();
-				$this->threadedProvider = null;
 				$this->blockMetadata = null;
 				$this->blockCache = [];
 				$this->temporalPosition = null;
@@ -3221,6 +3220,11 @@ class Level implements ChunkManager, Metadatable{
 				}
 
 				if(!$this->isChunkLoaded($x, $z)){
+						return true;
+				}
+
+				//do not save the chunk that is actually not loaded yet (it's empty), otherwise a chunk will be ovverwritten with an empty one
+				if($this->getThreadedProvider()->isChunkInLoadQueue($x, $z)){
 						return true;
 				}
 

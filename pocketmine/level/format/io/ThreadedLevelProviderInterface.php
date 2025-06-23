@@ -85,6 +85,9 @@ class ThreadedLevelProviderInterface{
 			}
 			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $chunk, $x, $z): void{
 				$level = ThreadedLevelProviderInterface::$levelIdStorage[$levelId];
+				if($level->isClosed()){
+					return;
+				}
 				if($chunk !== null){
 					$chunk = Chunk::fastDeserialize($chunk, true);
 					$level->setChunk($x, $z, $chunk, false);

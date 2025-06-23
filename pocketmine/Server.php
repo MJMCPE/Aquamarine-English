@@ -2540,68 +2540,12 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		ini_set("error_reporting", '0');
 		ini_set("memory_limit", '-1'); //Fix error dump not dumped on memory problems
-		try{
-			$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.create"));
-			$dump = new CrashDump($this);
-
-			$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.submit", [$dump->getPath()]));
-
-			if($this->getProperty("auto-report.enabled", false) !== false){
-				$report = true;
-
-				$stamp = $this->getDataPath() . "crashdumps/.last_crash";
-				$crashInterval = 120; //2 minutes
-				if(file_exists($stamp) and !($report = (filemtime($stamp) + $crashInterval < time()))){
-					$this->logger->debug("Not sending crashdump due to last crash less than $crashInterval seconds ago");
-				}
-				@touch($stamp); //update file timestamp
-
-				$plugin = $dump->getData()["plugin"];
-				if(is_string($plugin)){
-					$p = $this->pluginManager->getPlugin($plugin);
-					if($p instanceof Plugin and !($p->getPluginLoader() instanceof PharPluginLoader)){
-						$this->logger->debug("Not sending crashdump due to caused by non-phar plugin");
-						$report = false;
-					}
-				}/*elseif(\Phar::running(true) === ""){
-				$report = false;
-					}*/
-
-				if($dump->getData()["error"]["type"] === \ParseError::class){
-					$report = false;
-				}
-
-				if($report){
-						$reply = Internet::postURL("http://" . $this->getProperty("auto-report.host", "crash.pmmp.io") . "/submit/api", [
-							"report" => "yes",
-							"name" => $this->getName() . " " . $this->getPocketMineVersion(),
-							"email" => "crash@pocketmine.net",
-							"reportPaste" => base64_encode($dump->getEncodedData())
-						]);
-
-										if($reply !== false and ($data = json_decode($reply)) !== null and isset($data->crashId) and isset($data->crashUrl)){
-							$reportId = $data->crashId;
-							$reportUrl = $data->crashUrl;
-							$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.archive", [$reportUrl, $reportId]));
-					}
-				}
-			}
-		}catch(\Throwable $e){
-			$this->logger->logException($e);
-			try{
-				$this->logger->critical($this->getLanguage()->translateString("pocketmine.crash.error", [$e->getMessage()]));
-			}catch(\Throwable $e){}
-		}
+		
+		$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.create"));
 
 		$this->forceShutdown();
 		$this->isRunning = false;
 
-		//Force minimum uptime to be >= 120 seconds, to reduce the impact of spammy crash loops
-		$spacing = ((int) \pocketmine\START_TIME) - time() + 120;
-		if($spacing > 0){
-			echo "--- Waiting $spacing seconds to throttle automatic restart (you can kill the process safely now) ---" . PHP_EOL;
-			sleep($spacing);
-		}
 		@Utils::kill(getmypid());
 		exit(1);
 	}
