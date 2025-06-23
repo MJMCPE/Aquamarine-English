@@ -102,7 +102,7 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tickProcessor(){
-		$tpsCounter = new ThreadTPSCounter();
+		$tpsCounter = new ThreadTPSCounter(self::PACKET_HANDLER_TPS);
 		while($this->running){
 			$start = microtime(true);
 			$this->tick();

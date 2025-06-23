@@ -23,9 +23,12 @@ class ThreadTPSCounter{
 	private int $tickCounter = 0;
 	private array $tickAverage = [];
 
+	public function __construct(private int $tickRate){}
+
 	public function updateTPS(float $startTime): void{
-		$tps = 1 / max(0.01, microtime(true) - $startTime);
-		$this->tickAverage[$this->tickCounter % 100] = $tps;
+		$tickTime = microtime(true) - $startTime;
+		$tps = $tickTime !== 0 ? min($this->tickRate, 1 / $tickTime) : $this->tickRate;
+		$this->tickAverage[$this->tickCounter % $this->tickRate] = $tps;
 		$this->tickCounter++;
 	}
 

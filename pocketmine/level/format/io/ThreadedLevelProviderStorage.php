@@ -66,7 +66,7 @@ class ThreadedLevelProviderStorage{
 	}
 
 	private function tickProcessor(): void{
-		$tpsCounter = new ThreadTPSCounter;
+		$tpsCounter = new ThreadTPSCounter(LevelProviderThread::LEVEL_PROVIDER_TPS);
 		while($this->thread->running){
 			$start = microtime(true);
 

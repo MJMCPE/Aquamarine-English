@@ -101,7 +101,7 @@ class Server implements ServerInterface{
 		$this->socket->setBlocking(false);
 
 		$this->unconnectedMessageHandler = new UnconnectedMessageHandler($this, $protocolAcceptor);
-		$this->tpsCounter = new ThreadTPSCounter;
+		$this->tpsCounter = new ThreadTPSCounter(self::RAKLIB_TPS);
 	}
 
 	public function getPort() : int{

@@ -26,7 +26,7 @@ use ThreadedLogger;
 
 class LevelProviderThread extends Thread{
 
-	private const int LEVEL_PROVIDER_TPS = 50;
+	public const int LEVEL_PROVIDER_TPS = 20;
 	public const float PROVIDER_TIME_PER_TICK = 1 / self::LEVEL_PROVIDER_TPS;
 
 	private ThreadSafeArray $externalQueue;
