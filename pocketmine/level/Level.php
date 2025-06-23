@@ -2790,7 +2790,11 @@ class Level implements ChunkManager, Metadatable{
 				$chunk->setZ($chunkZ);
 
 				$chunkHash = Level::chunkHash($chunkX, $chunkZ);
-				$oldChunk = $this->getChunk($chunkX, $chunkZ, false);
+				if($this->getThreadedProvider()->isChunkInLoadQueue($chunkX, $chunkZ)){ //we don't want to create loops where chunks are loaded and unloaded
+					$oldChunk = $this->chunks[$chunkHash] ?? null;
+				}else{
+					$oldChunk = $this->getChunk($chunkX, $chunkZ, false);
+				}
 				if($unload and $oldChunk !== null){
 						$this->unloadChunk($chunkX, $chunkZ, false, false);
 				}else{
