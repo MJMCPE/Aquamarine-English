@@ -2540,7 +2540,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		ini_set("error_reporting", '0');
 		ini_set("memory_limit", '-1'); //Fix error dump not dumped on memory problems
-		
+
 		$this->logger->emergency($this->getLanguage()->translateString("pocketmine.crash.create"));
 
 		$this->forceShutdown();
@@ -2761,14 +2761,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			if(strlen($payload) > 2 and substr($payload, 0, 2) === "\xfe\xfd" and $this->queryHandler instanceof QueryHandler){
 				$this->queryHandler->handle($interface, $address, $port, $payload);
 			}else{
-				if($payload === "arduinoPing"){
-					$tps = round($this->getTicksPerSecondAverage(), 1);
-					$load = $this->getTickUsageAverage();
-					$players = count($this->getOnlinePlayers());
-					$interface->sendRawPacket($address, $port, "$tps;$load;$players");
-				}else{
-					$this->logger->debug("Unhandled raw packet from $address $port: " . base64_encode($payload));
-				}
+				$this->logger->debug("Unhandled raw packet from $address $port: " . base64_encode($payload));
 			}
 		}catch(\Throwable $e){
 			if($this->logger instanceof MainLogger){
@@ -2834,9 +2827,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		}
 		Timings::$processPacketHandler->stopTiming();
 
-		/*Timings::$connectionTimer->startTiming();
+		Timings::$connectionTimer->startTiming();
 		$this->network->processInterfaces();
-		Timings::$connectionTimer->stopTiming();*/
+		Timings::$connectionTimer->stopTiming();
 
 		Timings::$schedulerTimer->startTiming();
 		$this->scheduler->mainThreadHeartbeat($this->tickCounter);

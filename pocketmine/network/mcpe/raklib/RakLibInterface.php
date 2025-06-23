@@ -72,9 +72,6 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	/** @var SleeperNotifier */
 	private SleeperNotifier $notifier;
 
-	/** @var RaklibPacketLogger */
-	private $packetLogger = null;
-
 	private RakLibToUserThreadMessageReceiver $eventReceiver;
 	private UserToRakLibThreadMessageSender $interface;
 
@@ -84,7 +81,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$this->server->getTickSleeper()->addNotifier($this->notifier, function() : void{
 			Timings::$connection->startTiming();
 			try{
-				while($this->eventReceiver->handle($this));
+				$this->process();
 			}finally{
 				Timings::$connection->stopTiming();
 			}
@@ -119,9 +116,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	}
 
 	public function process(): void{
-		if(!$this->rakLib->isRunning()){
-			throw new \Exception("RakLib Thread crashed without crash information");
-		}
+		while($this->eventReceiver->handle($this));
 	}
 
 	public function onClientDisconnect(int $sessionId, int $reason) : void{
@@ -134,7 +129,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 	public function close(int $sessionId, string $reason = "unknown reason") : void{
 		if (isset($this->players[$sessionId])) {
-			$this->interface->closeSession($sessionId, $reason);
+			$this->interface->closeSession($sessionId);
 			unset($this->players[$sessionId]);
 		}
 	}
@@ -142,15 +137,10 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 	public function shutdown(): void{
 		$this->server->getTickSleeper()->removeNotifier($this->notifier);
 		$this->rakLib->quit();
-
-		if($this->packetLogger !== null){
-			$this->packetLogger->shutdown();
-		}
 	}
 
 	public function emergencyShutdown(): void{
 		$this->server->getTickSleeper()->removeNotifier($this->notifier);
-		$this->interface->emergencyShutdown();
 	}
 
 	public function onClientConnect(int $sessionId, string $address, int $port, int $clientId) : void{
@@ -228,10 +218,6 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 	}
 
-	public function unlimitAddress(string $address): void{
-		$this->interface->unlimitAddress($address);
-	}
-
 	public function setName(string $name): void{
 		$info = $this->server->getQueryInformation();
 
@@ -298,12 +284,5 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		$data->setBuffer($buffer, 1);
 
 		return $data;
-	}
-
-	public function updatePing(string $identifier, int $pingMS) : void{
-		if(isset($this->players[$identifier])){
-			$player = $this->players[$identifier];
-			$player->setPing($pingMS);
-		}
 	}
 }
