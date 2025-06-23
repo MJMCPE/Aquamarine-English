@@ -216,13 +216,13 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function spawnToAll(): void{
-		foreach($this->getLevel()->getPlayers() as $player){
+		foreach($this->getLevel()->getViewersForPosition($this) as $player){
 			$this->spawnTo($player);
 		}
 	}
 
 	public function despawnFromAll(): void{
-		foreach($this->getLevel()->getPlayers() as $player){
+		foreach($this->getViewers() as $player){
 			$this->despawnFrom($player);
 		}
 	}
