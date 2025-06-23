@@ -1165,6 +1165,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if(count($this->getViewers()) === 0 and !$this instanceof Player){
 			if(isset($this->getLevel()->updateEntities[$this->getId()])){
 				unset($this->getLevel()->updateEntities[$this->getId()]);
+				$this->getLevel()->updateEntitiesPriotity->remove($this->getId());
 			}
 		}
 	}
@@ -1777,6 +1778,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return false;
 	}
 
+	public function shouldAlwaysUpdate(): bool{
+		return !$this instanceof Creature;
+	}
+
 	protected function onDeathUpdate(int $tickDiff): bool{
 		return true;
 	}
@@ -1861,6 +1866,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		}
 
 		$this->getLevel()->updateEntities[$this->getId()] = $this;
+		$this->getLevel()->updateEntitiesPriotity->add($this->getId());
 	}
 
 	/**

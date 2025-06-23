@@ -27,7 +27,7 @@ class ThreadTPSCounter{
 
 	public function updateTPS(float $startTime): void{
 		$tickTime = microtime(true) - $startTime;
-		$tps = $tickTime !== 0 ? min($this->tickRate, 1 / $tickTime) : $this->tickRate;
+		$tps = $tickTime > 0 ? min($this->tickRate, 1 / $tickTime) : $this->tickRate;
 		$this->tickAverage[$this->tickCounter % $this->tickRate] = $tps;
 		$this->tickCounter++;
 	}

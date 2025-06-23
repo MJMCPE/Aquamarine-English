@@ -138,8 +138,10 @@ class Level implements ChunkManager, Metadatable{
 		public int $sleepTicks = 0;
 		/** @var Entity[] */
 		public array $updateEntities = [];
+		public UpdatePriorityQueue $updateEntitiesPriotity;
 		/** @var Tile[] */
 		public array $updateTiles = [];
+		public UpdatePriorityQueue $updateTilesPriotity;
 		public LevelTimings $timings;
 
 		private bool $closed = false;
@@ -338,6 +340,9 @@ class Level implements ChunkManager, Metadatable{
 				$this->getServer()->getTickSleeper()->addNotifier($this->generationSleeper, function() : void{
 					$this->processGeneratedChunks();
 				});*/
+
+				$this->updateEntitiesPriotity = new UpdatePriorityQueue();
+				$this->updateTilesPriotity = new UpdatePriorityQueue();
 
 				$this->scheduledBlockUpdateQueue = new ReversePriorityQueue();
 				$this->scheduledBlockUpdateQueue->setExtractFlags(\SplPriorityQueue::EXTR_BOTH);
@@ -935,22 +940,6 @@ class Level implements ChunkManager, Metadatable{
 				$this->sendTimeTicker = 0;
 			}
 
-			/*foreach($this->netherPortals as $portal){
-				$minX = $portal->minX + 0.5;
-				$minY = $portal->minY + 0.5;
-				$minZ = $portal->minZ + 0.5;
-				$maxX = $portal->maxX + 0.5;
-				$maxY = $portal->maxY + 0.5;
-				$maxZ = $portal->maxZ + 0.5;
-				for($x = $minX; $x <= $maxX; $x += 0.2){
-					for($y = $minY; $y <= $maxY; $y += 0.2){
-						for($z = $minZ; $z <= $maxZ; $z += 0.2){
-							$this->addParticle(new \pocketmine\level\particle\RedstoneParticle(new Vector3($x, $y, $z), 1));
-						}
-					}
-				}
-			}*/
-
 			$this->weather->calcWeather($currentTick);
 
 			if($currentTick % 10 === 0){
@@ -967,12 +956,11 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->doTickPending->startTiming();
 
 			//Delayed updates
-			$processed = 0;
+			$time = microtime(true) * 1000;
 			while($this->scheduledBlockUpdateQueue->count() > 0 and $this->scheduledBlockUpdateQueue->current()["priority"] <= $currentTick){
-				if($processed > 70){
+				if(microtime(true) * 1000 - $time > 10){
 					break;
 				}
-				$processed++;
 				$vec = $this->scheduledBlockUpdateQueue->extract()["data"];
 				unset($this->scheduledBlockUpdateQueueIndex[Level::blockHash($vec->x, $vec->y, $vec->z)]);
 				if(!$this->isInLoadedTerrain($vec)){
@@ -982,12 +970,11 @@ class Level implements ChunkManager, Metadatable{
 			}
 
 			//Normal updates
-			$processed = 0;
+			$time = microtime(true) * 1000;
 			while($this->neighbourBlockUpdateQueue->count() > 0){
-				if($processed > 300){
+				if(microtime(true) * 1000 - $time > 10){
 					break;
 				}
-				$processed++;
 				$index = $this->neighbourBlockUpdateQueue->dequeue();
 				Level::getBlockXYZ($index, $x, $y, $z);
 
@@ -1008,26 +995,56 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->entityTick->startTiming();
 			//Update entities that need update
 			Timings::$tickEntityTimer->startTiming();
-			$time = microtime(true) * 1000;
+
+			
+			$startTime = microtime(true);
+			$updatedIds = [];
+			$remainingTime = 0.02; //20ms
 			foreach($this->updateEntities as $id => $entity){
-				if(microtime(true) * 1000 - $time > 70 and $entity instanceof Creature){
-					continue;
-				}
-				try{
-					if($entity->isClosed() or !$entity->onUpdate($currentTick)){
-						unset($this->updateEntities[$id]);
-					}
-				}catch(\Throwable $e){
+				if($entity->shouldAlwaysUpdate()){
 					try{
-						$this->getServer()->getLogger()->critical("onUpdate entity " . $entity->getName() . ": " . $e);
-						if(!$entity->isClosed()){
-							$entity->close();
+						$updatedIds[] = $id;
+						if($entity->isClosed() or !$entity->onUpdate($currentTick)){
+							unset($this->updateEntities[$id]);
+							$this->updateEntitiesPriotity->remove($entity->getId());
 						}
 					}catch(\Throwable $e){
-						$this->getServer()->getLogger()->error($e);
+						try{
+							$this->getServer()->getLogger()->critical("onUpdate entity " . $entity->getName() . ": " . $e);
+							if(!$entity->isClosed()){
+								$entity->close();
+							}
+						}catch(\Throwable $e){
+							$this->getServer()->getLogger()->error($e);
+						}
 					}
 				}
 			}
+			$remainingTime -= microtime(true) - $startTime;
+
+			while($remainingTime > 0 and $id = $this->updateEntitiesPriotity->pop()){
+				if(in_array($id, $updatedIds) || !isset($this->updateEntities[$id])){
+					continue;
+				}
+
+				$entity = $this->updateEntities[$id];
+				$entityStart = microtime(true);
+				if($entity->isClosed() or !$entity->onUpdate($currentTick)){
+					unset($this->updateEntities[$id]);
+					$this->updateEntitiesPriotity->remove($entity->getId());
+				}
+				$updatedIds[] = $id;
+				$remainingTime -= microtime(true) - $entityStart;
+			}
+
+			foreach($this->updateEntities as $id => $entity){
+				if(!in_array($id, $updatedIds) and !$entity->shouldAlwaysUpdate()){
+					$this->updateEntitiesPriotity->add($id);
+				}
+			}
+			$this->updateEntitiesPriotity->incrementAll();
+
+
 			Timings::$tickEntityTimer->stopTiming();
 			$this->timings->entityTick->stopTiming();
 
@@ -1036,7 +1053,7 @@ class Level implements ChunkManager, Metadatable{
 			//Update tiles that need update
 			$time = microtime(true) * 1000;
 			foreach($this->updateTiles as $id => $tile){
-				if(microtime(true) * 1000 - $time > 70){
+				if(microtime(true) * 1000 - $time > 10){
 					break;
 				}
 				if(!$tile->onUpdate()){
@@ -3073,6 +3090,7 @@ class Level implements ChunkManager, Metadatable{
 						$this->players[$entity->getId()] = $entity;
 				}
 				$this->entities[$entity->getId()] = $entity;
+				$this->updateEntitiesPriotity->add($entity->getId());
 		}
 
 		/**
@@ -3093,6 +3111,7 @@ class Level implements ChunkManager, Metadatable{
 
 				unset($this->entities[$entity->getId()]);
 				unset($this->updateEntities[$entity->getId()]);
+				$this->updateEntitiesPriotity->remove($entity->getId());
 		}
 
 		/**
@@ -3434,11 +3453,10 @@ class Level implements ChunkManager, Metadatable{
 						return false;
 				}
 
+				$chunk = $this->getChunk($x, $z, true);
 				if($this->threadedProvider->isChunkInLoadQueue($x, $z)){
 						return false;
 				}
-
-				$chunk = $this->getChunk($x, $z, true);
 				if(!$chunk->isPopulated()){
 						Timings::$populationTimer->startTiming();
 						$populate = true;
