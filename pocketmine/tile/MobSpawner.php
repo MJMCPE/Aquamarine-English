@@ -34,7 +34,9 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\Player;
 
-class MobSpawner extends Spawnable {
+class MobSpawner extends Spawnable{
+
+	private bool $canUpdate = false;
 
 	/**
 	 * MobSpawner constructor.
@@ -78,102 +80,60 @@ class MobSpawner extends Spawnable {
 		}
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getEntityId(){
-		return $this->namedtag["EntityId"];
+	public function getEntityId(): int{
+		return $this->namedtag->EntityId->getValue();
 	}
 
-	/**
-	 * @param int $id
-	 */
-	public function setEntityId(int $id){
+	public function setEntityId(int $id): void{
 		$this->namedtag->EntityId->setValue($id);
 		$this->onChanged();
 		$this->scheduleUpdate();
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getSpawnCount(){
-		return $this->namedtag["SpawnCount"];
+	public function getSpawnCount(): int{
+		return $this->namedtag->SpawnCount->getValue();
 	}
 
-	/**
-	 * @param int $value
-	 */
-	public function setSpawnCount(int $value){
+	public function setSpawnCount(int $value): void{
 		$this->namedtag->SpawnCount->setValue($value);
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getSpawnRange(){
-		return $this->namedtag["SpawnRange"];
+	public function getSpawnRange(): int{
+		return $this->namedtag->SpawnRange->getValue();
 	}
 
-	/**
-	 * @param int $value
-	 */
-	public function setSpawnRange(int $value){
+	public function setSpawnRange(int $value): void{
 		$this->namedtag->SpawnRange->setValue($value);
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getMinSpawnDelay(){
-		return $this->namedtag["MinSpawnDelay"];
+	public function getMinSpawnDelay(): int{
+		return $this->namedtag->MinSpawnDelay->getValue();
 	}
 
-	/**
-	 * @param int $value
-	 */
 	public function setMinSpawnDelay(int $value){
 		$this->namedtag->MinSpawnDelay->setValue($value);
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getMaxSpawnDelay(){
-		return $this->namedtag["MaxSpawnDelay"];
+	public function getMaxSpawnDelay(): int{
+		return $this->namedtag->MaxSpawnDelay->getValue();
 	}
 
-	/**
-	 * @param int $value
-	 */
-	public function setMaxSpawnDelay(int $value){
+	public function setMaxSpawnDelay(int $value): void{
 		$this->namedtag->MaxSpawnDelay->setValue($value);
 	}
 
-	/**
-	 * @return null
-	 */
-	public function getDelay(){
-		return $this->namedtag["Delay"];
+	public function getDelay(): int{
+		return $this->namedtag->Delay->getValue();
 	}
 
-	/**
-	 * @param int $value
-	 */
-	public function setDelay(int $value){
+	public function setDelay(int $value): void{
 		$this->namedtag->Delay->setValue($value);
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Monster Spawner";
 	}
 
-	/**
-	 * @return bool
-	 */
 	public function canUpdate(): bool{
 		$hasPlayer = false;
 		foreach($this->getLevel()->getPlayers() as $player){
@@ -198,20 +158,24 @@ class MobSpawner extends Spawnable {
 		return true;
 	}
 
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
+		}
+		
+		$this->timings->startTiming();
+
+		if($currentTick % 100 === 0){
+			$this->canUpdate = $this->canUpdate();
+		}
+
+		if(!$this->canUpdate){
+			$this->timings->stopTiming();
+			return true;
 		}
 
 		if($this->getDelay() > 0){
 			$this->setDelay($this->getDelay() - 1);
-			return true;
-		}
-
-		$this->timings->startTiming();
-
-		if(!$this->canUpdate()){
-			$this->setDelay(mt_rand($this->getMinSpawnDelay(), $this->getMaxSpawnDelay()));
 			$this->timings->stopTiming();
 			return true;
 		}
@@ -257,10 +221,7 @@ class MobSpawner extends Spawnable {
 		return true;
 	}
 
-	/**
-	 * @return CompoundTag
-	 */
-	public function getSpawnCompound(){
+	public function getSpawnCompound(): CompoundTag{
 		$c = new CompoundTag("", [
 			new StringTag("id", Tile::MOB_SPAWNER),
 			new IntTag("x", (int) $this->x),

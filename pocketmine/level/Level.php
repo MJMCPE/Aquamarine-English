@@ -1056,7 +1056,7 @@ class Level implements ChunkManager, Metadatable{
 				if(microtime(true) * 1000 - $time > 10){
 					break;
 				}
-				if(!$tile->onUpdate()){
+				if(!$tile->onUpdate($currentTick)){
 					unset($this->updateTiles[$id]);
 				}
 			}

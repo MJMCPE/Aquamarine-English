@@ -224,7 +224,7 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 	/**
 	 * @return bool
 	 */
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}

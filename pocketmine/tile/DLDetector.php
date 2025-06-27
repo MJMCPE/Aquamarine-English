@@ -115,7 +115,7 @@ class DLDetector extends Spawnable {
 	/**
 	 * @return bool
 	 */
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		if(($this->getLevel()->getServer()->getTick() % 3) == 0){ //Update per 3 ticks
 			if($this->getType() != $this->lastType){ //Update when changed
 				/** @var DaylightDetector $block */

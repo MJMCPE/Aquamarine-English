@@ -176,7 +176,7 @@ abstract class Tile extends Position {
 	/**
 	 * @return bool
 	 */
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		return false;
 	}
 

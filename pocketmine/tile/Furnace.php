@@ -232,7 +232,7 @@ class Furnace extends Spawnable implements InventoryHolder, Container, Nameable 
 	/**
 	 * @return bool
 	 */
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		if($this->closed){
 			return false;
 		}
