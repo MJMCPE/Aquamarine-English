@@ -103,7 +103,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	/**
 	 * @return bool
 	 */
-	public function onUpdate(){
+	public function onUpdate(int $currentTick): bool{
 		if(!($this->getBlock() instanceof HopperBlock)){
 			return false;
 		}
@@ -163,30 +163,20 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		if(!($this->getLevel()->getTile($this->getBlock()->getSide(Vector3::SIDE_DOWN)) instanceof Hopper)){
 			$target = $this->getLevel()->getTile($this->getBlock()->getSide($this->getBlock()->getDamage()));
 			if($target instanceof Tile and $target instanceof InventoryHolder){
-				$inv = $target->getInventory();
-				foreach($this->inventory->getContents() as $item){
-					if($item->getId() === Item::AIR or $item->getCount() < 1){
-						continue;
-					}
+				if($target instanceof Hopper or $target instanceof ShulkerBox or $target instanceof Furnace or $target instanceof Dropper or $target instanceof Dispenser or $target instanceof Chest or $target instanceof BrewingStand){
+					$inventory = $target->getInventory();
 
-										$targetItem = clone $item;
-					$targetItem->setCount(1);
-
-					if($item->getId() === 218 and $inv instanceof ShulkerBoxInventory) {
-						return;
-					}
-
-					if($inv->canAddItem($targetItem)){
-												$this->inventory->removeItem($targetItem);
-						$inv->addItem($targetItem);
+					$item = clone $inventory->getItem($inventory->firstOccupied());
+					$item->setCount(1);
+					if($target->getInventory()->canAddItem($item)){
+						$target->getInventory()->addItem($item);
+						$this->inventory->removeItem($item);
 						$target->getInventory()->getHolder()->saveNBT();
 						$this->resetCooldownTicks();
 						if($target instanceof Hopper){
 							$target->resetCooldownTicks();
 						}
-						break;
 					}
-
 				}
 			}
 		}
