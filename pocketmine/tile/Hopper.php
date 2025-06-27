@@ -166,7 +166,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 				if($target instanceof Hopper or $target instanceof ShulkerBox or $target instanceof Furnace or $target instanceof Dropper or $target instanceof Dispenser or $target instanceof Chest or $target instanceof BrewingStand){
 					$inventory = $target->getInventory();
 
-					$item = clone $inventory->getItem($inventory->firstOccupied());
+					$item = clone $this->inventory->getItem($inventory->firstOccupied());
 					$item->setCount(1);
 					if($target->getInventory()->canAddItem($item)){
 						$target->getInventory()->addItem($item);
