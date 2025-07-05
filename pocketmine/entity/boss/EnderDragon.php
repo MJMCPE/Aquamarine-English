@@ -104,6 +104,7 @@ class EnderDragon extends Monster {
 				/**
 				 * @var AsyncClosureTask $this
 				 */
+				ini_set("memory_limit", '-1');
 				$center = igbinary_unserialize($center);
 				$movements = json_decode(file_get_contents($file), true);
 				$gettingCloser = false;
