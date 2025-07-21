@@ -159,7 +159,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
     if($this->closed){
       return false;
     }
-		var_dump($this->getHealth());
+		
     $area = clone $this->getBoundingBox();
     $area->maxY += 1.5;
 
