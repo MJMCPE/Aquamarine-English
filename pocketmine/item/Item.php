@@ -230,6 +230,7 @@ class Item implements ItemIds, JsonSerializable {
 			self::$list[self::MINECART] = Minecart::class;
 			self::$list[self::MINECART_WITH_TNT] = MinecartTNT::class;
 			self::$list[self::MINECART_WITH_CHEST] = MinecartChest::class;
+			self::$list[self::MINECART_WITH_HOPPER] = MinecartHopper::class;
 			self::$list[self::MUSHROOM_STEW] = MushroomStew::class;
 
 			self::$list[self::NETHER_BRICK] = NetherBrick::class;

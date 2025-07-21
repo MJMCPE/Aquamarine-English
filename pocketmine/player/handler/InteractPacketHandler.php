@@ -4,6 +4,7 @@ namespace pocketmine\player\handler;
 
 use pocketmine\entity\{Entity, Vehicle, MinecartTNT};
 use pocketmine\entity\hostile\Creeper;
+use pocketmine\entity\MinecartHopper;
 use pocketmine\entity\passive\Horse;
 use pocketmine\Player;
 use pocketmine\item\Item;
@@ -92,7 +93,7 @@ class InteractPacketHandler extends PacketHandler{
 				$this->player->removeInteractiveTag();
 			}
 		}
-		elseif($target instanceof MinecartChest && $target->distance($this->player) <= 4){
+		elseif(($target instanceof MinecartChest or $target instanceof MinecartHopper) && $target->distance($this->player) <= 4){
 			if(!$this->player->isSneaking()){
 				$this->player->setInteractiveTag(new TextContainer("action.interact.opencontainer"));
 			}else{
