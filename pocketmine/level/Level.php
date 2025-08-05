@@ -2112,13 +2112,13 @@ class Level implements ChunkManager, Metadatable{
 			}
 
 			if($this->obfuscateChunks){
-				$blocks = [];
+				/*$blocks = [];
 				$players = $this->getViewersForPosition($target);
 				foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
 					$side = $target->getSide($side);
 					$blocks[] = $side;
 				}
-				$this->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);
+				$this->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);*/
 			}
 
 			if($createParticles){

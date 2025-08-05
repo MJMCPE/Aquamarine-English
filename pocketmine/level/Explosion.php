@@ -216,12 +216,12 @@ class Explosion{
 			}
 
 			if($this->level->obfuscateChunks){
-				$blocks = [];
+				/*$blocks = [];
 				$players = $this->level->getViewersForPosition($block);
 				foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
 					$blocks[] = $block->getSide($side);
 				}
-				$this->level->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);
+				$this->level->sendBlocks($players, $blocks, UpdateBlockPacket::FLAG_NEIGHBORS);*/
 			}
 
 			$this->level->setBlockIdAt($block->x, $block->y, $block->z, 0);
