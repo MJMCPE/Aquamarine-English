@@ -1293,73 +1293,85 @@ class Level implements ChunkManager, Metadatable{
 			return $this->randomTickBlocks;
 		}
 
-		private function tickChunks(){
-				if($this->chunksPerTick <= 0 or count($this->loaders) === 0){
-						$this->chunkTickList = [];
-						return;
+		private function tickChunks() {
+			if($this->chunksPerTick <= 0 or count($this->loaders) === 0){
+				$this->chunkTickList = [];
+				return;
+			}
+
+			$chunksPerLoader = min(200, max(1, (int)((($this->chunksPerTick - count($this->loaders)) / count($this->loaders)) + 0.5)));
+			$randRange = 3 + $chunksPerLoader / 30;
+			$randRange = (int)($randRange > $this->chunkTickRadius ? $this->chunkTickRadius : $randRange);
+
+			foreach($this->loaders as $loader){
+				$chunkX = (int) floor($loader->getX()) >> 4;
+				$chunkZ = (int) floor($loader->getZ()) >> 4;
+
+				$index = Level::chunkHash($chunkX, $chunkZ);
+				$existingLoaders = max(0, isset($this->chunkTickList[$index]) ? $this->chunkTickList[$index] : 0);
+				$this->chunkTickList[$index] = $existingLoaders + 1;
+				for($chunk = 0; $chunk < $chunksPerLoader; ++$chunk){
+					$dx = mt_rand(-$randRange, $randRange);
+					$dz = mt_rand(-$randRange, $randRange);
+					$hash = Level::chunkHash($dx + $chunkX, $dz + $chunkZ);
+					if(!isset($this->chunkTickList[$hash]) and isset($this->chunks[$hash])){
+						$this->chunkTickList[$hash] = -1;
+					}
 				}
+			}
 
-				$chunksPerLoader = min(200, max(1, (int) ((($this->chunksPerTick - count($this->loaders)) / count($this->loaders)) + 0.5)));
-				$randRange = 3 + $chunksPerLoader / 30;
-				$randRange = (int) ($randRange > $this->chunkTickRadius ? $this->chunkTickRadius : $randRange);
+			foreach($this->chunkTickList as $index => $loaders){
+				Level::getXZ($index, $chunkX, $chunkZ);
 
-				foreach($this->loaders as $loader){
-						$chunkX = $loader->getFloorX() >> 4;
-						$chunkZ = $loader->getFloorZ() >> 4;
-
-						$index = Level::chunkHash($chunkX, $chunkZ);
-						$existingLoaders = max(0, $this->chunkTickList[$index] ?? 0);
-						$this->chunkTickList[$index] = $existingLoaders + 1;
-						for($chunk = 0; $chunk < $chunksPerLoader; ++$chunk){
-								$dx = mt_rand(-$randRange, $randRange);
-								$dz = mt_rand(-$randRange, $randRange);
-								$hash = Level::chunkHash($dx + $chunkX, $dz + $chunkZ);
-								if(!isset($this->chunkTickList[$hash]) and isset($this->chunks[$hash])){
-										$this->chunkTickList[$hash] = -1;
-								}
+				for($cx = -1; $cx <= 1; ++$cx){
+					for($cz = -1; $cz <= 1; ++$cz){
+						if(!isset($this->chunks[Level::chunkHash($chunkX + $cx, $chunkZ + $cz)])){
+							unset($this->chunkTickList[$index]);
+							goto skip_to_next; //no "continue 3" thanks!
 						}
+					}
 				}
 
-				foreach($this->chunkTickList as $index => $loaders){
-						Level::getXZ($index, $chunkX, $chunkZ);
+				if($loaders <= 0){
+					unset($this->chunkTickList[$index]);
+				}
 
+				$chunk = $this->chunks[$index];
+				foreach($chunk->getEntities() as $entity){
+					$entity->scheduleUpdate();
+				}
 
-						if(!isset($this->chunks[$index]) or ($chunk = $this->getChunk($chunkX, $chunkZ, false)) === null){
-								unset($this->chunkTickList[$index]);
-								continue;
-						}elseif($loaders <= 0){
-								unset($this->chunkTickList[$index]);
+				foreach ($chunk->getSubChunks() as $Y => $subChunk){
+					if(!($subChunk instanceof EmptySubChunk)){
+						$k = mt_rand(0, 0xfffffffff); //36 bits
+						for($i = 0; $i < 3; ++$i){
+							$x = $k & 0x0f;
+							$y = ($k >> 4) & 0x0f;
+							$z = ($k >> 8) & 0x0f;
+							$k >>= 12;
+
+							$blockId = $subChunk->getBlockId($x, $y, $z);
+							if(isset($this->randomTickBlocks[$blockId])){
+								$class = $this->randomTickBlocks[$blockId];
+								/** @var Block $block */
+								$block = new $class($subChunk->getBlockData($x, $y, $z));
+								$block->x = $chunkX * 16 + $x;
+								$block->y = ($Y << 4) + $y;
+								$block->z = $chunkZ * 16 + $z;
+								$block->level = $this;
+								$block->onUpdate(self::BLOCK_UPDATE_RANDOM);
+							}
 						}
-
-
-						foreach($chunk->getSubChunks() as $Y => $subChunk){
-								if(!($subChunk instanceof EmptySubChunk)){
-										for($i = 0; $i < 3; ++$i){
-												$k = mt_rand(0, 0xfffffffff);
-												$x = $k & 0x0f;
-												$y = ($k >> 4) & 0x0f;
-												$z = ($k >> 8) & 0x0f;
-
-												$blockId = $subChunk->getBlockId($x, $y, $z);
-												if (isset($this->randomTickBlocks[$blockId])) {
-														$class = $this->randomTickBlocks[$blockId];
-														/** @var Block $block */
-														$block = new $class($subChunk->getBlockData($x, $y, $z));
-														$block->x = $chunkX * 16 + $x;
-														$block->y = ($Y << 4) + $y;
-														$block->z = $chunkZ * 16 + $z;
-														$block->level = $this;
-														$block->onUpdate(self::BLOCK_UPDATE_RANDOM);
-												}
-										}
-								}
-						}
+					}
 				}
+				
+				skip_to_next: //dummy label to break out of nested loops
+			}
 
-				if($this->clearChunksOnTick){
-						$this->chunkTickList = [];
-				}
-		}
+			if($this->clearChunksOnTick){
+				$this->chunkTickList = [];
+			}
+    }
 
 		/**
 		 * @return mixed[]
