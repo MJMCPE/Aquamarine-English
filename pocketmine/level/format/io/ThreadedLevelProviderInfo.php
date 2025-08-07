@@ -30,6 +30,8 @@ use pocketmine\thread\ThreadSafeClosure;
 class ThreadedLevelProviderInfo{
 
 	private string $name;
+	private string $providerName;
+	private string $path;
 	private int $worldHeight;
 	private string $generator;
 	private int $time;
@@ -53,6 +55,8 @@ class ThreadedLevelProviderInfo{
 		$levelId = $this->threadedLevelProviderInterface->getLevel()->getId();
 		$this->threadedLevelProviderInterface->getLevel()->getServer()->getLevelProviderThread()->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId): void{
 			$name = $levelProviderStorage->getProvider($levelId)->getName();
+			$providerName = $levelProviderStorage->getProvider($levelId)->getProviderName();
+			$path = $levelProviderStorage->getProvider($levelId)->getPath();
 			$worldHeight = $levelProviderStorage->getProvider($levelId)->getWorldHeight();
 			$generator = $levelProviderStorage->getProvider($levelId)->getGenerator();
 			$time = $levelProviderStorage->getProvider($levelId)->getTime();
@@ -60,9 +64,11 @@ class ThreadedLevelProviderInfo{
 			$spawn = igbinary_serialize($levelProviderStorage->getProvider($levelId)->getSpawn());
 			$seed = $levelProviderStorage->getProvider($levelId)->getSeed();
 
-			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $name, $worldHeight, $generator, $time, $generatorOptions, $spawn, $seed): void{
+			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $name, $providerName, $path, $worldHeight, $generator, $time, $generatorOptions, $spawn, $seed): void{
 				$level = ThreadedLevelProviderInterface::$levelIdStorage[$levelId];
 				$level->getProviderInfo()->setName($name);
+				$level->getProviderInfo()->setProviderName($providerName);
+				$level->getProviderInfo()->setPath($path);
 				$level->getProviderInfo()->setWorldHeight($worldHeight);
 				$level->getProviderInfo()->setGenerator($generator);
 				$level->getProviderInfo()->setTime($time, false);
@@ -88,6 +94,14 @@ class ThreadedLevelProviderInfo{
 
 	public function getName(): string{
 		return $this->name;
+	}
+
+	public function getProviderName(): string{
+		return $this->providerName;
+	}
+
+	public function getPath(): string{
+		return $this->path;
 	}
 
 	public function getWorldHeight(): int{
@@ -120,6 +134,14 @@ class ThreadedLevelProviderInfo{
 
 	public function setName(string $name): void{
 		$this->name = $name;
+	}
+
+	public function setProviderName(string $providerName): void{
+		$this->providerName = $providerName;
+	}
+
+	public function setPath(string $path): void{
+		$this->path = $path;
 	}
 
 	public function setWorldHeight(int $worldHeight): void{
