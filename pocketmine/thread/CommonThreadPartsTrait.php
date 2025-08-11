@@ -64,7 +64,9 @@ trait CommonThreadPartsTrait{
 
 	final public function run() : void{
 		echo "[" . date("H:i:s") . "] {$this->getThreadName()} started" . PHP_EOL;
+		var_dump(cli_get_process_title());
 		cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
+		var_dump(cli_get_process_title());
 		error_reporting(-1);
 		$this->registerClassLoader();
 		set_error_handler([Utils::class, 'errorExceptionHandler']);
