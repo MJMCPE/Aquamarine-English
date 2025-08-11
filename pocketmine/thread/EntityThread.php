@@ -51,7 +51,6 @@ class EntityThread extends Thread{
 	}
 
 	public function onRun(): void{
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		ini_set('memory_limit', '1024M');
 		gc_enable();
 		new EntityMoveHandler($this);

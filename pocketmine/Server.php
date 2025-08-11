@@ -1838,7 +1838,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				$this->logger->setLogDebug(\pocketmine\DEBUG > 1);
 			}
 
-			@cli_set_process_title("{$this->getName()} {$this->getPocketMineVersion()}");
+//			@cli_set_process_title("{$this->getName()} {$this->getPocketMineVersion()}");
 
 			$this->logger->info($this->getLanguage()->translateString("pocketmine.server.networkStart", [$this->getIp() === "" ? "*" : $this->getIp(), $this->getPort()]));
 			$this->serverID = Utils::getMachineUniqueId($this->getIp() . $this->getPort());
@@ -2870,6 +2870,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		if(($this->tickCounter % 20) === 0){
 			if($this->doTitleTick){
+				foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $tread){
+					$tread->titleTick();
+				}
 				$this->titleTick();
 			}
 			$this->currentTPS = 20;

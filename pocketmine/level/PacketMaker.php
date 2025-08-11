@@ -50,7 +50,6 @@ class PacketMaker extends Thread{
 	}
 
 	public function onRun(): void{
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$this->tickProcessor();
 	}
 

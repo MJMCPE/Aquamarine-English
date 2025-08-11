@@ -60,4 +60,8 @@ abstract class Thread extends NativeThread{
 
 		ThreadManager::getInstance()->remove($this);
 	}
+
+	public function titleTick() : void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
+	}
 }

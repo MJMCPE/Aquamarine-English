@@ -119,4 +119,8 @@ class AsyncWorker extends Worker{
 	public function removeFromThreadStore(string $identifier) : void{
 		unset(self::$store[$identifier]);
 	}
+
+	public function titleTick() : void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
+	}
 }

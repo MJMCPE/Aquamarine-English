@@ -42,7 +42,6 @@ class LevelProviderThread extends Thread{
 	}
 
 	public function onRun(): void{
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		gc_enable();
 		ini_set("display_errors", '1');
 		ini_set("display_startup_errors", '1');
