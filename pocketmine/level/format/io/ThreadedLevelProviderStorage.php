@@ -89,6 +89,7 @@ class ThreadedLevelProviderStorage{
 	}
 
 	public function tick(): void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->thread->getThreadName()}");
 		while(($closure = $this->thread->readMainToThread()) !== null){
 			try{
 				$closure->execute($this);
