@@ -2812,8 +2812,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	 * Tries to execute a server tick
 	 */
 	private function tick() : void{
-		foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $tread){
-			$tread->titleTick();
+		foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $thread){
+			$thread->titleTick();
 		}
 		$tickTime = microtime(true);
 		if(($tickTime - $this->nextTick) < -0.025){ //Allow half a tick of diff

@@ -35,6 +35,7 @@ abstract class Thread extends NativeThread{
 	use CommonThreadPartsTrait;
 
 	public function start(int $options = NativeThread::INHERIT_NONE) : bool{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		ThreadManager::getInstance()->add($this);
 
 		if(!$this->isRunning() and !$this->isJoined() and !$this->isTerminated()){
