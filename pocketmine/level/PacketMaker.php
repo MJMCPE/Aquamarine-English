@@ -50,6 +50,7 @@ class PacketMaker extends Thread{
 	}
 
 	public function onRun(): void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$this->tickProcessor();
 	}
 
@@ -105,7 +106,6 @@ class PacketMaker extends Thread{
 	}
 
 	protected function tick(){
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		while(($packet = $this->readMainToThreadPacket()) !== null){
 			if($packet->id === self::ENCODE_PACKET){
 				$packet->packet->encode();

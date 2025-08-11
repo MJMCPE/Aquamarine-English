@@ -62,7 +62,6 @@ class EntityMoveHandler{
 	}
 
 	private function tick(): void{
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->thread->getThreadName()}");
 		while(($data = $this->thread->readMainToThread()) !== null){
 			$id = $data["requestID"];
 			unset($data["requestID"]);

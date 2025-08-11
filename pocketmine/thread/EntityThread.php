@@ -43,7 +43,6 @@ class EntityThread extends Thread{
 		$this->logger = $logger;
 		$this->internalQueue = new ThreadSafeArray;
 		$this->externalQueue = new ThreadSafeArray;
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$this->start(Thread::INHERIT_CONSTANTS);
 	}
 
@@ -52,6 +51,7 @@ class EntityThread extends Thread{
 	}
 
 	public function onRun(): void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		ini_set('memory_limit', '1024M');
 		gc_enable();
 		new EntityMoveHandler($this);
