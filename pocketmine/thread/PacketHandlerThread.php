@@ -102,6 +102,7 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tickProcessor(){
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$tpsCounter = new ThreadTPSCounter(self::PACKET_HANDLER_TPS);
 		while($this->running){
 			$start = microtime(true);
@@ -122,7 +123,6 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tick(): void{
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		while(($entry = $this->readMainToThread()) !== null){
 			try{
 				$entry->execute();
