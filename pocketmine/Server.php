@@ -2812,6 +2812,9 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	 * Tries to execute a server tick
 	 */
 	private function tick() : void{
+		foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $tread){
+			$tread->titleTick();
+		}
 		$tickTime = microtime(true);
 		if(($tickTime - $this->nextTick) < -0.025){ //Allow half a tick of diff
 			return;
@@ -2870,9 +2873,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		if(($this->tickCounter % 20) === 0){
 			if($this->doTitleTick){
-				foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $tread){
-					$tread->titleTick();
-				}
 				$this->titleTick();
 			}
 			$this->currentTPS = 20;
