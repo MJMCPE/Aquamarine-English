@@ -63,11 +63,13 @@ trait CommonThreadPartsTrait{
 	}
 
 	final public function run() : void{
+		echo "[" . date("H:i:s") . "] {$this->getThreadName()} started" . PHP_EOL;
 		cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		error_reporting(-1);
 		$this->registerClassLoader();
 		set_error_handler([Utils::class, 'errorExceptionHandler']);
 		$this->onRun();
+		echo "[" . date("H:i:s") . "] {$this->getThreadName()} stopped" . PHP_EOL;
 	}
 
 	/**
