@@ -1838,7 +1838,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				$this->logger->setLogDebug(\pocketmine\DEBUG > 1);
 			}
 
-//			@cli_set_process_title("{$this->getName()} {$this->getPocketMineVersion()}");
+			@cli_set_process_title("{$this->getName()} {$this->getPocketMineVersion()}");
 
 			$this->logger->info($this->getLanguage()->translateString("pocketmine.server.networkStart", [$this->getIp() === "" ? "*" : $this->getIp(), $this->getPort()]));
 			$this->serverID = Utils::getMachineUniqueId($this->getIp() . $this->getPort());
@@ -2812,9 +2812,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 	 * Tries to execute a server tick
 	 */
 	private function tick() : void{
-		foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $thread){
-			$thread->titleTick();
-		}
 		$tickTime = microtime(true);
 		if(($tickTime - $this->nextTick) < -0.025){ //Allow half a tick of diff
 			return;
