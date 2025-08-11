@@ -43,7 +43,7 @@ class EntityThread extends Thread{
 		$this->logger = $logger;
 		$this->internalQueue = new ThreadSafeArray;
 		$this->externalQueue = new ThreadSafeArray;
-
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$this->start(Thread::INHERIT_CONSTANTS);
 	}
 

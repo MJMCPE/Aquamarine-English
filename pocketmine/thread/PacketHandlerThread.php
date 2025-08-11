@@ -51,6 +51,7 @@ class PacketHandlerThread extends Thread{
 	}
 
 	public function onRun(): void{
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		gc_enable();
 		register_shutdown_function([$this, "shutdownHandler"]);
 		ini_set('memory_limit', '2048M');
@@ -102,7 +103,6 @@ class PacketHandlerThread extends Thread{
 	}
 
 	protected function tickProcessor(){
-		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		$tpsCounter = new ThreadTPSCounter(self::PACKET_HANDLER_TPS);
 		while($this->running){
 			$start = microtime(true);

@@ -79,6 +79,7 @@ class RakLibServer extends Thread{
 			}
 			$this->mainPath = $realCwd . DIRECTORY_SEPARATOR;
 		}
+		@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 	}
 
 	public function getTicksPerSecondAverage(): float{

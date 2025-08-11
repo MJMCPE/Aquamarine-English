@@ -175,7 +175,6 @@ class Server implements ServerInterface{
 	}
 
 	private function tick() : void{
-		//@cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->thread->getThreadName()}");
 		$time = microtime(true);
 		foreach($this->sessions as $session){
 			$session->update($time);
