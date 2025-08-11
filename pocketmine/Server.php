@@ -2935,8 +2935,5 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		}else{
 			$this->nextTick += 0.05;
 		}
-		foreach(\pocketmine\thread\ThreadManager::getInstance()->getAll() as $thread){
-			$thread->titleTick();
-		}
 	}
 }

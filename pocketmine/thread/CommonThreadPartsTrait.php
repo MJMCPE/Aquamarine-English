@@ -63,6 +63,7 @@ trait CommonThreadPartsTrait{
 	}
 
 	final public function run() : void{
+		cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
 		error_reporting(-1);
 		$this->registerClassLoader();
 		set_error_handler([Utils::class, 'errorExceptionHandler']);
