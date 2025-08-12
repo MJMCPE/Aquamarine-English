@@ -69,9 +69,7 @@ class ThreadedLevelProviderStorage{
 		$tpsCounter = new ThreadTPSCounter(LevelProviderThread::LEVEL_PROVIDER_TPS);
 		while($this->thread->running){
 			$start = microtime(true);
-			if(!str_contains(cli_get_process_title(), $this->thread->getThreadName())) {
-				cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->thread->getThreadName()}");
-			}
+			
 			$this->tick();
 
 			$tpsCounter->updateTPS($start);
