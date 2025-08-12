@@ -38,9 +38,6 @@ abstract class Worker extends NativeWorker{
 
 	public function start(int $options = NativeThread::INHERIT_NONE) : bool{
 		//this is intentionally not traitified
-		if(!str_contains(cli_get_process_title(), $this->getThreadName())) {
-			cli_set_process_title(\pocketmine\NAME . " " .\pocketmine\VERSION . " {$this->getThreadName()}");
-		}
 		ThreadManager::getInstance()->add($this);
 
 		if($this->getClassLoader() === null){
