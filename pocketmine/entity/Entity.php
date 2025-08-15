@@ -486,6 +486,11 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return $this->age;
 	}
 
+	public function getServer(): Server
+	{
+		return $this->server;
+	}
+	
 	/**
 	 * @param $value
 	 */
