@@ -101,7 +101,7 @@ class Enderman extends Neutral {
 			$this->shouldTeleport = false;
 		}
 
-		if(mt_rand(0, 100) === 0 and !$this->hasBlock()){
+		if(mt_rand(0, 1000) === 0 and !$this->hasBlock()){
 			$direction = $this->getDirectionVector()->multiply(1.5);
 			$targetBlock = $this->getLevel()->getBlock($this->add($direction->x, $direction->y, $direction->z));
 			$allowedBlocks = [1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 35, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 56, 57, 58, 73, 74, 79, 81, 82, 86, 87, 88, 89, 91, 98, 99, 100, 103];
@@ -115,7 +115,7 @@ class Enderman extends Neutral {
 					$this->getLevel()->setBlock($targetBlock, Block::get(0, 0));
 				}
 			}
-		}elseif(mt_rand(0, 100) === 0 and $this->hasBlock()){
+		}elseif(mt_rand(0, 1000) === 0 and $this->hasBlock()){
 			$direction = $this->getDirectionVector()->multiply(1.5);
 			$targetBlock = $this->getLevel()->getBlock($this->add($direction->x, $direction->y, $direction->z));
 
