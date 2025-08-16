@@ -23,8 +23,8 @@ use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\block\BlockIds;
 use pocketmine\block\Block;
-use pocketmine\event\block\EntityBreakBlockEvent;
-use pocketmine\event\block\EntityPlaceBlockEvent;
+use pocketmine\event\entity\EndermanBlockTakeEvent;
+use pocketmine\event\entity\EndermanBlockPlaceEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\enchantment\Enchantment;
@@ -107,7 +107,7 @@ class Enderman extends Neutral {
 			$allowedBlocks = [1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 35, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 56, 57, 58, 73, 74, 79, 81, 82, 86, 87, 88, 89, 91, 98, 99, 100, 103];
 			
 			if(in_array($targetBlock->getId(), $allowedBlocks)){
-				$this->getServer()->getPluginManager()->callEvent($ev = new EntityBreakBlockEvent($this, $targetBlock, ItemItem::get(BlockIds::AIR)));
+				$this->getServer()->getPluginManager()->callEvent($ev = new EndermanBlockTakeEvent($this, $targetBlock, ItemItem::get(BlockIds::AIR)));
 				if(!$ev->isCancelled()) {
 					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, $targetBlock->getId());
 					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, $targetBlock->getDamage());
@@ -121,7 +121,7 @@ class Enderman extends Neutral {
 
 			if($targetBlock->getId() === 0){
 				$this->block->position($targetBlock);
-				$this->getServer()->getPluginManager()->callEvent($ev = new EntityPlaceBlockEvent($this, $this->block, $targetBlock));
+				$this->getServer()->getPluginManager()->callEvent($ev = new EndermanBlockPlaceEvent($this, $this->block, $targetBlock));
         if(!$ev->isCancelled()) {
 					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, 0);
 					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, 0);

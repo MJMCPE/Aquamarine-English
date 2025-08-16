@@ -16,22 +16,22 @@
  *
  */
 
-namespace pocketmine\event\block;
+namespace pocketmine\event\entity;
 
 use pocketmine\block\Block;
 use pocketmine\event\Cancellable;
-use pocketmine\entity\Entity;
+use pocketmine\entity\neutral\Enderman;
 use pocketmine\item\Item;
 
 /**
- * Called when an entity (e.g. Enderman) places a block
+ * Called when an Enderman places block
  */
-class EntityPlaceBlockEvent extends BlockEvent implements Cancellable {
+class EndermanBlockPlaceEvent extends EntityEvent implements Cancellable {
 	public static $handlerList = null;
 	
-	/** @var Entity */
-	protected Entity $entity;
-	
+	/** @var Block */
+	protected Block $block;
+
 	/** @var Block */
 	protected Block $blockAgainst;
 	
@@ -39,25 +39,25 @@ class EntityPlaceBlockEvent extends BlockEvent implements Cancellable {
 	protected Item|null $item;
 
 	/**
-	 * @param Entity $entity
+	 * @param Enderman $enderman
 	 * @param Block $block
 	 * @param Block $blockAgainst
 	 * @param Item|null $item
 	 */
-	public function __construct(Entity $entity, Block $block, Block $blockAgainst, Item $item = null)
+	public function __construct(Enderman $enderman, Block $block, Block $blockAgainst, Item $item = null)
 	{
-		parent::__construct($block);
-		$this->entity = $entity;
+		$this->entity = $enderman;
+    $this->block = $block;
 		$this->blockAgainst = $blockAgainst;
 		$this->item = $item;
 	}
 
 	/**
-	 * @return Entity
+	 * @return Block
 	 */
-	public function getEntity(): Entity
+	public function getBlock(): Block
 	{
-		return $this->entity;
+		return $this->block;
 	}
 
 	/**

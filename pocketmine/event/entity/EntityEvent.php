@@ -26,15 +26,17 @@
 namespace pocketmine\event\entity;
 
 use pocketmine\event\Event;
+use pocketmine\entity\Entity;
 
 abstract class EntityEvent extends Event {
-	/** @var \pocketmine\entity\Entity */
-	protected $entity;
+	/** @var Entity */
+	protected Entity $entity;
 
 	/**
-	 * @return \pocketmine\entity\Entity
+	 * @return Entity
 	 */
-	public function getEntity(){
+	public function getEntity(): Entity
+	{
 		return $this->entity;
 	}
 }
