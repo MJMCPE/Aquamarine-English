@@ -251,6 +251,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 	}
 
 	public function onInteract(Player $player, ItemItem $item): void{
+		if($player->isSpectator()) return;
 		if($this->canEat($item)){
 			$this->eat($item);
 		}elseif($player->isSneaking()){
