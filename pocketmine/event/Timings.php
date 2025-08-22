@@ -71,6 +71,7 @@ abstract class Timings{
 	public static TimingsHandler $schedulerSyncTimer;
 	public static TimingsHandler $schedulerAsyncTimer;
 	public static TimingsHandler $playerCommandTimer;
+	public static TimingsHandler $playerVisibilitySystem;
 	public static TimingsHandler $craftingDataCacheRebuildTimer;
 	public static array $entityTypeTimingMap = [];
 	public static array $tileEntityTypeTimingMap = [];
@@ -133,6 +134,7 @@ abstract class Timings{
 		self::$schedulerAsyncTimer = new TimingsHandler("** Scheduler - Async Tasks");
 
 		self::$playerCommandTimer = new TimingsHandler("** playerCommand");
+		self::$playerVisibilitySystem = new TimingsHandler("** playerVisibilitySystem");
 		self::$craftingDataCacheRebuildTimer = new TimingsHandler("** craftingDataCacheRebuild");
 		self::$connection = new TimingsHandler("** RakLibInterface");
 		self::$processPacketHandler = new TimingsHandler("** processPacketHandler");
