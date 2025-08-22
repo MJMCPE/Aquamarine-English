@@ -21,12 +21,11 @@ namespace pocketmine\event\player;
 use pocketmine\level\Level;
 use pocketmine\event\Cancellable;
 use pocketmine\level\NetherPortal;
-use pocketmine\Player;
 
 class PlayerUsePortalEvent extends PlayerEvent implements Cancellable {
 	public static $handlerList = null;
 
-	public function __construct(protected Player $player, private Level $fromLevel, private Level $targetLevel, private ?NetherPortal $netherPortal = null){}
+	public function __construct(protected $player, private Level $fromLevel, private Level $targetLevel, private ?NetherPortal $netherPortal = null){}
 
 	public function getTargetLevel(): Level{
 		return $this->targetLevel;
