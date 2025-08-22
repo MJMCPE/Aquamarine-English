@@ -2004,11 +2004,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								}
 							}
 							
-							if(isset($level->getChunks()[Level::chunkHash($x >> 4, $z >> 4)])){
+							if(isset($level->getChunks()[Level::chunkHash((int)($x) >> 4, (int)($z) >> 4)])){
 								$this->teleportThroughPortal();
 							}else{
 								$playerId = spl_object_id($this);
-								$level->getThreadedProvider()->requestLoadChunk($x >> 4, $z >> 4, function() use ($playerId): void{
+								$level->getThreadedProvider()->requestLoadChunk((int)($x) >> 4, (int)($z) >> 4, function() use ($playerId): void{
 									Server::getInstance()->getPlayerByHash($playerId)->teleportThroughPortal();
 								});
 							}
