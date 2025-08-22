@@ -22,6 +22,7 @@ namespace pocketmine;
 
 use pocketmine\command\{Command, CommandSender};
 use pocketmine\entity\{
+	Vehicle,
 	Arrow,
 	Attribute,
 	Effect,
@@ -164,7 +165,6 @@ use pocketmine\network\mcpe\{VerifyLoginTask, PacketLimiter};
 use pocketmine\network\mcpe\raklib\RakLibInterface;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
-use pocketmine\scheduler\ClosureTask;
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
 use pocketmine\metadata\MetadataValue;
@@ -172,7 +172,6 @@ use pocketmine\network\SourceInterface;
 use pocketmine\plugin\Plugin;
 use pocketmine\player\DataPacketHandler;
 use pocketmine\resourcepacks\ResourcePack;
-use pocketmine\scheduler\SendMapTask;
 use pocketmine\event\player\cheat\PlayerUseCheat;
 
 /**
@@ -1970,15 +1969,49 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 
 					if($netherLevel instanceof Level){
-						if($this->getLevel() !== $netherLevel){
-							$l = $netherLevel;
-						}else{
-							$l = $this->server->getDefaultLevel();
+						$level = $this->getLevel() !== $netherLevel ? $netherLevel : $this->server->getDefaultLevel();
+
+						$distance = -1;
+						$currentPortal = null;
+						foreach($this->chunk->getNetherPortals() as $portal){
+							if($distance === -1 or $portal->distance($this) < $distance){
+								$distance = $portal->distance($this);
+								$currentPortal = $portal;
+							}
 						}
-						$event = new PlayerUsePortalEvent($this, $this->getLevel(), $l, false);
+
+						if($currentPortal === null){
+							$currentPortal = NetherPortal::create($this);
+						}
+
+						$event = new PlayerUsePortalEvent($this, $this->getLevel(), $level, $currentPortal);
 						$this->server->getPluginManager()->callEvent($event);
 						if(!$event->isCancelled()){
-						  $this->startTeleport($l);
+							$this->portal = $currentPortal;
+							$this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+							$this->awaitingTeleport = true;
+
+							if($currentPortal->hasWhereToBuild()){
+								$x = $currentPortal->getWhereToBuild()->x;
+								$z = $currentPortal->getWhereToBuild()->z;
+							}else{
+								if($level === $netherLevel){
+									$x = floor($this->x / 8);
+									$z = floor($this->z / 8);
+								}else{
+									$x = $this->x * 8;
+									$z = $this->z * 8;
+								}
+							}
+							
+							if(isset($level->getChunks()[Level::chunkHash($x >> 4, $z >> 4)])){
+								$this->teleportThroughPortal();
+							}else{
+								$playerId = spl_object_id($this);
+								$level->getThreadedProvider()->requestLoadChunk($x >> 4, $z >> 4, function() use ($playerId): void{
+									Server::getInstance()->getPlayerByHash($playerId)->teleportThroughPortal();
+								});
+							}
 						}
 						$this->portalTime = 0;
 					}
@@ -2070,25 +2103,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		return true;
-	}
-
-	public function startTeleport(Level $overworld){
-		$distance = -1;
-		$currentPortal = null;
-		foreach($this->chunk->getNetherPortals() as $portal){
-			if($distance === -1 or $portal->distance($this) < $distance){
-				$distance = $portal->distance($this);
-				$currentPortal = $portal;
-			}
-		}
-
-		if($currentPortal === null){
-			$currentPortal = NetherPortal::create($this);
-		}
-		$this->portal = $currentPortal;
-		$this->teleport(new Location($this->x * 8, 1000, $this->z * 8, $this->yaw, $this->pitch, $overworld));
-		$this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
-		$this->awaitingTeleport = true;
 	}
 
 	public function teleportThroughPortal(){
@@ -3144,7 +3158,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						if($this->awaitingTeleport){
 							$this->awaitingTeleport = false;
-							$this->teleportThroughPortal();
 							break;
 						}
 						break;
@@ -4552,7 +4565,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->directDataPacket($pk);
 			}
 
-			//$this->setLinked();
+			if($this->linkedEntity instanceof Vehicle){
+				$this->linkedEntity->dismount($this);
+			}
 
 			if($this->fishingHook instanceof FishingHook){
 				$this->fishingHook->close();

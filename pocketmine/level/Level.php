@@ -460,7 +460,7 @@ class Level implements ChunkManager, Metadatable{
 				return $this->server;
 		}
 
-		final public function getThreadedProvider() {
+		public function getThreadedProvider() {
 			return $this->threadedProvider;
 		}
 

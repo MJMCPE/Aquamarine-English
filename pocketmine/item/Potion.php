@@ -28,7 +28,7 @@ use pocketmine\event\entity\EntityDrinkPotionEvent;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\Player;
 
-class Potion extends Item {
+class Potion extends Item {  //todo: добавить константы с кидающимися зельями а то их вроде нет так как кидая зелья невидимости на 6 мин под себя выдается на 8 мин инвиз
 
 	//No effects
 	const WATER_BOTTLE = 0;

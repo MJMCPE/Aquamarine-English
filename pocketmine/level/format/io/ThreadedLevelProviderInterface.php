@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace pocketmine\level\format\io;
 
+use Closure;
 use pocketmine\level\format\Chunk;
 use pocketmine\level\Level;
 use pocketmine\Server;
@@ -38,6 +39,10 @@ class ThreadedLevelProviderInterface{
 
 	private ThreadedLevelProviderInfo $providerInfo;
 	private array $chunkLoadQueue = [];
+	/**
+	 * @var Closure[]
+	 */
+	private array $closures = [];
 
 	public function __construct(private LevelProviderThread $thread, private Level $level, string $providerClass, string $path){
 		$levelId = $level->getId();
@@ -74,13 +79,23 @@ class ThreadedLevelProviderInterface{
 		}));
 	}
 
-	public function requestLoadChunk(int $x, int $z): void{
+	public function requestLoadChunk(int $x, int $z, ?Closure $closure = null): void{
+		if($closure !== null){
+			$this->closures[Level::chunkHash($x, $z)][] = $closure;
+		}
+
+		if(isset($this->chunkLoadQueue[Level::chunkHash($x, $z)])){
+			return;
+		}
+		
 		$this->chunkLoadQueue[Level::chunkHash($x, $z)] = true;
+
 		$levelId = $this->level->getId();
 		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId, $x, $z): void{
 			$chunk = $levelProviderStorage->getProvider($levelId)->loadChunk($x, $z);
 			if($chunk !== null){
 				$chunk->nbtSaved = true;
+				//TODO: anti-xray here
 				$chunk = $chunk->fastSerialize(true);
 			}
 			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $chunk, $x, $z): void{
@@ -92,10 +107,20 @@ class ThreadedLevelProviderInterface{
 					$chunk = Chunk::fastDeserialize($chunk, true);
 					$level->setChunk($x, $z, $chunk, false);
 					$chunk->initChunk($level);
+					$level->getThreadedProvider()->executeClosuresForChunk($x, $z);
 				}
 				$level->getThreadedProvider()->removeChunkFromLoadQueue($x, $z);
 			}));
 		}));
+	}
+
+	public function executeClosuresForChunk(int $x, int $z): void{
+		if(!isset($this->closures[Level::chunkHash($x, $z)])){
+			return;
+		}
+		foreach($this->closures[Level::chunkHash($x, $z)] as $closure){
+			$closure();
+		}
 	}
 
 	public function doGarbageCollection(): void{

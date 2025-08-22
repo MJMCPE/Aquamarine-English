@@ -231,7 +231,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
     }
 
     $target = $this->getLevel()->getTile($this->getSide(Vector3::SIDE_DOWN));
-    if($target instanceof InventoryHolder){
+    if($target instanceof Hopper){
 			$targetInventory = $target->getInventory();
 			foreach($this->inventory->getContents() as $slot => $item){
 				if($item->isNull()) continue;

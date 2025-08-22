@@ -981,7 +981,7 @@ class Server{
 		unset($this->players[spl_object_id($player)]);
 	}
 
-	public function getPlayerByHash(string $hash) : ?Player{
+	public function getPlayerByHash(int $hash) : ?Player{
 		return $this->players[$hash] ?? null;
 	}
 
