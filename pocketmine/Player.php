@@ -2086,7 +2086,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						$this->inventory->sendArmorContents($viewer);
 						$this->offhandInventory->sendContents($viewer);
 					}else{
-						$this->showFloatingText($viewer);
+						if(!$this->isInvisible()){
+						  $this->showFloatingText($viewer);
+						}
 						$pk = new RemoveEntityPacket();
 						$pk->eid = $this->getId();
 						$viewer->dataPacket($pk);
@@ -2173,6 +2175,15 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	{
 		if($viewer->getLevel() !== $targetPlayer->getLevel()){
 			return false;
+		}
+
+		if($viewer->isSpectator()){
+			return true;
+		}
+
+		if($targetPlayer->isInvisible()){
+			
+			return true;
 		}
 		
 		if(($targetBB = $targetPlayer->getBoundingBox()) === null){
