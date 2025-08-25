@@ -739,7 +739,7 @@ class Chunk{
 			return $this->netherPortals[$id] ?? null;
 		}
 
-		public function getEntityId($entityName): int|null {
+		public function getEntityIdFromMinecraftId($entityName): ?int{
 			$entities = [
 				"minecraft:chicken" => EntityIds::CHICKEN,
 				"minecraft:cow" => EntityIds::COW,
@@ -762,7 +762,6 @@ class Chunk{
 				"minecraft:polar_bear" => EntityIds::POLAR_BEAR,
 				"minecraft:llama" => EntityIds::LLAMA,
 				"minecraft:parrot" => EntityIds::PARROT,
-
 				"minecraft:zombie" => EntityIds::ZOMBIE,
 				"minecraft:creeper" => EntityIds::CREEPER,
 				"minecraft:skeleton" => EntityIds::SKELETON,
@@ -789,7 +788,6 @@ class Chunk{
 				"minecraft:endermite" => EntityIds::ENDERMITE,
 				"minecraft:learn_to_code_mascot" => EntityIds::LEARN_TO_CODE_MASCOT,
 				"minecraft:vindicator" => EntityIds::VINDICATOR,
-
 				"minecraft:armor_stand" => EntityIds::ARMOR_STAND,
 				"minecraft:tripod_camera" => EntityIds::TRIPOD_CAMERA,
 				"minecraft:player" => EntityIds::PLAYER,
@@ -802,7 +800,6 @@ class Chunk{
 				"minecraft:eye_of_ender_signal" => EntityIds::EYE_OF_ENDER_SIGNAL,
 				"minecraft:ender_crystal" => EntityIds::ENDER_CRYSTAL,
 				"minecraft:fireworks_rocket" => EntityIds::FIREWORKS_ROCKET,
-
 				"minecraft:shulker_bullet" => EntityIds::SHULKER_BULLET,
 				"minecraft:fishing_hook" => EntityIds::FISHING_HOOK,
 				"minecraft:chalkboard" => EntityIds::CHALKBOARD,
@@ -826,7 +823,6 @@ class Chunk{
 				"minecraft:hopper_minecart" => EntityIds::HOPPER_MINECART,
 				"minecraft:tnt_minecart" => EntityIds::TNT_MINECART,
 				"minecraft:chest_minecart" => EntityIds::CHEST_MINECART,
-
 				"minecraft:command_block_minecart" => EntityIds::COMMAND_BLOCK_MINECART,
 				"minecraft:lingering_potion" => EntityIds::LINGERING_POTION,
 				"minecraft:llama_spit" => EntityIds::LLAMA_SPIT,
@@ -835,34 +831,32 @@ class Chunk{
 				"minecraft:evoker" => EntityIds::EVOKER,
 				"minecraft:vex" => EntityIds::VEX,
 			];
-	
 			return $entities[$entityName] ?? null;
 	  }
 	
-		public function getTileId($tileEntityName): string|null {
+		public function getTileIdFromMinecraftId($tileEntityName): ?string{
 			$tileEntities = [
-					"minecraft:brewing_stand" => Tile::BREWING_STAND,
-					"minecraft:chest" => Tile::CHEST,
-					"minecraft:day_light_detector" => Tile::DL_DETECTOR,
-					"minecraft:enchant_table" => Tile::ENCHANT_TABLE,
-					"minecraft:flower_pot" => Tile::FLOWER_POT,
-					"minecraft:furnace" => Tile::FURNACE,
-					"minecraft:mob_spawner" => Tile::MOB_SPAWNER,
-					"minecraft:sign" => Tile::SIGN,
-					"minecraft:skull" => Tile::SKULL,
-					"minecraft:item_frame" => Tile::ITEM_FRAME,
-					"minecraft:dispenser" => Tile::DISPENSER,
-					"minecraft:dropper" => Tile::DROPPER,
-					"minecraft:cauldron" => Tile::CAULDRON,
-					"minecraft:hopper" => Tile::HOPPER,
-					"minecraft:beacon" => Tile::BEACON,
-					"minecraft:ender_chest" => Tile::ENDER_CHEST,
-					"minecraft:bed" => Tile::BED,
-					"minecraft:dl_detector" => Tile::DAY_LIGHT_DETECTOR,
-					"minecraft:shulker_box" => Tile::SHULKER_BOX,
-					"minecraft:piston_arm" => Tile::PISTON_ARM,
+				"minecraft:brewing_stand" => Tile::BREWING_STAND,
+				"minecraft:chest" => Tile::CHEST,
+				"minecraft:day_light_detector" => Tile::DL_DETECTOR,
+				"minecraft:enchant_table" => Tile::ENCHANT_TABLE,
+				"minecraft:flower_pot" => Tile::FLOWER_POT,
+				"minecraft:furnace" => Tile::FURNACE,
+				"minecraft:mob_spawner" => Tile::MOB_SPAWNER,
+				"minecraft:sign" => Tile::SIGN,
+				"minecraft:skull" => Tile::SKULL,
+				"minecraft:item_frame" => Tile::ITEM_FRAME,
+				"minecraft:dispenser" => Tile::DISPENSER,
+				"minecraft:dropper" => Tile::DROPPER,
+				"minecraft:cauldron" => Tile::CAULDRON,
+				"minecraft:hopper" => Tile::HOPPER,
+				"minecraft:beacon" => Tile::BEACON,
+				"minecraft:ender_chest" => Tile::ENDER_CHEST,
+				"minecraft:bed" => Tile::BED,
+				"minecraft:dl_detector" => Tile::DAY_LIGHT_DETECTOR,
+				"minecraft:shulker_box" => Tile::SHULKER_BOX,
+				"minecraft:piston_arm" => Tile::PISTON_ARM,
 			];
-	
 			return $tileEntities[$tileEntityName] ?? null;
 	  }
 	
@@ -879,71 +873,24 @@ class Chunk{
 						$level->timings->syncChunkLoadEntitiesTimer->startTiming();
 						foreach($this->NBTentities as $nbt){
 							if($nbt instanceof CompoundTag){
+								if(!isset($nbt->id)){
+									$changed = true;
+									continue;
+								}
+
 								if($nbt["id"] === "Portal"){
 									$level->addNetherPortal(new NetherPortal($nbt, $level));
 									continue;
 								}
 
-								if(($id = $this->getEntityId($nbt["id"])) !== null){
-									$nbt["id"] = $id;
-								}
-
-								if($nbt["id"] === EntityIds::CHEST_MINECART){
-									if(isset($nbt->LootTable)){
-										if(!isset($nbt->wasFilled) or !$nbt["wasFilled"]){
-											try{
-												if($this->fillChest($nbt)){
-													$nbt->wasFilled = new ByteTag("wasFilled", 1);
-												}
-												/*$pos = new Position((int) $nbt["Pos"][0], (int) $nbt["Pos"][1], (int) $nbt["Pos"][2], $level);
-												$level->setBlock($pos->add(0, 1, 0), Block::get(Block::AIR));
-												$level->setBlock($pos, Block::get(Block::CHEST));
-												$nbt = new CompoundTag("", [
-													new StringTag("LootTable", $nbt["LootTable"]),
-													new IntTag("x", (int) $pos->x),
-													new IntTag("y", (int) $pos->y),
-													new IntTag("z", (int) $pos->z),
-													new StringTag("id", Tile::CHEST),
-												]);
-												if($this->fillChest($nbt)){
-													$nbt->wasFilled = new ByteTag("wasFilled", 1);
-												}
-												$tile = Tile::createTile(Tile::CHEST, $level, $nbt);*/
-											}catch(\Throwable $e){
-												$level->getServer()->getLogger()->logException($e);
-											}
-										}
-									}
-								}
-
-								if(($nbt["id"] === "minecraft:item_frame" or $nbt["id"] === "ItemFrame") and $nbt["Item"]["id"] === "minecraft:elytra"){
-									$meta = 0;
-									if(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.03125){
-										$meta = 4;
-									}elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.03125){
-										$meta = 2;
-									}elseif(abs($nbt["Pos"][2] - floor($nbt["Pos"][2])) === 0.96875){
-										$meta = 3;
-									}elseif(abs($nbt["Pos"][0] - floor($nbt["Pos"][0])) === 0.96875){
-										$meta = 1;
-									}
-
-									$this->possibleItemFrames[] = ["pos" => new Vector3($nbt["TileX"], $nbt["TileY"], $nbt["TileZ"]), "meta" => $meta];
-									continue;
-								}
-								if(!isset($nbt->id)){
-										$changed = true;
-										continue;
-								}
-
 								if($nbt["Pos"] === null or (floor($nbt["Pos"][0]) >> 4) !== $this->x or (floor($nbt["Pos"][2]) >> 4) !== $this->z){
-										$changed = true;
-										continue; //Fixes entities allocated in wrong chunks.
+									$changed = true;
+									continue; //Fixes entities allocated in wrong chunks.
 								}
 
 								if(!(($entity = Entity::createEntity($nbt["id"], $level, $nbt)) instanceof Entity)){
-										$changed = true;
-										continue;
+									$changed = true;
+									continue;
 								}
 							}
 						}
@@ -958,7 +905,7 @@ class Chunk{
 									continue;
 								}
 
-								if(($id = $this->getTileId($nbt["id"])) !== null){
+								if(($id = $this->getTileIdFromMinecraftId($nbt["id"])) !== null){
 									$nbt["id"] = $id;
 								}
 
@@ -989,7 +936,7 @@ class Chunk{
 										}else{
 											if(isset($nbt->SpawnPotentials[0]->Entity["id"])){
 												$id = $nbt->SpawnPotentials[0]->Entity["id"];
-												if(($entityId = $this->getEntityId($nbt->SpawnPotentials[0]->Entity["id"])) !== null){
+												if(($entityId = $this->getEntityIdFromMinecraftId($nbt->SpawnPotentials[0]->Entity["id"])) !== null){
 													$id = $entityId;
 												}
 												if(!is_numeric($id)){								 
@@ -1199,11 +1146,6 @@ class Chunk{
 								}
 						}
 				}
-		}
-
-		public function threadSerialize(): string{
-			$chunk = clone $this;
-
 		}
 
 		/**

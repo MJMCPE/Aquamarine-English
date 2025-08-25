@@ -437,7 +437,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public function setAirTick($val){
-		$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $val, false);
+		$this->setDataProperty(self::DATA_AIR, self::DATA_TYPE_SHORT, $val);
 	}
 
 	public static function createBaseNBT(Vector3 $position, Vector3 $motion, float $yaw, float $pitch) : CompoundTag{

@@ -74,10 +74,11 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 		$this->cookTime = (int) $nbt["CookTime"];
 		parent::__construct($level, $nbt);
 
-		if(!isset($this->namedtag->Items)){
+		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
 			$this->namedtag->Items = new ListTag("Items", []);
 			$this->namedtag->Items->setTagType(NBT::TAG_Compound);
 		}
+		
 		$this->inventory = new BrewingInventory($this);
 		for($i = 0; $i < $this->getSize(); ++$i){
 			$this->inventory->setItem($i, $this->getItem($i), false);
@@ -123,6 +124,8 @@ class BrewingStand extends Spawnable implements InventoryHolder, Container, Name
 
 	public function saveNBT(): void{
 		parent::saveNBT();
+		$this->namedtag->Items = new ListTag("Items", []);
+		$this->namedtag->Items->setTagType(NBT::TAG_Compound);
 		for($index = 0; $index < $this->getSize(); ++$index){
 			$this->setItem($index, $this->inventory->getItem($index));
 		}
