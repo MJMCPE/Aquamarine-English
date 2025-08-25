@@ -43,7 +43,6 @@ class EntityThread extends Thread{
 		$this->logger = $logger;
 		$this->internalQueue = new ThreadSafeArray;
 		$this->externalQueue = new ThreadSafeArray;
-
 		$this->start(Thread::INHERIT_CONSTANTS);
 	}
 

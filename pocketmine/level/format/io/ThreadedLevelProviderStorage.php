@@ -69,7 +69,7 @@ class ThreadedLevelProviderStorage{
 		$tpsCounter = new ThreadTPSCounter(LevelProviderThread::LEVEL_PROVIDER_TPS);
 		while($this->thread->running){
 			$start = microtime(true);
-
+			
 			$this->tick();
 
 			$tpsCounter->updateTPS($start);

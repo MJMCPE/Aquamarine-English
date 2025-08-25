@@ -119,4 +119,5 @@ class AsyncWorker extends Worker{
 	public function removeFromThreadStore(string $identifier) : void{
 		unset(self::$store[$identifier]);
 	}
+	
 }

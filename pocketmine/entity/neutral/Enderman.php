@@ -21,7 +21,10 @@ namespace pocketmine\entity\neutral;
 use pocketmine\entity\Monster;
 use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
+use pocketmine\block\BlockIds;
 use pocketmine\block\Block;
+use pocketmine\event\entity\EndermanBlockTakeEvent;
+use pocketmine\event\entity\EndermanBlockPlaceEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\enchantment\Enchantment;
@@ -83,12 +86,15 @@ class Enderman extends Neutral {
 			$x = $this->getFloorX() + mt_rand(-8, 8);
 			$z = $this->getFloorZ() + mt_rand(-8, 8);
 			$y = $this->getLevel()->getHighestBlockAt($x, $z) + 1;
+
 			for($i = 0; $i < 30; $i++){
-				$this->getLevel()->addParticle(new PortalParticle(new vector3($x + $this->randomFloat(), $y + $this->randomFloat(-0.8, 2.5), $z + $this->randomFloat())));
+				$this->getLevel()->addParticle(new PortalParticle(new vector3(
+					$x + $this->randomFloat(),
+					$y + $this->randomFloat(-0.8, 2.5),
+					$z + $this->randomFloat()
+				)));
 			}
-			for($i = 0; $i < 30; $i++){
-				$this->getLevel()->addParticle(new PortalParticle(new vector3($x + $this->randomFloat(), $y + $this->randomFloat(-0.8, 2.5), $z + $this->randomFloat())));
-			}
+
 			$this->getLevel()->addSound(new EndermanTeleportSound($this));
 			$this->teleport(new Vector3($x, $y, $z));
 			$this->getLevel()->addSound(new EndermanTeleportSound($this));
@@ -99,20 +105,29 @@ class Enderman extends Neutral {
 			$direction = $this->getDirectionVector()->multiply(1.5);
 			$targetBlock = $this->getLevel()->getBlock($this->add($direction->x, $direction->y, $direction->z));
 			$allowedBlocks = [1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 35, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 56, 57, 58, 73, 74, 79, 81, 82, 86, 87, 88, 89, 91, 98, 99, 100, 103];
+			
 			if(in_array($targetBlock->getId(), $allowedBlocks)){
-				$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, $targetBlock->getId());
-				$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, $targetBlock->getDamage());
-				$this->block = $targetBlock;
-				$this->getLevel()->setBlock($targetBlock, Block::get(0, 0));
+				$this->getServer()->getPluginManager()->callEvent($ev = new EndermanBlockTakeEvent($this, $targetBlock, ItemItem::get(BlockIds::AIR)));
+				if(!$ev->isCancelled()) {
+					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, $targetBlock->getId());
+					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, $targetBlock->getDamage());
+					$this->block = $targetBlock;
+					$this->getLevel()->setBlock($targetBlock, Block::get(0, 0));
+				}
 			}
 		}elseif(mt_rand(0, 1000) === 0 and $this->hasBlock()){
 			$direction = $this->getDirectionVector()->multiply(1.5);
 			$targetBlock = $this->getLevel()->getBlock($this->add($direction->x, $direction->y, $direction->z));
+
 			if($targetBlock->getId() === 0){
-				$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, 0);
-				$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, 0);
-				$this->getLevel()->setBlock($targetBlock, $this->block);
-				$this->block = null;
+				$this->block->position($targetBlock);
+				$this->getServer()->getPluginManager()->callEvent($ev = new EndermanBlockPlaceEvent($this, $this->block, $targetBlock));
+        if(!$ev->isCancelled()) {
+					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_ID, self::DATA_TYPE_SHORT, 0);
+					$this->setDataProperty(self::DATA_ENDERMAN_HELD_ITEM_DAMAGE, self::DATA_TYPE_SHORT, 0);
+					$this->getLevel()->setBlock($targetBlock, $this->block);
+					$this->block = null;
+				}
 			}
 		}
 

@@ -60,4 +60,5 @@ abstract class Thread extends NativeThread{
 
 		ThreadManager::getInstance()->remove($this);
 	}
+
 }

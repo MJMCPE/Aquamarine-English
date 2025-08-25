@@ -18,24 +18,14 @@
 
 namespace pocketmine\event\player;
 
-use pocketmine\entity\Human;
 use pocketmine\level\Level;
 use pocketmine\event\Cancellable;
+use pocketmine\level\NetherPortal;
 
 class PlayerUsePortalEvent extends PlayerEvent implements Cancellable {
 	public static $handlerList = null;
 
-	public Level $targetLevel;
-	public Level $fromLevel;
-
-	public bool $useEnder = true;
-
-	public function __construct(Human $player, Level $fromLevel, Level $targetLevel, bool $useEnder = true){
-		$this->useEnder = $useEnder;
-		$this->fromLevel = $fromLevel;
-		$this->targetLevel = $targetLevel;
-		$this->player = $player;
-	}
+	public function __construct(protected $player, private Level $fromLevel, private Level $targetLevel, private ?NetherPortal $netherPortal = null){}
 
 	public function getTargetLevel(): Level{
 		return $this->targetLevel;
@@ -45,15 +35,19 @@ class PlayerUsePortalEvent extends PlayerEvent implements Cancellable {
 		return $this->fromLevel;
 	}
 
-	public function setTargetLevel(Level $targetLevel){
+	public function setTargetLevel(Level $targetLevel): void{
 		$this->targetLevel = $targetLevel;
 	}
 
-	public function setFromLevel(Level $fromLevel){
+	public function setFromLevel(Level $fromLevel): void{
 		$this->fromLevel = $fromLevel;
 	}
 
-	public function isUseEnder(): bool{
-		return $this->useEnder;
+	public function isNetherPortal(): bool{
+		return $this->netherPortal !== null;
+	}
+
+	public function getNetherPortal(): ?NetherPortal{
+		return $this->netherPortal;
 	}
 }

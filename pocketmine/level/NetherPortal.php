@@ -37,6 +37,7 @@ class NetherPortal extends AxisAlignedBB{
 	public int $z;
 	
 	private ?Vector3 $linkedPortal;
+	private ?Vector3 $whereToBuild = null;
 	private int $id;
 	public int $rotation;
 	private bool $hasLinkedPortal;
@@ -63,7 +64,7 @@ class NetherPortal extends AxisAlignedBB{
 		parent::__construct($nbt["PosMin"][0], $nbt["PosMin"][1], $nbt["PosMin"][2], $nbt["PosMax"][0], $nbt["PosMax"][1], $nbt["PosMax"][2]);
 	}
 
-	public static function create(Position $pos){
+	public static function create(Position $pos): NetherPortal{
 		$bb = self::findPortalBB($pos);
 		$level = $pos->getLevel();
 		$pos = $pos->floor();
@@ -78,11 +79,11 @@ class NetherPortal extends AxisAlignedBB{
 		}else{
 			$posMax = new Vector3($bb->maxX, $bb->maxY, $bb->maxZ);
 			$posMin = new Vector3($bb->minX, $bb->minY, $bb->minZ);
-		}
-		if($posMin->x - $posMax->x === 0){
-			$rotation = 1;
-		}else{
-			$rotation = 0;
+			if($posMin->x - $posMax->x === 0){
+				$rotation = 1;
+			}else{
+				$rotation = 0;
+			}
 		}
 		return new NetherPortal(new CompoundTag("", [
 			"Pos" => new ListTag("Pos", [
@@ -142,15 +143,40 @@ class NetherPortal extends AxisAlignedBB{
 		return $portal;
 	}
 
+	public function setWhereToBuild(Vector3 $pos): void{
+		$this->whereToBuild = $pos;
+	}
+
+	public function hasWhereToBuild(): bool{
+		return $this->whereToBuild !== null;
+	}
+
+	public function getWhereToBuild(): ?Vector3{
+		return $this->whereToBuild;
+	}
+
+	public function isOverworld(): bool{
+		return $this->overWorld;
+	}
+
 	public function buildPortalInOppositeLevel(): NetherPortal{
 		if($this->overWorld){
-			$x = floor($this->x / 8);
-			$z = floor($this->z / 8);
 			$level = $this->level->getServer()->netherLevel;
 		}else{
-			$x = $this->x * 8;
-			$z = $this->z * 8;
 			$level = $this->level->getServer()->getDefaultLevel();
+		}
+
+		if($this->whereToBuild !== null){
+			$x = $this->whereToBuild->x;
+			$z = $this->whereToBuild->z;
+		}else{
+			if($this->overWorld){
+				$x = floor($this->x / 8);
+				$z = floor($this->z / 8);
+			}else{
+				$x = $this->x * 8;
+				$z = $this->z * 8;
+			}
 		}
 
 		for($y = 0; $y < 256; $y++){
@@ -332,5 +358,21 @@ class NetherPortal extends AxisAlignedBB{
 				new IntTag("", $this->linkedPortal->z)
 			]);
 		}
+		$this->namedtag->rotation = new IntTag("rotation", $this->rotation);
+		$this->namedtag->Pos = new ListTag("Pos", [
+				new IntTag("", $this->x),
+				new IntTag("", $this->y),
+				new IntTag("", $this->z)
+		]);
+		$this->namedtag->PosMin = new ListTag("PosMin", [
+				new IntTag("", $this->minX),
+				new IntTag("", $this->minY),
+				new IntTag("", $this->minZ)
+		]);
+		$this->namedtag->PosMax = new ListTag("PosMax", [
+			new IntTag("", $this->maxX),
+			new IntTag("", $this->maxY),
+			new IntTag("", $this->maxZ)
+		]);
 	}
 }

@@ -22,6 +22,7 @@ namespace pocketmine;
 
 use pocketmine\command\{Command, CommandSender};
 use pocketmine\entity\{
+	Vehicle,
 	Arrow,
 	Attribute,
 	Effect,
@@ -105,6 +106,7 @@ use pocketmine\level\{
 	Level, Location, NetherPortal, Position,
 	sound\LaunchSound,
 };
+use pocketmine\level\particle\FloatingTextParticle;
 use pocketmine\math\{AxisAlignedBB, Vector3};
 use pocketmine\nbt\{
 	NBT,
@@ -161,10 +163,12 @@ use pocketmine\network\mcpe\protocol\{
 use pocketmine\block\{Block, Fire, Air, Bed};
 use pocketmine\network\mcpe\encryption\{EncryptionContext, PrepareEncryptionTask};
 use pocketmine\network\mcpe\{VerifyLoginTask, PacketLimiter};
+use pocketmine\network\mcpe\protocol\AddPlayerPacket;
+use pocketmine\network\mcpe\protocol\MoveEntityPacket;
+use pocketmine\network\mcpe\protocol\RemoveEntityPacket;
 use pocketmine\network\mcpe\raklib\RakLibInterface;
 use pocketmine\level\generator\ender\Ender;
 use pocketmine\permission\{PermissibleBase, PermissionAttachment};
-use pocketmine\scheduler\ClosureTask;
 use pocketmine\tile\{ItemFrame, Spawnable};
 use pocketmine\utils\{TextFormat, UUID};
 use pocketmine\metadata\MetadataValue;
@@ -172,7 +176,6 @@ use pocketmine\network\SourceInterface;
 use pocketmine\plugin\Plugin;
 use pocketmine\player\DataPacketHandler;
 use pocketmine\resourcepacks\ResourcePack;
-use pocketmine\scheduler\SendMapTask;
 use pocketmine\event\player\cheat\PlayerUseCheat;
 
 /**
@@ -295,10 +298,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected array $loadQueue = [];
 	protected array $hiddenPlayers = []; /**raw UUID (string) => bool */
 	protected array $personalCreativeItems = [];
+  protected array $visibilityStates = [];
+	protected array $floatingTexts = [];
 	protected ?Vector3 $sleeping = null;
 	protected ?Vector3 $forceMoveSync = null;
-		protected ?EncryptionContext $cipher = null;
-		protected int $sneak = 0;//antiUseCheat
+	protected ?EncryptionContext $cipher = null;
+	protected int $sneak = 0;//antiUseCheat
 
 	/**
 	 * Validates the given username.
@@ -1970,15 +1975,49 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 
 					if($netherLevel instanceof Level){
-						if($this->getLevel() !== $netherLevel){
-							$l = $netherLevel;
-						}else{
-							$l = $this->server->getDefaultLevel();
+						$level = $this->getLevel() !== $netherLevel ? $netherLevel : $this->server->getDefaultLevel();
+
+						$distance = -1;
+						$currentPortal = null;
+						foreach($this->chunk->getNetherPortals() as $portal){
+							if($distance === -1 or $portal->distance($this) < $distance){
+								$distance = $portal->distance($this);
+								$currentPortal = $portal;
+							}
 						}
-						$event = new PlayerUsePortalEvent($this, $this->getLevel(), $l, false);
+
+						if($currentPortal === null){
+							$currentPortal = NetherPortal::create($this);
+						}
+
+						$event = new PlayerUsePortalEvent($this, $this->getLevel(), $level, $currentPortal);
 						$this->server->getPluginManager()->callEvent($event);
 						if(!$event->isCancelled()){
-						  $this->startTeleport($l);
+							$this->portal = $currentPortal;
+							$this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
+							$this->awaitingTeleport = true;
+
+							if($currentPortal->hasWhereToBuild()){
+								$x = $currentPortal->getWhereToBuild()->x;
+								$z = $currentPortal->getWhereToBuild()->z;
+							}else{
+								if($level === $netherLevel){
+									$x = floor($this->x / 8);
+									$z = floor($this->z / 8);
+								}else{
+									$x = $this->x * 8;
+									$z = $this->z * 8;
+								}
+							}
+							
+							if(isset($level->getChunks()[Level::chunkHash((int)($x) >> 4, (int)($z) >> 4)])){
+								$this->teleportThroughPortal();
+							}else{
+								$playerId = spl_object_id($this);
+								$level->getThreadedProvider()->requestLoadChunk((int)($x) >> 4, (int)($z) >> 4, function() use ($playerId): void{
+									Server::getInstance()->getPlayerByHash($playerId)->teleportThroughPortal();
+								});
+							}
 						}
 						$this->portalTime = 0;
 					}
@@ -2013,6 +2052,66 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					}
 				}
 			}
+
+			Timings::$playerVisibilitySystem->startTiming();
+			foreach($this->getViewers() as $hasPlayer){
+				$targetPlayer = $this;
+				$viewer = $hasPlayer;
+				$viewerName = $viewer->getName();
+				
+				$canSee = $this->canSeePlayer($viewer, $targetPlayer);
+				if(!isset($this->visibilityStates[$viewerName])) {
+					$this->visibilityStates[$viewerName] = null;
+				}
+				if($this->visibilityStates[$viewerName] !== $canSee){
+					$this->visibilityStates[$viewerName] = $canSee;
+					if($canSee){
+						$this->removeFloatingText($viewer);
+						$pk = new AddPlayerPacket();
+						$pk->uuid = $this->getUniqueId();
+						$pk->username = $this->getName();
+						$pk->eid = $this->getId();
+						$pk->x = $this->x;
+						$pk->y = $this->y;
+						$pk->z = $this->z;
+						$pk->speedX = $this->motionX;
+						$pk->speedY = $this->motionY;
+						$pk->speedZ = $this->motionZ;
+						$pk->yaw = $this->yaw;
+						$pk->pitch = $this->pitch;
+						$pk->item = $this->getInventory()->getItemInHand();
+						$pk->metadata = $this->dataProperties;
+						$viewer->dataPacket($pk);
+						$this->sendLinkedData();
+						$this->inventory->sendArmorContents($viewer);
+						$this->offhandInventory->sendContents($viewer);
+					}else{
+						if(!$this->isInvisible()){
+						  $this->showFloatingText($viewer);
+						}
+						$pk = new RemoveEntityPacket();
+						$pk->eid = $this->getId();
+						$viewer->dataPacket($pk);
+					}
+				}
+
+				if(!$canSee) {
+          $viewerName = $viewer->getName();
+					if(isset($this->floatingTexts[$viewerName])){
+						$floatingText = $this->floatingTexts[$viewerName];
+						$pk = new MoveEntityPacket();
+						$pk->eid = $floatingText->getId();
+						$pk->x = $this->x;
+						$pk->y = $this->y + $this->getEyeHeight() + 0.2;
+						$pk->z = $this->z;
+						$pk->yaw = 0;
+						$pk->headYaw = 0;
+						$pk->pitch = 0;
+						$viewer->dataPacket($pk);
+					}
+        }
+		  }
+			Timings::$playerVisibilitySystem->stopTiming();
 
 			$this->processMostRecentMovements();
 			if($this->closed){
@@ -2072,23 +2171,126 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		return true;
 	}
 
-	public function startTeleport(Level $overworld){
-		$distance = -1;
-		$currentPortal = null;
-		foreach($this->chunk->getNetherPortals() as $portal){
-			if($distance === -1 or $portal->distance($this) < $distance){
-				$distance = $portal->distance($this);
-				$currentPortal = $portal;
-			}
+	private function canSeePlayer(Player $viewer, Player $targetPlayer): bool
+	{
+		if($viewer->getLevel() !== $targetPlayer->getLevel()){
+			return false;
 		}
 
-		if($currentPortal === null){
-			$currentPortal = NetherPortal::create($this);
+		if($viewer->isSpectator()){
+			return true;
 		}
-		$this->portal = $currentPortal;
-		$this->teleport(new Location($this->x * 8, 1000, $this->z * 8, $this->yaw, $this->pitch, $overworld));
-		$this->portalDelay = $this->server->getTick() + 20 * 60 * 5;
-		$this->awaitingTeleport = true;
+
+		if($targetPlayer->isInvisible()){
+			
+			return true;
+		}
+		
+		if(($targetBB = $targetPlayer->getBoundingBox()) === null){
+			return false;
+		}
+
+		$viewerEyePos = $viewer->add(0, $viewer->getEyeHeight(), 0);
+		$distance = $viewerEyePos->distance(new Position(($targetBB->minX + $targetBB->maxX) / 2, $targetBB->minY - 1, ($targetBB->minZ + $targetBB->maxZ) / 2, $this->level));
+		if($distance > 64){
+			return false;
+		}
+
+		return $this->hasLineOfSightToBB($viewerEyePos, $targetBB, $viewer->getLevel());
+	}
+
+	private function hasLineOfSightToBB(Vector3 $start, AxisAlignedBB $targetBB, Level $level): bool
+	{
+		$corners = [
+			new Vector3($targetBB->minX, $targetBB->minY, $targetBB->minZ),
+			new Vector3($targetBB->minX, $targetBB->minY, $targetBB->maxZ),
+			new Vector3($targetBB->minX, $targetBB->maxY, $targetBB->minZ),
+			new Vector3($targetBB->minX, $targetBB->maxY, $targetBB->maxZ),
+			new Vector3($targetBB->maxX, $targetBB->minY, $targetBB->minZ),
+			new Vector3($targetBB->maxX, $targetBB->minY, $targetBB->maxZ),
+			new Vector3($targetBB->maxX, $targetBB->maxY, $targetBB->minZ),
+			new Vector3($targetBB->maxX, $targetBB->maxY, $targetBB->maxZ)
+		];
+		
+		foreach($corners as $corner){
+			if($this->rayTraceManual($start, $corner, $level)){
+				return true;
+			}
+		}
+		
+		$center = new Position(($targetBB->minX + $targetBB->maxX) / 2, $targetBB->minY - 1, ($targetBB->minZ + $targetBB->maxZ) / 2, $this->level);
+		if($this->rayTraceManual($start, $center, $level)) {
+			return true;
+		}
+		
+		return false;
+	}
+
+	private function rayTraceManual(Vector3 $start, Vector3 $end, Level $level): bool
+	{
+    $direction = $end->subtract($start);
+    $distance = $start->distance($end);
+    
+    if($distance < 0.001){
+      return true;
+    }
+    
+    $normalizedDirection = $direction->normalize();
+    $step = 0.5;
+    $steps = ceil($distance / $step);
+    
+    if($steps < 1){
+      $steps = 1;
+    }
+    
+    for($i = 1; $i < $steps; $i++){
+			$checkPos = $start->add($normalizedDirection->multiply($i * $step));
+			$block = $level->getBlock($checkPos);
+			if($block->getId() !== 0 and $block->isSolid() and !$block->isTransparent()) {
+				return false;
+			}
+    }
+    
+    return true;
+  }
+
+	private function showFloatingText(Player $viewer): void
+	{
+		$viewerName = $viewer->getName();
+		
+		if(isset($this->floatingTexts[$viewerName])){
+			$this->removeFloatingText($viewer);
+		}
+		
+		$position = new Position(
+			$this->x,
+			$this->y + $this->getEyeHeight() - 0.2,
+			$this->z,
+			$this->getLevel()
+		);
+		$floatingText = new FloatingTextParticle($position, "", $this->getNameTag());
+		$floatingText->spawnTo($viewer);
+		$this->floatingTexts[$viewerName] = $floatingText;
+	}
+
+	private function removeFloatingText(Player $viewer): void
+	{
+		$viewerName = $viewer->getName();
+		if(isset($this->floatingTexts[$viewerName])){
+			$this->floatingTexts[$viewerName]->despawnFrom($viewer);
+			unset($this->floatingTexts[$viewerName]);
+		}
+	}
+
+	private function cleanupFloatingTexts(): void
+	{
+		foreach($this->floatingTexts as $viewerName => $floatingText) {
+			$viewer = $this->getServer()->getPlayerExact($viewerName);
+			if($viewer instanceof Player) {
+				$floatingText->despawnFrom($viewer);
+			}
+		}
+		$this->floatingTexts = [];
 	}
 
 	public function teleportThroughPortal(){
@@ -3144,7 +3346,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						if($this->awaitingTeleport){
 							$this->awaitingTeleport = false;
-							$this->teleportThroughPortal();
 							break;
 						}
 						break;
@@ -4552,7 +4753,10 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$this->directDataPacket($pk);
 			}
 
-			//$this->setLinked();
+			$this->cleanupFloatingTexts();
+			if($this->linkedEntity instanceof Vehicle){
+				$this->linkedEntity->dismount($this);
+			}
 
 			if($this->fishingHook instanceof FishingHook){
 				$this->fishingHook->close();

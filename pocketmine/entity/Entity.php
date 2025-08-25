@@ -486,6 +486,11 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return $this->age;
 	}
 
+	public function getServer(): Server
+	{
+		return $this->server;
+	}
+	
 	/**
 	 * @param $value
 	 */
@@ -2588,7 +2593,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	/**
 	 * @param Vector3|Position|Location $pos
 	 */
-	public function teleport(Vector3 $pos, ?float $yaw = null, ?float $pitch = null) : bool{
+	public function teleport(Vector3|Position|Location $pos, ?float $yaw = null, ?float $pitch = null) : bool{
 		if($pos instanceof Location){
 			$yaw = $yaw ?? $pos->yaw;
 			$pitch = $pitch ?? $pos->pitch;
