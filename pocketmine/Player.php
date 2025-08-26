@@ -2098,9 +2098,8 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if(!$canSee) {
           $viewerName = $viewer->getName();
 					if(isset($this->floatingTexts[$viewerName])){
-						$floatingText = $this->floatingTexts[$viewerName];
 						$pk = new MoveEntityPacket();
-						$pk->eid = $floatingText->getId();
+						$pk->eid = $this->floatingTexts[$viewerName]->getId();
 						$pk->x = $this->x;
 						$pk->y = $this->y + $this->getEyeHeight() + 0.2;
 						$pk->z = $this->z;
@@ -2178,11 +2177,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($viewer->isSpectator()){
-			return true;
-		}
-
-		if($targetPlayer->isInvisible()){
-			
 			return true;
 		}
 		
