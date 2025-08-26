@@ -108,7 +108,6 @@ use pocketmine\utils\{
 };
 use pocketmine\block\Block;
 use pocketmine\entity\{Entity, Living, EntityMoveHandler};
-use pocketmine\entity\ThrownPotion;
 use pocketmine\entity\ThrownExpBottle;
 use pocketmine\inventory\{CraftingManager, InventoryType, Recipe};
 use pocketmine\item\{Item, enchantment\Enchantment, enchantment\EnchantmentLevelTable};

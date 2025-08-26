@@ -16,7 +16,7 @@
 
 namespace pocketmine\entity;
 
-use pocketmine\item\Potion;
+use pocketmine\item\SplashPotion;
 use pocketmine\level\Level;
 use pocketmine\level\particle\SpellParticle;
 use pocketmine\nbt\tag\CompoundTag;
@@ -25,7 +25,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class ThrownPotion extends Projectile {
-	const NETWORK_ID = 86;
+	const NETWORK_ID = self::SPLASH_POTION;
 
 	const DATA_POTION_ID = 37;
 
@@ -38,29 +38,32 @@ class ThrownPotion extends Projectile {
 
 	private bool $hasSplashed = false;
 
-	protected function initEntity(): void{
+	protected function initEntity(): void
+	{
 		parent::initEntity();
 
 		if(!isset($this->namedtag->PotionId)){
-			$this->namedtag->PotionId = new ShortTag("PotionId", Potion::AWKWARD);
+			$this->namedtag->PotionId = new ShortTag("PotionId", SplashPotion::AWKWARD);
 		}
 
 		unset($this->dataProperties[self::DATA_SHOOTER_ID]);
 		$this->setDataProperty(self::DATA_POTION_ID, self::DATA_TYPE_SHORT, $this->getPotionId());
 	}
 
-	public function getPotionId() : int{
+	public function getPotionId(): int
+	{
 		return (int) $this->namedtag["PotionId"];
 	}
 
-	public function splash(){
+	public function splash(): void
+	{
 		if(!$this->hasSplashed){
 			$this->hasSplashed = true;
-			$color = Potion::getColor($this->getPotionId());
+			$color = SplashPotion::getColor($this->getPotionId());
 			$this->getLevel()->addParticle(new SpellParticle($this, $color[0], $color[1], $color[2]));
 			$radius = 4;
 			foreach ($this->getLevel()->getNearbyEntities($this->getBoundingBox()->grow($radius, $radius, $radius)) as $p) {
-				foreach(Potion::getEffectsById($this->getPotionId()) as $effect){
+				foreach(SplashPotion::getEffectsById($this->getPotionId()) as $effect){
 					$p->addEffect($effect);
 				}
 			}
@@ -78,7 +81,8 @@ class ThrownPotion extends Projectile {
 	 *
 	 * @return bool
 	 */
-	public function onUpdate(int $currentTick): bool{
+	public function onUpdate(int $currentTick): bool
+	{
 		$hasUpdate = parent::onUpdate($currentTick);
 		if($this->closed){
 			return false;
@@ -100,7 +104,8 @@ class ThrownPotion extends Projectile {
 	/**
 	 * @param Player $player
 	 */
-	public function spawnTo(Player $player): void{
+	public function spawnTo(Player $player): void
+	{
 		$pk = new AddEntityPacket();
 		$pk->type = ThrownPotion::NETWORK_ID;
 		$pk->eid = $this->getId();
