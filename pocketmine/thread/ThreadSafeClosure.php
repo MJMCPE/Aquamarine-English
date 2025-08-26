@@ -26,7 +26,7 @@ use Closure;
 final class ThreadSafeClosure extends ThreadSafe{
 	private Closure $closure;
 
-	public function __construct(Closure $closure, $object = null){
+	public function __construct(Closure $closure, Object $object = null){
 		$closure = Closure::bind($closure, $object === null ? $this : $object);
 		$this->closure = $closure;
 	}
@@ -35,7 +35,15 @@ final class ThreadSafeClosure extends ThreadSafe{
 		return $this->closure;
 	}
 
+	/**
+	 * @deprecated Use bindToAndExecute() instead
+	 */
 	public function execute(mixed ...$args): mixed{
 		return ($this->closure)(...$args);
+	}
+
+	public function bindToAndExecute(Object $newThis, mixed ...$args): mixed{
+		$closure = Closure::bind($this->closure, $newThis);
+		return $closure(...$args);
 	}
 }

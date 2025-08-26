@@ -388,7 +388,6 @@ class LevelDB extends BaseLevelProvider {
 				$biomeIds,
 				$heightMap
 			);
-			$chunk->nbtSaved = true;
 
 			//TODO: tile ticks, biome states (?)
 
@@ -434,12 +433,16 @@ class LevelDB extends BaseLevelProvider {
 
 		$this->db->put($index . self::TAG_DATA_2D, pack("v*", ...$chunk->getHeightMapArray()) . $chunk->getBiomeIdArray());
 
-		if($chunk->nbtSaved){
-			$this->writeTagsSaved($chunk->NBTtiles, $index . self::TAG_BLOCK_ENTITY);
+		if($chunk->areEntitiesSaved()){
 			$this->writeTagsSaved($chunk->NBTentities, $index . self::TAG_ENTITY);
 		}else{
-			$this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
 			$this->writeTags($chunk->getSavableEntities(), $index . self::TAG_ENTITY);
+		}
+
+		if($chunk->areTilesSaved()){
+			$this->writeTagsSaved($chunk->NBTtiles, $index . self::TAG_BLOCK_ENTITY);
+		}else{
+			$this->writeTags($chunk->getTiles(), $index . self::TAG_BLOCK_ENTITY);
 		}
 
 		//TODO: clean up old data

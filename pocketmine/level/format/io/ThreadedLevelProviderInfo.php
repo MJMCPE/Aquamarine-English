@@ -47,24 +47,26 @@ class ThreadedLevelProviderInfo{
 		$this->updateDataFromThread();
 		while(!$this->initialized){
 			// Wait for the data to be updated from the thread
-			Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 1 / 1000000); // Sleep for 1 millisecond to avoid busy waiting
+			Server::getInstance()->processLevelProvider();
+			Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 1 / 1000000); // Sleep for 1 millisecond to avoid high CPU usage
 		}
 	}
 
 	public function updateDataFromThread(): void{
 		$levelId = $this->threadedLevelProviderInterface->getLevel()->getId();
-		$this->threadedLevelProviderInterface->getLevel()->getServer()->getLevelProviderThread()->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId): void{
-			$name = $levelProviderStorage->getProvider($levelId)->getName();
-			$providerName = $levelProviderStorage->getProvider($levelId)->getProviderName();
-			$path = $levelProviderStorage->getProvider($levelId)->getPath();
-			$worldHeight = $levelProviderStorage->getProvider($levelId)->getWorldHeight();
-			$generator = $levelProviderStorage->getProvider($levelId)->getGenerator();
-			$time = $levelProviderStorage->getProvider($levelId)->getTime();
-			$generatorOptions = igbinary_serialize($levelProviderStorage->getProvider($levelId)->getGeneratorOptions());
-			$spawn = igbinary_serialize($levelProviderStorage->getProvider($levelId)->getSpawn());
-			$seed = $levelProviderStorage->getProvider($levelId)->getSeed();
+		$this->threadedLevelProviderInterface->getLevel()->getServer()->getLevelProviderThread()->pushMainToThread(new ThreadSafeClosure(function() use ($levelId): void{
+			/** @var LevelProviderThreadHandler $this */
+			$name = $this->getProvider($levelId)->getName();
+			$providerName = $this->getProvider($levelId)->getProviderName();
+			$path = $this->getProvider($levelId)->getPath();
+			$worldHeight = $this->getProvider($levelId)->getWorldHeight();
+			$generator = $this->getProvider($levelId)->getGenerator();
+			$time = $this->getProvider($levelId)->getTime();
+			$generatorOptions = igbinary_serialize($this->getProvider($levelId)->getGeneratorOptions());
+			$spawn = igbinary_serialize($this->getProvider($levelId)->getSpawn());
+			$seed = $this->getProvider($levelId)->getSeed();
 
-			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $name, $providerName, $path, $worldHeight, $generator, $time, $generatorOptions, $spawn, $seed): void{
+			$this->getThread()->pushThreadToMain(new ThreadSafeClosure(function() use ($levelId, $name, $providerName, $path, $worldHeight, $generator, $time, $generatorOptions, $spawn, $seed): void{
 				$level = ThreadedLevelProviderInterface::$levelIdStorage[$levelId];
 				$level->getProviderInfo()->setName($name);
 				$level->getProviderInfo()->setProviderName($providerName);
@@ -85,10 +87,11 @@ class ThreadedLevelProviderInfo{
 		$time = $this->time;
 		$spawn = igbinary_serialize($this->spawn);
 		$seed = $this->seed;
-		$this->threadedLevelProviderInterface->getLevel()->getServer()->getLevelProviderThread()->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId, $time, $spawn, $seed): void{
-			$levelProviderStorage->getProvider($levelId)->setTime($time);
-			$levelProviderStorage->getProvider($levelId)->setSpawn(igbinary_unserialize($spawn));
-			$levelProviderStorage->getProvider($levelId)->setSeed($seed);
+		$this->threadedLevelProviderInterface->getLevel()->getServer()->getLevelProviderThread()->pushMainToThread(new ThreadSafeClosure(function() use ($levelId, $time, $spawn, $seed): void{
+			/** @var LevelProviderThreadHandler $this */
+			$this->getProvider($levelId)->setTime($time);
+			$this->getProvider($levelId)->setSpawn(igbinary_unserialize($spawn));
+			$this->getProvider($levelId)->setSeed($seed);
 		}));
 	}
 

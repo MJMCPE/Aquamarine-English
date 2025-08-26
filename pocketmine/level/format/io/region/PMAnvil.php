@@ -73,7 +73,7 @@ class PMAnvil extends Anvil {
 		$nbt->Biomes = new ByteArrayTag("Biomes", $chunk->getBiomeIdArray());
 		$nbt->HeightMap = new IntArrayTag("HeightMap", $chunk->getHeightMapArray());
 
-		if($chunk->nbtSaved){
+		if($chunk->areEntitiesSaved()){
 			$entities = $chunk->NBTentities;
 		}else{
 			$entities = [];
@@ -86,7 +86,7 @@ class PMAnvil extends Anvil {
 		$nbt->Entities = new ListTag("Entities", $entities);
 		$nbt->Entities->setTagType(NBT::TAG_Compound);
 
-		if($chunk->nbtSaved){
+		if($chunk->areTilesSaved()){
 			$tiles = $chunk->NBTtiles;
 		}else{
 			$tiles = [];
@@ -149,7 +149,6 @@ class PMAnvil extends Anvil {
 				isset($chunk->Biomes) ? $chunk->Biomes->getValue() : "",
 				isset($chunk->HeightMap) ? $chunk->HeightMap->getValue() : []
 			);
-			$result->nbtSaved = true;
 			$result->setLightPopulated(isset($chunk->LightPopulated) ? ((bool) $chunk->LightPopulated->getValue()) : false);
 			$result->setPopulated(isset($chunk->TerrainPopulated) ? ((bool) $chunk->TerrainPopulated->getValue()) : false);
 			$result->setGenerated(true);

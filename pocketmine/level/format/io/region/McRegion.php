@@ -102,7 +102,7 @@ class McRegion extends BaseLevelProvider{
 		$nbt->Biomes = new ByteArrayTag("Biomes", $chunk->getBiomeIdArray()); //doesn't exist in regular McRegion, this is here for PocketMine-MP only
 		$nbt->HeightMap = new ByteArrayTag("HeightMap", pack("C*", ...$chunk->getHeightMapArray())); //this is ByteArray in McRegion, but IntArray in Anvil (due to raised build height)
 
-		if($chunk->nbtSaved){
+		if($chunk->areEntitiesSaved()){
 			$entities = $chunk->NBTentities;
 		}else{
 			$entities = [];
@@ -115,7 +115,7 @@ class McRegion extends BaseLevelProvider{
 		$nbt->Entities = new ListTag("Entities", $entities);
 		$nbt->Entities->setTagType(NBT::TAG_Compound);
 
-		if($chunk->nbtSaved){
+		if($chunk->areTilesSaved()){
 			$tiles = $chunk->NBTtiles;
 		}else{
 			$tiles = [];
@@ -219,7 +219,6 @@ class McRegion extends BaseLevelProvider{
 				$biomeIds,
 				$heightMap
 			);
-			$result->nbtSaved = true;
 			$result->setLightPopulated(isset($chunk->LightPopulated) ? ((bool) $chunk->LightPopulated->getValue()) : false);
 			$result->setPopulated(isset($chunk->TerrainPopulated) ? ((bool) $chunk->TerrainPopulated->getValue()) : false);
 			$result->setGenerated(true);

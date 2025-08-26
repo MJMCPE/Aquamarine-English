@@ -47,8 +47,9 @@ class ThreadedLevelProviderInterface{
 	public function __construct(private LevelProviderThread $thread, private Level $level, string $providerClass, string $path){
 		$levelId = $level->getId();
 		ThreadedLevelProviderInterface::$levelIdStorage[$levelId] = $level;
-		$thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId, $providerClass, $path): void{
-			$levelProviderStorage->loadProviderForLevel($levelId, $providerClass, $path);
+		$thread->pushMainToThread(new ThreadSafeClosure(function() use ($levelId, $providerClass, $path): void{
+			/** @var LevelProviderThreadHandler $this */
+			$this->loadProviderForLevel($levelId, $providerClass, $path);
 		}));
 		$this->providerInfo = new ThreadedLevelProviderInfo($this);
 	}
@@ -63,25 +64,23 @@ class ThreadedLevelProviderInterface{
 
 	public function saveLevelData(): void{
 		$levelId = $this->level->getId();
-		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId): void{
-			$levelProviderStorage->getProvider($levelId)->saveLevelData();
+		$this->thread->pushMainToThread(new ThreadSafeClosure(function() use ($levelId): void{
+			/** @var LevelProviderThreadHandler $this */
+			$this->getProvider($levelId)->saveLevelData();
 		}));
 	}
 
 	public function saveChunk(Chunk $chunk): void{
 		$levelId = $this->level->getId();
-		$chunk->nbtSaved = false;
+		$chunk->setEntitiesSaved(false);
+		$chunk->setTilesSaved(false);
 		$chunk = $chunk->fastSerialize(true);
-		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId, $chunk): void{
-			$chunk = Chunk::fastDeserialize($chunk, true);
-			$chunk->nbtSaved = true;
-			$levelProviderStorage->getProvider($levelId)->saveChunk($chunk);
-		}));
+		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_SAVE_CHUNK) . chr($levelId) . $chunk);
 	}
 
-	public function requestLoadChunk(int $x, int $z, ?Closure $closure = null): void{
-		if($closure !== null){
-			$this->closures[Level::chunkHash($x, $z)][] = $closure;
+	public function requestLoadChunk(int $x, int $z, ?Closure $executeOnChunkLoad = null): void{
+		if($executeOnChunkLoad !== null){
+			$this->closures[Level::chunkHash($x, $z)][] = $executeOnChunkLoad;
 		}
 
 		if(isset($this->chunkLoadQueue[Level::chunkHash($x, $z)])){
@@ -89,29 +88,24 @@ class ThreadedLevelProviderInterface{
 		}
 		
 		$this->chunkLoadQueue[Level::chunkHash($x, $z)] = true;
-
 		$levelId = $this->level->getId();
-		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId, $x, $z): void{
-			$chunk = $levelProviderStorage->getProvider($levelId)->loadChunk($x, $z);
-			if($chunk !== null){
-				$chunk->nbtSaved = true;
-				//TODO: anti-xray here
-				$chunk = $chunk->fastSerialize(true);
-			}
-			$levelProviderStorage->getThread()->pushThreadToMain(new ThreadSafeClosure(function(Server $server) use ($levelId, $chunk, $x, $z): void{
-				$level = ThreadedLevelProviderInterface::$levelIdStorage[$levelId];
-				if($level->isClosed()){
-					return;
-				}
-				if($chunk !== null){
-					$chunk = Chunk::fastDeserialize($chunk, true);
-					$level->setChunk($x, $z, $chunk, false);
-					$chunk->initChunk($level);
-					$level->getThreadedProvider()->executeClosuresForChunk($x, $z);
-				}
-				$level->getThreadedProvider()->removeChunkFromLoadQueue($x, $z);
-			}));
-		}));
+		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_LOAD_CHUNK) . ((($levelId &= 0x3FFFFF) << 42) | (($z &= 0x1FFFFF) << 21) | ($x &= 0x1FFFFF)));
+	}
+
+	public function processStringNotification(int $id, string $data): void{
+		if($id === LevelProviderThreadHandler::DATA_CHUNK){
+			$chunk = Chunk::fastDeserialize($data, true);
+			$this->level->setChunk($chunk->getX(), $chunk->getZ(), $chunk, false);
+			$chunk->initChunk($this->level);
+			$this->level->getThreadedProvider()->executeClosuresForChunk($chunk->getX(), $chunk->getZ());
+			$this->level->getThreadedProvider()->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
+		}elseif($id === LevelProviderThreadHandler::DATA_CHUNK_EMPTY){
+			$x = 0;
+			$z = 0;
+			Level::getXZ((int) $data, $x, $z);
+			$this->level->getThreadedProvider()->executeClosuresForChunk($x, $z);
+			$this->level->getThreadedProvider()->removeChunkFromLoadQueue($x, $z);
+		}
 	}
 
 	public function executeClosuresForChunk(int $x, int $z): void{
@@ -125,8 +119,9 @@ class ThreadedLevelProviderInterface{
 
 	public function doGarbageCollection(): void{
 		$levelId = $this->level->getId();
-		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId): void{
-			$levelProviderStorage->getProvider($levelId)->doGarbageCollection();
+		$this->thread->pushMainToThread(new ThreadSafeClosure(function() use ($levelId): void{
+			/** @var LevelProviderThreadHandler $this */
+			$this->getProvider($levelId)->doGarbageCollection();
 		}));
 	}
 
@@ -140,8 +135,9 @@ class ThreadedLevelProviderInterface{
 
 	public function close(): void{
 		$levelId = $this->level->getId();
-		$this->thread->pushMainToThread(new ThreadSafeClosure(function(ThreadedLevelProviderStorage $levelProviderStorage) use ($levelId): void{
-			$levelProviderStorage->removeProvider($levelId);
+		$this->thread->pushMainToThread(new ThreadSafeClosure(function() use ($levelId): void{
+			/** @var LevelProviderThreadHandler $this */
+			$this->removeProvider($levelId);
 		}));
 	}
 }

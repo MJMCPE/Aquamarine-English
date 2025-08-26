@@ -1912,15 +1912,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			});
 			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
 
-			$levelProviderThreadSleeper = new SleeperNotifier();
-			$this->levelProviderThread = new LevelProviderThread($levelProviderThreadSleeper, $this->getLogger());
-			$this->getTickSleeper()->addNotifier($levelProviderThreadSleeper, function() : void{
-				Timings::$processLevelProvder->startTiming();
-				while(($closure = $this->getLevelProviderThread()->readThreadToMain()) !== null){
-					$closure->execute($this);
-				}
-				Timings::$processLevelProvder->stopTiming();
-			});
+			$this->levelProviderThread = new LevelProviderThread($this->getLogger());
 			$this->levelProviderThread->start(Thread::INHERIT_CONSTANTS);
 
 			/*$this->entityMoveSleeper = new SleeperNotifier();
@@ -2807,6 +2799,25 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		$this->getPluginManager()->callEvent($this->queryRegenerateTask = new QueryRegenerateEvent($this));
 	}
 
+	public function processLevelProvider(): void{
+		Timings::$processLevelProvder->startTiming();
+		while(($data = $this->levelProviderThread->readThreadToMain()) !== null){
+			try{
+				if(is_string($data)){
+					$levelId = ord($data[1]);
+					if($this->getLevel($levelId) instanceof Level){
+						$this->getLevel($levelId)->getThreadedProvider()->processStringNotification(ord($data[0]), substr($data, 2));
+					}
+					continue;
+				}
+				$data->bindToAndExecute($this);
+			}catch(\Throwable $e){
+				$this->getLogger()->logException($e);
+			}
+		}
+		Timings::$processLevelProvder->stopTiming();
+	}
+
 
 	/**
 	 * Tries to execute a server tick
@@ -2834,6 +2845,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		Timings::$schedulerTimer->startTiming();
 		$this->scheduler->mainThreadHeartbeat($this->tickCounter);
 		Timings::$schedulerTimer->stopTiming();
+
+		$this->processLevelProvider();
 
 		$this->checkTickUpdates($this->tickCounter, $tickTime);
 

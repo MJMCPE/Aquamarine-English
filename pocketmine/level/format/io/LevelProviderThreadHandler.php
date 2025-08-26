@@ -20,13 +20,20 @@ declare(strict_types=1);
 
 namespace pocketmine\level\format\io;
 
+use pocketmine\level\Level;
+use pocketmine\level\format\Chunk;
 use pocketmine\thread\LevelProviderThread;
 use pocketmine\thread\ThreadTPSCounter;
 
 /**
  * This class is used to manage threaded level providers.
  */
-class ThreadedLevelProviderStorage{
+class LevelProviderThreadHandler{
+
+	public const int SIGNAL_LOAD_CHUNK = 0;
+	public const int SIGNAL_SAVE_CHUNK = 1;
+	public const int DATA_CHUNK = 2;
+	public const int DATA_CHUNK_EMPTY = 3;
 
 	/**
 	 * @var LevelProvider[]
@@ -73,11 +80,7 @@ class ThreadedLevelProviderStorage{
 			$this->tick();
 
 			$tpsCounter->updateTPS($start);
-			$tps = $tpsCounter->getTPSAverage();
-			$this->thread->synchronized(function() use ($tps): void{
-				$this->thread->averageTPS = $tps;
-				$this->thread->notify();
-			});
+			$this->thread->setAverageTPS($tpsCounter->getTPSAverage());
 
 			$time = microtime(true) - $start;
 			if($time < LevelProviderThread::PROVIDER_TIME_PER_TICK){
@@ -89,12 +92,43 @@ class ThreadedLevelProviderStorage{
 	}
 
 	public function tick(): void{
-		while(($closure = $this->thread->readMainToThread()) !== null){
+		$this->processMainToThreadQueue();
+	}
+
+	public function processMainToThreadQueue(): void{
+		while(($data = $this->thread->readMainToThread()) !== null){
 			try{
-				$closure->execute($this);
+				if(is_string($data)){
+					$this->processStringNotification( ord($data[0]), substr($data, 1));
+					continue;
+				}
+				$data->bindToAndExecute($this);
 			}catch(\Throwable $e){
 				$this->thread->getLogger()->logException($e);
 			}
+		}
+	}
+
+	public function processStringNotification(int $id, string $data): void{
+		if($id === self::SIGNAL_LOAD_CHUNK){
+			$x = $data & 0x1FFFFF;
+			$z = ($data >> 21) & 0x1FFFFF;
+			$levelId = ($data >> 42) & 0x3FFFFF;
+			if ($x & 0x100000) $x -= 0x200000;
+			if ($z & 0x100000) $z -= 0x200000;
+
+			$chunk = $this->getProvider($levelId)->loadChunk($x, $z);
+			if($chunk !== null){
+				//TODO: anti-xray here
+				$chunk = $chunk->fastSerialize(true);
+				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK) . chr($levelId) . $chunk); //problems if more than 256 levels are loaded
+			}else{
+				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK_EMPTY) . chr($levelId) . Level::chunkHash($x, $z)); //no chunk
+			}
+		}elseif($id === self::SIGNAL_SAVE_CHUNK){
+			$levelId = ord($data[0]);
+			$chunk = Chunk::fastDeserialize(substr($data, 1), true);
+			$this->getProvider($levelId)->saveChunk($chunk);
 		}
 	}
 
@@ -104,6 +138,7 @@ class ThreadedLevelProviderStorage{
 	public function stop(): void{
 		while(($closure = $this->thread->readMainToThread()) !== null){
 			try{
+				if($closure instanceof ThreadSafeClosure){}
 				$closure->execute($this);
 			}catch(\Throwable $e){
 				$this->thread->getLogger()->logException($e);

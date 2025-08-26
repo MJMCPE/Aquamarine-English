@@ -16,12 +16,13 @@
  *
  */
 
+declare(strict_types=1);
+
 namespace pocketmine\thread;
 
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
-use pocketmine\level\format\io\ThreadedLevelProviderStorage;
-use pocketmine\snooze\SleeperNotifier;
+use pocketmine\level\format\io\LevelProviderThreadHandler;
 use ThreadedLogger;
 
 class LevelProviderThread extends Thread{
@@ -34,9 +35,9 @@ class LevelProviderThread extends Thread{
 
 	public bool $running = true;
 
-	public float $averageTPS = 0;
+	private float $averageTPS = 0;
 
-	public function __construct(private SleeperNotifier $mainThreadNotifier, private ThreadedLogger $logger){
+	public function __construct(private ThreadedLogger $logger){
 		$this->externalQueue = new ThreadSafeArray;
 		$this->internalQueue = new ThreadSafeArray;
 	}
@@ -48,7 +49,11 @@ class LevelProviderThread extends Thread{
 		register_shutdown_function([$this, "shutdownHandler"]);
 		
 		Block::init();
-		new ThreadedLevelProviderStorage($this);
+		new LevelProviderThreadHandler($this);
+	}
+
+	public function setAverageTPS(float $averageTPS): void{
+		$this->averageTPS = $averageTPS;
 	}
 	
 	public function getTicksPerSecondAverage(): float{
@@ -74,20 +79,19 @@ class LevelProviderThread extends Thread{
 		return $this->logger;
 	}
 
-	public function pushMainToThread(ThreadSafeClosure $closure): void{
+	public function pushMainToThread(string|ThreadSafeClosure $closure): void{
 		$this->internalQueue[] = $closure;
 	}
 
-	public function pushThreadToMain(ThreadSafeClosure $closure): void{
+	public function pushThreadToMain(string|ThreadSafeClosure $closure): void{
 		$this->externalQueue[] = $closure;
-		$this->mainThreadNotifier->wakeupSleeper();
 	}
 
-	public function readMainToThread(): ?ThreadSafeClosure{
+	public function readMainToThread(): string|ThreadSafeClosure|null{
 		return $this->internalQueue->shift();
 	}
 
-	public function readThreadToMain(): ?ThreadSafeClosure{
+	public function readThreadToMain(): string|ThreadSafeClosure|null{
 		return $this->externalQueue->shift();
 	}
 
