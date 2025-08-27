@@ -176,7 +176,6 @@ use pocketmine\network\SourceInterface;
 use pocketmine\plugin\Plugin;
 use pocketmine\player\DataPacketHandler;
 use pocketmine\resourcepacks\ResourcePack;
-use pocketmine\event\player\cheat\PlayerUseCheat;
 
 /**
  * Main class that handles networking, recovery, and packet sending to the server part
@@ -303,7 +302,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected ?Vector3 $sleeping = null;
 	protected ?Vector3 $forceMoveSync = null;
 	protected ?EncryptionContext $cipher = null;
-	protected int $sneak = 0;//antiUseCheat
 
 	/**
 	 * Validates the given username.
@@ -3373,7 +3371,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						return true;
 					case PlayerActionPacket::ACTION_START_SNEAK:
-						$this->sneak = 0;
 						$ev = new PlayerToggleSneakEvent($this, true);
 						$this->server->getPluginManager()->callEvent($ev);
 						if($ev->isCancelled()){
@@ -3383,13 +3380,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 						}
 						break 2;
 					case PlayerActionPacket::ACTION_STOP_SNEAK:
-						if($this->sneak > 15){
-							$ev = new PlayerUseCheat($this, "SafeWalk", "Varible", $packet);
-							$this->server->getPluginManager()->callEvent($ev);
-							$this->sneak = 0;
-						break;
-						}
-						$this->sneak++;
 						$ev = new PlayerToggleSneakEvent($this, false);
 						$this->server->getPluginManager()->callEvent($ev);
 						if($ev->isCancelled()){
@@ -3749,22 +3739,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 				$this->craftingType = self::CRAFTING_SMALL;
 				if($packet->type === TextPacket::TYPE_CHAT){
-					if($packet->message === "Variable - the best mcpe hacked client!" and $packet->source === ""){//Tregger Cheat function Spammer(Varible)
-						$ev = new PlayerUseCheat($this, "Spammer", "Varible", $packet);
-						$this->server->getPluginManager()->callEvent($ev);
-					}
-					if($packet->message === "Halcyon - the best mcpe hacked client!" and $packet->source === ""){//Tregger Cheat function Spammer(Halcyon)
-						$ev = new PlayerUseCheat($this, "Spammer", "Halcyon", $packet);
-						$this->server->getPluginManager()->callEvent($ev);
-					}
-					if($packet->source !== "" and $packet->source !== $this->getNameTag()){//Tregger Cheat function NameProtect(Varible)
-						/*$ev = new PlayerUseCheat($this, "NameProtect", "Varible", $packet);
-						$this->server->getPluginManager()->callEvent($ev);*/
-					}
-					if($packet->source === ""){//Tregger Cheat function SendTextPacket(Varible)
-						$ev = new PlayerUseCheat($this, "SendTextPacket", "Varible", $packet);
-						$this->server->getPluginManager()->callEvent($ev);
-					}
 
 					if(strlen($packet->message) > 350){
 						$this->server->getNetwork()->blockAddress($this->getAddress(), 10); //TODO: давать шанс игрокам которые набрали 350 символов..
