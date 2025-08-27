@@ -2094,7 +2094,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				}
 
 				if(!$canSee) {
-          $viewerName = $viewer->getName();
+          $viewerName = $viewer->getLowerCaseName();
 					if(isset($this->floatingTexts[$viewerName])){
 						$pk = new MoveEntityPacket();
 						$pk->eid = $this->floatingTexts[$viewerName]->getId();
@@ -2248,7 +2248,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	private function showFloatingText(Player $viewer): void
 	{
-		$viewerName = $viewer->getName();
+		$viewerName = $viewer->getLowerCaseName();
 		
 		if(isset($this->floatingTexts[$viewerName])){
 			$this->removeFloatingText($viewer);
@@ -2267,7 +2267,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	private function removeFloatingText(Player $viewer): void
 	{
-		$viewerName = $viewer->getName();
+		$viewerName = $viewer->getLowerCaseName();
 		if(isset($this->floatingTexts[$viewerName])){
 			$this->floatingTexts[$viewerName]->despawnFrom($viewer);
 			unset($this->floatingTexts[$viewerName]);
@@ -2277,6 +2277,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private function cleanupFloatingTexts(): void
 	{
 		foreach($this->floatingTexts as $viewerName => $floatingText) {
+			$viewerName = (string)$viewerName;
 			$viewer = $this->getServer()->getPlayerExact($viewerName);
 			if($viewer instanceof Player) {
 				$floatingText->despawnFrom($viewer);
