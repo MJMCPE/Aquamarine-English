@@ -136,14 +136,7 @@ class LevelProviderThreadHandler{
 	 * Only for calling from the inside of the thread
 	 */
 	public function stop(): void{
-		while(($closure = $this->thread->readMainToThread()) !== null){
-			try{
-				if($closure instanceof ThreadSafeClosure){}
-				$closure->execute($this);
-			}catch(\Throwable $e){
-				$this->thread->getLogger()->logException($e);
-			}
-		}
+		$this->processMainToThreadQueue();
 
 		foreach($this->providers as $provider){
 			$provider->close();
