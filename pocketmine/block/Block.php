@@ -525,6 +525,11 @@ class Block extends Position implements BlockIds, Metadatable{
 
 	}
 
+	public function getMaxStackSize(): int
+	{
+		return 64;
+	}
+
 	public function getToolType(): int{
 		return Tool::TYPE_NONE;
 	}
