@@ -2277,8 +2277,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private function cleanupFloatingTexts(): void
 	{
 		foreach($this->floatingTexts as $viewerName => $floatingText) {
-			$viewerName = (string)$viewerName;
-			$viewer = $this->getServer()->getPlayerExact($viewerName);
+			$viewer = $this->getServer()->getPlayerExact((string) $viewerName);
 			if($viewer instanceof Player) {
 				$floatingText->despawnFrom($viewer);
 			}
