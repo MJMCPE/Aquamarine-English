@@ -23,7 +23,7 @@ namespace pocketmine\thread;
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
 use pocketmine\level\format\io\LevelProviderThreadHandler;
-use ThreadedLogger;
+use pocketmine\utils\MainLogger;
 
 class LevelProviderThread extends Thread{
 
@@ -37,7 +37,7 @@ class LevelProviderThread extends Thread{
 
 	private float $averageTPS = 0;
 
-	public function __construct(private ThreadedLogger $logger){
+	public function __construct(private MainLogger $logger){
 		$this->externalQueue = new ThreadSafeArray;
 		$this->internalQueue = new ThreadSafeArray;
 	}
@@ -49,6 +49,7 @@ class LevelProviderThread extends Thread{
 		register_shutdown_function([$this, "shutdownHandler"]);
 		
 		Block::init();
+		$this->logger->registerStatic();
 		new LevelProviderThreadHandler($this);
 	}
 
@@ -75,7 +76,7 @@ class LevelProviderThread extends Thread{
 		}
 	}
 
-	public function getLogger(): ThreadedLogger{
+	public function getLogger(): MainLogger{
 		return $this->logger;
 	}
 
