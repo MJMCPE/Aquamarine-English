@@ -114,6 +114,9 @@ class Lava extends Liquid {
 	 * @param Entity $entity
 	 */
 	public function onEntityCollide(Entity $entity){
+		if($this->getLevel()->getServer()->getTick() % 10 !== 0){
+			return;
+		}
 		$entity->fallDistance *= 0.5;
 		$ProtectL = 0;
 		if(!$entity->hasEffect(Effect::FIRE_RESISTANCE)){
