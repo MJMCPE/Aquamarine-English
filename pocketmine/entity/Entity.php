@@ -25,6 +25,7 @@ namespace pocketmine\entity;
 use InvalidArgumentException;
 use pocketmine\block\Block;
 use pocketmine\block\Fire;
+use pocketmine\block\MagmaBlock;
 use pocketmine\block\Portal;
 use pocketmine\block\EndPortal;
 use pocketmine\block\SlimeBlock;
@@ -1195,7 +1196,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			return false;
 		}
 
-		if($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_ATTACK){
+		if($source instanceof EntityDamageByEntityEvent){
 			$damager = $source->getDamager();
 			if($damager instanceof Living){
 				if($this->distance($source->getDamager()) > ($this instanceof EnderDragon ? 7 : 4)){ //3.38 is max distance normal player can attack
@@ -1204,6 +1205,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				}
 			}
 		}
+		
 		$this->server->getPluginManager()->callEvent($source);
 		if($source->isCancelled()){
 			return false;
@@ -2423,6 +2425,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		foreach($this->getBlocksAround() as $block){
 			$block->onEntityCollide($this);
 			$block->addVelocityToEntity($this, $vector);
+		}
+
+		if(($block = $this->getLevel()->getBlock($this->floor()->subtract(0, 1, 0))) instanceof MagmaBlock){
+			$block->onEntityCollide($this);
 		}
 
 		if($vector->lengthSquared() > 0){

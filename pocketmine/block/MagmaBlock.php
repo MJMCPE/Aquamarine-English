@@ -21,62 +21,76 @@
 
 namespace pocketmine\block;
 
+use pocketmine\entity\Effect;
+use pocketmine\entity\Entity;
+use pocketmine\event\entity\EntityDamageByBlockEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item;
 use pocketmine\item\Tool;
+use pocketmine\Player;
 
 class MagmaBlock extends Solid implements SolidLight{
 
 	protected int $id = self::MAGMA_BLOCK;
 
-	/**
-	 * MagmaBlock constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0){
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return float
-	 */
 	public function getHardness(): float{
 		return 0.5;
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getToolType(): int{
 		return Tool::TYPE_PICKAXE;
 	}
 
-	/**
-	 * @return string
-	 */
+	public function getToolHarvestLevel(): int{
+		return Tool::TIER_WOODEN;
+	}
+
 	public function getName() : string{
 		return "Magma Block";
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getLightLevel(){
+	public function getLightLevel(): int{
 		return 3;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function getDrops(Item $item = null) : array{
+	public function hasEntityCollision(): bool{
+		return true;
+	}
+
+	public function onEntityCollide(Entity $entity): void{
+		if($this->getLevel()->getServer()->getTick() % 10 !== 0){
+			return;
+		}
+
+		if($entity->isSneaking()){
+			return;
+		}
+
+		if($entity->hasEffect(Effect::FIRE_RESISTANCE)){
+			return;
+		}
+        
+		if($entity instanceof Player){
+			if($entity->getInventory()->getBoots()->getEnchantment(Enchantment::TYPE_FROST_WALKER) !== null){
+				return;
+			}
+		}
+		
+		$source = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_FIRE, 1);
+		$entity->attack($source);
+	}
+
+	public function getDrops(Item $item = null): array{
 		if($item->isPickaxe() >= Tool::TIER_WOODEN){
 			return [
-				Item::get(Item::MAGMA_BLOCK, 0, 1),
+				Item::get(BlockIds::MAGMA_BLOCK, 0, 1),
 			];
-		}else{
-			return [];
 		}
+		return [];
 	}
 }

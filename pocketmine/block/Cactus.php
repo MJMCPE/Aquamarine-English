@@ -84,7 +84,10 @@ class Cactus extends Transparent {
 	/**
 	 * @param Entity $entity
 	 */
-	public function onEntityCollide(Entity $entity){
+	public function onEntityCollide(Entity $entity): void{
+		if($this->getLevel()->getServer()->getTick() % 10 !== 0){
+			return;
+		}
 		$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_CONTACT, 1);
 		$entity->attack($ev);
 	}

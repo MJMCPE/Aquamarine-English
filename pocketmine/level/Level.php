@@ -26,6 +26,7 @@ use pocketmine\block\{
 	PumpkinStem, RedMushroom, Sapling, SnowLayer,
 	Sugarcane, Wheat,
 };
+use pocketmine\block\BlockIds;
 use pocketmine\entity\{
 	Entity,
 	Item as DroppedItem,
@@ -1742,7 +1743,7 @@ class Level implements ChunkManager, Metadatable{
 		$blockHash = null;
 		$chunkHash = Level::chunkHash($x >> 4, $z >> 4);
 
-		/*if($this->isInWorld($x, $y, $z)){
+		if($this->isInWorld($x, $y, $z)){
 			$blockHash = Level::blockHash($x, $y, $z);
 
 			if($cached and isset($this->blockCache[$chunkHash][$blockHash])){
@@ -1757,20 +1758,15 @@ class Level implements ChunkManager, Metadatable{
 			}
 		}
 
-		$block = $this->blockStates[$fullState & 0xfff];
-		if($block instanceof Block){
-			$block = clone $block;
-		}else{
-			$block = Block::get(Block::AIR);
-		}*/
+		$block = $this->blockStates[$fullState & 0xfff] instanceof Block ? clone $this->blockStates[$fullState & 0xfff] : Block::get(BlockIds::AIR);
 
-		$block = Block::get(Block::AIR);
+		/*$block = Block::get(Block::AIR);
 		if($this->isInWorld($x, $y, $z)){
 			$chunk = $this->chunks[$chunkHash] ?? null;
 			if($chunk !== null){
 				$block = Block::get($chunk->getBlockId($x & 0x0f, $y, $z & 0x0f), $chunk->getBlockData($x & 0x0f, $y, $z & 0x0f));
 			}
-		}
+		}*/
 
 
 		$block->x = $x;
