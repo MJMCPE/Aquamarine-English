@@ -18,8 +18,10 @@
 
 namespace pocketmine\tile;
 
+use pocketmine\block\BlockIds;
 use pocketmine\block\Hopper as HopperBlock;
 use pocketmine\entity\Item as DroppedItem;
+use pocketmine\event\inventory\HopperItemTakeEvent;
 use pocketmine\inventory\HopperInventory;
 use pocketmine\inventory\InventoryHolder;
 use pocketmine\item\Item;
@@ -32,22 +34,14 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 
 class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
-	/** @var HopperInventory */
-	protected $inventory;
 
-	/** @var bool */
-	protected $isLocked = false;
+	protected ?HopperInventory $inventory;
 
-	/** @var bool */
-	protected $isPowered = false;
+	protected bool $isLocked = false;
+	protected bool $isPowered = false;
 
-	/**
-	 * Hopper constructor.
-	 *
-	 * @param Level			 $level
-	 * @param CompoundTag $nbt
-	 */
-	public function __construct(Level $level, CompoundTag $nbt){
+	public function __construct(Level $level, CompoundTag $nbt)
+	{
 		if(!isset($nbt->TransferCooldown) or !($nbt->TransferCooldown instanceof IntTag)){
 			$nbt->TransferCooldown = new IntTag("TransferCooldown", 0);
 		}
@@ -68,7 +62,8 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		$this->scheduleUpdate();
 	}
 
-	public function close(){
+	public function close(): void
+	{
 		if($this->closed === false){
 			$this->inventory->removeAllViewers(true);
 			$this->inventory = null;
@@ -77,29 +72,28 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		}
 	}
 
-	public function activate(){
+	public function activate(): void
+	{
 		$this->isPowered = true;
 	}
 
-	public function deactivate(){
+	public function deactivate(): void
+	{
 		$this->isPowered = false;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function canUpdate(){
+	public function canUpdate(): bool
+	{
 		return $this->namedtag->TransferCooldown->getValue() === 0 and !$this->isPowered;
 	}
 
-	public function resetCooldownTicks(){
+	public function resetCooldownTicks(): void
+	{
 		$this->namedtag->TransferCooldown->setValue(8);
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function onUpdate(int $currentTick): bool{
+	public function onUpdate(int $currentTick): bool
+	{
 		if(!($this->getBlock() instanceof HopperBlock)){
 			return false;
 		}
@@ -119,14 +113,22 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 			if(!$item instanceof Item){
 				continue;
 			}
-			if($item->getCount() < 1){
-				$entity->close();
-				continue;
-			}
+			$this->getLevel()->getServer()->getPluginManager()->callEvent(
+				$ev = new HopperItemTakeEvent(
+					$entity,
+					$this->inventory,
+					HopperItemTakeEvent::EVENT_TAKE_ITEM,
+			));
+			if(!$ev->isCancelled()){
+				if($item->getCount() < 1){
+					$entity->close();
+					continue;
+				}
 
-			if($this->inventory->canAddItem($item)){
-				$this->inventory->addItem($item);
-				$entity->close();
+				if($this->inventory->canAddItem($item)){
+					$this->inventory->addItem($item);
+					$entity->close();
+				}
 			}
 		}
 
@@ -143,13 +145,22 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 				$inventory = $source->getInventory();
 				$item = clone $inventory->getItem($inventory->firstOccupied());
 				$item->setCount(1);
-				if($this->inventory->canAddItem($item)){
-					$this->inventory->addItem($item);
-					$inventory->removeItem($item);
-					$source->getInventory()->getHolder()->saveNBT();
-					$this->resetCooldownTicks();
-					if($source instanceof Hopper){
-						$source->resetCooldownTicks();
+				if($this->inventory->canAddItem($item) and $item->getId() !== BlockIds::AIR){
+					$this->getLevel()->getServer()->getPluginManager()->callEvent(
+					$ev = new HopperItemTakeEvent(
+						$item,
+						$this->inventory,
+						HopperItemTakeEvent::EVENT_TAKE_ITEM_FROM_INVENTORY,
+						$inventory
+					));
+					if(!$ev->isCancelled()){
+						$this->inventory->addItem($item);
+						$inventory->removeItem($item);
+						$source->getInventory()->getHolder()->saveNBT();
+						$this->resetCooldownTicks();
+						if($source instanceof Hopper){
+							$source->resetCooldownTicks();
+						}
 					}
 				}
 			}
@@ -183,17 +194,13 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		return true;
 	}
 
-	/**
-	 * @return HopperInventory
-	 */
-	public function getInventory(){
+	public function getInventory(): ?HopperInventory
+	{
 		return $this->inventory;
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getSize(): int{
+	public function getSize(): int
+	{
 		return 5;
 	}
 
@@ -201,10 +208,10 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	 * This method should not be used by plugins, use the Inventory
 	 *
 	 * @param int $index
-	 *
-	 * @return Item
+	 * 
 	 */
-	public function getItem($index){
+	public function getItem($index): Item
+	{
 		$i = $this->getSlotIndex($index);
 		if($i < 0){
 			return Item::get(Item::AIR, 0, 0);
@@ -219,9 +226,9 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 	 * @param int	$index
 	 * @param Item $item
 	 *
-	 * @return bool
 	 */
-	public function setItem($index, Item $item){
+	public function setItem($index, Item $item): bool
+	{
 		$i = $this->getSlotIndex($index);
 
 		if($item->getId() === Item::AIR or $item->getCount() <= 0){
@@ -244,10 +251,9 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 
 	/**
 	 * @param $index
-	 *
-	 * @return int
 	 */
-	protected function getSlotIndex($index){
+	protected function getSlotIndex($index): int
+	{
 		foreach($this->namedtag->Items as $i => $slot){
 			if((int) $slot["Slot"] === (int) $index){
 				return (int) $i;
@@ -257,7 +263,8 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		return -1;
 	}
 
-	public function saveNBT(){
+	public function saveNBT(): void
+	{
 		$this->namedtag->Items = new ListTag("Items", []);
 		$this->namedtag->Items->setTagType(NBT::TAG_Compound);
 		for($index = 0; $index < $this->getSize(); ++$index){
@@ -265,24 +272,21 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		}
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string
+	{
 		return isset($this->namedtag->CustomName) ? $this->namedtag->CustomName->getValue() : "Hopper";
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function hasName(){
+	public function hasName(): bool
+	{
 		return isset($this->namedtag->CustomName);
 	}
 
 	/**
-	 * @param void $str
+	 * @param $str
 	 */
-	public function setName($str){
+	public function setName($str): void
+	{
 		if($str === ""){
 			unset($this->namedtag->CustomName);
 			return;
@@ -290,18 +294,13 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		$this->namedtag->CustomName = new StringTag("CustomName", $str);
 	}
 
-
-	/**
-	 * @return bool
-	 */
-	public function hasLock(){
+	public function hasLock(): bool
+	{
 		return isset($this->namedtag->Lock);
 	}
 
-	/**
-	 * @param string $itemName
-	 */
-	public function setLock(string $itemName = ""){
+	public function setLock(string $itemName = ""): void
+	{
 		if($itemName === ""){
 			unset($this->namedtag->Lock);
 			return;
@@ -309,19 +308,13 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		$this->namedtag->Lock = new StringTag("Lock", $itemName);
 	}
 
-	/**
-	 * @param string $key
-	 *
-	 * @return bool
-	 */
-	public function checkLock(string $key){
+	public function checkLock(string $key): bool
+	{
 		return $this->namedtag->Lock->getValue() === $key;
 	}
 
-	/**
-	 * @return CompoundTag
-	 */
-	public function getSpawnCompound(){
+	public function getSpawnCompound(): CompoundTag
+	{
 		$c = new CompoundTag("", [
 			new StringTag("id", Tile::HOPPER),
 			new IntTag("x", (int) $this->x),

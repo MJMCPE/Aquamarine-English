@@ -17,6 +17,7 @@
 
 namespace pocketmine\entity;
 
+use pocketmine\event\inventory\HopperItemTakeEvent;
 use pocketmine\item\ItemIds;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
@@ -193,14 +194,22 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 			if(!$item instanceof Item){
 				continue;
 			}
-			if($item->isNull() or $item->getCount() < 1){
-				$entity->close();
-				continue;
-			}
+			$this->getLevel()->getServer()->getPluginManager()->callEvent(
+				$ev = new HopperItemTakeEvent(
+					$entity,
+					$this->inventory,
+					HopperItemTakeEvent::EVENT_TAKE_ITEM
+			));
+			if(!$ev->isCancelled()){
+				if($item->getCount() < 1){
+					$entity->close();
+					continue;
+				}
 
-			if($this->inventory->canAddItem($item)){
-				$this->inventory->addItem($item);
-				$entity->close();
+				if($this->inventory->canAddItem($item)){
+					$this->inventory->addItem($item);
+					$entity->close();
+				}
 			}
     }
 
