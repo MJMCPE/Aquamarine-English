@@ -97,14 +97,14 @@ class ThreadedLevelProviderInterface{
 			$chunk = Chunk::fastDeserialize($data, true);
 			$this->level->setChunk($chunk->getX(), $chunk->getZ(), $chunk, false);
 			$chunk->initChunk($this->level);
-			$this->level->getThreadedProvider()->executeClosuresForChunk($chunk->getX(), $chunk->getZ());
-			$this->level->getThreadedProvider()->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
+			$this->executeClosuresForChunk($chunk->getX(), $chunk->getZ());
+			$this->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
 		}elseif($id === LevelProviderThreadHandler::DATA_CHUNK_EMPTY){
 			$x = 0;
 			$z = 0;
 			Level::getXZ((int) $data, $x, $z);
-			$this->level->getThreadedProvider()->executeClosuresForChunk($x, $z);
-			$this->level->getThreadedProvider()->removeChunkFromLoadQueue($x, $z);
+			$this->executeClosuresForChunk($x, $z);
+			$this->removeChunkFromLoadQueue($x, $z);
 		}
 	}
 
@@ -115,6 +115,7 @@ class ThreadedLevelProviderInterface{
 		foreach($this->closures[Level::chunkHash($x, $z)] as $closure){
 			$closure();
 		}
+		unset($this->closures[Level::chunkHash($x, $z)]);
 	}
 
 	public function doGarbageCollection(): void{
