@@ -1689,8 +1689,11 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($this->chunk === null){
 			return false;
 		}
+		if($this instanceof Slime){//todo
+			return true;
+		}
 		if($this->server->getTicksPerSecond() <= 10 and $this instanceof Creature){
-			//return true;
+			return true;
 		}
 		if($this->lastUpdate === -1){
 			$this->close();
@@ -1737,6 +1740,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			}
 
 			if($this->motionX !== 0 or $this->motionY !== 0 or $this->motionZ !== 0){
+				//todo:сделать проверку на дальность движения
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 
