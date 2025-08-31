@@ -1689,7 +1689,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($this->chunk === null){
 			return false;
 		}
-		if($this->server->getTicksPerSecond() <= 10){
+		if($this->server->getTicksPerSecond() <= 10 and $this instanceof Creature){
 			return true;
 		}
 		if($this->lastUpdate === -1){
