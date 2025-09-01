@@ -2674,9 +2674,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			return;
 		}
 
-		if ($packet::NETWORK_ID !== ProtocolInfo::INTERACT_PACKET) {
+		//if ($packet::NETWORK_ID !== ProtocolInfo::INTERACT_PACKET) {
 			//print_r($packet);//TODO TESTING
-		}
+		//}
 				/*if(isset($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()])){
 			if(($this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()][0] - time()) <= 0){
 				$this->server->getNetwork()->ipSec[$this->getAddress()][$this->getPort()] = [time() + 1, 1];
