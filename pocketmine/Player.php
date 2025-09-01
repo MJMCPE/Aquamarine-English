@@ -4537,8 +4537,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				$pk->message = $reason;
 				$this->directDataPacket($pk);
 			}
-
-			$this->removeFakeNameForAll();
 			
 			if($this->linkedEntity instanceof Vehicle){
 				$this->linkedEntity->dismount($this);
