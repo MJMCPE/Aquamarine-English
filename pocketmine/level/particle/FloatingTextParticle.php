@@ -21,6 +21,7 @@ namespace pocketmine\level\particle;
 use pocketmine\entity\Entity;
 use pocketmine\level\Position;
 use pocketmine\level\Level;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\{AddEntityPacket, RemoveEntityPacket, SetEntityDataPacket};
 use pocketmine\network\mcpe\protocol\MoveEntityPacket;
 use pocketmine\Player;
@@ -273,4 +274,32 @@ class FloatingTextParticle extends Entity{
 	}
 
 	public function saveNBT(): void{}
+
+	public function setPosition(Vector3 $pos): bool{
+		if($this->closed){
+			return false;
+		}
+
+		if($pos instanceof Position and $pos->level !== null and $pos->level !== $this->getLevel()){
+			if($this->switchLevel($pos->getLevel()) === false){
+				return false;
+			}
+		}
+
+		$this->x = $pos->x;
+		$this->y = $pos->y;
+		$this->z = $pos->z;
+		return true;
+	}
+
+	public function setPositionTo(float $x, float $y, float $z): bool{
+		if($this->closed){
+			return false;
+		}
+
+		$this->x = $x;
+		$this->y = $y;
+		$this->z = $z;
+		return true;
+	}
 }

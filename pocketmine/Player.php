@@ -4591,15 +4591,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$this->usedChunks = [];
 			$this->loadQueue = [];
 
-			if($this->loggedIn){
-					foreach($this->server->getOnlinePlayers() as $player){
-						if(!$player->canSee($this)){
-							$player->showPlayer($this);
-					}
-				}
-				$this->hiddenPlayers = [];
-			}
-
 			$this->removeAllWindows(true);
 			$this->windows = [];
 			$this->windowIndex = [];
