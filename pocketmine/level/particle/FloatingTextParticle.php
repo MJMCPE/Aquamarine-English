@@ -260,15 +260,6 @@ class FloatingTextParticle extends Entity{
 			$this->despawnFromAll();
 			$this->hasSpawned = [];
 
-			if($this->chunk !== null){
-				$this->chunk->removeEntity($this);
-				$this->chunk = null;
-			}
-
-			if($this->isValid()){
-				$this->getLevel()->removeEntity($this);
-			}
-
 			$this->namedtag = null;
 		}
 	}
@@ -280,15 +271,12 @@ class FloatingTextParticle extends Entity{
 			return false;
 		}
 
-		if($pos instanceof Position and $pos->level !== null and $pos->level !== $this->getLevel()){
-			if($this->switchLevel($pos->getLevel()) === false){
-				return false;
-			}
-		}
-
 		$this->x = $pos->x;
 		$this->y = $pos->y;
 		$this->z = $pos->z;
+		if($pos instanceof Position and $pos->getLevel() !== null){
+			$this->setLevel($pos->getLevel());
+		}
 		return true;
 	}
 

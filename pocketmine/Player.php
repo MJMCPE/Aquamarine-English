@@ -477,9 +477,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		$this->allowMovementCheats = $value;
 	}
 
-	public function spawnTo(Player $player): void{
+	public function spawnTo(Player $player, bool $force = false): void{
 		if($this->spawned and $player->spawned and $this->isAlive() and $player->isAlive() and $player->canSee($this) and !$this->isSpectator()){
-			parent::spawnTo($player);
+			parent::spawnTo($player, $force);
 		}
 	}
 
