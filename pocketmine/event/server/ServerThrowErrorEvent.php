@@ -17,18 +17,16 @@
 
 namespace pocketmine\event\server;
 
-use pocketmine\command\CommandSender;
-
 class ServerThrowErrorEvent extends ServerEvent{
 	public static $handlerList = null;
 
-	private string $error;
+	public function __construct(private string $threadName, private string $exceptionMessage){}
 
-	public function __construct(string $error){
-		$this->error = $error;
+	public function getThreadName(): string{
+		return $this->threadName;
 	}
 
-	public function getError(): string{
-		return $this->error;
+	public function getFullErrorMessage(): string{
+		return "[{$this->threadName}] {$this->exceptionMessage}";
 	}
 }
