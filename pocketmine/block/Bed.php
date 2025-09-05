@@ -1,28 +1,26 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
  *
  *
-*/
+ */
 
 namespace pocketmine\block;
 
 use pocketmine\event\TranslationContainer;
 use pocketmine\item\Item;
+use pocketmine\item\ItemIds;
 use pocketmine\level\Explosion;
 use pocketmine\level\Level;
 use pocketmine\math\AxisAlignedBB;
@@ -40,46 +38,30 @@ class Bed extends Transparent{
 	const BITFLAG_OCCUPIED = 0x04;
 	const BITFLAG_HEAD = 0x08;
 
-	/**
-	 * @var int
-	 */
 	protected int $id = self::BED_BLOCK;
 
-	/**
-	 * Bed constructor.
-	 *
-	 * @param int $meta
-	 */
-	public function __construct($meta = 0){
+	public function __construct(int $meta = 0)
+	{
 		$this->meta = $meta;
 	}
 
-	/**
-	 * @return float
-	 */
 	public function getHardness(): float{
 		return 0.2;
 	}
 
-	public function getBounceMotionMultiplier() : float{
+	public function getBounceMotionMultiplier(): float{
 		return 0.66;
 	}
 
-	public function getBounceFallDistanceMultiplier() : float{
+	public function getBounceFallDistanceMultiplier(): float{
 		return 0.5;
 	}
 
-	/**
-	 * @return string
-	 */
 	public function getName() : string{
 		return "Bed Block";
 	}
 
-	/**
-	 * @return AxisAlignedBB
-	 */
-	protected function recalculateBoundingBox(){
+	protected function recalculateBoundingBox(): AxisAlignedBB{
 		return new AxisAlignedBB(
 			$this->x,
 			$this->y,
@@ -90,18 +72,15 @@ class Bed extends Transparent{
 		);
 	}
 
-	public function isHeadPart() : bool{
+	public function isHeadPart(): bool{
 		return ($this->meta & self::BITFLAG_HEAD) !== 0;
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function isOccupied() : bool{
+	public function isOccupied(): bool{
 		return ($this->meta & self::BITFLAG_OCCUPIED) !== 0;
 	}
 
-	public function setOccupied(bool $occupied = true){
+	public function setOccupied(bool $occupied = true): void{
 		if($occupied){
 			$this->meta |= self::BITFLAG_OCCUPIED;
 		}else{
@@ -115,13 +94,7 @@ class Bed extends Transparent{
 		}
 	}
 
-	/**
-	 * @param int	$meta
-	 * @param bool $isHead
-	 *
-	 * @return int
-	 */
-	public static function getOtherHalfSide(int $meta, bool $isHead = false) : int{
+	public static function getOtherHalfSide(int $meta, bool $isHead = false): int{
 		$rotation = $meta & 0x03;
 		$side = -1;
 
@@ -147,10 +120,8 @@ class Bed extends Transparent{
 		return $side;
 	}
 
-	/**
-	 * @return Bed|null
-	 */
-	public function getOtherHalf(){
+	public function getOtherHalf(): ?Bed
+	{
 		$other = $this->getSide(self::getOtherHalfSide($this->meta, $this->isHeadPart()));
 		if($other instanceof Bed and $other->getId() === $this->getId() and $other->isHeadPart() !== $this->isHeadPart() and (($other->getDamage() & 0x03) === ($this->getDamage() & 0x03))){
 			return $other;
@@ -159,7 +130,8 @@ class Bed extends Transparent{
 		return null;
 	}
 
-	public function explode(float $damage, bool $isBlockBreaking = true){
+	public function explode(float $damage, bool $isBlockBreaking = true): void
+	{
 		$explosion = new Explosion($this, 5, $this, true);
 		if($isBlockBreaking){
 			$explosion->explodeA();
@@ -167,18 +139,12 @@ class Bed extends Transparent{
 		$explosion->explodeB();
 	}
 
-	/**
-	 * @param Item				$item
-	 * @param Player|null $player
-	 *
-	 * @return bool
-	 */
-	public function onActivate(Item $item, Player $player = null){
+	public function onActivate(Item $item, ?Player $player = null): bool{
 		$dimension = $this->getLevel()->getDimension();
 		if($dimension === Level::DIMENSION_NETHER or $dimension === Level::DIMENSION_END){
-			$this->getLevel()->setBlock($this, Block::get(Block::AIR));
+			$this->getLevel()->setBlock($this, Block::get(BlockIds::AIR));
 			if(($other = $this->getOtherHalf()) !== null){
-				$this->getLevel()->setBlock($other, Block::get(Block::AIR));
+				$this->getLevel()->setBlock($other, Block::get(BlockIds::AIR));
 			}
 			$this->explode(6);
 			return true;
@@ -231,7 +197,8 @@ class Bed extends Transparent{
 	 *
 	 * @return bool
 	 */
-	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
+	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool
+	{
 		$down = $this->getSide(Vector3::SIDE_DOWN);
 		if(!$down->isTransparent()){
 			$meta = (($player instanceof Player ? $player->getDirection() : 0) - 1) & 0x03;
@@ -242,7 +209,7 @@ class Bed extends Transparent{
 
 				$nbt = new CompoundTag("", [
 					new StringTag("id", Tile::BED),
-					new ByteTag("color", $item->getDamage() & 0x0f),
+					new ByteTag("color", $item->getDamage()),
 					new IntTag("x", $block->x),
 					new IntTag("y", $block->y),
 					new IntTag("z", $block->z)
@@ -252,7 +219,6 @@ class Bed extends Transparent{
 				$nbt2["z"] = $next->z;
 				Tile::createTile(Tile::BED, $this->getLevel(), $nbt);
 				Tile::createTile(Tile::BED, $this->getLevel(), $nbt2);
-
 				return true;
 			}
 		}
@@ -260,50 +226,56 @@ class Bed extends Transparent{
 		return false;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return bool
-	 */
-	public function onBreak(Item $item = null){
-		$this->getLevel()->setBlock($this, Block::get(Block::AIR), true, true);
-		if(($other = $this->getOtherHalf()) !== null){
-			$this->getLevel()->useBreakOn($other); //make sure tiles get removed
-		}
+	public function onBreak(Item $item = null): bool{
+		$this->getLevel()->setBlock($this, Block::get(BlockIds::AIR), true, true);
+		$other = $this->getOtherHalf();
+		if($other !== null){
+      $this->getLevel()->setBlock($other, Block::get(BlockIds::AIR), true, true);
+    }
 
+		$tile = $this->getLevel()->getTile($this);
+    if($tile instanceof TileBed){
+			$tile->close();
+    }
+    if($other !== null){
+			$otherTile = $this->getLevel()->getTile($other);
+			if($otherTile instanceof TileBed){
+				$otherTile->close();
+			}
+    }
 		return true;
 	}
 
-	/**
-	 * @param Item $item
-	 *
-	 * @return array
-	 */
-	public function getDrops(Item $item = null) : array{
+	public function getDrops(?Item $item = null): array
+	{
 		if($this->isHeadPart()){
 			$tile = $this->getLevel()->getTile($this);
 			if($tile instanceof TileBed){
 				return [
-					Item::get(Item::BED, $tile->getColor(), 1)
-				];
-			}else{
-				return [
-					Item::get(Item::BED, 14, 1) //Red
+					Item::get(ItemIds::BED, $tile->getColor(), 1)
 				];
 			}
 		}else{
-			return [];
+			if(($other = $this->getOtherHalf()) !== null){
+				$tile = $this->getLevel()->getTile($other);
+				if($tile instanceof TileBed){
+					return [
+						Item::get(ItemIds::BED, $tile->getColor(), 1)
+					];
+				}
+			}
 		}
+		
+		return [
+			Item::get(ItemIds::BED, 14, 1) //Red
+		];
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getVariantBitmask() : int{
+	public function getVariantBitmask(): int{
 		return 0x08;
 	}
 
-	public function getAffectedBlocks() : array{
+	public function getAffectedBlocks(): array{
 		if(($other = $this->getOtherHalf()) !== null){
 			return [$this, $other];
 		}

@@ -1,10 +1,19 @@
 <?php
 
 /**
- * Created by PhpStorm.
- * User: SuperXingKong
- * Date: 2017/6/28
- * Time: 21:16
+ *
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
+ *
+ * @author - MaruselPlay
+ * @link https://vk.com/maruselplay
+ * @link https://github.com/MaruselPlay
+ *
+ *
  */
 
 namespace pocketmine\tile;
@@ -16,45 +25,44 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\StringTag;
 
 class Bed extends Spawnable {
-	/**
-	 * Bed constructor.
-	 *
-	 * @param Level			 $level
-	 * @param CompoundTag $nbt
-	 */
-	public function __construct(Level $level, CompoundTag $nbt){
+
+	private int $color = 14; //default to old red
+
+	public function __construct(Level $level, CompoundTag $nbt)
+	{
 		if(!isset($nbt->color) or !($nbt->color instanceof ByteTag)){
-			$nbt->color = new ByteTag("color", 14); //default to old red
+			$nbt->color = new ByteTag("color", $this->color);
 		}
+		
+		$this->color = $nbt->color->getValue();
 		parent::__construct($level, $nbt);
 	}
 
-	/**
-	 * @return int
-	 */
-	public function getColor() : int{
-		return $this->namedtag->color->getValue();
+	public function getColor(): int
+	{
+		return $this->color;
 	}
 
-	/**
-	 * @param int $color
-	 */
-	public function setColor(int $color){
+	public function saveNBT(): void
+	{
+		parent::saveNBT();
+	  $this->namedtag->color = new ByteTag("color", $this->color);
+	}
+
+	public function setColor(int $color): void
+	{
 		$this->namedtag["color"] = $color & 0x0f;
 		$this->onChanged();
 	}
 
-	/**
-	 * @return CompoundTag
-	 */
-	public function getSpawnCompound(){
+	public function getSpawnCompound(): CompoundTag
+	{
 		return new CompoundTag("", [
 			new StringTag("id", Tile::BED),
 			new IntTag("x", (int) $this->x),
 			new IntTag("y", (int) $this->y),
 			new IntTag("z", (int) $this->z),
-			$this->namedtag->color
+			new ByteTag("color", $this->getColor()),
 		]);
 	}
-
 }

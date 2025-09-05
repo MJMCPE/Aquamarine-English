@@ -28,6 +28,7 @@ use pocketmine\level\Position;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\StringTag;
+use pocketmine\Server;
 
 abstract class Tile extends Position {
 
@@ -178,6 +179,11 @@ abstract class Tile extends Position {
 	 */
 	public function onUpdate(int $currentTick): bool{
 		return false;
+	}
+
+	public function getServer(): Server
+	{
+		return $this->server;
 	}
 
 	public final function scheduleUpdate(){
