@@ -94,12 +94,9 @@ use pocketmine\plugin\{
 };
 use pocketmine\thread\entries\EncodePacketEntry;
 use pocketmine\utils\{
-	Binary,
 	Color,
 	Config,
-	Internet,
 	MainLogger,
-	ServerException,
 	Terminal,
 	TextFormat,
 	Utils,
@@ -107,8 +104,7 @@ use pocketmine\utils\{
 	VersionString,
 };
 use pocketmine\block\Block;
-use pocketmine\entity\{Entity, Living, EntityMoveHandler};
-use pocketmine\entity\ThrownExpBottle;
+use pocketmine\entity\Entity;
 use pocketmine\inventory\{CraftingManager, InventoryType, Recipe};
 use pocketmine\item\{Item, enchantment\Enchantment, enchantment\EnchantmentLevelTable};
 use pocketmine\lang\BaseLang;
@@ -117,7 +113,7 @@ use pocketmine\resourcepacks\ResourcePackManager;
 use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
 use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
-use pocketmine\thread\{Thread, LevelProviderThread, PacketHandlerThread};
+use pocketmine\thread\{ThreadManager, Thread, LevelProviderThread, PacketHandlerThread};
 /**
  * The class that manages everything
  */
@@ -2929,6 +2925,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		}
 
 		$this->getMemoryManager()->check();
+
+		ThreadManager::getInstance()->processThreadErrors();
 
 		Timings::$serverTickTimer->stopTiming();
 

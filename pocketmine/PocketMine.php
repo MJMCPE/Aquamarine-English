@@ -197,7 +197,7 @@ namespace pocketmine {
 	}
 
 	ThreadManager::init();
-	$logger = new MainLogger(\pocketmine\DATA . "server.log");
+	$logger = new MainLogger(\pocketmine\DATA . "server.log", ThreadManager::getInstance());
 	$logger->registerStatic();
 	foreach($tzError as $e){
 		$logger->warning($e);

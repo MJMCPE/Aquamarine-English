@@ -63,7 +63,7 @@ class MainLogger extends AttachableThreadedLogger{
 	private string $timezone;
 	private MainLoggerThread $logWriterThread;
 
-	public function __construct(string $logFile, bool $logDebug = false){
+	public function __construct(string $logFile, private ThreadManager $threadManager, bool $logDebug = false){
 		parent::__construct();
 		if(static::$logger instanceof MainLogger){
 			throw new \RuntimeException("MainLogger has been already created");
@@ -166,8 +166,10 @@ class MainLogger extends AttachableThreadedLogger{
 				}
 				$this->critical($line);
 			}
-			if(Thread::getCurrentThread() === null){
-				Server::getInstance()->getPluginManager()->callEvent(new ServerThrowErrorEvent($error));
+			if(Thread::getCurrentThread() !== null){
+				$this->threadManager->threadThrowError(Thread::getCurrentThread(), $error);
+			}else{
+				Server::getInstance()->getPluginManager()->callEvent(new ServerThrowErrorEvent("Server thread", $error));
 			}
 			for($prev = $e->getPrevious(); $prev !== null; $prev = $prev->getPrevious()){
 				$this->critical("Previous: " . self::printExceptionMessage($prev));
