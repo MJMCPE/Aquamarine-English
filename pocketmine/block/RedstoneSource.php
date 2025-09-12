@@ -43,8 +43,6 @@ abstract class RedstoneSource extends Block{
 		$this->meta = $meta;
 	}
 
-	public abstract function redstoneTick(): void;
-
 	public function emitsSignal(): bool{
 		return false;
 	}
@@ -60,9 +58,6 @@ abstract class RedstoneSource extends Block{
 	public function canCalc(): bool{
 		return false;
 	}
-
-	public function onRestoneDeactivate(): void{}
-	public function onRestoneActivate(): void{}
 
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
 		if($this->canCalc()){
