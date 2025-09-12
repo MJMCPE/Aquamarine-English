@@ -137,9 +137,6 @@ class Utils{
 
 	/**
 	 * Returns a readable identifier for the given Closure, including file and line.
-	 *
-	 * @phpstan-param anyClosure $closure
-	 * @throws \ReflectionException
 	 */
 	public static function getNiceClosureName(\Closure $closure) : string{
 		$func = new \ReflectionFunction($closure);

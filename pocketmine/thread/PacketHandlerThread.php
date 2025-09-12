@@ -18,47 +18,58 @@
 
 namespace pocketmine\thread;
 
-use pocketmine\thread\entries\PacketHandlerEntry;
+use pocketmine\network\mcpe\PacketHandler;
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
 use pocketmine\item\Item;
 use pocketmine\inventory\InventoryType;
 use pocketmine\network\Network;
-use pocketmine\snooze\SleeperNotifier;
+use pocketmine\Server;
 use ThreadedLogger;
 
 class PacketHandlerThread extends Thread{
 
-	private const PACKET_HANDLER_TPS = 100;
-	private const PACKET_HANDLER_TIME_PER_TICK = 1 / self::PACKET_HANDLER_TPS;
+	private const int PACKET_HANDLER_TPS = 100;
+	private const float PACKET_HANDLER_TIME_PER_TICK = 1 / self::PACKET_HANDLER_TPS;
 
-	protected bool $running = true;
+	public bool $running = true;
 
 	private float $averageTPS = 0;
 
-	protected ThreadSafeArray $externalQueue;
-	protected ThreadSafeArray $internalQueue;
+	private ThreadSafeArray $externalQueue;
+	private ThreadSafeArray $internalQueue;
 
-	protected ThreadedLogger $logger;
+	private int $maxBatchSize;
+	private int $networkCompressionLevel;
 
-	protected SleeperNotifier $mainThreadNotifier;
-
-	public function __construct(SleeperNotifier $sleeper, ThreadedLogger $logger){
+	public function __construct(private ThreadedLogger $logger){
 		$this->externalQueue = new ThreadSafeArray;
 		$this->internalQueue = new ThreadSafeArray;
-		$this->logger = $logger;
-		$this->mainThreadNotifier = $sleeper;
+
+		$this->networkCompressionLevel = Server::getInstance()->networkCompressionLevel;
 	}
 
 	public function onRun(): void{
 		gc_enable();
+		ini_set("display_errors", '1');
+		ini_set("display_startup_errors", '1');
 		register_shutdown_function([$this, "shutdownHandler"]);
 		ini_set('memory_limit', '2048M');
+
 		Network::registerPackets();
 		Block::init();
 		InventoryType::init();
 		Item::init();
-		$this->tickProcessor();
+
+		new PacketHandler($this, $this->networkCompressionLevel);
+	}
+
+	public function setAverageTPS(float $averageTPS): void{
+		$this->averageTPS = $averageTPS;
+	}
+
+	public function getTicksPerSecondAverage(): float{
+		return $this->averageTPS;
 	}
 
 	public function shutdownHandler(): void{
@@ -76,64 +87,24 @@ class PacketHandlerThread extends Thread{
 		return $this->logger;
 	}
 
-	public function pushMainToThread(PacketHandlerEntry $data){
-		$this->internalQueue[] = new NonThreadSafeValue($data);
+	public function pushMainToThread(string|ThreadSafeClosure $closure): void{
+		$this->internalQueue[] = $closure;
 	}
 
-	public function pushThreadToMain(PacketHandlerEntry $data){
-		$this->externalQueue[] = new NonThreadSafeValue($data);
-		$this->mainThreadNotifier->wakeupSleeper();
+	public function pushThreadToMain(string|ThreadSafeClosure $closure): void{
+		$this->externalQueue[] = $closure;
 	}
 
-	public function readMainToThread(): ?PacketHandlerEntry{
-		$data = $this->internalQueue->shift();
-		if($data === null){
-			return null;
-		}
-		return $data->deserialize();
+	public function readMainToThread(): string|ThreadSafeClosure|null{
+		return $this->internalQueue->shift();
 	}
 
-	public function readThreadToMain(): ?PacketHandlerEntry{
-		$data = $this->externalQueue->shift();
-		if($data === null){
-			return null;
-		}
-		return $data->deserialize();
+	public function readThreadToMain(): string|ThreadSafeClosure|null{
+		return $this->externalQueue->shift();
 	}
 
-	protected function tickProcessor(){
-		$tpsCounter = new ThreadTPSCounter(self::PACKET_HANDLER_TPS);
-		while($this->running){
-			$start = microtime(true);
-			$this->tick();
-			$time = microtime(true) - $start;
+	public function processThreadToMain(): void{
 
-			$tpsCounter->updateTPS($start);
-			$tps = $tpsCounter->getTPSAverage();
-			$this->synchronized(function() use ($tps): void{
-				$this->averageTPS = $tps;
-				$this->notify();
-			});
-
-			if($time < self::PACKET_HANDLER_TIME_PER_TICK){
-				@time_sleep_until(microtime(true) + self::PACKET_HANDLER_TIME_PER_TICK - $time);
-			}
-		}
-	}
-
-	protected function tick(): void{
-		while(($entry = $this->readMainToThread()) !== null){
-			try{
-				$entry->execute();
-				$this->pushThreadToMain($entry);
-			}catch(\Throwable $e){
-				$this->logger->logException($e);
-			}
-		}
-	}
-
-	public function getTicksPerSecondAverage(): float{
-		return $this->averageTPS;
 	}
 
 	public function quit(): void{

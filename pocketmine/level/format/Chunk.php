@@ -948,7 +948,7 @@ class Chunk{
 		/**
 		 * Serializes the chunk for sending to players
 		 */
-		public function networkSerialize(string $tiles = null): string{
+		public function networkSerialize(): string{
 				$result = "";
 				$subChunkCount = $this->getSubChunkSendCount();
 				$result .= chr($subChunkCount);
@@ -968,15 +968,9 @@ class Chunk{
 				}
 				$result .= $extraData->getBuffer();
 
-				if($tiles !== null){
-					$result .= $tiles;
-				}else{
-					foreach($this->tiles as $tile){
-						if($tile instanceof Spawnable){
-							try{
-								$result .= $tile->getSerializedSpawnCompound();
-							}catch(\Throwable $e){}
-						}
+				foreach($this->tiles as $tile){
+					if($tile instanceof Spawnable){
+						$result .= $tile->getSerializedSpawnCompound();
 					}
 				}
 

@@ -28,32 +28,29 @@ use pocketmine\Server;
 
 class CompressBatchedTask extends AsyncTask{
 
-	/** @var int */
-	public $level = 7;
-	/** @var string */
-	public $data;
+	public int $compressionLevel;
+	public string $payload;
 
 	/**
-	 * @param BatchPacket $batch
-	 * @param Player[]		$targets
+	 * @param Player[] $targets
 	 */
 	public function __construct(BatchPacket $batch, array $targets){
-		$this->data = $batch->payload;
-		$this->level = $batch->getCompressionLevel();
+		$this->payload = $batch->payload;
+		$this->compressionLevel = $batch->getCompressionLevel();
 		$this->storeLocal($targets);
 	}
 
-	public function onRun(){
+	public function onRun(): void{
 		$batch = new BatchPacket();
-		$batch->payload = $this->data;
+		$batch->payload = $this->payload;
 
-		$batch->setCompressionLevel($this->level);
+		$batch->setCompressionLevel($this->compressionLevel);
 		$batch->encode();
 
 		$this->setResult($batch->buffer);
 	}
 
-	public function onCompletion(Server $server){
+	public function onCompletion(Server $server): void{
 		$pk = new BatchPacket($this->getResult());
 		$pk->isEncoded = true;
 

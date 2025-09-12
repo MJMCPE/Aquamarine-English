@@ -165,6 +165,10 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			return;
 		}
 
+		if($this->server->getNetwork()->isBlockedAddress($player->getAddress())){
+			return;
+		}
+
 		try{
 			if($buffer[0] !== self::MCPE_RAKNET_PACKET_ID){
 				throw new \UnexpectedValueException("Unexpected non-FE packet");
@@ -183,10 +187,52 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				return;
 			}
 
-			//Server::getInstance()->getPacketHandler()->pushMainToThread(new DecodeBatchEntry($buffer, $sessionId));
-			$entry = new DecodeBatchEntry($buffer, $sessionId);
-			$entry->execute();
-			$entry->onCompletion(Server::getInstance());
+			$packet = new BatchPacket;
+			$packet->setBuffer($buffer, 1);
+			$packet->decode();
+
+			$rawLen = strlen($packet->payload);
+			if($rawLen === 0){
+				throw new \UnexpectedValueException("Decoded BatchPacket payload is empty for player " . $player->getName());
+			}elseif($rawLen < 3){
+				throw new \UnexpectedValueException("Not enough bytes, expected zlib header for player" . $player->getName());
+			}
+
+			$str = zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
+			if($str === ""){
+				throw new \UnexpectedValueException("Decoded BatchPacket payload is empty for player " . $player->getName());
+			}
+
+			$stream = new BinaryStream($str);
+			$count = 0;
+			while(!$stream->feof()){
+				if(++$count >= 150){
+					throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
+				}
+
+				if($this->server->getNetwork()->isBlockedAddress($player->getAddress())){
+					break;
+				}
+
+				$buf = $stream->getString();
+				if(($pk = Network::getPacket(ord($buf[0]))) !== null){
+					if(!$pk->canBeBatched()){
+						throw new \UnexpectedValueException("BatchPacket inside BatchPacket detected for player " . $player->getName());
+					}
+
+					if($pk->buffer === "\x21\x04\x00"){
+						continue;
+					}
+
+					$pk->setBuffer($buf, 1);
+					$pk->decode();
+					if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
+						$remains = substr($pk->buffer, $pk->offset);
+						$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
+					}
+					$player->handleDataPacket($pk);
+				}
+			}
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($player->getAddress(), 5);

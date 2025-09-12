@@ -23,6 +23,8 @@ namespace pocketmine\thread;
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\block\Block;
 use pocketmine\level\format\io\LevelProviderThreadHandler;
+use pocketmine\network\Network;
+use pocketmine\Server;
 use pocketmine\utils\MainLogger;
 
 class LevelProviderThread extends Thread{
@@ -37,9 +39,15 @@ class LevelProviderThread extends Thread{
 
 	private float $averageTPS = 0;
 
+	private int $maxBatchSize;
+	private int $networkCompressionLevel;
+
 	public function __construct(private MainLogger $logger){
 		$this->externalQueue = new ThreadSafeArray;
 		$this->internalQueue = new ThreadSafeArray;
+
+		$this->maxBatchSize = Network::$BATCH_THRESHOLD;
+		$this->networkCompressionLevel = Server::getInstance()->networkCompressionLevel;
 	}
 
 	public function onRun(): void{
@@ -50,7 +58,7 @@ class LevelProviderThread extends Thread{
 		
 		Block::init();
 		$this->logger->registerStatic();
-		new LevelProviderThreadHandler($this);
+		new LevelProviderThreadHandler($this, $this->maxBatchSize, $this->networkCompressionLevel);
 	}
 
 	public function setAverageTPS(float $averageTPS): void{

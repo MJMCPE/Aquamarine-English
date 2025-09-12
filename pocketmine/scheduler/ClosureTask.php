@@ -21,6 +21,7 @@
 
 namespace pocketmine\scheduler;
 
+use Closure;
 use pocketmine\utils\Utils;
 
 /**
@@ -37,16 +38,14 @@ use pocketmine\utils\Utils;
 class ClosureTask extends Task{
 
 	/**
-	 * @var \Closure
-	 * @phpstan-var \Closure(int) : void
+	 * @var Closure(int): void
 	 */
-	private $closure;
+	private Closure $closure;
 
 	/**
-	 * @param \Closure $closure Must accept only ONE parameter, $currentTick
-	 * @phpstan-param \Closure(int) : void $closure
+	 * @param Closure(int) : void $closure Must accept only ONE parameter, $currentTick
 	 */
-	public function __construct(\Closure $closure){
+	public function __construct(Closure $closure){
 		$this->closure = $closure;
 	}
 

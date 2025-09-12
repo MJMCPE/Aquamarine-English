@@ -73,6 +73,7 @@ use pocketmine\nbt\{
 };
 use pocketmine\network\{
 	AdvancedSourceInterface,
+	CompressBatchedTask,
 	Network,
 	mcpe\encryption\EncryptionContext,
 	mcpe\protocol\BatchPacket,
@@ -1896,16 +1897,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			}
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
-			$packetHandlerSleeper = new SleeperNotifier();
-			$this->packetHandler = new PacketHandlerThread($packetHandlerSleeper, $this->getLogger());
-			$this->getTickSleeper()->addNotifier($packetHandlerSleeper, function() : void{
-				Timings::$processPacketHandler->startTiming();
-				while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
-					$entry->onCompletion($this);
-				}
-				Timings::$processPacketHandler->stopTiming();
-			});
-			$this->packetHandler->start(Thread::INHERIT_CONSTANTS);
+			$this->packetHandler = new PacketHandlerThread($this->logger);
 
 			$this->levelProviderThread = new LevelProviderThread($this->getLogger());
 			$this->levelProviderThread->start(Thread::INHERIT_CONSTANTS);
@@ -2200,29 +2192,28 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				$forceSync = true;
 			}
 
-			if($immediate or $pk->isEncoded or $forceSync){
-				if(!$pk->isEncoded){
-					$pk->encode();
-					$pk->isEncoded = true;
-				}
-				foreach($targets as $i){
-					$i->dataPacket($pk, false, $immediate);
-				}
-				return;
+			if(!$forceSync and !$immediate and $this->networkCompressionAsync){
+				$this->getScheduler()->scheduleAsyncTask(new CompressBatchedTask($pk, $targets));
+			}else{
+				$this->broadcastPacketsCallback($pk, $targets, $immediate);
 			}
-			
-			$this->compressBatch($pk, $targets);
 		}
 
 		Timings::$playerNetworkTimer->stopTiming();
 	}
 
-	public function compressBatch(BatchPacket $pk, array $players){
-		$targets = [];
-		foreach($players as $player){
-			$targets[] = spl_object_id($player);
+	/**
+	 * @param Player[] $targets
+	 */
+	public function broadcastPacketsCallback(BatchPacket $pk, array $targets, bool $immediate = false): void{
+		if(!$pk->isEncoded){
+			$pk->encode();
+			$pk->isEncoded = true;
 		}
-		$this->getPacketHandler()->pushMainToThread(new EncodePacketEntry($pk, $targets));
+
+		foreach($targets as $player){
+			$player->dataPacket($pk, false, $immediate);
+		}
 	}
 
 
@@ -2827,15 +2818,13 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		++$this->tickCounter;
 
-		Timings::$processPacketHandler->startTiming();
-		while(($entry = $this->getPacketHandler()->readThreadToMain()) !== null){
-			$entry->onCompletion($this);
-		}
-		Timings::$processPacketHandler->stopTiming();
-
 		Timings::$connectionTimer->startTiming();
 		$this->network->processInterfaces();
 		Timings::$connectionTimer->stopTiming();
+
+		Timings::$processPacketHandler->startTiming();
+		$this->packetHandler->processThreadToMain();
+		Timings::$processPacketHandler->stopTiming();
 
 		Timings::$schedulerTimer->startTiming();
 		$this->scheduler->mainThreadHeartbeat($this->tickCounter);

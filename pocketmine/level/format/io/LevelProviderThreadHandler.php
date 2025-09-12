@@ -20,8 +20,12 @@ declare(strict_types=1);
 
 namespace pocketmine\level\format\io;
 
+use pocketmine\block\BlockIds;
 use pocketmine\level\Level;
 use pocketmine\level\format\Chunk;
+use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\protocol\BatchPacket;
+use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\thread\LevelProviderThread;
 use pocketmine\thread\ThreadTPSCounter;
 
@@ -32,17 +36,26 @@ class LevelProviderThreadHandler{
 
 	public const int SIGNAL_LOAD_CHUNK = 0;
 	public const int SIGNAL_SAVE_CHUNK = 1;
-	public const int DATA_CHUNK = 2;
-	public const int DATA_CHUNK_EMPTY = 3;
+	public const int SIGNAL_GET_ENCODED_CHUNK = 2;
+	public const int SIGNAL_ENCODE_CHUNK = 3;
+	public const int DATA_CHUNK = 4;
+	public const int DATA_CHUNK_EMPTY = 5;
+	public const int DATA_ENCODED_CHUNK = 6;
+	public const int DATA_NO_ENCODED_CHUNK = 7;
 
 	/**
 	 * @var LevelProvider[]
 	 */
 	private array $providers;
 
+	/**
+	 * @var string[][]
+	 */
+	private array $encodedChunks = [];
+
 	private int $providerGarbageCollectionTicker = 0;
 
-	public function __construct(private LevelProviderThread $thread){
+	public function __construct(private LevelProviderThread $thread, private int $maxBatchSize, private int $networkCompressionLevel){
 		$this->tickProcessor();
 	}
 
@@ -99,7 +112,7 @@ class LevelProviderThreadHandler{
 		while(($data = $this->thread->readMainToThread()) !== null){
 			try{
 				if(is_string($data)){
-					$this->processStringNotification( ord($data[0]), substr($data, 1));
+					$this->processStringNotification(ord($data[0]), substr($data, 1));
 					continue;
 				}
 				$data->bindToAndExecute($this);
@@ -111,6 +124,9 @@ class LevelProviderThreadHandler{
 
 	public function processStringNotification(int $id, string $data): void{
 		if($id === self::SIGNAL_LOAD_CHUNK){
+			$prepareChunkPacket = ord($data[0]);
+			$data = substr($data, 1);
+
 			$x = $data & 0x1FFFFF;
 			$z = ($data >> 21) & 0x1FFFFF;
 			$levelId = ($data >> 42) & 0x3FFFFF;
@@ -119,7 +135,9 @@ class LevelProviderThreadHandler{
 
 			$chunk = $this->getProvider($levelId)->loadChunk($x, $z);
 			if($chunk !== null){
-				//TODO: anti-xray here
+				if($prepareChunkPacket){
+					$this->prepareChunkPacket($chunk, $levelId);
+				}
 				$chunk = $chunk->fastSerialize(true);
 				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK) . chr($levelId) . $chunk); //problems if more than 256 levels are loaded
 			}else{
@@ -129,8 +147,78 @@ class LevelProviderThreadHandler{
 			$levelId = ord($data[0]);
 			$chunk = Chunk::fastDeserialize(substr($data, 1), true);
 			$this->getProvider($levelId)->saveChunk($chunk);
+		}elseif($id === self::SIGNAL_GET_ENCODED_CHUNK){
+			$x = $data & 0x1FFFFF;
+			$z = ($data >> 21) & 0x1FFFFF;
+			$levelId = ($data >> 42) & 0x3FFFFF;
+			if ($x & 0x100000) $x -= 0x200000;
+			if ($z & 0x100000) $z -= 0x200000;
+
+			$index = Level::chunkHash($x, $z);
+			if(isset($this->encodedChunks[$levelId][$index])){
+				$this->thread->pushThreadToMain(chr(self::DATA_ENCODED_CHUNK) . chr($levelId) .  $this->encodedChunks[$levelId][$index] . sprintf("%016X", $index));
+				unset($this->encodedChunks[$levelId][$index]);
+			}else{
+				$this->thread->pushThreadToMain(chr(self::DATA_NO_ENCODED_CHUNK) . chr($levelId) . $index);
+			}
 		}
 	}
+
+	public function prepareChunkPacket(Chunk $chunk, int $levelId): void{
+		//$this->obfuscateChunk($chunk);
+
+		$pk = new FullChunkDataPacket();
+		$pk->chunkX = $chunk->getX();
+		$pk->chunkZ = $chunk->getZ();
+		$pk->data = $chunk->networkSerialize();
+
+		$batch = new BatchPacket();
+		$batch->addPacket($pk);
+		if($this->maxBatchSize >= 0 and strlen($batch->payload) >= $this->maxBatchSize){
+			$batch->setCompressionLevel($this->networkCompressionLevel);
+		}else{
+			$batch->setCompressionLevel(0); //Do not compress packets under the threshold
+		}
+		$batch->encode();
+
+		$this->encodedChunks[$levelId][Level::chunkHash($chunk->getX(), $chunk->getZ())] = $batch->buffer;
+	}
+
+	/*public function obfuscateChunk(Chunk $chunk): void{
+		$replaceWIth = [
+			BlockIds::GOLD_ORE, BlockIds::GOLD_BLOCK,
+			BlockIds::IRON_ORE, BlockIds::IRON_BLOCK,
+			BlockIds::LAPIS_ORE, BlockIds::LAPIS_BLOCK,
+			BlockIds::DIAMOND_ORE, BlockIds::DIAMOND_BLOCK,
+			BlockIds::REDSTONE_ORE, BlockIds::REDSTONE_BLOCK,
+			BlockIds::EMERALD_ORE, BlockIds::EMERALD_BLOCK,
+		];
+
+		for($yy = 0; $yy <= 8; $yy++){
+			$subchunk = $chunk->getSubChunk($yy);
+			for($x = 1; $x < 15; $x++){
+				for($z = 1; $z < 15; $z++){
+					for($y = 1; $y < 15; $y++){
+						if($subchunk->getBlockId($x, $y, $z) !== 1){
+							continue;
+						}
+
+						$vector = new Vector3($chunk->getX() * 16 + $x, $yy * 16 + $y, $chunk->getZ() * 16 + $z);
+
+						foreach([Vector3::SIDE_DOWN, Vector3::SIDE_UP, Vector3::SIDE_NORTH, Vector3::SIDE_SOUTH, Vector3::SIDE_WEST, Vector3::SIDE_EAST] as $side){
+							$side = $vector->getSide($side);
+							$blockId = $chunk->getBlockId($side->x & 0x0f, $side->y, $side->z & 0x0f);
+							if($blockId !== BlockIds::STONE){
+								continue 2;
+							}
+						}
+
+						$subchunk->setBlockId($x, $y, $z, $replaceWIth[array_rand($replaceWIth)]);
+					}
+				}
+			}
+		}
+	}*/
 
 	/**
 	 * Only for calling from the inside of the thread
