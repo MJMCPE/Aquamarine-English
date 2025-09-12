@@ -1740,7 +1740,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			}
 
 			if($this->motionX !== 0 or $this->motionY !== 0 or $this->motionZ !== 0){
-				//todo:сделать проверку на дальность движения
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 

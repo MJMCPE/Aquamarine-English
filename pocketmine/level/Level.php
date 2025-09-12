@@ -179,6 +179,9 @@ class Level implements ChunkManager, Metadatable{
 		private array $chunkPackets = [];
 		private array $globalPackets = [];
 		private array $unloadQueue = [];
+		/**
+		 * @var Chunk[]
+		 */
 		private array $chunks = [];
 		private array $changedBlocks = [];
 		private array $scheduledBlockUpdateQueueIndex = [];
@@ -1338,10 +1341,6 @@ class Level implements ChunkManager, Metadatable{
 				}
 
 				$chunk = $this->chunks[$index];
-				foreach($chunk->getEntities() as $entity){
-					$entity->scheduleUpdate();
-				}
-
 				foreach ($chunk->getSubChunks() as $Y => $subChunk){
 					if(!($subChunk instanceof EmptySubChunk)){
 						$k = mt_rand(0, 0xfffffffff); //36 bits
