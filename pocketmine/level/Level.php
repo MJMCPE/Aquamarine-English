@@ -997,15 +997,14 @@ class Level implements ChunkManager, Metadatable{
 			$this->timings->doTickPending->stopTiming();
 
 			$this->timings->entityTick->startTiming();
-			//Update entities that need update
 			Timings::$tickEntityTimer->startTiming();
-
 			
 			$startTime = microtime(true);
 			$updatedIds = [];
 			$remainingTime = 0.02; //20ms
+
 			foreach($this->updateEntities as $id => $entity){
-				if($entity->shouldAlwaysUpdate()){
+				if($entity->shouldAlwaysUpdate()) {
 					try{
 						$updatedIds[] = $id;
 						if($entity->isClosed() or !$entity->onUpdate($currentTick)){
@@ -1013,13 +1012,9 @@ class Level implements ChunkManager, Metadatable{
 							$this->updateEntitiesPriotity->remove($entity->getId());
 						}
 					}catch(\Throwable $e){
-						try{
-							$this->getServer()->getLogger()->critical("onUpdate entity " . $entity->getName() . ": " . $e);
-							if(!$entity->isClosed()){
-								$entity->close();
-							}
-						}catch(\Throwable $e){
-							$this->getServer()->getLogger()->error($e);
+						$this->getServer()->getLogger()->logException($e);
+						if(!$entity->isClosed()){
+							$entity->close();
 						}
 					}
 				}
@@ -1030,15 +1025,50 @@ class Level implements ChunkManager, Metadatable{
 				if(in_array($id, $updatedIds) || !isset($this->updateEntities[$id])){
 					continue;
 				}
-
+				
 				$entity = $this->updateEntities[$id];
 				$entityStart = microtime(true);
-				if($entity->isClosed() or !$entity->onUpdate($currentTick)){
-					unset($this->updateEntities[$id]);
-					$this->updateEntitiesPriotity->remove($entity->getId());
+				
+				try{
+					if($entity->isClosed() or !$entity->onUpdate($currentTick)){
+						unset($this->updateEntities[$id]);
+						$this->updateEntitiesPriotity->remove($entity->getId());
+					}
+					$updatedIds[] = $id;
+				}catch(\Throwable $e){
+					$this->getServer()->getLogger()->logException($e);
+					if(!$entity->isClosed()){
+						$entity->close();
+					}
 				}
-				$updatedIds[] = $id;
+				
 				$remainingTime -= microtime(true) - $entityStart;
+			}
+
+			if($remainingTime > 0){
+				foreach($this->updateEntities as $id => $entity){
+					if(in_array($id, $updatedIds) || $entity->shouldAlwaysUpdate() || $remainingTime <= 0){
+						continue;
+					}
+					
+					$entityStart = microtime(true);
+					
+					try{
+						if($entity->isClosed() or !$entity->onUpdate($currentTick)){
+							unset($this->updateEntities[$id]);
+							$this->updateEntitiesPriotity->remove($entity->getId());
+						}else{
+							$updatedIds[] = $id;
+						}
+					}catch(\Throwable $e){
+						$this->getServer()->getLogger()->logException($e);
+						if(!$entity->isClosed()){
+							$entity->close();
+						}
+					}
+					
+					$remainingTime -= microtime(true) - $entityStart;
+				}
 			}
 
 			foreach($this->updateEntities as $id => $entity){
@@ -1046,8 +1076,8 @@ class Level implements ChunkManager, Metadatable{
 					$this->updateEntitiesPriotity->add($id);
 				}
 			}
-			$this->updateEntitiesPriotity->incrementAll();
 
+			$this->updateEntitiesPriotity->incrementAll();
 
 			Timings::$tickEntityTimer->stopTiming();
 			$this->timings->entityTick->stopTiming();

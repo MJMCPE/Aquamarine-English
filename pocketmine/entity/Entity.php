@@ -1229,6 +1229,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$source->useArmors();
 		}
 
+		$this->scheduleUpdate();
 		return true;
 	}
 
