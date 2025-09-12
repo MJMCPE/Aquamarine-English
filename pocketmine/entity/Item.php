@@ -106,6 +106,10 @@ class Item extends Entity {
 		return $hasUpdate;
 	}
 
+	public function shouldAlwaysUpdate(): bool{
+		return false;
+	}
+
 	protected function tryStacking(): bool{
 		$changed = false;
 		foreach($this->getLevel()->getNearbyEntities($this->boundingBox->expandedCopy(3, 3, 3)) as $entity){

@@ -141,7 +141,6 @@ class Slime extends Hostile{
 			self::SIZE_BIG => 4,
 			default => parent::getXpDropAmount(),
 		};
-		return parent::getXpDropAmount();
 	}
 
 	public function saveNBT(){

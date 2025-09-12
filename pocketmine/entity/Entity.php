@@ -91,6 +91,7 @@ use pocketmine\entity\utility\{
 use pocketmine\entity\projectile\FishingHook;
 use pocketmine\entity\object\{AreaEffectCloud, EnderDragonPotionCloud};
 use pocketmine\entity\Item as DroppedItem;
+use RuntimeException;
 use stdClass;
 
 abstract class Entity extends Location implements Metadatable, EntityIds {
@@ -1230,6 +1231,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$source->useArmors();
 		}
 
+		$this->scheduleUpdate();
 		return true;
 	}
 
@@ -1690,9 +1692,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($this->chunk === null){
 			return false;
 		}
-		if($this instanceof Slime){//todo
-			return true;
-		}
 		if($this->server->getTicksPerSecond() <= 10 and $this instanceof Creature){
 			return true;
 		}
@@ -1741,7 +1740,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			}
 
 			if($this->motionX !== 0 or $this->motionY !== 0 or $this->motionZ !== 0){
-				//todo:сделать проверку на дальность движения
 				$this->move($this->motionX, $this->motionY, $this->motionZ);
 			}
 
@@ -2351,6 +2349,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	}
 
 	public function move(float $dx, float $dy, float $dz): void{
+		if($dx > 1000 or $dy > 1000 or $dz > 1000){
+			throw new RuntimeException("Tried to move entity {$this->getName()} for too large distance {$dx}, {$dy}, {$dz}");
+		}
 		Timings::$entityMoveTimer->startTiming();
 		try{
 			$this->moveNormal($dx, $dy, $dz);
