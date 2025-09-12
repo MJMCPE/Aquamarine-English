@@ -1761,28 +1761,30 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	private int $lastNearPlayersUpdated = -1;
 
 	public function shouldUpdateNextTick(int $currentTick): bool{
-		if($this->lastNearPlayersUpdated === -1 or $currentTick - $this->lastNearPlayersUpdated > 40){
-			$this->hasNearPlayers = false;
-			if($this->getViewers() > 0){
-				foreach($this->getViewers() as $viewer){
-					if($this->distance($viewer) <= 10){
-						$this->hasNearPlayers = true;
-						break;
+		if($this instanceof Creature){
+			if($this->getCurrentBehavior() !== null){
+				return true;
+			}
+			
+			if($this->lastNearPlayersUpdated === -1 or $currentTick - $this->lastNearPlayersUpdated > 40){
+				$this->hasNearPlayers = false;
+				if($this->getViewers() > 0){
+					foreach($this->getViewers() as $viewer){
+						if($this->distance($viewer) <= 10){
+							$this->hasNearPlayers = true;
+							break;
+						}
 					}
 				}
+				$this->lastNearPlayersUpdated = $currentTick;
 			}
-			$this->lastNearPlayersUpdated = $currentTick;
-		}
 
-		if($this->hasNearPlayers){
-			return true;
+			if($this->hasNearPlayers){
+				return true;
+			}
 		}
 
 		if($this->hasMovementUpdate()){
-			return true;
-		}
-
-		if($this instanceof Creature and $this->getCurrentBehavior() !== null){
 			return true;
 		}
 		
