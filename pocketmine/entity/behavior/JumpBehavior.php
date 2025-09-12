@@ -77,18 +77,22 @@ class JumpBehavior extends Behavior{
 		$direction = $entity->getDirectionVector();
 		$direction->y = 0;
 
-		$coord = ($coordinates->add($direction->multiply($speedFactor))->add($direction->multiply(0.8)));
+		$coord = $coordinates->add($direction->multiply($speedFactor))->add($direction->multiply(0.8));
 
 		$block = $level->getBlock($coord);
-		$blockUp = $block->up(1);
-		$blockUpUp = $blockUp->up(1);
+		$blockUp = $level->getBlock($block->up(1));
+		$blockUpUp = $level->getBlock($blockUp->up(1));
 
 		$colliding = $block->isSolid() and $blockUp->isSolid();
 		if(!$colliding){
 			$motion = $direction->multiply($speedFactor);
 			$pm = $entity->getMotion();
+			$newMotion = $pm->add($motion->x - $pm->x, $entity->motionY, $motion->z - $pm->z);
+			if($newMotion->y > 5){
+				$newMotion->y = 5;
+			}
 
-			$entity->setMotion($pm->add($motion->x - $pm->x, $entity->motionY, $motion->z - $pm->z));
+			$entity->setMotion($newMotion);
 		}else{
 			if(!(($block->isSolid() and !in_array($block->getId(), [85, 183, 184, 185, 186, 187])) and !$blockUp->isSolid() and ($entity->getHeight() <= 1 or !$blockUpUp->isSolid()))){
 				$this->onEnd();
