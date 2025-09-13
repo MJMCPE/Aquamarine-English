@@ -73,13 +73,13 @@ class ThreadedLevelProviderInterface{
 
 	public function saveChunk(Chunk $chunk): void{
 		$levelId = $this->level->getId();
-		$chunk->setEntitiesSaved(false);
+		$chunk->setEntitiesSaved(false); //TODO: check if entities or tiles have changed
 		$chunk->setTilesSaved(false);
 		$chunk = $chunk->fastSerialize(true);
 		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_SAVE_CHUNK) . chr($levelId) . $chunk);
 	}
 
-	public function requestLoadChunk(int $x, int $z, ?Closure $executeOnChunkLoad = null, bool $prepareChunkPacket = false): void{
+	public function requestLoadChunk(int $x, int $z, ?Closure $executeOnChunkLoad = null, bool $prepareChunkPacket = true): void{
 		if($executeOnChunkLoad !== null){
 			$this->closures[Level::chunkHash($x, $z)][] = $executeOnChunkLoad;
 		}
@@ -93,13 +93,12 @@ class ThreadedLevelProviderInterface{
 		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_LOAD_CHUNK) . chr((int) $prepareChunkPacket) . ((($levelId &= 0x3FFFFF) << 42) | (($z &= 0x1FFFFF) << 21) | ($x &= 0x1FFFFF)));
 	}
 
-	public function requestEncodedChunk(int $x, int $z): void{
-		$levelId = $this->level->getId();
-		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_GET_ENCODED_CHUNK) . ((($levelId &= 0x3FFFFF) << 42) | (($z &= 0x1FFFFF) << 21) | ($x &= 0x1FFFFF)));
-	}
-
 	public function encodeChunk(Chunk $chunk): void{
-
+		$levelId = $this->level->getId();
+		$chunk->setEntitiesSaved(false); //TODO: check if entities or tiles have changed
+		$chunk->setTilesSaved(false);
+		$chunk = $chunk->fastSerialize(true);
+		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_ENCODE_CHUNK) . chr($levelId) . $chunk);
 	}
 
 	public function processStringNotification(int $id, string $data): void{
@@ -110,34 +109,18 @@ class ThreadedLevelProviderInterface{
 			$this->executeClosuresForChunk($chunk->getX(), $chunk->getZ());
 			$this->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
 		}elseif($id === LevelProviderThreadHandler::DATA_CHUNK_EMPTY){
-			$x = 0;
-			$z = 0;
 			Level::getXZ((int) $data, $x, $z);
 			$this->executeClosuresForChunk($x, $z);
 			$this->removeChunkFromLoadQueue($x, $z);
 		}elseif($id === LevelProviderThreadHandler::DATA_ENCODED_CHUNK){
-			$index = hexdec(substr($data, -16));
-			$buffer = substr($data, 0, -16);
-
-			$x = 0;
-			$z = 0;
-			Level::getXZ($index, $x, $z);
+			$index = unpack("J", substr($data, 0, 8))[1];
+			$buffer = substr($data, 8);
 
 			$batch = new BatchPacket;
 			$batch->buffer = $buffer;
 			$batch->isEncoded = true;
 
-			$this->level->chunkRequestCallback($x, $z, $batch);
-		}elseif($id === LevelProviderThreadHandler::DATA_NO_ENCODED_CHUNK){
-			$index = (int) $data;
-			$x = 0;
-			$z = 0;
-			Level::getXZ($index, $x, $z);
-			if($this->level->isChunkLoaded($x, $z)){
-				$this->encodeChunk($this->level->getChunk($x, $z));
-			}else{
-				$this->level->chunkRequestCallback($x, $z, null);
-			}
+			$this->level->addChunkCache($index, $batch);
 		}
 	}
 

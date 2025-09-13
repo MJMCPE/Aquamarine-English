@@ -3029,37 +3029,45 @@ class Level implements ChunkManager, Metadatable{
 				$this->chunkSendQueue[$index][$player->getLoaderId()] = $player;
 		}
 
-		private function sendChunkFromCache(int $x, int $z) : void{
-				if(isset($this->chunkSendQueue[$index = Level::chunkHash($x, $z)])){
-						foreach($this->chunkSendQueue[$index] as $player){
-								/** @var Player $player */
-								if($player->isConnected() and isset($player->usedChunks[$index])){
-									if(!$player->closed){
-										$player->sendChunk($x, $z, $this->chunkCache[$index]);
-									}
-								}
-						}
-						unset($this->chunkSendQueue[$index]);
+	private function sendChunkFromCache(int $x, int $z) : void{
+		if(isset($this->chunkSendQueue[$index = Level::chunkHash($x, $z)])){
+			$this->timings->syncChunkSendTimer->startTiming();
+			foreach($this->chunkSendQueue[$index] as $player){
+				/** @var Player $player */
+				if($player->isConnected() and isset($player->usedChunks[$index])){
+					if(!$player->closed){
+						$player->sendChunk($x, $z, $this->chunkCache[$index]);
+					}
 				}
+			}
+			unset($this->chunkSendQueue[$index]);
+			$this->timings->syncChunkSendTimer->stopTiming();
 		}
+	}
 
 	private function processChunkRequest(): void{
 		if(count($this->chunkSendQueue) > 0){
 			$this->timings->syncChunkSendTimer->startTiming();
 
 			foreach($this->chunkSendQueue as $index => $players){
-				if(isset($this->chunkSendTasks[$index])){
-					continue;
-				}
 				Level::getXZ($index, $x, $z);
-				$this->chunkSendTasks[$index] = true;
 				if(isset($this->chunkCache[$index])){
 					$this->sendChunkFromCache($x, $z);
 					continue;
 				}
+				if(isset($this->chunkSendTasks[$index])){
+					continue;
+				}
+
+				$this->chunkSendTasks[$index] = true;
+
 				$this->timings->syncChunkSendPrepareTimer->startTiming();
 
-				$this->threadedProvider->requestEncodedChunk($x, $z);
+				$chunk = $this->chunks[$index] ?? null;
+				if(!$chunk instanceof Chunk){
+					throw new ChunkException("Invalid Chunk sent");
+				}
+				$this->threadedProvider->encodeChunk($chunk);
 
 				$this->timings->syncChunkSendPrepareTimer->stopTiming();
 			}
@@ -3068,26 +3076,11 @@ class Level implements ChunkManager, Metadatable{
 		}
 	}
 
-	public function chunkRequestCallback(int $x, int $z, ?BatchPacket $payload): void{
-		$this->timings->syncChunkSendTimer->startTiming();
-
-		$index = Level::chunkHash($x, $z);
-		if(isset($this->chunkSendTasks[$index])){
-			unset($this->chunkSendTasks[$index]);
-
-			if($payload === null){
-				$this->timings->syncChunkSendTimer->stopTiming();
-				return;
-			}
-
-			$this->chunkCache[$index] = $payload;
-			$this->sendChunkFromCache($x, $z);
-			if(!$this->server->getMemoryManager()->canUseChunkCache()){
-				unset($this->chunkCache[$index]);
-			}
-		}
-
-		$this->timings->syncChunkSendTimer->stopTiming();
+	public function addChunkCache(int $index, BatchPacket $payload): void{
+		$this->chunkCache[$index] = $payload;
+		Level::getXZ($index, $x, $z);
+		$this->sendChunkFromCache($x, $z);
+		unset($this->chunkSendTasks[$index]);
 	}
 
 		/**

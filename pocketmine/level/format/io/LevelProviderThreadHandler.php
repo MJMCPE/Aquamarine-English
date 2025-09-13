@@ -41,7 +41,7 @@ class LevelProviderThreadHandler{
 	public const int DATA_CHUNK = 4;
 	public const int DATA_CHUNK_EMPTY = 5;
 	public const int DATA_ENCODED_CHUNK = 6;
-	public const int DATA_NO_ENCODED_CHUNK = 7;
+	public const int DATA_NO_ENCODED_CHUNK_CACHED = 7;
 
 	/**
 	 * @var LevelProvider[]
@@ -133,38 +133,32 @@ class LevelProviderThreadHandler{
 			if ($x & 0x100000) $x -= 0x200000;
 			if ($z & 0x100000) $z -= 0x200000;
 
+			$index = Level::chunkHash($x, $z);
 			$chunk = $this->getProvider($levelId)->loadChunk($x, $z);
 			if($chunk !== null){
+				$serializedChunk = $chunk->fastSerialize(true);
+				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK) . chr($levelId) . $serializedChunk); //problems if more than 256 levels are loaded
 				if($prepareChunkPacket){
-					$this->prepareChunkPacket($chunk, $levelId);
+					$buffer = $this->prepareChunkPacket($chunk, $levelId);
+					$this->thread->pushThreadToMain(chr(self::DATA_ENCODED_CHUNK) . chr($levelId) . pack("J", $index) . $buffer);
 				}
-				$chunk = $chunk->fastSerialize(true);
-				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK) . chr($levelId) . $chunk); //problems if more than 256 levels are loaded
 			}else{
-				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK_EMPTY) . chr($levelId) . Level::chunkHash($x, $z)); //no chunk
+				$this->thread->pushThreadToMain(chr(self::DATA_CHUNK_EMPTY) . chr($levelId) . $index); //no chunk
 			}
 		}elseif($id === self::SIGNAL_SAVE_CHUNK){
 			$levelId = ord($data[0]);
 			$chunk = Chunk::fastDeserialize(substr($data, 1), true);
 			$this->getProvider($levelId)->saveChunk($chunk);
-		}elseif($id === self::SIGNAL_GET_ENCODED_CHUNK){
-			$x = $data & 0x1FFFFF;
-			$z = ($data >> 21) & 0x1FFFFF;
-			$levelId = ($data >> 42) & 0x3FFFFF;
-			if ($x & 0x100000) $x -= 0x200000;
-			if ($z & 0x100000) $z -= 0x200000;
-
-			$index = Level::chunkHash($x, $z);
-			if(isset($this->encodedChunks[$levelId][$index])){
-				$this->thread->pushThreadToMain(chr(self::DATA_ENCODED_CHUNK) . chr($levelId) .  $this->encodedChunks[$levelId][$index] . sprintf("%016X", $index));
-				unset($this->encodedChunks[$levelId][$index]);
-			}else{
-				$this->thread->pushThreadToMain(chr(self::DATA_NO_ENCODED_CHUNK) . chr($levelId) . $index);
-			}
+		}elseif($id === self::SIGNAL_ENCODE_CHUNK){
+			$levelId = ord($data[0]);
+			$chunk = Chunk::fastDeserialize(substr($data, 1), true);
+			$index = Level::chunkHash($chunk->getX(), $chunk->getZ());
+			$buffer = $this->prepareChunkPacket($chunk, $levelId);
+			$this->thread->pushThreadToMain(chr(self::DATA_ENCODED_CHUNK) . chr($levelId) . pack("J", $index) . $buffer);
 		}
 	}
 
-	public function prepareChunkPacket(Chunk $chunk, int $levelId): void{
+	public function prepareChunkPacket(Chunk $chunk, int $levelId): string{
 		//$this->obfuscateChunk($chunk);
 
 		$pk = new FullChunkDataPacket();
@@ -181,7 +175,7 @@ class LevelProviderThreadHandler{
 		}
 		$batch->encode();
 
-		$this->encodedChunks[$levelId][Level::chunkHash($chunk->getX(), $chunk->getZ())] = $batch->buffer;
+		return $batch->buffer;
 	}
 
 	/*public function obfuscateChunk(Chunk $chunk): void{
