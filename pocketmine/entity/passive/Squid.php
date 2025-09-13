@@ -32,7 +32,7 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\Player;
 
 class Squid extends WaterAnimal implements Ageable {
-	const NETWORK_ID = self::SQUID;
+	public const int NETWORK_ID = self::SQUID;
 
 	public float $width = 0.95;
 	public float $height = 0.95;

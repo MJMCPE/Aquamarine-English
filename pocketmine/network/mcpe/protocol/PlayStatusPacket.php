@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class PlayStatusPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::PLAY_STATUS_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::PLAY_STATUS_PACKET;
 
 	const LOGIN_SUCCESS = 0;
 	const LOGIN_FAILED_CLIENT = 1;

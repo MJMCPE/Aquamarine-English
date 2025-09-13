@@ -34,7 +34,7 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\entity\behavior\{JumpBehavior, RandomLookaroundBehavior, AngerJumpBehavior};
 
 class MagmaCube extends Slime {
-	const NETWORK_ID = self::MAGMA_CUBE;
+	public const int NETWORK_ID = self::MAGMA_CUBE;
 
 	const SIZE_TINY = 1;
 	const SIZE_SMALL = 2;

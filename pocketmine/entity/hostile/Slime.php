@@ -34,7 +34,7 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\entity\behavior\{JumpBehavior, RandomLookaroundBehavior, AngerJumpBehavior};
 
 class Slime extends Hostile{
-	const NETWORK_ID = self::SLIME;
+	public const int NETWORK_ID = self::SLIME;
 
 	const SIZE_TINY = 1;
 	const SIZE_SMALL = 2;

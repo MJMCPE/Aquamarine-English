@@ -27,7 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 use pocketmine\resourcepacks\ResourcePack;
 
 class ResourcePackStackPacket extends DataPacket {
-	const NETWORK_ID = ProtocolInfo::RESOURCE_PACK_STACK_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::RESOURCE_PACK_STACK_PACKET;
 
 	public $mustAccept = false;
 

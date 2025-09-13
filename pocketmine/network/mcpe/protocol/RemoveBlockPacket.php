@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class RemoveBlockPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::REMOVE_BLOCK_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::REMOVE_BLOCK_PACKET;
 
 	public $x;
 	public $y;

@@ -24,7 +24,7 @@ use pocketmine\entity\Monster;
 use pocketmine\entity\behavior\{FlyBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Vex extends Hostile {
-	const NETWORK_ID = self::VEX;
+	public const int NETWORK_ID = self::VEX;
 
 	public float $width = 0.6;
 	public float $height = 0;

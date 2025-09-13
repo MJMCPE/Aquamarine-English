@@ -32,7 +32,7 @@ use pocketmine\Player;
 
 class LingeringPotion extends Projectile {
 
-		const NETWORK_ID = self::LINGERING_POTION;
+		public const int NETWORK_ID = self::LINGERING_POTION;
 
 		const DATA_POTION_ID = 16;
 

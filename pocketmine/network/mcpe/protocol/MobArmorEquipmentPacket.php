@@ -27,7 +27,7 @@ use pocketmine\item\Item;
 
 class MobArmorEquipmentPacket extends DataPacket{
 
-	const NETWORK_ID = ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET;
 
 	public $eid;
 

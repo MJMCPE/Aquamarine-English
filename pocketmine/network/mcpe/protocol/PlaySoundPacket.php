@@ -27,7 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class PlaySoundPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::PLAY_SOUND_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::PLAY_SOUND_PACKET;
 
 	const AMBIENT_WEATHER_THUNDER = "ambient.weather.thunder";
 		const AMBIENT_WEATHER_LIGHTNING_IMPACT = "ambient.weather.lightning.impact";

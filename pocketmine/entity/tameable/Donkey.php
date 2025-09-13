@@ -30,7 +30,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Donkey extends Animal {
-	const NETWORK_ID = self::DONKEY;
+	public const int NETWORK_ID = self::DONKEY;
 
 	public $width = 0.3;
 	public $height = 0;

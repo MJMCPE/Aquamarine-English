@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class EntityEventPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::ENTITY_EVENT_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::ENTITY_EVENT_PACKET;
 
 	const JUMP = 1;
 	const HURT_ANIMATION = 2;

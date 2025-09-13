@@ -25,7 +25,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class IronGolem extends Animal {
-	const NETWORK_ID = self::IRON_GOLEM;
+	public const int NETWORK_ID = self::IRON_GOLEM;
 
 	public float $width = 0.3;
 	public float $height = 2.8;

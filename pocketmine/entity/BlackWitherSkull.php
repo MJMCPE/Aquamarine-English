@@ -24,7 +24,7 @@ use pocketmine\level\Explosion;
 use pocketmine\event\entity\ExplosionPrimeEvent;
 
 class BlackWitherSkull extends Projectile{
-	const NETWORK_ID = 89;
+	public const int NETWORK_ID = 89;
 
 	public float $width = 0.25;
 	public float $length = 0.25;

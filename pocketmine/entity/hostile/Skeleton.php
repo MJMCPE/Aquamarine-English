@@ -38,7 +38,7 @@ use pocketmine\Player;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Skeleton extends Hostile implements ProjectileSource {
-	const NETWORK_ID = self::SKELETON;
+	public const int NETWORK_ID = self::SKELETON;
 
 	public float $width = 0.6;
 	public float $height = 1.9;

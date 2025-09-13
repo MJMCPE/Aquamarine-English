@@ -30,7 +30,7 @@ use pocketmine\item\Item;
 use pocketmine\level\particle\ItemBreakParticle;
 
 class Egg extends Projectile {
-	const NETWORK_ID = 82;
+	public const int NETWORK_ID = 82;
 
 	public float $width = 0.25;
 	public float $length = 0.25;

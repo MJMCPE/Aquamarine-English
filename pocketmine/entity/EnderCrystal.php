@@ -30,7 +30,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 class EnderCrystal extends Entity{
 
-	public const NETWORK_ID = self::ENDER_CRYSTAL;
+	public const int NETWORK_ID = self::ENDER_CRYSTAL;
 
 	public float $height = 1;
 	public float $width = 1;

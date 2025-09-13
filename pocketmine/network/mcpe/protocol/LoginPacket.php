@@ -28,7 +28,7 @@ use pocketmine\utils\BinaryStream;
 use pocketmine\utils\Utils;
 
 class LoginPacket extends DataPacket {
-	const NETWORK_ID = ProtocolInfo::LOGIN_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::LOGIN_PACKET;
 
 	const EDITION_POCKET = 0;
 

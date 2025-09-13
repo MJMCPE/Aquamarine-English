@@ -44,7 +44,7 @@ use pocketmine\nbt\NBT;
 
 class MinecartHopper extends Minecart implements InventoryHolder{
 
-	const NETWORK_ID = self::HOPPER_MINECART;
+	public const int NETWORK_ID = self::HOPPER_MINECART;
 
 	public ?MinecartHopperInventory $inventory = null;
 	protected bool $isLocked = false;

@@ -36,7 +36,7 @@ use pocketmine\level\weather\Weather;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Enderman extends Neutral {
-	const NETWORK_ID = self::ENDERMAN;
+	public const int NETWORK_ID = self::ENDERMAN;
 
 	public float $width = 0.6;
 	public float $height = 2.9;

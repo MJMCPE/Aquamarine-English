@@ -33,7 +33,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class AreaEffectCloud extends Entity {
-	const NETWORK_ID = self::AREA_EFFECT_CLOUD;
+	public const int NETWORK_ID = self::AREA_EFFECT_CLOUD;
 
 	public float $width = 5;
 	public float $height = 1;

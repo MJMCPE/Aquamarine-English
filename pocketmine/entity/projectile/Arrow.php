@@ -37,7 +37,7 @@ use pocketmine\item\Item;
 use pocketmine\Server;
 
 class Arrow extends Projectile {
-	const NETWORK_ID = self::ARROW;
+	public const int NETWORK_ID = self::ARROW;
 
 	public $width = 0.5;
 	public $height = 0.5;

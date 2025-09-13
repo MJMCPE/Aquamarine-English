@@ -25,7 +25,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Guardian extends Animal {
-	const NETWORK_ID = self::GUARDIAN;
+	public const int NETWORK_ID = self::GUARDIAN;
 
 	public float $width = 0.95;
 	public float $height = 0;

@@ -30,7 +30,7 @@ use pocketmine\Player;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class WitherSkeleton extends Hostile {
-	const NETWORK_ID = self::WITHER_SKELETON;
+	public const int NETWORK_ID = self::WITHER_SKELETON;
 
 	public float $width = 0.7;
 	public float $height = 2.4;

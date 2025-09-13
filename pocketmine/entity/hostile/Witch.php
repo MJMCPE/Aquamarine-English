@@ -23,7 +23,7 @@ namespace pocketmine\entity\hostile;
 use pocketmine\entity\Monster;
 
 class Witch extends Hostile {
-	const NETWORK_ID = self::WITCH;
+	public const int NETWORK_ID = self::WITCH;
 
 	public function getName(): string{
 		return "Witch";

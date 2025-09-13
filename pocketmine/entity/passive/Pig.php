@@ -26,7 +26,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
 class Pig extends Passive {
-	const NETWORK_ID = self::PIG;
+	public const int NETWORK_ID = self::PIG;
 
 	public float $width = 0.45;
 	public float $height = 0.45;

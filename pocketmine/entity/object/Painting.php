@@ -30,7 +30,7 @@ use pocketmine\Player;
 use pocketmine\nbt\tag\IntTag;
 
 class Painting extends Hanging {
-	const NETWORK_ID = self::PAINTING;
+	public const int NETWORK_ID = self::PAINTING;
 
 	private int $motive;
 

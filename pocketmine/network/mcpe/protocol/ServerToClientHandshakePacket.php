@@ -25,7 +25,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 
 class ServerToClientHandshakePacket extends DataPacket {
-	const NETWORK_ID = ProtocolInfo::SERVER_TO_CLIENT_HANDSHAKE_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SERVER_TO_CLIENT_HANDSHAKE_PACKET;
 
 	public $publicKey;
 	public $serverToken;

@@ -31,7 +31,7 @@ use pocketmine\Player;
 use pocketmine\Server;
 
 class Lightning extends Entity {
-	const NETWORK_ID = self::LIGHTNING_BOLT;
+	public const int NETWORK_ID = self::LIGHTNING_BOLT;
 
 	public float $width = 0.3;
 	public float $height = 1.8;

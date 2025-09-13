@@ -27,7 +27,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Shulker extends Hostile {
-	const NETWORK_ID = self::SHULKER;
+	public const int NETWORK_ID = self::SHULKER;
 
 	public float $width = 0.5;
 	public float $height = 0;

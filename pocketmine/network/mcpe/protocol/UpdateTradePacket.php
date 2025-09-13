@@ -6,7 +6,7 @@ use pocketmine\network\mcpe\protocol\types\InventoryNetworkIds;
 
 class UpdateTradePacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::UPDATE_TRADE_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::UPDATE_TRADE_PACKET;
 
 	public $windowId;
 	public $windowType = InventoryNetworkIds::TRADING; //Mojang hardcoded this -_-

@@ -30,7 +30,7 @@ use pocketmine\Player;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, AngerBehavior};
 
 class ZombiePigman extends Neutral{
-	const NETWORK_ID = self::ZOMBIE_PIGMAN;
+	public const int NETWORK_ID = self::ZOMBIE_PIGMAN;
 
 	public float $width = 0.6;
 	public float $height = 0;

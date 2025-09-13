@@ -24,7 +24,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class ChunkRadiusUpdatedPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::CHUNK_RADIUS_UPDATED_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::CHUNK_RADIUS_UPDATED_PACKET;
 
 	public $radius;
 

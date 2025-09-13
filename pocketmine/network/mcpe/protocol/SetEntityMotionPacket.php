@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class SetEntityMotionPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::SET_ENTITY_MOTION_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SET_ENTITY_MOTION_PACKET;
 
 	public $eid;
 	public $motionX;

@@ -32,7 +32,7 @@ use pocketmine\event\entity\ExplosionPrimeEvent;
 use pocketmine\level\Level;
 
 class FireBall extends Projectile{
-	const NETWORK_ID = 85;
+	public const int NETWORK_ID = 85;
 
 	public float $width = 0.5;
 	public float $height = 0.5;

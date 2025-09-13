@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class SetDifficultyPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::SET_DIFFICULTY_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SET_DIFFICULTY_PACKET;
 
 	public $difficulty;
 

@@ -26,7 +26,7 @@ use pocketmine\nbt\tag\ShortTag;use pocketmine\nbt\tag\IntTag;use pocketmine\Pla
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 
 class ExperienceOrb extends Entity {
-	const NETWORK_ID = self::XP_ORB;
+	public const int NETWORK_ID = self::XP_ORB;
 	/**
 	 * Max distance an orb will follow a player across.
 	 *
@@ -229,7 +229,7 @@ use pocketmine\Player;
 use pocketmine\entity\Entity;
 
 class ExperienceOrb extends Entity {
-	const NETWORK_ID = self::XP_ORB;
+	public const int NETWORK_ID = self::XP_ORB;
 
 	public float $width = 0.25;
 	public float $length = 0.25;

@@ -36,7 +36,7 @@ use pocketmine\event\entity\ExplosionPrimeEvent;
 use pocketmine\level\Level;
 
 class DragonFireBall extends Projectile{
-	const NETWORK_ID = self::DRAGON_FIREBALL;
+	public const int NETWORK_ID = self::DRAGON_FIREBALL;
 
 	public float $width = 0.5;
 	public float $height = 0.5;

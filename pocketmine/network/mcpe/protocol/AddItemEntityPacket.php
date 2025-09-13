@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class AddItemEntityPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::ADD_ITEM_ENTITY_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::ADD_ITEM_ENTITY_PACKET;
 
 	public $eid;
 	public $item;

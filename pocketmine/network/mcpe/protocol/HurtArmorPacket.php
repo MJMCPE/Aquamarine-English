@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class HurtArmorPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::HURT_ARMOR_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::HURT_ARMOR_PACKET;
 
 	public $health;
 

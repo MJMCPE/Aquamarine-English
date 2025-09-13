@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class AnimatePacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::ANIMATE_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::ANIMATE_PACKET;
 
 	const ACTION_SWING_ARM = 1;
 

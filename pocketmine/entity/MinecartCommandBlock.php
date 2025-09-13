@@ -24,7 +24,7 @@ use pocketmine\block\Block;
 
 class MinecartCommandBlock extends Minecart{
 
-	const NETWORK_ID = 100;
+	public const int NETWORK_ID = 100;
 
 	/**
 	 * @return string

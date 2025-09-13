@@ -63,12 +63,12 @@ use function strlen;
 
 class Human extends Living implements ProjectileSource, InventoryHolder {
 
-	const DATA_PLAYER_FLAG_SLEEP = 1;
-	const DATA_PLAYER_FLAG_DEAD = 2; //TODO: CHECK
+	public const int DATA_PLAYER_FLAG_SLEEP = 1;
+	public const int DATA_PLAYER_FLAG_DEAD = 2; //TODO: CHECK
 
-	const DATA_PLAYER_FLAGS = 27;
+	public const int DATA_PLAYER_FLAGS = 27;
 
-	const DATA_PLAYER_BED_POSITION = 29;
+	public const int DATA_PLAYER_BED_POSITION = 29;
 
 	/** @var PlayerInventory */
 	protected $inventory;

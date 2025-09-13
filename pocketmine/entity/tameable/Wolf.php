@@ -29,7 +29,7 @@ use pocketmine\entity\Animal;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Wolf extends Animal {
-	const NETWORK_ID = self::WOLF;
+	public const int NETWORK_ID = self::WOLF;
 
 	public $width = 0.3;
 	public $height = 0;

@@ -27,7 +27,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
 class CaveSpider extends Hostile {
-	const NETWORK_ID = self::CAVE_SPIDER;
+	public const int NETWORK_ID = self::CAVE_SPIDER;
 
 	public float $width = 0.7;
 	public float $height = 0.5;

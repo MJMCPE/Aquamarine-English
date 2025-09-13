@@ -47,7 +47,7 @@ use function sin;
 use const M_PI;
 
 class FishingHook extends Projectile{
-	public const NETWORK_ID = self::FISHING_HOOK;
+	public const int NETWORK_ID = self::FISHING_HOOK;
 
 	private const int STATE_FLYING = 0;
 	private const int STATE_HOOKED_ENTITY = 1;

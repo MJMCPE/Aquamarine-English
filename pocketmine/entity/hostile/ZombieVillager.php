@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace pocketmine\entity\hostile;
 
 class ZombieVillager extends Zombie {
-	const NETWORK_ID = self::ZOMBIE_VILLAGER;
+	public const int NETWORK_ID = self::ZOMBIE_VILLAGER;
 
 	public function getName(): string{
 		return "Zombie Villager";

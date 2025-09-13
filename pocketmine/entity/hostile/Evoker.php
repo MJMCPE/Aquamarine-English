@@ -27,7 +27,7 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Evoker extends Hostile {
-	const NETWORK_ID = self::EVOCATION_ILLAGER;
+	public const int NETWORK_ID = self::EVOCATION_ILLAGER;
 
 	public float $width = 0.6;
 	public float $height = 1.9;

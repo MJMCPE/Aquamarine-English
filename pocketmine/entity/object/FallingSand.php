@@ -35,7 +35,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class FallingSand extends Entity {
-	const NETWORK_ID = self::FALLING_BLOCK;
+	public const int NETWORK_ID = self::FALLING_BLOCK;
 
 	public bool $canCollide = false;
 	public bool $keepMovement = true;

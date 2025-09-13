@@ -32,7 +32,7 @@ use pocketmine\nbt\tag\IntTag;
 
 class Parrot extends FlyingAnimal {
 
-		const NETWORK_ID = self::PARROT;
+		public const int NETWORK_ID = self::PARROT;
 
 		const COLOR_RED = 1;
 		const COLOR_BLUE = 2;

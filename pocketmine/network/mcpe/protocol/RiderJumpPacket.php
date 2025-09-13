@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 
 class RiderJumpPacket extends DataPacket {
-	const NETWORK_ID = ProtocolInfo::RIDER_JUMP_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::RIDER_JUMP_PACKET;
 
 	public $unknown;
 

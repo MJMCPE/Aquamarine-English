@@ -37,7 +37,7 @@ use pocketmine\Player;
 
 class Creeper extends Hostile{
 
-	const NETWORK_ID = self::CREEPER;
+	public const int NETWORK_ID = self::CREEPER;
 
 	private int $timeSinceIgnited = 0;
 	private int $fuseTime = 30;

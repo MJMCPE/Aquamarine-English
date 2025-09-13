@@ -26,7 +26,7 @@ use pocketmine\nbt\tag\{CompoundTag, ByteTag};
 
 class Bat extends FlyingPassive {
 
-	const NETWORK_ID = self::BAT;
+	public const int NETWORK_ID = self::BAT;
 
 	const DATA_IS_RESTING = 16;
 

@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class MoveEntityPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::MOVE_ENTITY_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::MOVE_ENTITY_PACKET;
 
 	/** @var int */
 	public $eid;

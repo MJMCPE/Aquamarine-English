@@ -23,7 +23,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class ThrownExpBottle extends Projectile {
-	const NETWORK_ID = 68;
+	public const int NETWORK_ID = 68;
 
 	public float $width = 0.25;
 	public float $length = 0.25;

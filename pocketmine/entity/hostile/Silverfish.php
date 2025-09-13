@@ -24,7 +24,7 @@ use pocketmine\entity\Monster;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Silverfish extends Hostile {
-	const NETWORK_ID = self::SILVERFISH;
+	public const int NETWORK_ID = self::SILVERFISH;
 
 	public float $width = 0.4;
 	public float $height = 0.3;

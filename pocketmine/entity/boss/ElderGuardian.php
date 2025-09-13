@@ -28,7 +28,7 @@ use pocketmine\entity\Entity;
 use pocketmine\item\Item as ItemItem;
 
 class ElderGuardian extends Animal {
-	const NETWORK_ID = self::ELDER_GUARDIAN;
+	public const int NETWORK_ID = self::ELDER_GUARDIAN;
 
 	public float $width = 1.45;
 	public float $height = 0;

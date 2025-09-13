@@ -30,7 +30,7 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 
 class Boat extends Vehicle {
-	const NETWORK_ID = self::BOAT;
+	public const int NETWORK_ID = self::BOAT;
 
 	public float $height = 0.7;
 	public float $width = 1.6;

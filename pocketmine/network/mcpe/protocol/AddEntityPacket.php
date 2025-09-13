@@ -33,7 +33,7 @@ use pocketmine\math\Vector3;
 class AddEntityPacket extends DataPacket
 {
 
-	const NETWORK_ID = ProtocolInfo::ADD_ENTITY_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::ADD_ENTITY_PACKET;
 
 	public $eid;
 	public $type;

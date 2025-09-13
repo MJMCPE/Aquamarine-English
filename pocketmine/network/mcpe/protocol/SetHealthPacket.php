@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class SetHealthPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::SET_HEALTH_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SET_HEALTH_PACKET;
 
 	public $health;
 

@@ -31,7 +31,7 @@ use pocketmine\nbt\tag\IntTag;
 
 class EnderDragonPotionCloud extends Entity{
 
-	public const NETWORK_ID = 31415;
+	public const int NETWORK_ID = 31415;
 
 	public float $width = 0;
 	public float $height = 0;

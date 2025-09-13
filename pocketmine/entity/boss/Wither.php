@@ -27,7 +27,7 @@ use pocketmine\level\sound\MinecraftSound;
 use pocketmine\Player;
 
 class Wither extends Boss{
-	public const NETWORK_ID = self::WITHER;
+	public const int NETWORK_ID = self::WITHER;
 
 	public float $width = 1;
 	public float $height = 3;

@@ -15,7 +15,7 @@ use pocketmine\network\mcpe\protocol\AddPaintingPacket;
 use pocketmine\Player;
 
 class Painting extends Hanging {
-	const NETWORK_ID = 83;
+	public const int NETWORK_ID = 83;
 
 	private $motive;
 

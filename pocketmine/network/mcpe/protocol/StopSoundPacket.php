@@ -24,7 +24,7 @@ namespace pocketmine\network\mcpe\protocol;
 #include <rules/DataPacket.h>
 
 class StopSoundPacket extends DataPacket {
-	const NETWORK_ID = ProtocolInfo::STOP_SOUND_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::STOP_SOUND_PACKET;
 
 	public $sound;
 	public $stopAll;

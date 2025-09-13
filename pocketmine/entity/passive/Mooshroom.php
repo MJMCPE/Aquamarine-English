@@ -26,7 +26,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
 class Mooshroom extends Passive {
-	const NETWORK_ID = self::MOOSHROOM;
+	public const int NETWORK_ID = self::MOOSHROOM;
 
 	public float $width = 0.9;
 	public float $height = 1.3;

@@ -25,7 +25,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class LavaSlime extends Living {
-	const NETWORK_ID = 42;
+	public const int NETWORK_ID = 42;
 
 	const DATA_SLIME_SIZE = 16;
 

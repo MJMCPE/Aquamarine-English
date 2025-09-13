@@ -28,7 +28,7 @@ use pocketmine\item\Item;
 
 class UseItemPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::USE_ITEM_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::USE_ITEM_PACKET;
 
 	public $x;
 	public $y;

@@ -25,7 +25,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Vindicator extends Hostile {
-	const NETWORK_ID = self::VINDICATOR;
+	public const int NETWORK_ID = self::VINDICATOR;
 
 	public float $width = 0.6;
 	public float $height = 0;

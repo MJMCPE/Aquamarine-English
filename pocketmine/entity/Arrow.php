@@ -28,7 +28,7 @@ use pocketmine\Player;
 use pocketmine\item\Bow;
 
 class Arrow extends Projectile {
-	const NETWORK_ID = 80;
+	public const int NETWORK_ID = 80;
 
 	public float $width = 0.45;
 	public float $height = 0.45;

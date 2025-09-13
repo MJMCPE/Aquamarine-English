@@ -24,7 +24,7 @@ use pocketmine\entity\Monster;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Endermite extends Hostile {
-	const NETWORK_ID = self::ENDERMITE;
+	public const int NETWORK_ID = self::ENDERMITE;
 
 	public float $width = 0.4;
 	public float $height = 0.3;

@@ -25,7 +25,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class ShowCreditsPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::SHOW_CREDITS_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SHOW_CREDITS_PACKET;
 
 	public $eid;
 	public $type;

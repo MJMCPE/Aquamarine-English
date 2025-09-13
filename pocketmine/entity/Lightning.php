@@ -31,7 +31,7 @@ use pocketmine\network\mcpe\protocol\ExplodePacket;
 use pocketmine\Player;
 
 class Lightning extends Animal {
-	const NETWORK_ID = 93;
+	public const int NETWORK_ID = 93;
 
 	public float $width = 0.3;
 	public float $length = 0.9;

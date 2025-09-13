@@ -28,7 +28,7 @@ use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAt
 use pocketmine\item\enchantment\Enchantment;
 
 class Spider extends Neutral {
-	const NETWORK_ID = self::SPIDER;
+	public const int NETWORK_ID = self::SPIDER;
 
 	public float $width = 1.4;
 	public float $height = 0.9;

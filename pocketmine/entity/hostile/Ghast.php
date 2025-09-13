@@ -28,7 +28,7 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\Item as ItemItem;
 
 class Ghast extends Hostile {
-	const NETWORK_ID = self::GHAST;
+	public const int NETWORK_ID = self::GHAST;
 
 	public float $width = 4;
 	public float $height = 4;

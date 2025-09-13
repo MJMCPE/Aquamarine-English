@@ -31,7 +31,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Llama extends Animal {
-	const NETWORK_ID = self::LLAMA;
+	public const int NETWORK_ID = self::LLAMA;
 
 	const CREAMY = 0;
 	const WHITE = 1;

@@ -27,7 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class BossEventPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::BOSS_EVENT_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::BOSS_EVENT_PACKET;
 
 	/* S2C: Shows the boss-bar to the player. */
 	const TYPE_SHOW = 0;

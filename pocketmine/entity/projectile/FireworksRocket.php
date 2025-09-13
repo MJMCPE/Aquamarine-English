@@ -34,7 +34,7 @@ use pocketmine\utils\Random;
 
 class FireworksRocket extends Projectile{
 
-		const NETWORK_ID = self::FIREWORKS_ROCKET;
+		public const int NETWORK_ID = self::FIREWORKS_ROCKET;
 
 		public $width = 0.25;
 		public $height = 0.25;

@@ -29,7 +29,7 @@ use pocketmine\level\Level;
 use pocketmine\nbt\tag\CompoundTag;
 
 class Ocelot extends Animal {
-	const NETWORK_ID = self::OCELOT;
+	public const int NETWORK_ID = self::OCELOT;
 
 	const DATA_CAT_TYPE = 18;
 

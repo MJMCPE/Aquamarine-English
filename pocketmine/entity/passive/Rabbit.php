@@ -31,7 +31,7 @@ use pocketmine\Player;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Rabbit extends Passive {
-	const NETWORK_ID = self::RABBIT;
+	public const int NETWORK_ID = self::RABBIT;
 
 	const DATA_RABBIT_TYPE = 18;
 	const DATA_JUMP_TYPE = 19;

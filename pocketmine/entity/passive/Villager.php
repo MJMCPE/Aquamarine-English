@@ -33,7 +33,7 @@ use pocketmine\Player;
 
 class Villager extends Passive implements Ageable, InventoryHolder {
 
-	const NETWORK_ID = self::VILLAGER;
+	public const int NETWORK_ID = self::VILLAGER;
 
 	const PROFESSION_FARMER = 0;
 	const PROFESSION_LIBRARIAN = 1;

@@ -25,7 +25,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class PolarBear extends Neutral {
-	const NETWORK_ID = self::POLAR_BEAR;
+	public const int NETWORK_ID = self::POLAR_BEAR;
 
 	public float $width = 0.6;
 	public float $height = 0;

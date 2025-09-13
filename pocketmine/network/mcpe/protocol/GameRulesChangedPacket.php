@@ -23,7 +23,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class GameRulesChangedPacket extends DataPacket{
 
-	const NETWORK_ID = ProtocolInfo::GAME_RULES_CHANGED_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::GAME_RULES_CHANGED_PACKET;
 
 	public array $gameRules = [];
 

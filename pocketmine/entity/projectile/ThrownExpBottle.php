@@ -30,7 +30,7 @@ use pocketmine\level\particle\SpellParticle;
 use pocketmine\nbt\tag\CompoundTag;
 
 class ThrownExpBottle extends Projectile {
-	const NETWORK_ID = self::XP_BOTTLE;
+	public const int NETWORK_ID = self::XP_BOTTLE;
 
 	public $width = 0.25;
 	public $height = 0.25;

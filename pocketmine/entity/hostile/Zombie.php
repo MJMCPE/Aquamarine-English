@@ -29,7 +29,7 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
 
 class Zombie extends Hostile {
-	const NETWORK_ID = self::ZOMBIE;
+	public const int NETWORK_ID = self::ZOMBIE;
 
 	public float $width = 0.6;
 	public float $height = 1.95;

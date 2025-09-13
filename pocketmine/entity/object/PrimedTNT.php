@@ -32,7 +32,7 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\network\mcpe\protocol\{LevelEventPacket, AddEntityPacket};
 
 class PrimedTNT extends Entity implements Explosive {
-	const NETWORK_ID = self::TNT;
+	public const int NETWORK_ID = self::TNT;
 
 	public float $width = 0.98;
 	public float $height = 0.98;

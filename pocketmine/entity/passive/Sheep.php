@@ -31,7 +31,7 @@ use pocketmine\level\sound\ShearSound;
 
 class Sheep extends Passive implements Colorable {
 
-	const NETWORK_ID = self::SHEEP;
+	public const int NETWORK_ID = self::SHEEP;
 
 	const DATA_COLOR_INFO = 16;
 

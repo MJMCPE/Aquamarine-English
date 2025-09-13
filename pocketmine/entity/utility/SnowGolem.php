@@ -24,7 +24,7 @@ use pocketmine\entity\Animal;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class SnowGolem extends Animal {
-	const NETWORK_ID = self::SNOW_GOLEM;
+	public const int NETWORK_ID = self::SNOW_GOLEM;
 
 	public float $width = 0.3;
 	public float $height = 1.8;

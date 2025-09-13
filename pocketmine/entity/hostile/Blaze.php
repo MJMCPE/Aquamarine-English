@@ -29,7 +29,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\Player;
 
 class Blaze extends Hostile{
-	const NETWORK_ID = self::BLAZE;
+	public const int NETWORK_ID = self::BLAZE;
 
 	public float $width = 0.5;
 	public float $height = 1.8;

@@ -30,7 +30,7 @@ use pocketmine\entity\{Attribute, Rideable, Entity, Living, utils\HorseVariant};
 use pocketmine\network\mcpe\protocol\{AddEntityPacket, EntityEventPacket, MobArmorEquipmentPacket, SetEntityLinkPacket, UpdateAttributesPacket};
 
 class Horse extends Passive implements Rideable, InventoryHolder{
-	const NETWORK_ID = self::HORSE;
+	public const int NETWORK_ID = self::HORSE;
 
 	public const FOOD = [
 		ItemItem::SUGAR => 1,

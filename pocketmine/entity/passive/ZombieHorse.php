@@ -24,7 +24,7 @@ use pocketmine\entity\Animal;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class ZombieHorse extends Passive {
-	const NETWORK_ID = self::ZOMBIE_HORSE;
+	public const int NETWORK_ID = self::ZOMBIE_HORSE;
 
 	public float $width = 0.3;
 	public float $height = 0;

@@ -32,7 +32,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class MinecartTNT extends Minecart{
-	const NETWORK_ID = 97;
+	public const int NETWORK_ID = 97;
 
 	public function initEntity(): void{
 		$this->setMaxHealth(6);

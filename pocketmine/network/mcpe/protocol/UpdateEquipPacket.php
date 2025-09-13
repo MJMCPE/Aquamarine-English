@@ -4,7 +4,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class UpdateEquipPacket extends DataPacket{
 
-	public const NETWORK_ID = ProtocolInfo::UPDATE_EQUIP_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::UPDATE_EQUIP_PACKET;
 
 	public $windowId;
 	public $windowType;

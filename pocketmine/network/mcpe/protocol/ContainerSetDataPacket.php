@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class ContainerSetDataPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::CONTAINER_SET_DATA_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::CONTAINER_SET_DATA_PACKET;
 
 	public $windowid;
 	public $property;

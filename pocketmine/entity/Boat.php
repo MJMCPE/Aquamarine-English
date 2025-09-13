@@ -28,7 +28,7 @@ use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\Player;
 
 class Boat extends Vehicle {
-	const NETWORK_ID = 90;
+	public const int NETWORK_ID = 90;
 
 	public float $height = 0.5;
 	public float $width = 1.4;

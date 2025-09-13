@@ -29,7 +29,7 @@ use pocketmine\level\Level;
 use pocketmine\nbt\tag\CompoundTag;
 
 class Egg extends Projectile {
-	const NETWORK_ID = self::EGG;
+	public const int NETWORK_ID = self::EGG;
 
 	public $width = 0.25;
 	public $height = 0.25;

@@ -30,7 +30,7 @@ use pocketmine\utils\Utils;
 
 abstract class DataPacket extends BinaryStream{
 
-	const NETWORK_ID = 0;
+	public const int NETWORK_ID = 0;
 
 	public $isEncoded = false;
 

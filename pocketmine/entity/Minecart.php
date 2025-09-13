@@ -27,7 +27,7 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\Player;
 
 class Minecart extends Vehicle {
-	const NETWORK_ID = 84;
+	public const int NETWORK_ID = 84;
 
 	const TYPE_NORMAL = 1;
 	const TYPE_CHEST = 2;

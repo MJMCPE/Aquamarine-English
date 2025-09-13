@@ -28,7 +28,7 @@ use pocketmine\Player;
 
 class EnderPearl extends Projectile {
 
-	const NETWORK_ID = 87;
+	public const int NETWORK_ID = 87;
 
 	public float $width = 0.25;
 	public float $length = 0.25;

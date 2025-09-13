@@ -28,7 +28,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class ChangeDimensionPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::CHANGE_DIMENSION_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::CHANGE_DIMENSION_PACKET;
 
 	const DIMENSION_NORMAL = 0;
 	const DIMENSION_NETHER = 1;

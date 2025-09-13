@@ -27,7 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 #include <rules/DataPacket.h>
 
 class EventPacket extends DataPacket{
-	public const NETWORK_ID = ProtocolInfo::EVENT_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::EVENT_PACKET;
 
  const TYPE_ACHIEVEMENT_AWARDED = 0;
  const TYPE_ENTITY_INTERACT = 1;

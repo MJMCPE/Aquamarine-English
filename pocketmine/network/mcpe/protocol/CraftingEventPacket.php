@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class CraftingEventPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::CRAFTING_EVENT_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::CRAFTING_EVENT_PACKET;
 
 	public $windowId;
 	public $type;

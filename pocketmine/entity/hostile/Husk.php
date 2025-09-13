@@ -25,7 +25,7 @@ use pocketmine\Player;
 use pocketmine\event\entity\EntityDamageEvent;
 
 class Husk extends Zombie {
-	const NETWORK_ID = self::HUSK;
+	public const int NETWORK_ID = self::HUSK;
 
 	public float $height = 1.9;
 

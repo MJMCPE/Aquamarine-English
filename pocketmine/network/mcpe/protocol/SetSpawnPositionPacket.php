@@ -26,7 +26,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 class SetSpawnPositionPacket extends DataPacket {
 
-	const NETWORK_ID = ProtocolInfo::SET_SPAWN_POSITION_PACKET;
+	public const int NETWORK_ID = ProtocolInfo::SET_SPAWN_POSITION_PACKET;
 
 	const TYPE_PLAYER_SPAWN = 0;
 	const TYPE_WORLD_SPAWN = 1;

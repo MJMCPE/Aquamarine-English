@@ -26,7 +26,7 @@ use pocketmine\network\mcpe\protocol\MobEquipmentPacket;
 use pocketmine\Player;
 
 class Stray extends Skeleton {
-	const NETWORK_ID = self::STRAY;
+	public const int NETWORK_ID = self::STRAY;
 
 	public function getName(): string{
 		return "Stray";

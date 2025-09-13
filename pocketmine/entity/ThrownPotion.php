@@ -25,7 +25,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class ThrownPotion extends Projectile {
-	const NETWORK_ID = self::SPLASH_POTION;
+	public const int NETWORK_ID = self::SPLASH_POTION;
 
 	const DATA_POTION_ID = 37;
 

@@ -30,7 +30,7 @@ use pocketmine\item\Item as ItemItem;
 use pocketmine\entity\behavior\{StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior, PanicBehavior};
 
 class Mule extends Animal {
-	const NETWORK_ID = self::MULE;
+	public const int NETWORK_ID = self::MULE;
 
 	public $width = 0.3;
 	public $height = 0;

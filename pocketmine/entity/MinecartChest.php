@@ -31,7 +31,7 @@ use pocketmine\tile\Tile;
 use pocketmine\nbt\NBT;
 
 class MinecartChest extends Minecart implements InventoryHolder{
-	const NETWORK_ID = self::CHEST_MINECART;
+	public const int NETWORK_ID = self::CHEST_MINECART;
 
 	public ?MinecartChestInventory $inventory = null;
  

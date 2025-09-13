@@ -33,7 +33,7 @@ use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 
 class PrimedTNT extends Entity implements Explosive {
-	const NETWORK_ID = 65;
+	public const int NETWORK_ID = 65;
 
 	public float $width = 0.98;
 	public float $length = 0.98;

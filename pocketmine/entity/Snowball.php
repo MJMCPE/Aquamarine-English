@@ -24,7 +24,7 @@ use pocketmine\event\entity\ProjectileHitEvent;
 use pocketmine\level\particle\SnowballPoofParticle;
 
 class Snowball extends Projectile {
-	const NETWORK_ID = 81;
+	public const int NETWORK_ID = 81;
 
 	public float $width = 0.25;
 	public float $length = 0.25;
