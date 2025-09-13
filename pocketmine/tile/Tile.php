@@ -32,26 +32,25 @@ use pocketmine\Server;
 
 abstract class Tile extends Position {
 
-	const BREWING_STAND = "BrewingStand";
-	const CHEST = "Chest";
-	const DL_DETECTOR = "DayLightDetector";
-	const ENCHANT_TABLE = "EnchantTable";
-	const FLOWER_POT = "FlowerPot";
-	const FURNACE = "Furnace";
-	const MOB_SPAWNER = "MobSpawner";
-	const SIGN = "Sign";
-	const SKULL = "Skull";
-	const ITEM_FRAME = "ItemFrame";
-	const DISPENSER = "Dispenser";
-	const DROPPER = "Dropper";
-	const CAULDRON = "Cauldron";
-	const HOPPER = "Hopper";
-	const BEACON = "Beacon";
-	const ENDER_CHEST = "EnderChest";
-	const BED = "Bed";
-	const DAY_LIGHT_DETECTOR = "DLDetector";
-	const SHULKER_BOX = "ShulkerBox";
-	const PISTON_ARM = "PistonArm";
+	public const string BREWING_STAND = "BrewingStand";
+	public const string CHEST = "Chest";
+	public const string ENCHANT_TABLE = "EnchantTable";
+	public const string FLOWER_POT = "FlowerPot";
+	public const string FURNACE = "Furnace";
+	public const string MOB_SPAWNER = "MobSpawner";
+	public const string SIGN = "Sign";
+	public const string SKULL = "Skull";
+	public const string ITEM_FRAME = "ItemFrame";
+	public const string DISPENSER = "Dispenser";
+	public const string DROPPER = "Dropper";
+	public const string CAULDRON = "Cauldron";
+	public const string HOPPER = "Hopper";
+	public const string BEACON = "Beacon";
+	public const string ENDER_CHEST = "EnderChest";
+	public const string BED = "Bed";
+	public const string DAY_LIGHT_DETECTOR = "DLDetector";
+	public const string SHULKER_BOX = "ShulkerBox";
+	public const string PISTON_ARM = "PistonArm";
 
 	public static $tileCount = 1;
 

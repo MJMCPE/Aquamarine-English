@@ -226,6 +226,10 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 		return isset($this->{$name}) && $this->{$name} instanceof StringTag ? $this->{$name}->value : null;
 	}
 
+	public function getShort(string $name) :?string {
+		return isset($this->{$name}) && $this->{$name} instanceof ShortTag ? $this->{$name}->value : null;
+	}
+
 	public function putBoolean(string $name, bool $value) : void{
 		$this->{$name} = new ByteTag($name, $value ? 1 : 0);
 	}
@@ -240,6 +244,10 @@ class CompoundTag extends NamedTag implements ArrayAccess {
 
 	public function putString(string $name, float $value) : void {
 		$this->{$name} = new StringTag($name, $value);
+	}
+
+	public function putShort(string $name, float $value) : void {
+		$this->{$name} = new ShortTag($name, $value);
 	}
 
 	public function hasTag(string $name, string $expectedClass = NamedTag::class) : bool{
