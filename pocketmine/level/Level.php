@@ -82,7 +82,6 @@ use pocketmine\nbt\tag\{
 	ShortTag,
 	StringTag,
 };
-use pocketmine\network\mcpe\PacketHandler;
 use pocketmine\network\mcpe\protocol\{
 	AddEntityPacket,
 	BatchPacket,
@@ -166,7 +165,6 @@ class Level implements ChunkManager, Metadatable{
 		private float $sunAnglePercentage = 0.0;
 		private string $folderName;
 		private string $displayName;
-		private array $chunkRequestQueue = [];
 		private array $players = [];
 		private array $tiles = [];
 		private array $entities = [];
@@ -942,9 +940,6 @@ class Level implements ChunkManager, Metadatable{
 
 			$this->weather->calcWeather($currentTick);
 
-			if($currentTick % 10 === 0){
-				$this->processChunkRequestQueue();
-			}
 			$this->unloadChunks();
 
 			if(++$this->providerGarbageCollectionTicker >= 6000){
@@ -1160,29 +1155,6 @@ class Level implements ChunkManager, Metadatable{
 
 		public function getExplodingTnts(): int{
 			return $this->tntCounter;
-		}
-
-		public function processChunkRequestQueue(): void{
-			if(count($this->chunkRequestQueue) > 0){
-				$this->getServer()->getPacketHandler()->pushMainToThread(chr(PacketHandler::ENTRY_ENCODE_CHUNK) . chr($this->getId()) . igbinary_serialize($this->chunkRequestQueue)); 
-				/*$entry = new NonThreadSafeValue(new EncodeChunkEntry($this->chunkRequestQueue, $this->getId()));
-				$this->getServer()->getScheduler()->scheduleAsyncTask(new AsyncClosureTask(function() use ($entry): void{
-					/
-				 * @var AsyncClosureTask $this
-				 /
-					ini_set("memory_limit", '-1');
-					$entry = $entry->deserialize();
-					$entry->execute();
-					$this->setResult($entry);
-				}, function(Server $server): void{
-					/
-				 * @var AsyncClosureTask $this
-				 /
-					$this->getResult()->onCompletion($server);
-					$this->setResult(null);
-				}));*/
-				$this->chunkRequestQueue = [];
-			}
 		}
 
 		public function checkSleep() {

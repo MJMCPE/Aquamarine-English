@@ -80,7 +80,6 @@ abstract class Timings{
 	public static array $pluginTaskTimingMap = [];
 	public static TimingsHandler $queryUpdate;
 	public static TimingsHandler $connection;
-	public static TimingsHandler $processPacketHandler;
 	public static TimingsHandler $processLevelProvder;
 	public static TimingsHandler $processChunkLoadResult;
 
@@ -137,7 +136,6 @@ abstract class Timings{
 		self::$playerVisibilitySystem = new TimingsHandler("** playerVisibilitySystem");
 		self::$craftingDataCacheRebuildTimer = new TimingsHandler("** craftingDataCacheRebuild");
 		self::$connection = new TimingsHandler("** RakLibInterface");
-		self::$processPacketHandler = new TimingsHandler("** processPacketHandler");
 		self::$processLevelProvder = new TimingsHandler("** processLevelProvder");
 		self::$processChunkLoadResult = new TimingsHandler("** processChunkLoadResult");
 	}

@@ -114,7 +114,7 @@ use pocketmine\resourcepacks\ResourcePackManager;
 use pocketmine\scheduler\{CallbackTask, DServerTask, ServerScheduler};
 use pocketmine\snooze\{SleeperHandler, SleeperNotifier};
 use pocketmine\tile\Tile;
-use pocketmine\thread\{ThreadManager, Thread, LevelProviderThread, PacketHandlerThread};
+use pocketmine\thread\{ThreadManager, Thread, LevelProviderThread};
 /**
  * The class that manages everything
  */
@@ -271,7 +271,6 @@ class Server{
 	/** @var SleeperHandler */
 	private $tickSleeper;
 
-	private PacketHandlerThread $packetHandler;
 	private LevelProviderThread $levelProviderThread;
 
 	private array $entitiesToMove = [];
@@ -590,10 +589,6 @@ class Server{
 	 */
 	public function getDifficulty(): int{
 		return $this->getConfigInt("difficulty", 1);
-	}
-
-	public function getPacketHandler(): PacketHandlerThread{
-		return $this->packetHandler;
 	}
 
 	public function getLevelProviderThread(): LevelProviderThread{
@@ -1897,8 +1892,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			}
 			$this->pluginManager->registerInterface(ScriptPluginLoader::class);
 
-			$this->packetHandler = new PacketHandlerThread($this->logger);
-
 			$this->levelProviderThread = new LevelProviderThread($this->getLogger());
 			$this->levelProviderThread->start(Thread::INHERIT_CONSTANTS);
 
@@ -2821,10 +2814,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 		Timings::$connectionTimer->startTiming();
 		$this->network->processInterfaces();
 		Timings::$connectionTimer->stopTiming();
-
-		Timings::$processPacketHandler->startTiming();
-		$this->packetHandler->processThreadToMain();
-		Timings::$processPacketHandler->stopTiming();
 
 		Timings::$schedulerTimer->startTiming();
 		$this->scheduler->mainThreadHeartbeat($this->tickCounter);
