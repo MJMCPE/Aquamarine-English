@@ -250,7 +250,7 @@ class LevelProviderThreadHandler{
 				$compoundTag->CustomName = $nbt->CustomName;
 			}
 
-			switch($nbt->id){
+			switch($nbt->getInt("id")){
 				case Tile::BEACON:
 					$compoundTag->isMovable = new ByteTag("isMovable", true);
 					$compoundTag->primary = new IntTag("primary", $nbt->getInt("primary"));
@@ -379,7 +379,12 @@ class LevelProviderThreadHandler{
 					break;
 			}
 			$nbtWriter->setData($compoundTag);
-			$spawnCompound .= $nbtWriter->write(true);
+			try{
+				$spawnCompound .= $nbtWriter->write(true);
+			}catch(\Throwable $e){
+				$this->getThread()->getLogger()->error("Error while serializing tile {$nbt->getInt("id")}");
+				$this->getThread()->getLogger()->logException($e);
+			}
 		}
 		return $spawnCompound;
 	}
