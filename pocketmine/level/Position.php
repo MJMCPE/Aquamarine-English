@@ -55,13 +55,6 @@ class Position extends Vector3{
 		return new Position($this->x, $this->y, $this->z, $this->level);
 	}
 
-	/**
-	 * @param int|Vector3 $x
-	 * @param int				 $y
-	 * @param int				 $z
-	 *
-	 * @return Position
-	 */
 	public function add($x, $y = 0, $z = 0){
 		if($x instanceof Vector3){
 			return new Position($this->x + $x->x, $this->y + $x->y, $this->z + $x->z, $this->getLevel());
