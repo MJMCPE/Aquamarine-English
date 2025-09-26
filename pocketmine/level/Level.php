@@ -3448,9 +3448,9 @@ class Level implements ChunkManager, Metadatable{
 				$populate = true;
 				for($xx = -1; $xx <= 1; ++$xx){
 					for($zz = -1; $zz <= 1; ++$zz){
-						//$adjacentChunkLoaded = $this->getChunk($x + $xx, $z + $zz) !== null; //ensure that adjacent chunks are actually loaded before trying to populate
+						$adjacentChunkLoaded = $this->getChunk($x + $xx, $z + $zz) !== null; //ensure that adjacent chunks are actually loaded before trying to populate
 						if(
-							//!$adjacentChunkLoaded or
+							!$adjacentChunkLoaded or
 							$this->threadedProvider->isChunkInLoadQueue($x + $xx, $z + $zz) or
 							isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])
 						){
