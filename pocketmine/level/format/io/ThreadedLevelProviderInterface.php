@@ -93,7 +93,7 @@ class ThreadedLevelProviderInterface{
 		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_LOAD_CHUNK) . chr((int) $prepareChunkPacket) . ((($levelId &= 0x3FFFFF) << 42) | (($z &= 0x1FFFFF) << 21) | ($x &= 0x1FFFFF)));
 	}
 
-	public function encodeChunk(Chunk $chunk): void{
+	public function requestChunkEncode(Chunk $chunk): void{
 		$levelId = $this->level->getId();
 		$chunk->setEntitiesSaved(false); //TODO: check if entities or tiles have changed
 		$chunk->setTilesSaved(false);

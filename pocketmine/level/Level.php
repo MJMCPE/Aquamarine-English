@@ -3039,7 +3039,7 @@ class Level implements ChunkManager, Metadatable{
 				if(!$chunk instanceof Chunk){
 					throw new ChunkException("Invalid Chunk sent");
 				}
-				$this->threadedProvider->encodeChunk($chunk);
+				$this->threadedProvider->requestChunkEncode($chunk);
 
 				$this->timings->syncChunkSendPrepareTimer->stopTiming();
 			}
