@@ -2771,8 +2771,9 @@ class Level implements ChunkManager, Metadatable{
 				return $result;
 		}
 
-	public function generateChunkCallback(int $x, int $z, Chunk $chunk){
+	public function generateChunkCallback(int $x, int $z, Chunk $chunk): void{
 				Timings::$generationCallbackTimer->startTiming();
+				$chunk->setLoaded(true);
 				if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)])){
 						$oldChunk = $this->getChunk($x, $z, false);
 						for($xx = -1; $xx <= 1; ++$xx){
@@ -2782,7 +2783,7 @@ class Level implements ChunkManager, Metadatable{
 						}
 						unset($this->chunkPopulationQueue[$index]);
 						$this->setChunk($x, $z, $chunk, false);
-						$chunk = $this->getChunk($x, $z, false);
+						$chunk = $this->getChunk($x, $z);
 						if($chunk !== null and ($oldChunk === null or $oldChunk->isPopulated() === false) and $chunk->isPopulated()){
 								$this->server->getPluginManager()->callEvent(new ChunkPopulateEvent($this, $chunk));
 
@@ -3441,9 +3442,8 @@ class Level implements ChunkManager, Metadatable{
 			$populate = true;
 			for($xx = -1; $xx <= 1; ++$xx){
 				for($zz = -1; $zz <= 1; ++$zz){
-					$adjacentChunkLoaded = $this->getChunk($x + $xx, $z + $zz, true)->isLoaded(); //ensure that adjacent chunks are actually loaded before trying to populate
 					if(
-						!$adjacentChunkLoaded or
+						!$this->getChunk($x + $xx, $z + $zz, true)->isLoaded() or //ensure that adjacent chunks are actually loaded before trying to populate
 						$this->threadedProvider->isChunkInLoadQueue($x + $xx, $z + $zz) or
 						isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])
 					){
