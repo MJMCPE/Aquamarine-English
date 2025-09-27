@@ -1188,7 +1188,7 @@ class Server{
 
 		foreach($order as $index => $distance){
 			Level::getXZ($index, $chunkX, $chunkZ);
-			$level->loadChunk($chunkX, $chunkZ, true);
+			$level->loadChunk($chunkX, $chunkZ);
 		}
 
 		return true;

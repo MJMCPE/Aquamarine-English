@@ -2731,14 +2731,17 @@ class Level implements ChunkManager, Metadatable{
 	 *
 	 * @return Chunk|null
 	 */
-		public function getChunk(int $x, int $z, bool $create = false): ?Chunk{
-				if(isset($this->chunks[$index = Level::chunkHash($x, $z)])){
-						return $this->chunks[$index];
-				}elseif($this->loadChunk($x, $z, $create)){
-						return $this->chunks[$index];
-				}
+		public function getChunk(int $x, int $z, bool $load = false): ?Chunk{
+			if(isset($this->chunks[$index = Level::chunkHash($x, $z)])){
+				return $this->chunks[$index];
+			}
+			
+			if($load){
+				$this->loadChunk($x, $z);
+				return $this->chunks[$index];
+			}
 
-				return null;
+			return null;
 		}
 
 		/**
@@ -3147,58 +3150,44 @@ class Level implements ChunkManager, Metadatable{
 
 		/**
 		 * Attempts to load a chunk from the level provider (if not already loaded).
-		 *
-		 * @param bool $create Whether to create an empty chunk to load if the chunk cannot be loaded from disk.
-		 *
-		 * @return bool if loading the chunk was successful
-		 *
-		 * @throws \InvalidStateException
 		 */
-		public function loadChunk(int $x, int $z, bool $create = true) : bool{
-				if(isset($this->chunks[$chunkHash = Level::chunkHash($x, $z)])){
-						return true;
+		public function loadChunk(int $x, int $z): void{
+			if(isset($this->chunks[$chunkHash = Level::chunkHash($x, $z)])){
+				return;
+			}
+
+			$this->timings->syncChunkLoadTimer->startTiming();
+
+			$this->cancelUnloadChunkRequest($x, $z);
+
+			$this->timings->syncChunkLoadDataTimer->startTiming();
+
+			$this->threadedProvider->requestLoadChunk($x, $z);
+			$chunk = new Chunk($x, $z);
+
+			$this->timings->syncChunkLoadDataTimer->stopTiming();
+
+			$this->chunks[$chunkHash] = $chunk;
+			unset($this->blockCache[$chunkHash]);
+
+			$chunk->initChunk($this);
+
+			$this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
+
+			if(!$chunk->isLightPopulated() and $chunk->isPopulated() and $this->getServer()->getProperty("chunk-ticking.light-updates", false)){
+				//$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
+			}
+
+			if($this->isChunkInUse($x, $z)){
+				foreach($this->getChunkLoaders($x, $z) as $loader){
+					$loader->onChunkLoaded($chunk);
 				}
+			}else{
+				$this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
+				$this->unloadChunkRequest($x, $z);
+			}
 
-				$this->timings->syncChunkLoadTimer->startTiming();
-
-				$this->cancelUnloadChunkRequest($x, $z);
-
-				$this->timings->syncChunkLoadDataTimer->startTiming();
-
-				if(!$create){
-					$this->timings->syncChunkLoadDataTimer->stopTiming();
-					$this->timings->syncChunkLoadTimer->stopTiming();
-					return false;
-				}
-
-				$this->threadedProvider->requestLoadChunk($x, $z);
-				$chunk = new Chunk($x, $z);
-
-				$this->timings->syncChunkLoadDataTimer->stopTiming();
-
-				$this->chunks[$chunkHash] = $chunk;
-				unset($this->blockCache[$chunkHash]);
-
-				$chunk->initChunk($this);
-
-				$this->server->getPluginManager()->callEvent(new ChunkLoadEvent($this, $chunk, !$chunk->isGenerated()));
-
-				if(!$chunk->isLightPopulated() and $chunk->isPopulated() and $this->getServer()->getProperty("chunk-ticking.light-updates", false)){
-						//$this->getServer()->getScheduler()->scheduleAsyncTask(new LightPopulationTask($this, $chunk));
-				}
-
-				if($this->isChunkInUse($x, $z)){
-						foreach($this->getChunkLoaders($x, $z) as $loader){
-								$loader->onChunkLoaded($chunk);
-						}
-				}else{
-						$this->server->getLogger()->debug("Newly loaded chunk $x $z has no loaders registered, will be unloaded at next available opportunity");
-						$this->unloadChunkRequest($x, $z);
-				}
-
-				$this->timings->syncChunkLoadTimer->stopTiming();
-
-				return true;
+			$this->timings->syncChunkLoadTimer->stopTiming();
 		}
 
 		private function queueUnloadChunk(int $x, int $z) {
@@ -3435,49 +3424,50 @@ class Level implements ChunkManager, Metadatable{
 		}
 
 		public function populateChunk(int $x, int $z, bool $force = false) : bool{
+			$chunk = $this->getChunk($x, $z, true);
+			if($chunk->isPopulated()){
+				return true;
+			}
+
 			if(isset($this->chunkPopulationQueue[$index = Level::chunkHash($x, $z)]) or (count($this->chunkPopulationQueue) >= $this->chunkPopulationQueueSize and !$force)){
 				return false;
 			}
-
-			$chunk = $this->getChunk($x, $z, true);
+			
 			if($this->threadedProvider->isChunkInLoadQueue($x, $z)){
 				return false;
 			}
-			if(!$chunk->isPopulated()){
-				Timings::$populationTimer->startTiming();
-				$populate = true;
-				for($xx = -1; $xx <= 1; ++$xx){
-					for($zz = -1; $zz <= 1; ++$zz){
-						$adjacentChunkLoaded = $this->getChunk($x + $xx, $z + $zz) !== null; //ensure that adjacent chunks are actually loaded before trying to populate
-						if(
-							!$adjacentChunkLoaded or
-							$this->threadedProvider->isChunkInLoadQueue($x + $xx, $z + $zz) or
-							isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])
-						){
-							$populate = false;
-							break;
-						}
+			
+			Timings::$populationTimer->startTiming();
+			$populate = true;
+			for($xx = -1; $xx <= 1; ++$xx){
+				for($zz = -1; $zz <= 1; ++$zz){
+					$adjacentChunkLoaded = $this->getChunk($x + $xx, $z + $zz, true)->isLoaded(); //ensure that adjacent chunks are actually loaded before trying to populate
+					if(
+						!$adjacentChunkLoaded or
+						$this->threadedProvider->isChunkInLoadQueue($x + $xx, $z + $zz) or
+						isset($this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)])
+					){
+						$populate = false;
+						break;
 					}
 				}
-
-				if($populate){
-					if(!isset($this->chunkPopulationQueue[$index])){
-						$this->chunkPopulationQueue[$index] = true;
-						for($xx = -1; $xx <= 1; ++$xx){
-							for($zz = -1; $zz <= 1; ++$zz){
-								$this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
-							}
-						}
-						$task = new PopulationTask($this, $chunk);
-						$this->server->getScheduler()->scheduleAsyncTask($task);
-					}
-				}
-
-				Timings::$populationTimer->stopTiming();
-				return false;
 			}
 
-			return true;
+			if($populate){
+				if(!isset($this->chunkPopulationQueue[$index])){
+					$this->chunkPopulationQueue[$index] = true;
+					for($xx = -1; $xx <= 1; ++$xx){
+						for($zz = -1; $zz <= 1; ++$zz){
+							$this->chunkPopulationLock[Level::chunkHash($x + $xx, $z + $zz)] = true;
+						}
+					}
+					$task = new PopulationTask($this, $chunk);
+					$this->server->getScheduler()->scheduleAsyncTask($task);
+				}
+			}
+
+			Timings::$populationTimer->stopTiming();
+			return false;
 		}
 
 		/**

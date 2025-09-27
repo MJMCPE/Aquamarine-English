@@ -40,10 +40,15 @@ class ThreadedLevelProviderInterface{
 
 	private ThreadedLevelProviderInfo $providerInfo;
 	private array $chunkLoadQueue = [];
+	private array $chunkGenerationQueue = [];
 	/**
 	 * @var Closure[]
 	 */
-	private array $closures = [];
+	private array $executeOnChunkLoad = [];
+	/**
+	 * @var Closure[]
+	 */
+	//private array $executeOnChunkLoad = [];
 
 	public function __construct(private LevelProviderThread $thread, private Level $level, string $providerClass, string $path){
 		$levelId = $level->getId();
@@ -81,7 +86,7 @@ class ThreadedLevelProviderInterface{
 
 	public function requestLoadChunk(int $x, int $z, ?Closure $executeOnChunkLoad = null, bool $prepareChunkPacket = true): void{
 		if($executeOnChunkLoad !== null){
-			$this->closures[Level::chunkHash($x, $z)][] = $executeOnChunkLoad;
+			$this->executeOnChunkLoad[Level::chunkHash($x, $z)][] = $executeOnChunkLoad;
 		}
 
 		if(isset($this->chunkLoadQueue[Level::chunkHash($x, $z)])){
@@ -101,16 +106,30 @@ class ThreadedLevelProviderInterface{
 		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_ENCODE_CHUNK) . chr($levelId) . $chunk);
 	}
 
+	public function generateChunkIfDoesntExist(int $x, int $z): void{
+		if(isset($this->chunkGenerationQueue[Level::chunkHash($x, $z)])){
+			return;
+		}
+		
+		$this->chunkGenerationQueue[Level::chunkHash($x, $z)] = true;
+		$levelId = $this->level->getId();
+		$this->thread->pushMainToThread(chr(LevelProviderThreadHandler::SIGNAL_GENERATE_CHUNK) . chr($levelId) . ((($levelId &= 0x3FFFFF) << 42) | (($z &= 0x1FFFFF) << 21) | ($x &= 0x1FFFFF)));
+	}
+
 	public function processStringNotification(int $id, string $data): void{
 		if($id === LevelProviderThreadHandler::DATA_CHUNK){
 			$chunk = Chunk::fastDeserialize($data, true);
+			$chunk->setLoaded(true);
 			$this->level->setChunk($chunk->getX(), $chunk->getZ(), $chunk, false);
 			$chunk->initChunk($this->level);
-			$this->executeClosuresForChunk($chunk->getX(), $chunk->getZ());
+			$this->executeexecuteOnChunkLoadForChunk($chunk->getX(), $chunk->getZ());
 			$this->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
 		}elseif($id === LevelProviderThreadHandler::DATA_CHUNK_EMPTY){
 			Level::getXZ((int) $data, $x, $z);
-			$this->executeClosuresForChunk($x, $z);
+			if(($chunk = $this->level->getChunk($x, $z)) !== null){
+				$chunk->setLoaded(true);
+			}
+			$this->executeexecuteOnChunkLoadForChunk($x, $z);
 			$this->removeChunkFromLoadQueue($x, $z);
 		}elseif($id === LevelProviderThreadHandler::DATA_ENCODED_CHUNK){
 			$index = unpack("J", substr($data, 0, 8))[1];
@@ -124,14 +143,14 @@ class ThreadedLevelProviderInterface{
 		}
 	}
 
-	public function executeClosuresForChunk(int $x, int $z): void{
-		if(!isset($this->closures[Level::chunkHash($x, $z)])){
+	public function executeexecuteOnChunkLoadForChunk(int $x, int $z): void{
+		if(!isset($this->executeOnChunkLoad[Level::chunkHash($x, $z)])){
 			return;
 		}
-		foreach($this->closures[Level::chunkHash($x, $z)] as $closure){
+		foreach($this->executeOnChunkLoad[Level::chunkHash($x, $z)] as $closure){
 			$closure();
 		}
-		unset($this->closures[Level::chunkHash($x, $z)]);
+		unset($this->executeOnChunkLoad[Level::chunkHash($x, $z)]);
 	}
 
 	public function doGarbageCollection(): void{

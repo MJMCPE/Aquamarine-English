@@ -25,14 +25,11 @@ declare(strict_types=1);
 namespace pocketmine\level\format;
 
 use pocketmine\block\Block;
-use pocketmine\entity\EntityIds;
-use pocketmine\item\Item;
 use pocketmine\entity\Entity;
 use pocketmine\level\Level;
-use pocketmine\item\enchantment\{Enchantment, EnchantmentLevelTable};
 use pocketmine\level\NetherPortal;
 use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\{ByteTag, CompoundTag, FloatTag, IntTag, StringTag, ListTag};
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\Player;
 use pocketmine\tile\Spawnable;
 use pocketmine\tile\Tile;
@@ -52,62 +49,41 @@ use function unpack;
 
 class Chunk{
 
-		public const MAX_SUBCHUNKS = 16;
+		public const int MAX_SUBCHUNKS = 16;
 
-		/** @var int */
-		protected $x;
-		/** @var int */
-		protected $z;
+		private int $x;
+		private int $z;
 
-		/** @var bool */
-		protected $hasChanged = false;
-
-		/** @var bool */
-		protected $isInit = false;
-
-		/** @var bool */
-		protected $lightPopulated = false;
-		/** @var bool */
-		protected $terrainGenerated = false;
-		/** @var bool */
-		protected $terrainPopulated = false;
-
-		/** @var int */
-		protected $height = Chunk::MAX_SUBCHUNKS;
-
-		protected SplFixedArray $subChunks;
-
-		/** @var EmptySubChunk */
-		protected $emptySubChunk;
-
-		/** @var Tile[] */
-		protected array $tiles = [];
-		/** @var Tile[] */
-		protected array $tileList = [];
-
-		/** @var Entity[] */
-		protected array $entities = [];
-
-		public array $possibleItemFrames = [];
-
-		protected $heightMap;
-
-		protected string $biomeIds;
-
-		protected array $extraData = [];
-
-		public bool $nbtSaved = false;
-
+		private bool $isLoaded = false;
+		private bool $isInit = false;
+		private bool $hasChanged = false;
+		private bool $lightPopulated = false;
+		private bool $terrainGenerated = false;
+		private bool $terrainPopulated = false;
 		private bool $entitiesSaved = true;
 		private bool $tilesSaved = true;
 
+		private int $height = Chunk::MAX_SUBCHUNKS;
+
+		private string $biomeIds;
+
+		private array $extraData = [];
+		/** @var Tile[] */
+		private array $tiles = [];
+		/** @var Tile[] */
+		private array $tileList = [];
+		/** @var Entity[] */
+		private array $entities = [];
 		/** @var CompoundTag[] */
 		public array $NBTtiles = [];
-
 		/** @var CompoundTag[] */
 		public array $NBTentities = [];
 
 		public array $netherPortals = [];
+
+		private SplFixedArray $subChunks;
+		private EmptySubChunk $emptySubChunk;
+		private SplFixedArray $heightMap;
 
 		/**
 		 * @param SubChunkInterface[] $subChunks
@@ -132,11 +108,11 @@ class Chunk{
 				}
 
 				if(count($heightMap) === 256){
-						$this->heightMap = \SplFixedArray::fromArray($heightMap);
+						$this->heightMap = SplFixedArray::fromArray($heightMap);
 				}else{
 						assert(count($heightMap) === 0, "Wrong HeightMap value count, expected 256, got " . count($heightMap));
 						$val = ($this->height * 16);
-						$this->heightMap = \SplFixedArray::fromArray(array_fill(0, 256, $val));
+						$this->heightMap = SplFixedArray::fromArray(array_fill(0, 256, $val));
 				}
 
 				if(strlen($biomeIds) === 256){
@@ -150,37 +126,26 @@ class Chunk{
 				$this->NBTentities = $entities;
 		}
 
-		/**
-		 * @return int
-		 */
 		public function getX() : int{
 				return $this->x;
 		}
 
-		/**
-		 * @return int
-		 */
 		public function getZ() : int{
 				return $this->z;
 		}
 
-		public function setX(int $x){
+		public function setX(int $x): void{
 				$this->x = $x;
 		}
 
-		/**
-		 * @param int $z
-		 */
-		public function setZ(int $z){
+		public function setZ(int $z): void{
 				$this->z = $z;
 		}
 
 		/**
 		 * Returns the chunk height in count of subchunks.
-		 *
-		 * @return int
 		 */
-		public function getHeight() : int{
+		public function getHeight(): int{
 				return $this->height;
 		}
 
@@ -322,7 +287,7 @@ class Chunk{
 		 * @param int $z 0-15
 		 * @param int $level 0-15
 		 */
-		public function setBlockSkyLight(int $x, int $y, int $z, int $level){
+		public function setBlockSkyLight(int $x, int $y, int $z, int $level): void{
 				if($this->getSubChunk($y >> 4, true)->setBlockSkyLight($x, $y & 0x0f, $z, $level)){
 						$this->hasChanged = true;
 				}
@@ -331,7 +296,7 @@ class Chunk{
 		/**
 		 * @param int $level
 		 */
-		public function setAllBlockSkyLight(int $level){
+		public function setAllBlockSkyLight(int $level): void{
 				$char = chr(($level & 0x0f) | ($level << 4));
 				$data = str_repeat($char, 2048);
 				for($y = $this->getHighestSubChunkIndex(); $y >= 0; --$y){
@@ -360,7 +325,7 @@ class Chunk{
 		 * @param int $z 0-15
 		 * @param int $level 0-15
 		 */
-		public function setBlockLight(int $x, int $y, int $z, int $level){
+		public function setBlockLight(int $x, int $y, int $z, int $level): void{
 				if($this->getSubChunk($y >> 4, true)->setBlockLight($x, $y & 0x0f, $z, $level)){
 						$this->hasChanged = true;
 				}
@@ -369,7 +334,7 @@ class Chunk{
 		/**
 		 * @param int $level
 		 */
-		public function setAllBlockLight(int $level){
+		public function setAllBlockLight(int $level): void{
 				$char = chr(($level & 0x0f) | ($level << 4));
 				$data = str_repeat($char, 2048);
 				for($y = $this->getHighestSubChunkIndex(); $y >= 0; --$y){
@@ -423,7 +388,7 @@ class Chunk{
 		 * @param int $z 0-15
 		 * @param int $value
 		 */
-		public function setHeightMap(int $x, int $z, int $value){
+		public function setHeightMap(int $x, int $z, int $value): void{
 				$this->heightMap[($z << 4) | $x] = $value;
 		}
 
@@ -432,7 +397,7 @@ class Chunk{
 		 *
 		 * @return void
 		 */
-		public function recalculateHeightMap(){
+		public function recalculateHeightMap(): void{
 				for($z = 0; $z < 16; ++$z){
 						for($x = 0; $x < 16; ++$x){
 								$this->recalculateHeightMapColumn($x, $z);
@@ -468,7 +433,7 @@ class Chunk{
 		 *
 		 * @return void
 		 */
-		 public function populateSkyLight(){
+		 public function populateSkyLight(): void{
 			 $this->setAllBlockSkyLight(15);
 		 }
 
@@ -491,7 +456,7 @@ class Chunk{
 		 * @param int $z 0-15
 		 * @param int $biomeId 0-255
 		 */
-		public function setBiomeId(int $x, int $z, int $biomeId){
+		public function setBiomeId(int $x, int $z, int $biomeId): void{
 				$this->hasChanged = true;
 				$this->biomeIds[($z << 4) | $x] = chr($biomeId & 0xff);
 		}
@@ -566,9 +531,17 @@ class Chunk{
 		/**
 		 * @return void
 		 */
-		public function setLightPopulated(bool $value = true){
+		public function setLightPopulated(bool $value = true): void{
 				$this->lightPopulated = $value;
 				$this->hasChanged = true;
+		}
+
+		public function isLoaded(): bool{
+			return $this->isLoaded;
+		}
+
+		public function setLoaded(bool $value): void{
+			$this->isLoaded = $value;
 		}
 
 		public function isPopulated() : bool{
@@ -578,7 +551,7 @@ class Chunk{
 		/**
 		 * @return void
 		 */
-		public function setPopulated(bool $value = true){
+		public function setPopulated(bool $value = true): void{
 				$this->terrainPopulated = $value;
 				$this->hasChanged = true;
 		}
@@ -590,7 +563,7 @@ class Chunk{
 		/**
 		 * @return void
 		 */
-		public function setGenerated(bool $value = true){
+		public function setGenerated(bool $value = true): void{
 				$this->terrainGenerated = $value;
 				$this->hasChanged = true;
 		}
@@ -598,7 +571,7 @@ class Chunk{
 		/**
 		 * @param Entity $entity
 		 */
-		public function addEntity(Entity $entity){
+		public function addEntity(Entity $entity): void{
 			if($entity->isClosed()){
 						throw new \InvalidArgumentException("Attempted to add a garbage closed Entity to a chunk");
 				}
@@ -612,7 +585,7 @@ class Chunk{
 		/**
 		 * @param Entity $entity
 		 */
-		public function removeEntity(Entity $entity){
+		public function removeEntity(Entity $entity): void{
 				unset($this->entities[$entity->getId()]);
 				if(!($entity instanceof Player) and $this->isInit){
 						$this->hasChanged = true;
@@ -623,7 +596,7 @@ class Chunk{
 		/**
 		 * @param Tile $tile
 		 */
-		public function addTile(Tile $tile){
+		public function addTile(Tile $tile): void{
 			if($tile->isClosed()){
 						throw new \InvalidArgumentException("Attempted to add a garbage closed Tile to a chunk");
 				}
@@ -641,7 +614,7 @@ class Chunk{
 		/**
 		 * @param Tile $tile
 		 */
-		public function removeTile(Tile $tile){
+		public function removeTile(Tile $tile): void{
 				unset($this->tiles[$tile->getId()]);
 				unset($this->tileList[(($tile->x & 0x0f) << 12) | (($tile->z & 0x0f) << 8) | ($tile->y & 0xff)]);
 				if($this->isInit){
@@ -702,7 +675,7 @@ class Chunk{
 		 *
 		 * @return Tile|null
 		 */
-		public function getTile(int $x, int $y, int $z){
+		public function getTile(int $x, int $y, int $z): ?Tile{
 				$index = ($x << 12) | ($z << 8) | $y;
 				return $this->tileList[$index] ?? null;
 		}
@@ -745,7 +718,7 @@ class Chunk{
 		 *
 		 * @return void
 		 */
-		public function initChunk(Level $level){
+		public function initChunk(Level $level): void{
 				if(!$this->isInit){
 						$changed = false;
 

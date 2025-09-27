@@ -20,22 +20,14 @@ declare(strict_types=1);
 
 namespace pocketmine\level\format\io;
 
-use pocketmine\block\BlockIds;
 use pocketmine\level\Level;
 use pocketmine\level\format\Chunk;
-use pocketmine\math\Vector3;
 use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ShortTag;
-use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\thread\LevelProviderThread;
 use pocketmine\thread\ThreadTPSCounter;
-use pocketmine\tile\Tile;
 
 /**
  * This class is used to manage threaded level providers.
@@ -46,10 +38,11 @@ class LevelProviderThreadHandler{
 	public const int SIGNAL_SAVE_CHUNK = 1;
 	public const int SIGNAL_GET_ENCODED_CHUNK = 2;
 	public const int SIGNAL_ENCODE_CHUNK = 3;
-	public const int DATA_CHUNK = 4;
-	public const int DATA_CHUNK_EMPTY = 5;
-	public const int DATA_ENCODED_CHUNK = 6;
-	public const int DATA_NO_ENCODED_CHUNK_CACHED = 7;
+	public const int SIGNAL_GENERATE_CHUNK = 4;
+	public const int DATA_CHUNK = 5;
+	public const int DATA_CHUNK_EMPTY = 6;
+	public const int DATA_ENCODED_CHUNK = 7;
+	public const int DATA_NO_ENCODED_CHUNK_CACHED = 8;
 
 	/**
 	 * @var LevelProvider[]
