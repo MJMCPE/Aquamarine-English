@@ -24,10 +24,13 @@ use pocketmine\level\Level;
 use pocketmine\level\format\Chunk;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\protocol\BatchPacket;
 use pocketmine\network\mcpe\protocol\FullChunkDataPacket;
 use pocketmine\thread\LevelProviderThread;
 use pocketmine\thread\ThreadTPSCounter;
+use pocketmine\tile\Tile;
 
 /**
  * This class is used to manage threaded level providers.
@@ -234,11 +237,21 @@ class LevelProviderThreadHandler{
 				continue;
 			}
 
+			if($nbt->getString("id") === Tile::MOB_SPAWNER){
+				$nbt = new CompoundTag("", [
+					new StringTag("id", Tile::MOB_SPAWNER),
+					new IntTag("x", (int) $nbt->getInt("x")),
+					new IntTag("y", (int) $nbt->getInt("y")),
+					new IntTag("z", (int) $nbt->getInt("z")),
+					new IntTag("EntityId", (int) $nbt->getInt("EntityId"))
+				]);
+			}
+
 			$nbtWriter->setData($nbt);
 			try{
 				$spawnCompound .= $nbtWriter->write(true);
 			}catch(\Throwable $e){
-				$this->getThread()->getLogger()->error("Error while serializing tile {$nbt->getInt("id")}");
+				$this->getThread()->getLogger()->error("Error while serializing tile {$nbt->getString("id")}");
 				$this->getThread()->getLogger()->logException($e);
 			}
 		}
