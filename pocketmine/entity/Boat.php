@@ -76,9 +76,8 @@ class Boat extends Vehicle{
 		}
 
 		if($this->linkedEntity !== null){
+			$this->setForceMovementUpdate();
 		}
-
-		//$this->setForceMovementUpdate();
 
 		if($this->linkedEntity === null and $this->isAlive()){
 			$this->doCollisionKnockback();
