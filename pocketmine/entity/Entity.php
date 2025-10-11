@@ -318,7 +318,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	protected int $age = 0;
 	protected int $id;
 	protected int $dataFlags = 0;
-	protected ?int $linkedType = null; /** 0	- no linked. 1 - linked other. 2 - was linked */
 	protected float $baseOffset = 0.0;
 	protected float $gravity = 0.08;
 	protected float $drag = 0.02;
@@ -2682,8 +2681,12 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->despawnFromAll();
 			$this->hasSpawned = [];
 
-			if($this->linkedType != 0){
-				//$this->linkedEntity->setLinked(0, $this);
+			if($this->linkedEntity !== null){
+				if($this->linkedEntity instanceof Rideable){
+					$this->linkedEntity->dismount($this);
+				}elseif($this instanceof Rideable){
+					$this->dismount($this->linkedEntity);
+				}
 			}
 
 			if($this->chunk !== null){

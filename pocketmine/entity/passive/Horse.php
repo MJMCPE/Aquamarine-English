@@ -133,11 +133,15 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		parent::addAttributes();
 	}
 
+	public function canRide(): bool{
+		return $this->isAlive() and $this->isSaddled() and $this->linkedEntity === null;
+	}
+
 	public function getInventory(): HorseInventory{
 		return $this->inventory;
 	}
 
-	public function mount(Entity $rider){
+	public function mount(Entity $rider): void{
 		$this->sendAttributes();
 		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, true);
 		$rider->setDataProperty(self::DATA_RIDER_SEAT_POSITION, self::DATA_TYPE_VECTOR3F, [0, 2.32001, -0.2]);
@@ -148,7 +152,7 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		$rider->linkedEntity = $this;
 	}
 
-	public function dismount(Entity $rider){
+	public function dismount(Entity $rider): void{
 		$rider->setDataFlag(self::DATA_FLAGS, self::DATA_FLAG_RIDING, false);
 
 		$pk = SetEntityLinkPacket::create($this->getId(), $rider->getId(), SetEntityLinkPacket::TYPE_REMOVE);

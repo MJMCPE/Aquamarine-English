@@ -24,4 +24,7 @@ namespace pocketmine\entity;
 
 interface Rideable {
 
+	public function canRide(): bool;
+	public function mount(Entity $rider): void;
+	public function dismount(Entity $rider): void;
 }
