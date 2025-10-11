@@ -64,7 +64,7 @@ class Sheep extends Passive implements Colorable {
 		return "Sheep";
 	}
 
-	public function onInteract(Player $player, ItemItem $item){
+	public function onInteract(Player $player, ItemItem $item): void{
 		if($item->getId() === ItemItem::SHEARS){
 			if(!$this->isSheared()){
 				$this->setSheared();

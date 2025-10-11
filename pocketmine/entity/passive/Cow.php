@@ -41,7 +41,7 @@ class Cow extends Passive {
 		return "Cow";
 	}
 
-	public function onInteract(Player $player, ItemItem $item){
+	public function onInteract(Player $player, ItemItem $item): void{
 		if($item->getId() === ItemItem::BUCKET and $item->getDamage() === 0){
 			$item->setCount($item->getCount() - 1);
 			$player->getInventory()->setItemInHand($item);

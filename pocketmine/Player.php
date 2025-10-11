@@ -1539,7 +1539,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	/**
 	 * @return array
 	 */
-	public function getDrops(){
+	public function getDrops(): array{
 		if(!$this->isCreative()){
 			return parent::getDrops();
 		}

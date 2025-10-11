@@ -78,7 +78,7 @@ class Parrot extends FlyingAnimal {
 				parent::initEntity();
 		}
 
-		public function getDrops(){
+		public function getDrops(): array{
 				$drops = [
 						Item::get(Item::FEATHER, 0, mt_rand(1, 2))
 				];

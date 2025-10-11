@@ -55,7 +55,7 @@ class Guardian extends Animal {
 		return 0;
 	}
 
-	public function getDrops(){
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::PRISMARINE_SHARD, 0, mt_rand(1, 2)),
 			ItemItem::get(ItemItem::RAW_FISH, 0, mt_rand(0, 1))

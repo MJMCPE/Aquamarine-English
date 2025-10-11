@@ -62,14 +62,6 @@ class Horse extends Passive implements Rideable, InventoryHolder{
 		return isset(self::FOOD[$item->getId()]) and (!$this->isTamed() or $this->getHealth() < $this->getMaxHealth());
 	}
 
-	public function onUpdate(int $currentTick): bool{
-		if($this->linkedEntity !== null){
-			$this->linkedEntity->resetFallDistance();
-			$this->updateMovement();
-		}
-		return parent::onUpdate($currentTick);
-	}
-
 	public function eat(ItemItem $item){
 		if(!isset(self::FOOD[$item->getId()])){
 			return;

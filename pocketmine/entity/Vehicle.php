@@ -21,21 +21,30 @@
 
 namespace pocketmine\entity;
 
-use pocketmine\event\entity\{EntityDeathEvent, EntityRideEvent};
+use pocketmine\event\entity\EntityRideEvent;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
 use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
 
-class Vehicle extends Entity implements Rideable {
+abstract class Vehicle extends Entity implements Rideable{
 
 	protected bool $rollingDirection = true;
 
-	public function kill(){
-		parent::kill();
-		foreach($this->getDrops() as $item){
-			$this->getLevel()->dropItem($this, $item);
-		}
+	public function getRollingAmplitude(): ?int{
+		return $this->getDataProperty(self::DATA_HURT_TIME);
+	}
+
+	public function setRollingAmplitude(int $time): void{
+		$this->setDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT, $time);
+	}
+
+	public function getRollingDirection(): int{
+		return $this->getDataProperty(self::DATA_HURT_DIRECTION);
+	}
+
+	public function setRollingDirection(int $direction): void{
+		$this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
 	}
 
 	public function performHurtAnimation(): void{
@@ -44,24 +53,12 @@ class Vehicle extends Entity implements Rideable {
 		$this->rollingDirection = !$this->rollingDirection;
 	}
 
-	public function getRollingAmplitude(): ?int{
-		return $this->getDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT);
+	public function canRide(): bool{
+		return $this->isAlive() and $this->linkedEntity === null;
 	}
 
-	public function setRollingAmplitude(int $time): void{
-		$this->setDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT, $time);
-	}
-
-	public function getRollingDirection(): int{
-		return $this->getDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT);
-	}
-
-	public function setRollingDirection(int $direction): void{
-		$this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
-	}
-
-	public function onInteract(Player $player, ItemItem $item){
-		if((!$this instanceof Minecart or $this->getType() === Minecart::TYPE_NORMAL) and !$this->linkedEntity){
+	public function onInteract(Player $player, ItemItem $item): void{
+		if($this->canRide()){
 			$player->getServer()->getPluginManager()->callEvent($event = new EntityRideEvent($this, $player));
 			if(!$event->isCancelled()){
 				$this->mount($player);
@@ -88,7 +85,16 @@ class Vehicle extends Entity implements Rideable {
 		$rider->linkedEntity = null;
 	}
 
+	public function kill(){
+		parent::kill();
+		foreach($this->getDrops() as $item){
+			$this->getLevel()->dropItem($this, $item);
+		}
+	}
+
 	public function spawnTo(Player $player): void{
+		parent::spawnTo($player);
+
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = $this::NETWORK_ID;
@@ -102,7 +108,5 @@ class Vehicle extends Entity implements Rideable {
 		$pk->pitch = 0;
 		$pk->metadata = $this->dataProperties;
 		$player->dataPacket($pk);
-
-		parent::spawnTo($player);
 	}
 }

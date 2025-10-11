@@ -600,7 +600,7 @@ class Minecart extends Vehicle {
 		return true;
 	}
 
-	public function getDrops(){
+	public function getDrops(): array{
 		return [
 			Item::get(Item::MINECART, 0, 1)
 		];

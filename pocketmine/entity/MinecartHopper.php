@@ -268,7 +268,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 		}
 	}
 
-	public function onInteract(Player $player, ItemItem $item){
+	public function onInteract(Player $player, ItemItem $item): void{
 		if(!$player->isSpectator() or $player->isOp()){
 		  $player->addWindow($this->getInventory());
 		}

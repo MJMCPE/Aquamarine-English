@@ -50,7 +50,7 @@ class EntityDeathEvent extends EntityEvent {
 	/**
 	 * @return \pocketmine\item\Item[]
 	 */
-	public function getDrops(){
+	public function getDrops(): array{
 		return $this->drops;
 	}
 

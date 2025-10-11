@@ -1643,10 +1643,6 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$pk->onGround = $this->onGround;
 		$pk->teleported = $teleport;
 
-		if($this instanceof Player and $this->linkedEntity instanceof Boat){
-			$this->linkedEntity->setPosition(new Vector3($this->x, $this->y + 0.6, $this->z));
-		}
-
 		$this->broadcastPacketToViewers($pk);
 	}
 
@@ -2687,7 +2683,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->hasSpawned = [];
 
 			if($this->linkedType != 0){
-				$this->linkedEntity->setLinked(0, $this);
+				//$this->linkedEntity->setLinked(0, $this);
 			}
 
 			if($this->chunk !== null){
@@ -2703,6 +2699,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			$this->lastDamageCause = null;
 			$this->closeInFlight = false;
 		}
+	}
+
+	public function getDrops(): array{
+		return [];
 	}
 
 	/**
@@ -2722,113 +2722,12 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return false;
 	}
 
-	/**
-	 * @param Entity $entity
-	 *
-	 * @return bool
-	 */
-	public function linkEntity(Entity $entity){
-		return $this->setLinked(1, $entity);
+	public function getLinkedEntity(): ?Entity{
+		return $this->linkedEntity ?? null;
 	}
 
-	public function sendLinkedData(){
-		if($this->linkedEntity instanceof Entity){
-			$this->setLinked($this->linkedType, $this->linkedEntity);
-		}
-	}
-
-	/**
-	 * @param int		$type
-	 * @param Entity $entity
-	 *
-	 * @return bool
-	 */
-	public function setLinked($type, Entity $entity){
-		if($entity instanceof Boat or $entity instanceof Minecart){
-			//This is a fast hack for Boat. TODO: Improve it
-			$this->setDataProperty(self::DATA_RIDER_SEAT_POSITION, 8, [0, 1, 0]);
-		}
-
-		if($type != 0 and $entity === null){
-			return false;
-		}
-		if($entity === $this){
-			return false;
-		}
-		switch($type){
-			case 0:
-				if($this->linkedType === 0){
-					return true;
-				}
-				$this->linkedType = 0;
-				$pk = new SetEntityLinkPacket();
-				$pk->from = $entity->getId();
-				$pk->to = $this->getId();
-				$pk->type = 3;
-				$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
-				if($this instanceof Player){
-					$pk = new SetEntityLinkPacket();
-					$pk->from = $entity->getId();
-					$pk->to = 0;
-					$pk->type = 3;
-					$this->dataPacket($pk);
-				}
-				if($this->linkedEntity->getLinkedType()){
-					$this->linkedEntity->setLinked(0, $this);
-				}
-				$this->linkedEntity = null;
-
-				return true;
-			case 1:
-				if(!$entity->isAlive()){
-					return false;
-				}
-				$this->linkedEntity = $entity;
-				$this->linkedType = 1;
-				$entity->linkedEntity = $this;
-				$entity->linkedType = 1;
-				$pk = new SetEntityLinkPacket();
-				$pk->from = $entity->getId();
-				$pk->to = $this->getId();
-				$pk->type = 2;
-				$this->server->broadcastPacket($this->getLevel()->getPlayers(), $pk);
-				if($this instanceof Player){
-					$pk = new SetEntityLinkPacket();
-					$pk->from = $entity->getId();
-					$pk->to = 0;
-					$pk->type = 2;
-					$this->dataPacket($pk);
-				}
-
-				return true;
-			case 2:
-				if(!$entity->isAlive()){
-					return false;
-				}
-				if($entity->getLinkedEntity() !== $this){
-					return $entity->linkEntity($this);
-				}
-				$this->linkedEntity = $entity;
-				$this->linkedType = 2;
-
-				return true;
-			default:
-				return false;
-		}
-	}
-
-	/**
-	 * @return Entity
-	 */
-	public function getLinkedEntity(){
-		return $this->linkedEntity;
-	}
-
-	/**
-	 * @return null
-	 */
-	public function getLinkedType(){
-		return $this->linkedType;
+	public function setLinkedEntity(?Entity $entity): void{
+		$this->linkedEntity = $entity;
 	}
 
 	/**

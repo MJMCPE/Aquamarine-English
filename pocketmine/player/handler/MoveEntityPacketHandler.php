@@ -19,6 +19,8 @@ class MoveEntityPacketHandler extends PacketHandler{
 		if(($target instanceof Horse or $target instanceof Vehicle) and $target->getLinkedEntity() instanceof $this->player){
 			if($target->setPositionTo($packet->x, $packet->y, $packet->z)){
 				$target->setRotation($packet->yaw, $packet->pitch);
+				$target->getLinkedEntity()->resetFallDistance();
+				$target->updateMovement();
 				return true;
 			}
 		}

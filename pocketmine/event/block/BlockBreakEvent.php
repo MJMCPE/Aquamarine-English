@@ -79,7 +79,7 @@ class BlockBreakEvent extends BlockEvent implements Cancellable {
 	/**
 	 * @return Item[]
 	 */
-	public function getDrops(){
+	public function getDrops(): array{
 		return $this->blockDrops;
 	}
 

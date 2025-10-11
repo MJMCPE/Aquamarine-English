@@ -48,7 +48,7 @@ class MinecartTNT extends Minecart{
 		return self::TYPE_TNT;
 	}
 
-	public function onInteract(Player $player, ItemItem $item){
+	public function onInteract(Player $player, ItemItem $item): void{
 		if($item->getId() === ItemItem::FLINT_AND_STEEL){
 			$item->setDamage($item->getDamage() + 1);
 			if($item->getDamage() >= $item->getMaxDurability()){

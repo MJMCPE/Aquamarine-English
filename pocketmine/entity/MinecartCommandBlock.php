@@ -40,7 +40,7 @@ class MinecartCommandBlock extends Minecart{
 		return self::TYPE_COMMAND_BLOCK;
 	}
 
-	public function getDrops(){
+	public function getDrops(): array{
 		return [
 			ItemItem::get(ItemItem::MINECART, 0, 1),
 			ItemItem::get(Block::COMMAND_BLOCK, 0, 1),

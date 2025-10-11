@@ -51,6 +51,7 @@ use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\protocol\AddPlayerPacket;
 use pocketmine\network\mcpe\protocol\EntityEventPacket;
 use pocketmine\network\mcpe\protocol\LevelEventPacket;
+use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
 use pocketmine\Player;
 use pocketmine\utils\UUID;
 use pocketmine\Server;
@@ -806,7 +807,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 	/**
 	 * @return array
 	 */
-	public function getDrops(){
+	public function getDrops(): array{
 		$drops = [];
 		if($this->inventory !== null){
 			foreach($this->inventory->getContents() as $item){
@@ -918,7 +919,10 @@ class Human extends Living implements ProjectileSource, InventoryHolder {
 			$pk->metadata = $this->dataProperties;
 			$player->dataPacket($pk);
 
-			$this->sendLinkedData();
+			if($this->linkedEntity !== null){
+				$pk = SetEntityLinkPacket::create($this->linkedEntity->getId(), $this->getId(), $this->linkedEntity->getLinkedEntity() === $this ? SetEntityLinkPacket::TYPE_RIDE : SetEntityLinkPacket::TYPE_PASSENGER);
+				$player->dataPacket($pk);
+			}
 
 			$this->inventory->sendArmorContents($player);
 			$this->offhandInventory->sendContents($player);
