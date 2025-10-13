@@ -16,6 +16,8 @@ use pocketmine\network\mcpe\protocol\InteractPacket;
 use pocketmine\level\sound\MilkSound;
 use pocketmine\entity\MinecartChest;
 use pocketmine\entity\Minecart;
+use pocketmine\entity\passive\Cow;
+use pocketmine\entity\passive\Sheep;
 
 class InteractPacketHandler extends PacketHandler{
 
@@ -46,6 +48,9 @@ class InteractPacketHandler extends PacketHandler{
 			$this->player->getServer()->getPluginManager()->callEvent(($ev = new PlayerInteractEvent($this->player, $item, $target, 0, PlayerInteractEvent::PHYSICAL)));
 			if(!$ev->isCancelled()){
 				$target->onInteract($this->player, $this->player->getInventory()->getItemInHand());
+				if($target->isClosed() or !$target->isAlive()){
+					return true;
+				}
 			}
 			return true;
 		}
