@@ -1,23 +1,23 @@
 <?php
 
-/*
+/**
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *      ___                                          _
+ *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
+ *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
+ *  / ___ / /_/ / /_/ / /_/ / / / / / / /_/ / /  / / / / /  __/
+ * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
+ *          /_/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * @author - MaruselPlay, LoRd
+ * @link https://vk.ru/maruselplay
+ * @link https://vk.ru/MisterLoRdIk
+ * @link https://github.com/MaruselPlay
+ * @link https://github.com/MisterLoRd054
  *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
- *
- *
-*/
+ */
+
+declare(strict_types=1);
 
 namespace pocketmine\entity;
 
@@ -29,28 +29,45 @@ use pocketmine\item\Item as ItemItem;
 
 abstract class Vehicle extends Entity implements Rideable{
 
-	protected bool $rollingDirection = true;
+	protected int $hurtTime = 0;
+	protected int $hurtDirection = 1;
+	protected bool $rollingDirection = false;
 
-	public function getRollingAmplitude(): ?int{
-		return $this->getDataProperty(self::DATA_HURT_TIME);
+	protected function initEntity(): void{
+    parent::initEntity();
+		$this->setVehicleHealth($this->getMaxHealth());
+		$this->setRollingAmplitude($this->getRollingAmplitude());
+		$this->setRollingDirection($this->getRollingDirection());
+  }
+
+	public function getRollingAmplitude(): int{
+		return $this->hurtTime;
 	}
 
 	public function setRollingAmplitude(int $time): void{
+		$this->hurtTime = $time;
 		$this->setDataProperty(self::DATA_HURT_TIME, self::DATA_TYPE_INT, $time);
 	}
 
 	public function getRollingDirection(): int{
-		return $this->getDataProperty(self::DATA_HURT_DIRECTION);
+		return $this->hurtDirection;
 	}
 
 	public function setRollingDirection(int $direction): void{
+		$this->hurtDirection = $direction;
 		$this->setDataProperty(self::DATA_HURT_DIRECTION, self::DATA_TYPE_INT, $direction);
 	}
 
+  public function setVehicleHealth(float $health): void{
+    $this->setHealth($health);
+    $this->setDataProperty(self::DATA_HEALTH, self::DATA_TYPE_INT, (int) $health);
+  }
+
 	public function performHurtAnimation(): void{
-		$this->setRollingAmplitude(2);
+		$this->setRollingAmplitude(9);
 		$this->setRollingDirection($this->rollingDirection ? 1 : -1);
 		$this->rollingDirection = !$this->rollingDirection;
+		$this->scheduleUpdate();
 	}
 
 	public function canRide(): bool{
@@ -85,16 +102,28 @@ abstract class Vehicle extends Entity implements Rideable{
 		$rider->linkedEntity = null;
 	}
 
-	public function kill(){
-		parent::kill();
-		foreach($this->getDrops() as $item){
-			$this->getLevel()->dropItem($this, $item);
+	public function shouldUpdateNextTick(int $currentTick): bool{
+		if($this->getRollingAmplitude() > 0){
+			return true;
 		}
+		return parent::shouldUpdateNextTick($currentTick);
 	}
+
+	public function entityBaseTick(int $tickDiff = 1): bool{
+    $hasUpdate = parent::entityBaseTick($tickDiff);
+		
+		if(!$this->isClosed()){
+			if($this->getRollingAmplitude() > 0){
+				$this->setRollingAmplitude($this->getRollingAmplitude() - 1);
+				$hasUpdate = true;
+			}
+		}
+
+		return $hasUpdate;
+  }
 
 	public function spawnTo(Player $player): void{
 		parent::spawnTo($player);
-
 		$pk = new AddEntityPacket();
 		$pk->eid = $this->getId();
 		$pk->type = $this::NETWORK_ID;

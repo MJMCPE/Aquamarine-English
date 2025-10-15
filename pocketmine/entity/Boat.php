@@ -1,6 +1,7 @@
 <?php
 
-/*
+/**
+ *
  *      ___                                          _
  *    /   | ____ ___  ______ _____ ___  ____ ______(_)___  ___
  *   / /| |/ __ `/ / / / __ `/ __ `__ \/ __ `/ ___/ / __ \/ _ \
@@ -8,21 +9,27 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * Author - MaruselPlay
- * VK - https://vk.com/maruselplay
- *
+ * @author - MaruselPlay, LoRd
+ * @link https://vk.ru/maruselplay
+ * @link https://vk.ru/MisterLoRdIk
+ * @link https://github.com/MaruselPlay
+ * @link https://github.com/MisterLoRd054
  *
  */
 
+declare(strict_types=1);
+
 namespace pocketmine\entity;
 
-use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\item\ItemIds;
 use pocketmine\level\Level;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\block\Water;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\SetEntityLinkPacket;
 use pocketmine\Player;
 
@@ -39,6 +46,8 @@ class Boat extends Vehicle{
 	protected float $baseOffset = 0.365;
 	protected int $maxDeadTicks = 0;
 
+	protected int $WoodID = 0;
+
 	public function __construct(Level $level, CompoundTag $nbt){
 		if(!isset($nbt->WoodID)){
 			$nbt->WoodID = new IntTag("WoodID", 0);
@@ -48,9 +57,34 @@ class Boat extends Vehicle{
 	}
 
 	public function initEntity(): void{
-		$this->setMaxHealth(6);
+		$this->setMaxHealth(40);
 		$this->setHealth($this->getMaxHealth());
 		parent::initEntity();
+	}
+
+	public function attack(EntityDamageEvent $source): bool{
+		if(!$source->isCancelled()){
+			$source->setDamage($source->getDamage() + 1);
+			parent::attack($source);
+			$this->setVehicleHealth($this->getHealth());
+			$this->performHurtAnimation();
+			if($source instanceof EntityDamageByEntityEvent) {
+				$damager = $source->getDamager();
+	
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_ATTACK_NODAMAGE, 319);
+
+				$flag = ($damager instanceof Player and $damager->isCreative());
+				if($flag or $this->getHealth() <= 0){
+					$this->close();
+					if(!$flag){
+						foreach($this->getDrops() as $item){
+							$this->getLevel()->dropItem($this, $item);
+						}
+					}
+				}
+			}
+		}
+		return true;
 	}
 
 	public function getPassenger(): ?Entity{
@@ -59,15 +93,6 @@ class Boat extends Vehicle{
 
 	public function getWoodID(): int{
 		return (int) $this->namedtag["WoodID"];
-	}
-
-	public function attack(EntityDamageEvent $source): bool{
-		parent::attack($source);
-
-		if(!$source->isCancelled()){
-			$this->performHurtAnimation();
-		}
-		return true;
 	}
 
 	public function entityBaseTick(int $tickDiff = 1): bool{
@@ -204,7 +229,7 @@ class Boat extends Vehicle{
 
 	public function getDrops(): array{
 		return [
-			ItemItem::get(ItemIds::BOAT, (int) $this->namedtag["WoodID"], 1)
+			ItemItem::get(ItemIds::BOAT, 0, 1)
 		];
 	}
 }

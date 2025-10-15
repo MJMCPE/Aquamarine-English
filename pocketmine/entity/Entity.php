@@ -137,7 +137,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const int DATA_PADDLE_TIME_RIGHT = 14; //float
 	public const int DATA_EXPERIENCE_VALUE = 15; //int (xp orb)
 	public const int DATA_MINECART_DISPLAY_BLOCK = 16; //int (id | (data << 16))
-	public const int DATA_MINECART_DISPLAY_OFFSET = 17; //int
+	public const int DATA_MINECART_DISPLAY_OFFSET = 17; //int (block height)
 	public const int DATA_MINECART_HAS_DISPLAY = 18; //byte (must be 1 for minecart to show block inside)
 	public const int DATA_SWELL = 19; //bype
 	public const int DATA_OLD_SWELL = 20; //bype
@@ -237,7 +237,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const int DATA_FLAG_SHEARED = 29; //голая овца, топ люблю
 	public const int DATA_FLAG_GLIDING = 30;
 	public const int DATA_FLAG_ELDER = 31;
-	public const int DATA_FLAG_MOVING = 32;//( DATA_FLAGS minecart invisible)
+	public const int DATA_FLAG_MOVING = 32;//( DATA_FLAGS minecartchest invisible)
 	public const int DATA_FLAG_BREATHING = 33;
 	public const int DATA_FLAG_CHESTED = 34;
 	public const int DATA_FLAG_STACKABLE = 35;

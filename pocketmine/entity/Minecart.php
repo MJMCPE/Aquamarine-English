@@ -9,38 +9,47 @@
  * /_/  |_\__, /\__,_/\__,_/_/ /_/ /_/\__,_/_/  /_/_/ /_/\___/
  *          /_/
  *
- * @author - MaruselPlay
- * VK - https://vk.com/maruselplay
- *
+ * @author - MaruselPlay, LoRd
+ * @link https://vk.ru/maruselplay
+ * @link https://vk.ru/MisterLoRdIk
+ * @link https://github.com/MaruselPlay
+ * @link https://github.com/MisterLoRd054
  *
  */
+
+declare(strict_types=1);
 
 namespace pocketmine\entity;
 
 use pocketmine\block\Block;
 use pocketmine\block\Rail;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\math\Math;
 use pocketmine\math\Vector3;
 use pocketmine\item\Item;
-use pocketmine\event\Timings;
 use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\network\mcpe\protocol\AddEntityPacket;
+use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\Player;
 
+/**
+ * Created by LoRd, vanilla logic Minecart on 14/10/2025.
+ */
 class Minecart extends Vehicle {
-	public const int NETWORK_ID = 84;
+	public const int NETWORK_ID = self::MINECART;
 
-	const TYPE_NORMAL = 1;
-	const TYPE_CHEST = 2;
-	const TYPE_HOPPER = 3;
-	const TYPE_TNT = 4;
-	const TYPE_COMMAND_BLOCK = 5;
+	public const int TYPE_NORMAL = 1;
+	public const int TYPE_CHEST = 2;
+	public const int TYPE_HOPPER = 3;
+	public const int TYPE_TNT = 4;
+	public const int TYPE_COMMAND_BLOCK = 5;
 
-	const STATE_INITIAL = 0;
-	const STATE_ON_RAIL = 1;
-	const STATE_OFF_RAIL = 2;
+	public const int STATE_INITIAL = 0;
+	public const int STATE_ON_RAIL = 1;
+	public const int STATE_OFF_RAIL = 2;
 
 	public float $height = 0.7;
-	public float $width = 0.9;
+	public float $width = 0.98;
 
 	public float $moveSpeed = 0.4;
 
@@ -53,8 +62,11 @@ class Minecart extends Vehicle {
 	private int $moovingTime = 0;
 	private array $moveVector = [];
 
+	private bool $hasBeenAttacked = false;
+  private bool $needsHealthRegen = false;
+
 	public function initEntity(): void{
-		$this->setMaxHealth(6);
+		$this->setMaxHealth(40);
 		$this->setHealth($this->getMaxHealth());
 		$this->moveVector[Entity::NORTH] = new Vector3(-1, 0, 0);
 		$this->moveVector[Entity::SOUTH] = new Vector3(1, 0, 0);
@@ -63,19 +75,78 @@ class Minecart extends Vehicle {
 		parent::initEntity();
 	}
 
-	/**
-	 * @return string
-	 */
-	public function getName() : string{
+	public function getName(): string{
 		return "Minecart";
 	}
 
-	/**
-	 * @return int
-	 */
 	public function getType(): int{
 		return self::TYPE_NORMAL;
 	}
+
+	public function performHurtAnimation(): void{
+		if(!$this->hasBeenAttacked){
+		  $this->setVehicleHealth(24);
+		}else{
+			$this->setVehicleHealth(max(5, $this->getHealth() - 15));
+		}
+		parent::performHurtAnimation();
+	}
+
+	public function attack(EntityDamageEvent $source): bool{
+		if(!$source->isCancelled()){
+			$hurtTime = $this->getRollingAmplitude();
+			$this->performHurtAnimation();
+			if($source instanceof EntityDamageByEntityEvent) {
+				$damager = $source->getDamager();
+	
+				$this->getLevel()->broadcastLevelSoundEvent($this, LevelSoundEventPacket::SOUND_ATTACK_NODAMAGE, 319);
+
+				$flag = ($damager instanceof Player and $damager->isCreative());
+				if($flag or $this->getHealth() <= 0 or ($hurtTime > 0 and $hurtTime < 9)){
+					$this->close();
+					if(!$flag){
+						foreach($this->getDrops() as $item){
+							$this->getLevel()->dropItem($this, $item);
+						}
+					}
+				}else{
+					if($this->hasBeenAttacked) {
+						$this->setMaxHealth(20);
+						$this->needsHealthRegen = true;
+					}
+			  }
+			}
+		}
+		return true;
+	}
+
+	public function shouldUpdateNextTick(int $currentTick): bool{
+		if($this->needsHealthRegen){
+			return true;
+		}
+		return parent::shouldUpdateNextTick($currentTick);
+	}
+
+	public function entityBaseTick(int $tickDiff = 1): bool{
+		$hasUpdate = parent::entityBaseTick($tickDiff);
+		if(!$this->isClosed()){
+			if($this->getRollingAmplitude() > 0){
+				if($this->getRollingAmplitude() - 1 === 0 and !$this->needsHealthRegen){
+				  $this->hasBeenAttacked = true;
+				}
+			}
+			if($this->needsHealthRegen and $this->getHealth() < $this->getMaxHealth()){
+				$newHealth = min($this->getMaxHealth(), $this->getHealth() + 1);
+				$this->setVehicleHealth($newHealth);
+				if($newHealth >= $this->getMaxHealth()){
+					$this->needsHealthRegen = false;
+				}
+				$hasUpdate = true;
+			}
+		}
+
+		return $hasUpdate;
+  }
 
 	public function onUpdate(int $currentTick): bool{
 			if($this->closed) {
@@ -591,18 +662,27 @@ class Minecart extends Vehicle {
 			return $nearestRail;
 	}
 
-	public function attack(EntityDamageEvent $source): bool{
-		parent::attack($source);
-
-		if(!$source->isCancelled()){
-			$this->performHurtAnimation();
-		}
-		return true;
-	}
-
 	public function getDrops(): array{
 		return [
 			Item::get(Item::MINECART, 0, 1)
 		];
+	}
+
+	public function spawnTo(Player $player): void{
+		$pk = new AddEntityPacket();
+		$pk->eid = $this->getId();
+		$pk->type = self::NETWORK_ID;
+		$pk->x = $this->x;
+		$pk->y = $this->y;
+		$pk->z = $this->z;
+		$pk->speedX = 0;
+		$pk->speedY = 0;
+		$pk->speedZ = 0;
+		$pk->yaw = 0;
+		$pk->pitch = 0;
+		$pk->metadata = $this->dataProperties;
+		$player->dataPacket($pk);
+
+		Entity::spawnTo($player);
 	}
 }
