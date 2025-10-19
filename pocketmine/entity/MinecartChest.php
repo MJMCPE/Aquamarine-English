@@ -36,8 +36,8 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	public ?MinecartChestInventory $inventory = null;
  
 	public function __construct(Level $level, CompoundTag $nbt){
-		parent::__construct($level, $nbt);
 		$this->inventory = new MinecartChestInventory($this); 
+		parent::__construct($level, $nbt);
 		
 		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
 			$this->namedtag->Items = new ListTag("Items", []);
@@ -60,6 +60,7 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	public function close(): void{
 		if(!$this->closed){
 			$this->inventory->removeAllViewers(true);
+			$this->inventory->dropContents($this->getLevel(), $this->getPosition());
 			$this->inventory = null;
 			parent::close();
 		}
@@ -106,7 +107,6 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	}
 
 	public function getDrops(): array{
-		$this->getInventory()->dropContents($this->getLevel(), $this->getPosition());
 		return [
 			ItemItem::get(ItemItem::MINECART, 0, 1),
 		  ItemItem::get(Block::CHEST, 0, 1),

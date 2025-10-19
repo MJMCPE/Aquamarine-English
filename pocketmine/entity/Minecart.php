@@ -103,12 +103,12 @@ class Minecart extends Vehicle {
 
 				$flag = ($damager instanceof Player and $damager->isCreative());
 				if($flag or $this->getHealth() <= 0 or ($hurtTime > 0 and $hurtTime < 9)){
+					$this->close();
 					if(!$flag){
 						foreach($this->getDrops() as $item){
 							$this->getLevel()->dropItem($this, $item);
 						}
 					}
-					$this->close();
 				}else{
 					if($this->hasBeenAttacked) {
 						$this->setMaxHealth(20);
