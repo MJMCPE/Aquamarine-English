@@ -71,7 +71,7 @@ abstract class Vehicle extends Entity implements Rideable{
 	}
 
 	public function canRide(): bool{
-		return $this->isAlive() and $this->linkedEntity === null;
+		return false;
 	}
 
 	public function onInteract(Player $player, ItemItem $item): void{

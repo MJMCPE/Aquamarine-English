@@ -92,6 +92,10 @@ class Minecart extends Vehicle {
 		parent::performHurtAnimation();
 	}
 
+	public function canRide(): bool{
+		return $this->isAlive() and $this->linkedEntity === null and $this->getType() === self::TYPE_NORMAL;
+	}
+
 	public function attack(EntityDamageEvent $source): bool{
 		if(!$source->isCancelled()){
 			$hurtTime = $this->getRollingAmplitude();

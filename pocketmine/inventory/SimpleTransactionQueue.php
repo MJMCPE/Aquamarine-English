@@ -27,7 +27,7 @@ use pocketmine\Player;
 
 class SimpleTransactionQueue implements TransactionQueue{
 
-	/** @var Player[] */
+	/** @var Player */
 	protected $player = null;
 
 	/** @var \SplQueue */

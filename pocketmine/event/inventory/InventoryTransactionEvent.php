@@ -23,6 +23,7 @@ namespace pocketmine\event\inventory;
 
 use pocketmine\event\Cancellable;
 use pocketmine\event\Event;
+use pocketmine\inventory\SimpleTransactionQueue;
 use pocketmine\inventory\TransactionQueue;
 
 /**
@@ -32,28 +33,15 @@ class InventoryTransactionEvent extends Event implements Cancellable {
 
 	public static $handlerList = null;
 
-	/** @var TransactionQueue */
-	private $transactionQueue;
-
-	/**
-	 * @param TransactionQueue $transactionQueue
-	 */
-	public function __construct(TransactionQueue $transactionQueue){
+	public function __construct(private SimpleTransactionQueue $transactionQueue){
 		$this->transactionQueue = $transactionQueue;
 	}
 
-	/**
-	 * @deprecated
-	 * @return TransactionQueue
-	 */
-	public function getTransaction(){
+	public function getTransaction(): SimpleTransactionQueue{
 		return $this->transactionQueue;
 	}
 
-	/**
-	 * @return TransactionQueue
-	 */
-	public function getQueue(){
+	public function getQueue(): SimpleTransactionQueue{
 		return $this->transactionQueue;
 	}
 }

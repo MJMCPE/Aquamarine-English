@@ -29,18 +29,14 @@ use pocketmine\inventory\Inventory;
 class InventoryPickupItemEvent extends InventoryEvent implements Cancellable {
 	public static $handlerList = null;
 
-	/** @var Item */
-	private $item;
-	/** @var ItemItem */
-	private $itemItem;
+	private ItemItem $itemItem;
 
 	/**
 	 * @param Inventory $inventory
 	 * @param Item			$item
 	 */
-	public function __construct(Inventory $inventory, Item $item, ItemItem $itemItem){
-		$this->item = $item;
-		$this->itemItem = $itemItem;
+	public function __construct(Inventory $inventory, private Item $item){
+		$this->itemItem = $item->getItem();
 		parent::__construct($inventory);
 	}
 
@@ -58,5 +54,4 @@ class InventoryPickupItemEvent extends InventoryEvent implements Cancellable {
 	public function setItem(ItemItem $itemItem): void{
 		$this->itemItem = $itemItem;
 	}
-
 }
