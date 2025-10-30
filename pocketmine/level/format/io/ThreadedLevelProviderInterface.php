@@ -122,14 +122,14 @@ class ThreadedLevelProviderInterface{
 			$chunk->setLoaded(true);
 			$this->level->setChunk($chunk->getX(), $chunk->getZ(), $chunk, false);
 			$chunk->initChunk($this->level);
-			$this->executeexecuteOnChunkLoadForChunk($chunk->getX(), $chunk->getZ());
+			$this->executeOnChunkLoadForChunk($chunk->getX(), $chunk->getZ());
 			$this->removeChunkFromLoadQueue($chunk->getX(), $chunk->getZ());
 		}elseif($id === LevelProviderThreadHandler::DATA_CHUNK_EMPTY){
 			Level::getXZ((int) $data, $x, $z);
 			if(($chunk = $this->level->getChunk($x, $z)) !== null){
 				$chunk->setLoaded(true);
 			}
-			$this->executeexecuteOnChunkLoadForChunk($x, $z);
+			$this->executeOnChunkLoadForChunk($x, $z);
 			$this->removeChunkFromLoadQueue($x, $z);
 		}elseif($id === LevelProviderThreadHandler::DATA_ENCODED_CHUNK){
 			$index = unpack("J", substr($data, 0, 8))[1];
@@ -143,7 +143,7 @@ class ThreadedLevelProviderInterface{
 		}
 	}
 
-	public function executeexecuteOnChunkLoadForChunk(int $x, int $z): void{
+	public function executeOnChunkLoadForChunk(int $x, int $z): void{
 		if(!isset($this->executeOnChunkLoad[Level::chunkHash($x, $z)])){
 			return;
 		}
