@@ -22,6 +22,7 @@
 namespace pocketmine\event\inventory;
 
 use pocketmine\entity\Item;
+use pocketmine\item\Item as ItemItem;
 use pocketmine\event\Cancellable;
 use pocketmine\inventory\Inventory;
 
@@ -30,21 +31,32 @@ class InventoryPickupItemEvent extends InventoryEvent implements Cancellable {
 
 	/** @var Item */
 	private $item;
+	/** @var ItemItem */
+	private $itemItem;
 
 	/**
 	 * @param Inventory $inventory
 	 * @param Item			$item
 	 */
-	public function __construct(Inventory $inventory, Item $item){
+	public function __construct(Inventory $inventory, Item $item, ItemItem $itemItem){
 		$this->item = $item;
+		$this->itemItem = $itemItem;
 		parent::__construct($inventory);
 	}
 
 	/**
 	 * @return Item
 	 */
-	public function getItem(){
+	public function getEntityItem(): Item{
 		return $this->item;
+	}
+
+	public function getItem(): ItemItem{
+		return $this->itemItem;
+	}
+
+	public function setItem(ItemItem $itemItem): void{
+		$this->itemItem = $itemItem;
 	}
 
 }

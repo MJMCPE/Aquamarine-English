@@ -1699,10 +1699,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 							$add = true;
 						}
 
-						$this->server->getPluginManager()->callEvent($ev = new InventoryPickupItemEvent($this->inventory, $entity));
+						$this->server->getPluginManager()->callEvent($ev = new InventoryPickupItemEvent($this->inventory, $entity, $item));
 						if($ev->isCancelled()){
 							continue;
 						}
+						$item = $ev->getItem();
 
 						switch($item->getId()){
 							case Item::WOOD:
