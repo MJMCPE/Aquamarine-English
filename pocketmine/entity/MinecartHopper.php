@@ -51,12 +51,12 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	protected bool $isPowered = false;
 
 	public function __construct(Level $level, CompoundTag $nbt){
+    $this->inventory = new MinecartHopperInventory($this);
 		parent::__construct($level, $nbt);
 
 		if(!isset($nbt->TransferCooldown) or !($nbt->TransferCooldown instanceof IntTag)){
 			$nbt->TransferCooldown = new IntTag("TransferCooldown", 0);
 		}
-		$this->inventory = new MinecartHopperInventory($this);
 
 		if(!isset($this->namedtag->Items) or !($this->namedtag->Items instanceof ListTag)){
 			$this->namedtag->Items = new ListTag("Items", []);
@@ -81,6 +81,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	public function close(): void{
 		if(!$this->closed){
 			$this->inventory->removeAllViewers(true);
+			$this->inventory->dropContents($this->getLevel(), $this->getPosition());
 			$this->inventory = null;
 			parent::close();
 		}
@@ -307,7 +308,6 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	}
 
 	public function getDrops(): array{
-		$this->getInventory()->dropContents($this->getLevel(), $this->getPosition());
 		return [
 			ItemItem::get(ItemIds::MINECART, 0, 1),
 		  ItemItem::get(ItemIds::HOPPER, 0, 1),
