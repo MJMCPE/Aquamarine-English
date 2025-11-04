@@ -99,6 +99,7 @@ class Wither extends Boss{
 		foreach($blocksAround as $block){
 			if($block->getId() !== 0 and $block->isBreakable($item) and $block->getBlastResistance() < 18000000){
 				$ev = new WitherBlockBreakEvent($this, $block, $item, true);
+				$this->server->getPluginManager()->callEvent($ev);
 				if(!$ev->isCancelled()){
 					$this->getLevel()->useBreakOn($ev->getBlock(), $item, null, $ev->isCreateParticles());
 					$count++;
