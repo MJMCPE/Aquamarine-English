@@ -21,6 +21,7 @@ namespace pocketmine\entity\boss;
 use pocketmine\entity\{FlyingAnimal, BlackWitherSkull, BlueWitherSkull, Entity};
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\entity\behavior\{AngerBehavior, StrollBehavior, RandomLookaroundBehavior, LookAtPlayerBehavior};
+use pocketmine\event\block\WitherBlockBreakEvent;
 use pocketmine\item\Item as ItemItem;
 use pocketmine\math\Vector3;
 use pocketmine\level\sound\MinecraftSound;
@@ -97,8 +98,11 @@ class Wither extends Boss{
 		$count = 0;
 		foreach($blocksAround as $block){
 			if($block->getId() !== 0 and $block->isBreakable($item) and $block->getBlastResistance() < 18000000){
-				$this->getLevel()->useBreakOn($block, $item, null, true);
-				$count++;
+				$ev = new WitherBlockBreakEvent($this, $block, $item, true);
+				if(!$ev->isCancelled()){
+					$this->getLevel()->useBreakOn($ev->getBlock(), $item, null, $ev->isCreateParticles());
+					$count++;
+				}
 			}
 		}
 		if($count > 0){
