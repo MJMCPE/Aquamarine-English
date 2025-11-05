@@ -32,9 +32,6 @@ class WitherBlockBreakEvent extends BlockEvent implements Cancellable {
 
 	public function __construct(private Wither $wither, Block $block, private Item $item, private bool $createParticles = true){
 		parent::__construct($block);
-		$this->wither = $wither;
-		$this->item = $item;
-		$this->createParticles = $createParticles;
 	}
 
 	public function getWither(): Wither{
