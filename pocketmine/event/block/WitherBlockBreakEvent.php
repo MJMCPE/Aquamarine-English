@@ -29,11 +29,8 @@ use pocketmine\Player;
 
 class WitherBlockBreakEvent extends BlockEvent implements Cancellable {
 	public static $handlerList = null;
-	protected Wither $wither;
-	protected Item $item;
-	protected bool $createParticles;
 
-	public function __construct(Wither $wither, Block $block, Item $item, bool $createParticles = true){
+	public function __construct(private Wither $wither, Block $block, private Item $item, private bool $createParticles = true){
 		parent::__construct($block);
 		$this->wither = $wither;
 		$this->item = $item;
