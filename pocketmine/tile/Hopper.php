@@ -18,6 +18,7 @@
 
 namespace pocketmine\tile;
 
+use pocketmine\block\Block;
 use pocketmine\block\BlockIds;
 use pocketmine\block\Hopper as HopperBlock;
 use pocketmine\entity\Item as DroppedItem;
@@ -173,18 +174,20 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		if(!($this->getLevel()->getTile($this->getBlock()->getSide(Vector3::SIDE_DOWN)) instanceof Hopper)){
 			$target = $this->getLevel()->getTile($this->getBlock()->getSide($this->getBlock()->getDamage()));
 			if($target instanceof Tile and $target instanceof InventoryHolder){
-				if($target instanceof Hopper or $target instanceof ShulkerBox or $target instanceof Furnace or $target instanceof Dropper or $target instanceof Dispenser or $target instanceof Chest or $target instanceof BrewingStand){
+				if($target instanceof Hopper or $target instanceof Furnace or $target instanceof Dropper or $target instanceof Dispenser or $target instanceof Chest or $target instanceof BrewingStand){
 					$inventory = $target->getInventory();
 
 					$item = clone $this->inventory->getItem($this->inventory->firstOccupied());
-					$item->setCount(1);
-					if($target->getInventory()->canAddItem($item)){
-						$target->getInventory()->addItem($item);
-						$this->inventory->removeItem($item);
-						$target->getInventory()->getHolder()->saveNBT();
-						$this->resetCooldownTicks();
-						if($target instanceof Hopper){
-							$target->resetCooldownTicks();
+					if($item->getId() !== BlockIds::SHULKER_BOX){
+						$item->setCount(1);
+						if($target->getInventory()->canAddItem($item)){
+							$target->getInventory()->addItem($item);
+							$this->inventory->removeItem($item);
+							$target->getInventory()->getHolder()->saveNBT();
+							$this->resetCooldownTicks();
+							if($target instanceof Hopper){
+								$target->resetCooldownTicks();
+							}
 						}
 					}
 				}
