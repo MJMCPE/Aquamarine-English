@@ -65,8 +65,8 @@ class FlyBehavior extends Behavior{
 		$coord = ($this->entity->getPosition()->add($direction->multiply($speedFactor))->add($direction->multiply(0.8)));
 
 		$block = $level->getBlock($coord);
-		$blockUp = $block->up(1);
-		$blockDown = $block->down(1);
+		$blockUp = $level->getBlock($block->up(1));
+		$blockDown = $level->getBlock($block->down(1));
 
 		if($blockDown instanceof Water or $this->movingUp){
 			$entity->motionY += 0.2;

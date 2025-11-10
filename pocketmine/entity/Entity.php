@@ -1346,10 +1346,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		$this->updateBossBar();
 	}
 
-	/**
-	 * @param EntityDamageEvent $type
-	 */
-	public function setLastDamageCause(?EntityDamageEvent $type){
+	public function setLastDamageCause(?EntityDamageEvent $type): void{
 		$this->lastDamageCause = $type;
 	}
 

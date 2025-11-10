@@ -72,8 +72,8 @@ class StrollBehavior extends Behavior{
 		$coord = ($coordinates->add($direction->multiply($speedFactor))->add($direction->multiply(0.8)));
 
 		$block = $level->getBlock($coord);
-		$blockUp = $block->up(1);
-		$blockUpUp = $blockUp->up(1);
+		$blockUp = $level->getBlock($block->up(1));
+		$blockUpUp = $level->getBlock($blockUp->up(1));
 
 		$colliding = $block->isSolid() and $blockUp->isSolid();
 		if(!$colliding){

@@ -105,6 +105,7 @@ use pocketmine\item\{Item, enchantment\Enchantment};
 use pocketmine\thread\NonThreadSafeValue;
 use pocketmine\scheduler\AsyncClosureTask;
 use pocketmine\thread\entries\EncodeChunkEntry;
+use RuntimeException;
 use stdClass;
 
 class Level implements ChunkManager, Metadatable{
@@ -1513,6 +1514,9 @@ class Level implements ChunkManager, Metadatable{
 												if(!$block->canPassThrough() and $block->collidesWithBB($bb)){
 														return [$block];
 												}
+												if(abs($minX) > 100000 or abs($minY) > 100000 or abs($minZ) > 100000 or abs($maxX) > 100000 or abs($maxY) > 100000 or abs($maxZ) > 100000){
+													throw new RuntimeException("Блять это пизда, расширение шалит");
+												}
 										}
 								}
 						}
@@ -1523,6 +1527,9 @@ class Level implements ChunkManager, Metadatable{
 												$block = $this->getBlockAt($x, $y, $z);
 												if(!$block->canPassThrough() and $block->collidesWithBB($bb)){
 														$collides[] = $block;
+												}
+												if(abs($minX) > 100000 or abs($minY) > 100000 or abs($minZ) > 100000 or abs($maxX) > 100000 or abs($maxY) > 100000 or abs($maxZ) > 100000){
+													throw new RuntimeException("Блять это пизда, расширение шалит");
 												}
 										}
 								}
