@@ -101,11 +101,11 @@ class RakLibServer extends Thread{
 
 	public function startAndWait(int $options = NativeThread::INHERIT_CONSTANTS): void{
 		$this->start($options);
-		$this->synchronized(function() : void{
-			while(!$this->ready){
-				$this->wait();
-			}
-		});
+		//$this->synchronized(function() : void{
+			//while(!$this->ready){
+				//$this->wait();
+			//}
+		//});
 	}
 
 	public function onRun(): void{
