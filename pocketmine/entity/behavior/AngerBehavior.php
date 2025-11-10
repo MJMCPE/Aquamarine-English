@@ -163,8 +163,8 @@ class AngerBehavior extends Behavior{
 		$direction->y = 0;
 		$position = $entity->getPosition()->add($direction->multiply(0.9));
 		$block = $entity->getLevel()->getBlock($position);
-		$blockUp = $block->up(1);
-		$blockUpUp = $blockUp->up(1);
+		$blockUp = $entity->getLevel()->getBlock($block->up(1));
+		$blockUpUp = $entity->getLevel()->getBlock($blockUp->up(1));
 
 		if(($block->isSolid() and !in_array($block->getId(), [85, 183, 184, 185, 186, 187])) and !$blockUp->isSolid() and ($entity->getHeight() <= 1 or !$blockUpUp->isSolid())){
 			if($entity->motionY <= 0){
