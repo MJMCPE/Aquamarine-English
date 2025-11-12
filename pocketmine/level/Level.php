@@ -1514,7 +1514,7 @@ class Level implements ChunkManager, Metadatable{
 												if(!$block->canPassThrough() and $block->collidesWithBB($bb)){
 														return [$block];
 												}
-												if(abs($minX) > 100000 or abs($minY) > 100000 or abs($minZ) > 100000 or abs($maxX) > 100000 or abs($maxY) > 100000 or abs($maxZ) > 100000){
+												if(abs($minX) > 10000000 or abs($minY) > 10000000 or abs($minZ) > 10000000 or abs($maxX) > 10000000 or abs($maxY) > 10000000 or abs($maxZ) > 10000000){
 													throw new RuntimeException("Блять это пизда, расширение шалит");
 												}
 										}
@@ -1528,7 +1528,7 @@ class Level implements ChunkManager, Metadatable{
 												if(!$block->canPassThrough() and $block->collidesWithBB($bb)){
 														$collides[] = $block;
 												}
-												if(abs($minX) > 100000 or abs($minY) > 100000 or abs($minZ) > 100000 or abs($maxX) > 100000 or abs($maxY) > 100000 or abs($maxZ) > 100000){
+												if(abs($minX) > 10000000 or abs($minY) > 10000000 or abs($minZ) > 10000000 or abs($maxX) > 10000000 or abs($maxY) > 10000000 or abs($maxZ) > 10000000){
 													throw new RuntimeException("Блять это пизда, расширение шалит");
 												}
 										}
