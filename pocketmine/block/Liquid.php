@@ -49,13 +49,6 @@ abstract class Liquid extends Transparent{
 	private const CAN_FLOW = 0;
 	private const BLOCKED = -1;
 
-	/** @var Vector3[] */
-  private static $flowVectors = [];
-  /** @var bool[] */
-	private static $flowCache = [];
-	private static $cacheHits = 0;
-	private static $cacheMisses = 0;
-
 	/**
 	 * @return bool
 	 */
@@ -150,100 +143,72 @@ abstract class Liquid extends Transparent{
 		$this->flowVector = null;
 	}
 
-  public function getFlowVector(): Vector3
-	{
-		$hash = Level::blockHash($this->x, $this->y, $this->z);
-		
-		// Кэширование векторов течения
-		if(isset(self::$flowVectors[$hash])) {
-			self::$cacheHits++;
-			return self::$flowVectors[$hash];
+	public function getFlowVector() : Vector3{
+		if($this->flowVector !== null){
+			return $this->flowVector;
 		}
-		self::$cacheMisses++;
 
 		$vector = new Vector3(0, 0, 0);
+
 		$decay = $this->getEffectiveFlowDecay($this);
 
-		// Оптимизированный цикл проверки соседних блоков
-		$directions = [
-			[$this->x - 1, $this->y, $this->z],
-			[$this->x + 1, $this->y, $this->z],
-			[$this->x, $this->y, $this->z - 1],
-			[$this->x, $this->y, $this->z + 1]
-		];
+		for($j = 0; $j < 4; ++$j){
 
-		foreach($directions as $dir) {
-			$sideBlock = $this->level->getBlockAt($dir[0], $dir[1], $dir[2]);
+			$x = $this->x;
+			$y = $this->y;
+			$z = $this->z;
+
+			if($j === 0){
+				--$x;
+			}elseif($j === 1){
+				++$x;
+			}elseif($j === 2){
+				--$z;
+			}elseif($j === 3){
+				++$z;
+			}
+			$sideBlock = $this->level->getBlockAt($x, $y, $z);
 			$blockDecay = $this->getEffectiveFlowDecay($sideBlock);
 
-			if($blockDecay < 0) {
-				if(!$this->canFlowInto($sideBlock)) continue;
-				
-				$bottomBlock = $this->level->getBlockAt($dir[0], $dir[1] - 1, $dir[2]);
-				$bottomDecay = $this->getEffectiveFlowDecay($bottomBlock);
-				
-				if($bottomDecay >= 0) {
-					$realDecay = $bottomDecay - ($decay - 8);
-					$vector->x += ($dir[0] - $this->x) * $realDecay;
-					$vector->y += ($dir[1] - $this->y) * $realDecay;
-					$vector->z += ($dir[2] - $this->z) * $realDecay;
+			if($blockDecay < 0){
+				if(!$sideBlock->canBeFlowedInto()){
+					continue;
 				}
-			} else {
+
+				$blockDecay = $this->getEffectiveFlowDecay($this->level->getBlockAt($x, $y - 1, $z));
+
+				if($blockDecay >= 0){
+					$realDecay = $blockDecay - ($decay - 8);
+					$vector->x += ($sideBlock->x - $this->x) * $realDecay;
+					$vector->y += ($sideBlock->y - $this->y) * $realDecay;
+					$vector->z += ($sideBlock->z - $this->z) * $realDecay;
+				}
+
+				continue;
+			}else{
 				$realDecay = $blockDecay - $decay;
-				$vector->x += ($dir[0] - $this->x) * $realDecay;
-				$vector->y += ($dir[1] - $this->y) * $realDecay;
-				$vector->z += ($dir[2] - $this->z) * $realDecay;
+				$vector->x += ($sideBlock->x - $this->x) * $realDecay;
+				$vector->y += ($sideBlock->y - $this->y) * $realDecay;
+				$vector->z += ($sideBlock->z - $this->z) * $realDecay;
 			}
 		}
 
-		if($this->getDamage() >= 8) {
-			$collision = false;
-			foreach($directions as $dir) {
-				if(!$this->canFlowInto($this->level->getBlockAt($dir[0], $dir[1], $dir[2]))) {
-					$collision = true;
-					break;
-				}
-			}
-			if($collision) {
+		if($this->getDamage() >= 8){
+			if(
+				!$this->canFlowInto($this->level->getBlockAt($this->x, $this->y, $this->z - 1)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x, $this->y, $this->z + 1)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x - 1, $this->y, $this->z)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x + 1, $this->y, $this->z)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x, $this->y + 1, $this->z - 1)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x, $this->y + 1, $this->z + 1)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x - 1, $this->y + 1, $this->z)) or
+				!$this->canFlowInto($this->level->getBlockAt($this->x + 1, $this->y + 1, $this->z))
+			){
 				$vector = $vector->normalize()->add(0, -6, 0);
 			}
 		}
 
-		$normalized = $vector->normalize();
-		self::$flowVectors[$hash] = $normalized;
-		
-		// Очистка кэша если он слишком большой
-		if(count(self::$flowVectors) > 10000) {
-				self::$flowVectors = [];
-		}
-		
-		return $normalized;
-	}
-
-	protected function canFlowInto(Block $block): bool
-	{
-		$blockId = $block->getId();
-		
-		// Быстрая проверка для самых распространенных случаев
-		if($blockId === BlockIds::AIR) return true;
-		if($blockId === $this->getId()) return true;
-		
-		// Кэширование результатов проверки
-		$hash = Level::blockHash($block->x, $block->y, $block->z) . ":" . $this->getId();
-		
-		if(isset(self::$flowCache[$hash])) {
-				return self::$flowCache[$hash];
-		}
-		
-		$result = $block->canBeFlowedInto() && !($block instanceof Liquid && $block->getDamage() === 0);
-		self::$flowCache[$hash] = $result;
-		
-		// Очистка кэша если он слишком большой
-		if(count(self::$flowCache) > 5000) {
-			self::$flowCache = [];
-		}
-		
-		return $result;
+		return $this->flowVector = $vector->normalize();
 	}
 
 	/**
@@ -277,228 +242,215 @@ abstract class Liquid extends Transparent{
 	 *
 	 * @return bool|int
 	 */
-	public function onUpdate($type) {
-    if($type === Level::BLOCK_UPDATE_NORMAL) {
+	public function onUpdate($type){
+		if($type === Level::BLOCK_UPDATE_NORMAL){
 			$this->checkForHarden();
 			$this->level->scheduleDelayedBlockUpdate($this, $this->tickRate());
-			return $type;
-    } elseif($type === Level::BLOCK_UPDATE_SCHEDULED) {
-			$decay = $this->getDamage();
-			$multiplier = $this->getFlowDecayPerBlock();
-			
-			// Оптимизация: пропуск обработки если блок не изменился
-			$bottomBlock = $this->level->getBlockAt($this->x, $this->y - 1, $this->z);
-			if($decay === 0 && $bottomBlock->getId() === $this->getId() && $bottomBlock->getDamage() === 0) {
-				return $type;
-			}
 
-			if($decay > 0) {
-				// Оптимизированный поиск минимального decay
-				$minDecay = 15;
+			 return $type;
+		}elseif($type === Level::BLOCK_UPDATE_SCHEDULED){
+			$decay = $this->getFlowDecay($this);
+			$multiplier = $this->getFlowDecayPerBlock();
+
+			if($decay > 0){
+				$smallestFlowDecay = -100;
 				$this->adjacentSources = 0;
-				
-				$directions = [
-					[$this->x, $this->y, $this->z - 1],
-					[$this->x, $this->y, $this->z + 1],
-					[$this->x - 1, $this->y, $this->z],
-					[$this->x + 1, $this->y, $this->z]
-				];
-				
-				foreach($directions as $dir) {
-					$block = $this->level->getBlockAt($dir[0], $dir[1], $dir[2]);
-					$blockDecay = $this->getFlowDecay($block);
-					
-					if($blockDecay >= 0) {
-							if($blockDecay === 0) $this->adjacentSources++;
-							if($blockDecay >= 8) $blockDecay = 0;
-							if($blockDecay < $minDecay) $minDecay = $blockDecay;
-					}
+				$smallestFlowDecay = $this->getSmallestFlowDecay($this->level->getBlockAt($this->x, $this->y, $this->z - 1), $smallestFlowDecay);
+				$smallestFlowDecay = $this->getSmallestFlowDecay($this->level->getBlockAt($this->x, $this->y, $this->z + 1), $smallestFlowDecay);
+				$smallestFlowDecay = $this->getSmallestFlowDecay($this->level->getBlockAt($this->x - 1, $this->y, $this->z), $smallestFlowDecay);
+				$smallestFlowDecay = $this->getSmallestFlowDecay($this->level->getBlockAt($this->x + 1, $this->y, $this->z), $smallestFlowDecay);
+
+				$newDecay = $smallestFlowDecay + $multiplier;
+
+				if($newDecay >= 8 or $smallestFlowDecay < 0){
+					$newDecay = -1;
 				}
-				
-				$newDecay = $minDecay + $multiplier;
-				if($newDecay >= 8 || $minDecay < 0) $newDecay = -1;
-				
-				// Проверка блока сверху
-				$topBlock = $this->level->getBlockAt($this->x, $this->y + 1, $this->z);
-				if(($topFlowDecay = $this->getFlowDecay($topBlock)) >= 0) {
+
+				if(($topFlowDecay = $this->getFlowDecay($this->level->getBlockAt($this->x, $this->y + 1, $this->z))) >= 0){
 					$newDecay = $topFlowDecay | 0x08;
 				}
-				
-				// Особый случай для воды с источниками
-				if($this->adjacentSources >= 2 && $this instanceof Water) {
-					$bottomDecay = $this->getFlowDecay($bottomBlock);
-					if($bottomBlock->isSolid() || ($bottomBlock instanceof Water && $bottomDecay === 0)) {
+
+				if($this->adjacentSources >= 2 and $this instanceof Water){
+					$bottomBlock = $this->level->getBlockAt($this->x, $this->y - 1, $this->z);
+					if($bottomBlock->isSolid()){
+						$newDecay = 0;
+					}elseif($bottomBlock instanceof Water and $bottomBlock->getDamage() === 0){
 						$newDecay = 0;
 					}
 				}
-				
-				if($newDecay !== $decay) {
-					if($newDecay < 0) {
-						$this->level->setBlock($this, new Air(), true);
-					} else {
-						$this->level->setBlock($this, Block::get($this->id, $newDecay), true);
+
+				if($newDecay !== $decay){
+					$decay = $newDecay;
+					if($decay < 0){
+						$this->level->setBlock($this, new Air(), true, true);
+					}else{
+						$this->level->setBlock($this, Block::get($this->id, $decay), true, true);
 						$this->level->scheduleDelayedBlockUpdate($this, $this->tickRate());
 					}
 				}
 			}
-			
-			// Оптимизированное распространение вниз
-			if($decay >= 0) {
+
+			if($decay >= 0){
+				$bottomBlock = $this->level->getBlockAt($this->x, $this->y - 1, $this->z);
+
 				$this->flowIntoBlock($bottomBlock, $decay | 0x08);
-				
-				if($decay === 0 || !$bottomBlock->canBeFlowedInto()) {
-					$adjacentDecay = $decay >= 8 ? 1 : ($decay + $multiplier);
-					
-					if($adjacentDecay < 8) {
+
+				if($decay === 0 or !$bottomBlock->canBeFlowedInto()){
+					if($decay >= 8){
+						$adjacentDecay = 1;
+					}else{
+						$adjacentDecay = $decay + $multiplier;
+					}
+
+					if($adjacentDecay < 8){
 						$flags = $this->getOptimalFlowDirections();
-						$flowDirections = [
-							[$this->x - 1, $this->y, $this->z],
-							[$this->x + 1, $this->y, $this->z],
-							[$this->x, $this->y, $this->z - 1],
-							[$this->x, $this->y, $this->z + 1]
-						];
-						
-						foreach($flags as $i => $flag) {
-							if($flag) {
-								$this->flowIntoBlock(
-									$this->level->getBlockAt($flowDirections[$i][0], $flowDirections[$i][1], $flowDirections[$i][2]),
-									$adjacentDecay
-								);
-							}
+
+						if($flags[0]){
+							$this->flowIntoBlock($this->level->getBlockAt($this->x - 1, $this->y, $this->z), $adjacentDecay);
+						}
+
+						if($flags[1]){
+							$this->flowIntoBlock($this->level->getBlockAt($this->x + 1, $this->y, $this->z), $adjacentDecay);
+						}
+
+						if($flags[2]){
+							$this->flowIntoBlock($this->level->getBlockAt($this->x, $this->y, $this->z - 1), $adjacentDecay);
+						}
+
+						if($flags[3]){
+							$this->flowIntoBlock($this->level->getBlockAt($this->x, $this->y, $this->z + 1), $adjacentDecay);
 						}
 					}
 				}
+
 				$this->checkForHarden();
 			}
+
 			return $type;
-	  }
-    return false;
-  }
+		}
+
+		return false;
+	}
 
 	/**
 	 * @param Block $block
 	 * @param			 $newFlowDecay
 	 */
-	protected function flowIntoBlock(Block $block, int $newFlowDecay) : void
-	{
-    $blockId = $block->getId();
-    
-    // Быстрая проверка для воздуха
-    if($blockId === BlockIds::AIR) {
-			$this->level->setBlock($block, Block::get($this->id, $newFlowDecay), true);
-			$this->level->scheduleDelayedBlockUpdate($block, $this->tickRate());
-			return;
-    }
-    
-    if($this->canFlowInto($block) && $blockId !== $this->id) {
-			if($block instanceof Lava) {
+	protected function flowIntoBlock(Block $block, int $newFlowDecay) : void{
+		if($this->canFlowInto($block) and !($block instanceof Liquid)){
+			if($block instanceof Lava){
 				$this->triggerLavaMixEffects($block);
-			} elseif($blockId !== BlockIds::AIR) {
+			}elseif($block->getId() > 0){
 				$this->level->useBreakOn($block);
 			}
-			
-			$this->level->setBlock($block, Block::get($this->id, $newFlowDecay), true);
-			$this->level->scheduleDelayedBlockUpdate($block, $this->tickRate());
-    }
-  }
 
-  private function calculateFlowCost(int $x, int $y, int $z, int $accumulatedCost, int $maxCost, int $originOpposite, int $lastOpposite) : int {
-    if($accumulatedCost >= $maxCost) {
-      return $accumulatedCost;
-    }
-    
-    $minCost = 1000;
-    $directions = [
-			[0, $x - 1, $y, $z, $originOpposite === 0 ? -1 : 0],
-			[1, $x + 1, $y, $z, $originOpposite === 1 ? -1 : 1],
-			[2, $x, $y, $z - 1, $originOpposite === 2 ? -1 : 2],
-			[3, $x, $y, $z + 1, $originOpposite === 3 ? -1 : 3]
-    ];
-    
-    foreach($directions as $dir) {
-			if($dir[4] === -1 || $dir[4] === ($lastOpposite ^ 0x01)) {
+			$this->level->setBlock($block, Block::get($this->getId(), $newFlowDecay), true, true);
+			$this->level->scheduleDelayedBlockUpdate($block, $this->tickRate());
+		}
+	}
+
+	private function calculateFlowCost(int $blockX, int $blockY, int $blockZ, int $accumulatedCost, int $maxCost, int $originOpposite, int $lastOpposite) : int{
+		$cost = 1000;
+
+		for($j = 0; $j < 4; ++$j){
+			if($j === $originOpposite or $j === $lastOpposite){
 				continue;
 			}
-			
-			$hash = Level::blockHash($dir[1], $dir[2], $dir[3]);
-			if(!isset($this->flowCostVisited[$hash])) {
-				$block = $this->level->getBlockAt($dir[1], $dir[2], $dir[3]);
-				if(!$this->canFlowInto($block)) {
-					$this->flowCostVisited[$hash] = self::BLOCKED;
-					continue;
-				}
-				
-				$bottomBlock = $this->level->getBlockAt($dir[1], $dir[2] - 1, $dir[3]);
-				$this->flowCostVisited[$hash] = $bottomBlock->canBeFlowedInto() ? self::CAN_FLOW_DOWN : self::CAN_FLOW;
+
+			$x = $blockX;
+			$y = $blockY;
+			$z = $blockZ;
+
+			if($j === 0){
+				--$x;
+			}elseif($j === 1){
+				++$x;
+			}elseif($j === 2){
+				--$z;
+			}elseif($j === 3){
+				++$z;
 			}
-			
-			if($this->flowCostVisited[$hash] === self::CAN_FLOW_DOWN) {
+
+			if(!isset($this->flowCostVisited[$hash = Level::blockHash($x, $y, $z)])){
+				$blockSide = $this->level->getBlockAt($x, $y, $z);
+				if(!$this->canFlowInto($blockSide)){
+					$this->flowCostVisited[$hash] = self::BLOCKED;
+				}elseif($this->level->getBlockAt($x, $y - 1, $z)->canBeFlowedInto()){
+					$this->flowCostVisited[$hash] = self::CAN_FLOW_DOWN;
+				}else{
+					$this->flowCostVisited[$hash] = self::CAN_FLOW;
+				}
+			}
+
+			$status = $this->flowCostVisited[$hash];
+
+			if($status === self::BLOCKED){
+				continue;
+			}elseif($status === self::CAN_FLOW_DOWN){
 				return $accumulatedCost;
 			}
-			
-			if($this->flowCostVisited[$hash] === self::CAN_FLOW) {
-				$cost = $this->calculateFlowCost($dir[1], $dir[2], $dir[3], $accumulatedCost + 1, $maxCost, $originOpposite, $dir[4]);
-				if($cost < $minCost) $minCost = $cost;
-				if($minCost === $accumulatedCost + 1) break; // Нашли минимально возможный cost
+
+			if($accumulatedCost >= $maxCost){
+				continue;
 			}
-    }
-    
-    return $minCost;
-  }
+
+			$realCost = $this->calculateFlowCost($x, $y, $z, $accumulatedCost + 1, $maxCost, $originOpposite, $j ^ 0x01);
+
+			if($realCost < $cost){
+				$cost = $realCost;
+			}
+		}
+
+		return $cost;
+	}
 
 	/**
 	 * @return bool[]
 	 */
-  private function getOptimalFlowDirections() : array
-	{
-    $flowCost = [1000, 1000, 1000, 1000];
-    $maxCost = (int)(4 / $this->getFlowDecayPerBlock());
-    $minCost = 1000;
-    
-    $directions = [
-			[0, $this->x - 1, $this->y, $this->z],
-			[1, $this->x + 1, $this->y, $this->z],
-			[2, $this->x, $this->y, $this->z - 1],
-			[3, $this->x, $this->y, $this->z + 1]
-    ];
-    
-    foreach($directions as $dir) {
-			$i = $dir[0];
-			$block = $this->level->getBlockAt($dir[1], $dir[2], $dir[3]);
-			
-			if(!$this->canFlowInto($block)) {
+	private function getOptimalFlowDirections() : array{
+		$flowCost = array_fill(0, 4, 1000);
+		$maxCost = intdiv(4, $this->getFlowDecayPerBlock());
+		for($j = 0; $j < 4; ++$j){
+			$x = $this->x;
+			$y = $this->y;
+			$z = $this->z;
+
+			if($j === 0){
+				--$x;
+			}elseif($j === 1){
+				++$x;
+			}elseif($j === 2){
+				--$z;
+			}elseif($j === 3){
+				++$z;
+			}
+			$block = $this->level->getBlockAt($x, $y, $z);
+
+			if(!$this->canFlowInto($block)){
+				$this->flowCostVisited[Level::blockHash($x, $y, $z)] = self::BLOCKED;
 				continue;
+			}elseif($this->level->getBlockAt($x, $y - 1, $z)->canBeFlowedInto()){
+				$this->flowCostVisited[Level::blockHash($x, $y, $z)] = self::CAN_FLOW_DOWN;
+				$flowCost[$j] = $maxCost = 0;
+			}elseif($maxCost > 0){
+				$this->flowCostVisited[Level::blockHash($x, $y, $z)] = self::CAN_FLOW;
+				$flowCost[$j] = $this->calculateFlowCost($x, $y, $z, 1, $maxCost, $j ^ 0x01, $j ^ 0x01);
+				$maxCost = min($maxCost, $flowCost[$j]);
 			}
-			
-			$bottomBlock = $this->level->getBlockAt($dir[1], $dir[2] - 1, $dir[3]);
-			if($bottomBlock->canBeFlowedInto()) {
-				$flowCost[$i] = 0;
-				$minCost = 0;
-				break; // Нашли оптимальное направление вниз - дальше можно не проверять
-			} elseif($maxCost > 0) {
-				$cost = $this->calculateFlowCost($dir[1], $dir[2], $dir[3], 1, $maxCost, $i ^ 0x01, $i ^ 0x01);
-				$flowCost[$i] = $cost;
-				if($cost < $minCost) $minCost = $cost;
-			}
-    }
-    
-    // Если нашли направление вниз - возвращаем только его
-    if($minCost === 0) {
-			return [
-				$flowCost[0] === 0,
-				$flowCost[1] === 0,
-				$flowCost[2] === 0,
-				$flowCost[3] === 0
-			];
-    }
-    
-    return [
-			$flowCost[0] === $minCost,
-			$flowCost[1] === $minCost,
-			$flowCost[2] === $minCost,
-			$flowCost[3] === $minCost
-    ];
-  }
+		}
+
+		$this->flowCostVisited = [];
+
+		$minCost = min($flowCost);
+
+		$isOptimalFlowDirection = [];
+
+		for($i = 0; $i < 4; ++$i){
+			$isOptimalFlowDirection[$i] = ($flowCost[$i] === $minCost);
+		}
+
+		return $isOptimalFlowDirection;
+	}
 
 	private function getSmallestFlowDecay(Block $block, int $decay) : int{
 		$blockDecay = $this->getFlowDecay($block);
@@ -524,6 +476,10 @@ abstract class Liquid extends Transparent{
 		$this->level->setBlock($this, $result, true, true);
 		$this->level->broadcastLevelSoundEvent($this->add(0.5, 0.5, 0.5), LevelSoundEventPacket::SOUND_FIZZ, (int) ((2.6 + (lcg_value() - lcg_value()) * 0.8) * 1000));
 		return true;
+	}
+
+	protected function canFlowInto(Block $block) : bool{
+		return $block->canBeFlowedInto() and !($block instanceof Liquid and $block->meta === 0); //TODO: I think this should only be liquids of the same type
 	}
 
 	/**
