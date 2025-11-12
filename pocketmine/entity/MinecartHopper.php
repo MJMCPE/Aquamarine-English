@@ -165,7 +165,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
     $area->maxY += 1.5;
 
     foreach($this->getLevel()->getEntities() as $entity){
-			if(($entity instanceof MinecartChest or $entity instanceof MinecartHopper) and $entity->isAlive()){
+			if(($entity instanceof MinecartChest or $entity instanceof MinecartHopper) and $entity->isAlive() and (!$entity->isClosed())){
 				if(!$entity->boundingBox->intersectsWith($area)){
 					continue;
 				}
@@ -181,7 +181,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 				}
 			}
 
-			if(!($entity instanceof DroppedItem) or !$entity->isAlive()){
+			if((!$entity instanceof DroppedItem) or !$entity->isAlive() or $entity->isClosed()){
 				continue;
 			}
 			$area->expand(0.3, 0, 0.3);
