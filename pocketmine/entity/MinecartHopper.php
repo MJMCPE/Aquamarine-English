@@ -307,7 +307,11 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	}
 
 	public function getDrops(): array{
-		$dorps = $this->inventory !== null ? $this->inventory->getContents() : [];
+		$dorps = [];
+		if($this->inventory !== null){
+			$dorps = $this->inventory->getContents();
+			$this->inventory->clearAll();
+		}
 		$dorps[] = ItemItem::get(ItemIds::MINECART, 0, 1);
 		$dorps[] = ItemItem::get(ItemIds::HOPPER, 0, 1);
 		return $dorps;
