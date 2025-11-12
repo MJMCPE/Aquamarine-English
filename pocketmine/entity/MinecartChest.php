@@ -26,8 +26,8 @@ use pocketmine\nbt\tag\{ListTag, CompoundTag, IntTag, StringTag};
 use pocketmine\network\mcpe\protocol\types\InventoryNetworkIds;
 use pocketmine\Player;
 use pocketmine\item\Item as ItemItem;
-use pocketmine\block\Block;
-use pocketmine\tile\Tile;
+use pocketmine\block\BlockIds;
+use pocketmine\item\ItemIds;
 use pocketmine\nbt\NBT;
 
 class MinecartChest extends Minecart implements InventoryHolder{
@@ -60,7 +60,6 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	public function close(): void{
 		if(!$this->closed){
 			$this->inventory->removeAllViewers(true);
-			$this->inventory->dropContents($this->getLevel(), $this->getPosition());
 			$this->inventory = null;
 			parent::close();
 		}
@@ -107,10 +106,10 @@ class MinecartChest extends Minecart implements InventoryHolder{
 	}
 
 	public function getDrops(): array{
-		return [
-			ItemItem::get(ItemItem::MINECART, 0, 1),
-		  ItemItem::get(Block::CHEST, 0, 1),
-		];
+		$dorps = $this->inventory !== null ? $this->inventory->getContents() : [];
+		$dorps[] = ItemItem::get(ItemIds::MINECART, 0, 1);
+		$dorps[] = ItemItem::get(BlockIds::CHEST, 0, 1);
+		return $dorps;
 	}
 
 	public function onInteract(Player $player, ItemItem $item): void{

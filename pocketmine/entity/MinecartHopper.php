@@ -81,7 +81,6 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	public function close(): void{
 		if(!$this->closed){
 			$this->inventory->removeAllViewers(true);
-			$this->inventory->dropContents($this->getLevel(), $this->getPosition());
 			$this->inventory = null;
 			parent::close();
 		}
@@ -308,10 +307,10 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	}
 
 	public function getDrops(): array{
-		return [
-			ItemItem::get(ItemIds::MINECART, 0, 1),
-		  ItemItem::get(ItemIds::HOPPER, 0, 1),
-		];
+		$dorps = $this->inventory !== null ? $this->inventory->getContents() : [];
+		$dorps[] = ItemItem::get(ItemIds::MINECART, 0, 1);
+		$dorps[] = ItemItem::get(ItemIds::HOPPER, 0, 1);
+		return $dorps;
 	}
 
   /**
