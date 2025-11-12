@@ -72,7 +72,7 @@ namespace pocketmine {
 	use pmmp\thread\Thread;
 	use raklib\RakLib;
 
-	const NAME = "Aquamarine";
+	const NAME = "Aquamarine"; 
 	const VERSION = "1.1.2-private release";
 	const API_VERSION = "3.0.1";
 	const CODENAME = "vk.ru/aquamarine.team";
