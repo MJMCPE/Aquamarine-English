@@ -22,14 +22,6 @@ use pocketmine\item\ItemIds;
 use pocketmine\network\mcpe\protocol\AddEntityPacket;
 use pocketmine\Player;
 use pocketmine\tile\Hopper;
-use pocketmine\tile\ShulkerBox;
-use pocketmine\tile\Furnace;
-use pocketmine\tile\Dropper;
-use pocketmine\tile\Dispenser;
-use pocketmine\tile\Chest;
-use pocketmine\tile\BrewingStand;
-use pocketmine\inventory\HopperInventory;
-use pocketmine\inventory\ShulkerBoxInventory;
 use pocketmine\entity\Item as DroppedItem;
 use pocketmine\item\Item;
 use pocketmine\entity\MinecartChest;
@@ -47,8 +39,6 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 	public const int NETWORK_ID = self::HOPPER_MINECART;
 
 	public ?MinecartHopperInventory $inventory = null;
-	protected bool $isLocked = false;
-	protected bool $isPowered = false;
 
 	public function __construct(Level $level, CompoundTag $nbt){
     $this->inventory = new MinecartHopperInventory($this);
@@ -132,31 +122,14 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 		return self::TYPE_HOPPER;
 	}
 
-	public function activate(){
-		$this->isPowered = true;
-	}
-
-	public function deactivate(){
-		$this->isPowered = false;
-	}
-
-  /**
-	 * @return bool
-	 */
-	public function canUpdate(){
-		return $this->namedtag->TransferCooldown->getValue() === 0 and !$this->isPowered;
-	}
-
-	public function resetCooldownTicks(){
-		//Minecart hoppers have 4 tick cooldown instead of 8
+	public function resetCooldownTicks(): void{
 		$this->namedtag->TransferCooldown->setValue(4);
 	}
 
 	/**
 	 * @return bool
 	 */
-  public function onUpdate(int $currentTick): bool
-	{
+  public function onUpdate(int $currentTick): bool{
     if($this->closed){
       return false;
     }
@@ -164,7 +137,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
     $area = clone $this->getBoundingBox();
     $area->maxY += 1.5;
 
-    foreach($this->getLevel()->getEntities() as $entity){
+    foreach($this->getLevel()->getChunkEntities($this->x >> 4, $this->z >> 4) as $entity){
 			if(($entity instanceof MinecartChest or $entity instanceof MinecartHopper) and $entity->isAlive() and (!$entity->isClosed())){
 				if(!$entity->boundingBox->intersectsWith($area)){
 					continue;
@@ -211,10 +184,6 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 					$entity->close();
 				}
 			}
-    }
-
-    if($this->isPowered){
-      return true;
     }
 
     $source = $this->getLevel()->getTile($this->getSide(Vector3::SIDE_UP));
