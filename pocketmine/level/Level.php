@@ -3014,7 +3014,6 @@ class Level implements ChunkManager, Metadatable{
 
 	private function sendChunkFromCache(int $x, int $z) : void{
 		if(isset($this->chunkSendQueue[$index = Level::chunkHash($x, $z)])){
-			$this->timings->syncChunkSendTimer->startTiming();
 			foreach($this->chunkSendQueue[$index] as $player){
 				/** @var Player $player */
 				if($player->isConnected() and isset($player->usedChunks[$index])){
@@ -3024,7 +3023,6 @@ class Level implements ChunkManager, Metadatable{
 				}
 			}
 			unset($this->chunkSendQueue[$index]);
-			$this->timings->syncChunkSendTimer->stopTiming();
 		}
 	}
 

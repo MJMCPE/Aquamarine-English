@@ -174,12 +174,14 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 				throw new \UnexpectedValueException("Unexpected non-FE packet");
 			}
 
+			Timings::$playerNetworkDecodeTimer->startTiming();
 			$cipher = $player->getCipher();
 			if($cipher !== null){
 				$buffer = substr($buffer, 1);
 				$buffer = $cipher->decrypt($buffer);
 				$buffer = self::MCPE_RAKNET_PACKET_ID . $buffer;
 			}
+			Timings::$playerNetworkDecodeTimer->stopTiming();
 
 			if($player->packetBatchLimiter->isSpamming()){
 				$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
@@ -306,9 +308,12 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 			if($packet instanceof BatchPacket){
 				$buffer = $packet->buffer;
+
+				Timings::getEncodeDataPacketTimings($packet)->startTiming();
 				$cipher = $player->getCipher();
 				$rawBuffer = substr($buffer, 1);
 				$buffer = self::MCPE_RAKNET_PACKET_ID . ($cipher !== null ? $cipher->encrypt($rawBuffer) : $rawBuffer);
+				Timings::getEncodeDataPacketTimings($packet)->stopTiming();
 
 				$pk = new EncapsulatedPacket();
 				$pk->buffer = $buffer;
