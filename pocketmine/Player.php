@@ -1575,10 +1575,9 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		if($this->isSpectator()){
 			$this->onGround = false;
 		}else{
-			$bb = clone $this->boundingBox;
+			$bb = $this->boundingBox->addCoord(-$dx, -$dy, -$dz);
 			$bb->minY = $this->y - 0.2;
 			$bb->maxY = $this->y + 0.2;
-			$bb = $bb->addCoord(-$dx, -$dy, -$dz);
 
 			$this->onGround = $this->isCollided = count($this->getLevel()->getCollisionBlocks($bb, true)) > 0;
 		}
