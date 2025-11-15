@@ -137,7 +137,7 @@ class MinecartHopper extends Minecart implements InventoryHolder{
     $area = clone $this->getBoundingBox();
     $area->maxY += 1.5;
 
-    foreach($this->getLevel()->getChunkEntities((int)($this->x >> 4), (int)($this->z >> 4)) as $entity){
+    foreach($this->getLevel()->getChunkEntities((int)($this->getFloorX() >> 4), (int)($this->getFloorZ() >> 4)) as $entity){
 			if(($entity instanceof MinecartChest or $entity instanceof MinecartHopper) and $entity->isAlive() and (!$entity->isClosed())){
 				if(!$entity->boundingBox->intersectsWith($area)){
 					continue;
