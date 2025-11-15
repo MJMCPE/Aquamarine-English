@@ -40,7 +40,9 @@ abstract class Timings{
 	public static TimingsHandler $serverRawPacketTimer;
 	public static TimingsHandler $playerListTimer;
 	public static TimingsHandler $playerNetworkTimer;
+	public static TimingsHandler $playerNetworkEncodeTimer;
 	public static TimingsHandler $playerNetworkReceiveTimer;
+	public static TimingsHandler $playerNetworkDecodeTimer;
 	public static TimingsHandler $playerChunkOrderTimer;
 	public static TimingsHandler $playerChunkSendTimer;
 	public static TimingsHandler $connectionTimer;
@@ -77,6 +79,7 @@ abstract class Timings{
 	public static array $tileEntityTypeTimingMap = [];
 	public static array $packetReceiveTimingMap = [];
 	public static array $packetSendTimingMap = [];
+	public static array $packetEncodeTimingMap = [];
 	public static array $pluginTaskTimingMap = [];
 	public static TimingsHandler $queryUpdate;
 	public static TimingsHandler $connection;
@@ -97,7 +100,9 @@ abstract class Timings{
 		self::$serverRawPacketTimer = new TimingsHandler("Raw packets (Query)");
 		self::$playerListTimer = new TimingsHandler("Player List");
 		self::$playerNetworkTimer = new TimingsHandler("Player Network Send");
+		self::$playerNetworkEncodeTimer = new TimingsHandler("Player Network Encode");
 		self::$playerNetworkReceiveTimer = new TimingsHandler("Player Network Receive");
+		self::$playerNetworkDecodeTimer = new TimingsHandler("Player Network Decode");
 		self::$playerChunkOrderTimer = new TimingsHandler("Player Order Chunks");
 		self::$playerChunkSendTimer = new TimingsHandler("Player Send Chunks");
 		self::$connectionTimer = new TimingsHandler("Connection Handler");
@@ -146,7 +151,7 @@ abstract class Timings{
 	 *
 	 * @return TimingsHandler
 	 */
-	public static function getPluginTaskTimings(TaskHandler $task, $period){
+	public static function getPluginTaskTimings(TaskHandler $task, $period): TimingsHandler{
 		$ftask = $task->getTask();
 		if($ftask instanceof PluginTask and $ftask->getOwner() !== null){
 			$plugin = $ftask->getOwner()->getDescription()->getFullName();
@@ -178,7 +183,7 @@ abstract class Timings{
 	 *
 	 * @return TimingsHandler
 	 */
-	public static function getEntityTimings(Entity $entity){
+	public static function getEntityTimings(Entity $entity): TimingsHandler{
 		$entityType = (new \ReflectionClass($entity))->getShortName();
 		if(!isset(self::$entityTypeTimingMap[$entityType])){
 			if($entity instanceof Player){
@@ -196,7 +201,7 @@ abstract class Timings{
 	 *
 	 * @return TimingsHandler
 	 */
-	public static function getTileEntityTimings(Tile $tile){
+	public static function getTileEntityTimings(Tile $tile): TimingsHandler{
 		$tileType = (new \ReflectionClass($tile))->getShortName();
 		if(!isset(self::$tileEntityTypeTimingMap[$tileType])){
 			self::$tileEntityTypeTimingMap[$tileType] = new TimingsHandler("** tickTileEntity - " . $tileType, self::$tickTileEntityTimer);
@@ -210,7 +215,7 @@ abstract class Timings{
 	 *
 	 * @return TimingsHandler
 	 */
-	public static function getReceiveDataPacketTimings(DataPacket $pk){
+	public static function getReceiveDataPacketTimings(DataPacket $pk): TimingsHandler{
 		if(!isset(self::$packetReceiveTimingMap[$pk::NETWORK_ID])){
 			$pkName = (new \ReflectionClass($pk))->getShortName();
 			self::$packetReceiveTimingMap[$pk::NETWORK_ID] = new TimingsHandler("** receivePacket - " . $pkName . " [0x" . dechex($pk::NETWORK_ID) . "]", self::$playerNetworkReceiveTimer);
@@ -225,7 +230,7 @@ abstract class Timings{
 	 *
 	 * @return TimingsHandler
 	 */
-	public static function getSendDataPacketTimings(DataPacket $pk){
+	public static function getSendDataPacketTimings(DataPacket $pk): TimingsHandler{
 		if(!isset(self::$packetSendTimingMap[$pk::NETWORK_ID])){
 			$pkName = (new \ReflectionClass($pk))->getShortName();
 			self::$packetSendTimingMap[$pk::NETWORK_ID] = new TimingsHandler("** sendPacket - " . $pkName . " [0x" . dechex($pk::NETWORK_ID) . "]", self::$playerNetworkTimer);
@@ -234,4 +239,12 @@ abstract class Timings{
 		return self::$packetSendTimingMap[$pk::NETWORK_ID];
 	}
 
+	public static function getEncodeDataPacketTimings(DataPacket $pk): TimingsHandler{
+		if(!isset(self::$packetEncodeTimingMap[$pk::NETWORK_ID])){
+			$pkName = (new \ReflectionClass($pk))->getShortName();
+			self::$packetEncodeTimingMap[$pk::NETWORK_ID] = new TimingsHandler("** encodePacket - " . $pkName . " [0x" . dechex($pk::NETWORK_ID) . "]", self::$playerNetworkEncodeTimer);
+		}
+
+		return self::$packetEncodeTimingMap[$pk::NETWORK_ID];
+	}
 }

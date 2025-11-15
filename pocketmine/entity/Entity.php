@@ -2244,6 +2244,34 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		return true;
 	}
 
+	/**
+	 * @param AxisAlignedBB[] $boundingBoxes
+	 */
+	public static function calculateOffsetBB(AxisAlignedBB $boundingBox, array $boundingBoxes, &$dx, &$dy, &$dz, bool $calculatereverseDy = false): AxisAlignedBB{
+		foreach($boundingBoxes as $bb){
+				$dy = $bb->calculateYOffset($boundingBox, $dy);
+			}
+			$boundingBox->offset(0, $dy, 0);
+			foreach($boundingBoxes as $bb){
+				$dx = $bb->calculateXOffset($boundingBox, $dx);
+			}
+			$boundingBox->offset($dx, 0, 0);
+			foreach($boundingBoxes as $bb){
+				$dz = $bb->calculateZOffset($boundingBox, $dz);
+			}
+			$boundingBox->offset(0, 0, $dz);
+
+			if($calculatereverseDy){
+				$reverseDY = -$dy;
+				foreach($boundingBoxes as $bb){
+					$reverseDY = $bb->calculateYOffset($boundingBox, $reverseDY);
+				}
+				$dy += $reverseDY;
+				$boundingBox->offset(0, $reverseDY, 0);
+			}
+
+			return $boundingBox;
+	}
 
 	public function moveNormal(float $dx, float $dy, float $dz): void{
 		$this->blocksAround = null;
@@ -2260,22 +2288,9 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			//assert(abs($dx) <= 20 and abs($dy) <= 20 and abs($dz) <= 20, "Movement distance is excessive: dx=$dx, dy=$dy, dz=$dz");
 
 			$list = $this->getLevel()->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
-			foreach($list as $bb){
-				$dy = $bb->calculateYOffset($this->boundingBox, $dy);
-			}
-
-			$this->boundingBox->offset(0, $dy, 0);
-			$fallingFlag = ($this->onGround or ($dy != $movY and $movY < 0));
-			foreach($list as $bb){
-				$dx = $bb->calculateXOffset($this->boundingBox, $dx);
-			}
-
-			$this->boundingBox->offset($dx, 0, 0);
-			foreach($list as $bb){
-				$dz = $bb->calculateZOffset($this->boundingBox, $dz);
-			}
-
-			$this->boundingBox->offset(0, 0, $dz);
+			$this->boundingBox = self::calculateOffsetBB($this->boundingBox, $list, $dx, $dy, $dz);
+			
+			$fallingFlag = $this->onGround or ($dy != $movY and $movY < 0);
 			if($this->stepHeight > 0 and $fallingFlag and ($movX != $dx or $movZ != $dz)){
 				$cx = $dx;
 				$cy = $dy;
@@ -2285,25 +2300,10 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 				$dz = $movZ;
 				$axisalignedbb1 = clone $this->boundingBox;
 				$this->boundingBox->setBB($axisalignedbb);
+
 				$list = $this->getLevel()->getCollisionCubes($this, $this->boundingBox->addCoord($dx, $dy, $dz), false);
-				foreach($list as $bb){
-					$dy = $bb->calculateYOffset($this->boundingBox, $dy);
-				}
-				$this->boundingBox->offset(0, $dy, 0);
-				foreach($list as $bb){
-					$dx = $bb->calculateXOffset($this->boundingBox, $dx);
-				}
-				$this->boundingBox->offset($dx, 0, 0);
-				foreach($list as $bb){
-					$dz = $bb->calculateZOffset($this->boundingBox, $dz);
-				}
-				$this->boundingBox->offset(0, 0, $dz);
-				$reverseDY = -$dy;
-				foreach($list as $bb){
-					$reverseDY = $bb->calculateYOffset($this->boundingBox, $reverseDY);
-				}
-				$dy += $reverseDY;
-				$this->boundingBox->offset(0, $reverseDY, 0);
+				$this->boundingBox = self::calculateOffsetBB($this->boundingBox, $list, $dx, $dy, $dz, true);
+
 				if(($cx ** 2 + $cz ** 2) >= ($dx ** 2 + $dz ** 2)){
 					$dx = $cx;
 					$dy = $cy;
