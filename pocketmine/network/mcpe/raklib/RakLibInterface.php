@@ -208,7 +208,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			$stream = new BinaryStream($str);
 			$count = 0;
 			while(!$stream->feof()){
-				if(++$count >= 150){
+				if(++$count >= 250){
 					throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
 				}
 
