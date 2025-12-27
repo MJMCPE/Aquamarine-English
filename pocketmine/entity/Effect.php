@@ -334,8 +334,8 @@ class Effect {
 				break;
 			case Effect::HARMING:
 				$level = $this->getEffectLevel();
-				if(($entity->getHealth() - 3 * $level) >= 0){
-					$ev = new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_MAGIC, 3 * $level);
+				if(($entity->getHealth() - 4 * $level) >= 0){
+					$ev = new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_MAGIC, 4 * $level);
 					$entity->attack($ev);
 				}else{
 					$ev = new EntityDamageEvent($entity, EntityDamageEvent::CAUSE_MAGIC, $entity->getHealth());
