@@ -126,6 +126,10 @@ class MinecartHopper extends Minecart implements InventoryHolder{
 		$this->namedtag->TransferCooldown->setValue(4);
 	}
 
+	public function shouldUpdateNextTick(int $currentTick): bool{
+		return true;
+	}
+	
 	/**
 	 * @return bool
 	 */
