@@ -215,9 +215,47 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 			$stream = new BinaryStream($str);
 			$count = 0;
+			$packetDebugInfo = []; // врменный дебаг
 			while(!$stream->feof()){
 				if(++$count >= 125){
-					$this->server->getLogger()->warning("Player " . $player->getName() . " (" . $player->getAddress() . ") exceeded packet limit in batch: " . $count . " packets");
+
+          $packetStats = [];
+          foreach($packetDebugInfo as $info){
+            $name = $info['name'] ?? 'Unknown';
+            if(!isset($packetStats[$name])){
+              $packetStats[$name] = 0;
+            }
+            $packetStats[$name]++;
+          }
+          
+          $statsString = "";
+          foreach($packetStats as $name => $count){
+            $statsString .= $name . " x" . $count . ", ";
+          }
+          $statsString = rtrim($statsString, ", ");
+
+          $this->server->getLogger()->warning("═══════════════════════════════════════════════");
+          $this->server->getLogger()->warning("PACKET FLOOD DETECTED!");
+          $this->server->getLogger()->warning("Player: " . $player->getName() . " (" . $player->getAddress() . ")");
+          $this->server->getLogger()->warning("Total packets: " . $count);
+          $this->server->getLogger()->warning("Compressed size: " . $rawLen . " bytes");
+          $this->server->getLogger()->warning("Decompressed size: " . strlen($str) . " bytes");
+          $this->server->getLogger()->warning("Packet types: " . $statsString);
+          
+          $this->server->getLogger()->warning("First packets in batch:");
+          for($i = 0; $i < min(10, count($packetDebugInfo)); $i++){
+            $info = $packetDebugInfo[$i];
+            $this->server->getLogger()->warning("  #" . ($i+1) . " - " . ($info['name'] ?? 'Unknown') . 
+              " (ID: 0x" . dechex($info['id']) . ", Size: " . $info['size'] . " bytes)");
+          }
+          
+          if(count($packetDebugInfo) > 10){
+            $this->server->getLogger()->warning("  ... and " . (count($packetDebugInfo) - 10) . " more packets");
+          }
+          $this->server->getLogger()->warning("═══════════════════════════════════════════════");
+
+					//$this->server->getLogger()->warning("Player " . $player->getName() . " (" . $player->getAddress() . ") exceeded packet limit in batch: " . $count . " packets");
+					$this->interface->blockAddress($player->getAddress(), 3012);
 					$player->close("", "Internal server error");
 					break;
 				}
@@ -237,6 +275,13 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 					}
 					
 					$pid = ord($buf[0]);
+
+					$debugInfo = [
+            'id' => $pid,
+            'size' => strlen($buf),
+            'name' => 'Unknown'
+          ];
+
 					$pk = Network::getPacket($pid);
 					
 					if($pk !== null){
@@ -258,6 +303,8 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 						
 						$player->handleDataPacket($pk);
 					}
+
+					$packetDebugInfo[] = $debugInfo;
 				}catch(\Throwable $e){
 					$this->server->getLogger()->logException($e);
 					$this->server->getLogger()->warning("Error processing packet in batch for " . $player->getName() . ": " . $e->getMessage());
