@@ -216,13 +216,14 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			$stream = new BinaryStream($str);
 			$count = 0;
 			while(!$stream->feof()){
-				if(++$count >= 50){
+				if(++$count >= 70){
 					if($count >= 250){
 						$this->interface->blockAddress($player->getAddress(), 3012);
 						throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
 					}
-					$this->interface->blockAddress($player->getAddress(), 600);
+					$this->interface->blockAddress($player->getAddress(), 10);
 					$this->server->getLogger()->warning("Player " . $player->getName() . " (" . $player->getAddress() . ") exceeded packet limit in batch: " . $count . " packets");
+					$player->close("", "Internal server error");
 				}
 
 				if($this->server->getNetwork()->isBlockedAddress($player->getAddress())){
@@ -271,7 +272,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
 			$this->interface->blockAddress($player->getAddress(), 55);
-			$player->close("", "");
+			$player->close("", "Internal server error");
 		}
 	}
 
