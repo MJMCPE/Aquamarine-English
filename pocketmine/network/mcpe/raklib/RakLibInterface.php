@@ -206,7 +206,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 
 			$str = @zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
 			if($str === false || $str === ""){
-				throw new \UnexpectedValueException("Failed to decompress BatchPacket payload for player " . $player->getName());
+				throw new \UnexpectedValueException("Failed to decompress BatchPacket payload for player " . $player->getName() . " (" . $player->getAddress() . ")");
 			}
 
 			if(strlen($str) > 2097152){ // 2MB
@@ -216,14 +216,10 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			$stream = new BinaryStream($str);
 			$count = 0;
 			while(!$stream->feof()){
-				if(++$count >= 70){
-					if($count >= 250){
-						$this->interface->blockAddress($player->getAddress(), 3012);
-						throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
-					}
-					$this->interface->blockAddress($player->getAddress(), 10);
+				if(++$count >= 125){
 					$this->server->getLogger()->warning("Player " . $player->getName() . " (" . $player->getAddress() . ") exceeded packet limit in batch: " . $count . " packets");
 					$player->close("", "Internal server error");
+					break;
 				}
 
 				if($this->server->getNetwork()->isBlockedAddress($player->getAddress())){
