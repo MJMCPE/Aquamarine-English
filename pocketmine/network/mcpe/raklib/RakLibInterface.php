@@ -241,7 +241,7 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 					
 					if($pk !== null){
 						if(!$pk->canBeBatched()){
-							throw new \UnexpectedValueException("Non-batchable packet in batch");
+							throw new \UnexpectedValueException("Non-batchable packet in batch for player " . $player->getName());
 						}
 
 						if($pk->buffer === "\x21\x04\x00"){
