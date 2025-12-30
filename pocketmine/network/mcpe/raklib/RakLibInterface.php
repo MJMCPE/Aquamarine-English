@@ -184,8 +184,8 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			Timings::$playerNetworkDecodeTimer->stopTiming();
 
 			if($player->packetBatchLimiter->isSpamming()){
-				$this->server->getLogger()->notice("Exceeded rate of batch packets for " . $player->getName());
-				$this->interface->blockAddress($player->getAddress(), 4);
+				$this->server->getLogger()->warning("Exceeded rate of batch packets for " . $player->getName() . " (" . $player->getAddress() . ")");
+				$this->interface->blockAddress($player->getAddress(), 300);
 				return;
 			}
 
@@ -197,48 +197,81 @@ class RakLibInterface implements ServerEventListener, AdvancedSourceInterface{
 			if($rawLen === 0){
 				throw new \UnexpectedValueException("Decoded BatchPacket payload is empty for player " . $player->getName());
 			}elseif($rawLen < 3){
-				throw new \UnexpectedValueException("Not enough bytes, expected zlib header for player" . $player->getName());
+				throw new \UnexpectedValueException("Not enough bytes, expected zlib header for player " . $player->getName());
 			}
 
-			$str = zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
-			if($str === ""){
-				throw new \UnexpectedValueException("Decoded BatchPacket payload is empty for player " . $player->getName());
+			if($rawLen > 524288){ // 512KB
+				throw new \UnexpectedValueException("Compressed payload too large for player " . $player->getName());
+			}
+
+			$str = @zlib_decode($packet->payload, 1024 * 1024 * 2); //Max 2MB
+			if($str === false || $str === ""){
+				throw new \UnexpectedValueException("Failed to decompress BatchPacket payload for player " . $player->getName());
+			}
+
+			if(strlen($str) > 2097152){ // 2MB
+				throw new \UnexpectedValueException("Decompressed payload too large for player " . $player->getName());
 			}
 
 			$stream = new BinaryStream($str);
 			$count = 0;
 			while(!$stream->feof()){
-				if(++$count >= 250){
-					throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
+				if(++$count >= 50){
+					if($count >= 250){
+						$this->interface->blockAddress($player->getAddress(), 3012);
+						throw new \UnexpectedValueException("Too many packets in a single batch for player " . $player->getName());
+					}
+					$this->interface->blockAddress($player->getAddress(), 600);
+					$this->server->getLogger()->warning("Player " . $player->getName() . " (" . $player->getAddress() . ") exceeded packet limit in batch: " . $count . " packets");
 				}
 
 				if($this->server->getNetwork()->isBlockedAddress($player->getAddress())){
 					break;
 				}
 
-				$buf = $stream->getString();
-				if(($pk = Network::getPacket(ord($buf[0]))) !== null){
-					if(!$pk->canBeBatched()){
-						throw new \UnexpectedValueException("BatchPacket inside BatchPacket detected for player " . $player->getName());
+				try{
+					$buf = $stream->getString();
+					if(strlen($buf) > 1048576){ // 1MB
+						throw new \UnexpectedValueException("Single packet too large");
 					}
-
-					if($pk->buffer === "\x21\x04\x00"){
+					
+					if(strlen($buf) === 0){
 						continue;
 					}
+					
+					$pid = ord($buf[0]);
+					$pk = Network::getPacket($pid);
+					
+					if($pk !== null){
+						if(!$pk->canBeBatched()){
+							throw new \UnexpectedValueException("Non-batchable packet in batch");
+						}
 
-					$pk->setBuffer($buf, 1);
-					$pk->decode();
-					if(!$pk->feof() and !$pk->mayHaveUnreadBytes()){
-						$remains = substr($pk->buffer, $pk->offset);
-						$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
+						if($pk->buffer === "\x21\x04\x00"){
+							continue;
+						}
+
+						$pk->setBuffer($buf, 1);
+						$pk->decode();
+						
+						if(!$pk->feof() && !$pk->mayHaveUnreadBytes()){
+							$remains = substr($pk->buffer, $pk->offset);
+							$this->server->getLogger()->debug("Still " . strlen($remains) . " bytes unread in " . $pk->getName() . ": 0x" . bin2hex($remains));
+						}
+						
+						$player->handleDataPacket($pk);
 					}
-					$player->handleDataPacket($pk);
+				}catch(\Throwable $e){
+					$this->server->getLogger()->logException($e);
+					$this->server->getLogger()->warning("Error processing packet in batch for " . $player->getName() . ": " . $e->getMessage());
+					$this->interface->blockAddress($player->getAddress(), 42);
+					continue;
 				}
 			}
 		}catch(\Throwable $e){
 			$this->server->getLogger()->logException($e);
-			$this->interface->blockAddress($player->getAddress(), 5);
-			$player->close("", "Internal server error");
+			$this->interface->blockAddress($player->getAddress(), 55);
+			$player->close("", "");
 		}
 	}
 
