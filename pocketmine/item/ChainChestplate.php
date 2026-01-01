@@ -26,13 +26,13 @@ class ChainChestplate extends Armor{
 		parent::__construct(self::CHAIN_CHESTPLATE, $meta, $count, "Chain Chestplate");
 	}
 
-		public function getArmorPoints() : int{
-				return 8;//5
-		}
+	public function getArmorPoints() : int{
+		return 9;//5
+	}
 
-		public function getArmorHash() : int{
-				return $this->getChainArmorPoints();
-		}
+	public function getArmorHash() : int{
+		return $this->getChainArmorPoints();
+	}
 
 	public function getMaxDurability() : int{
 		return 529;//241

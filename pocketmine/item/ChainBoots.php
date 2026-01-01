@@ -26,13 +26,13 @@ class ChainBoots extends Armor{
 		parent::__construct(self::CHAIN_BOOTS, $meta, $count, "Chainmail Boots");
 	}
 
-		public function getArmorPoints() : int{
-				return 3;//1
-		}
+	public function getArmorPoints() : int{
+		return 4;//1
+	}
 
-		public function getArmorHash() : int{
-				return $this->getChainArmorPoints();
-		}
+	public function getArmorHash() : int{
+		return $this->getChainArmorPoints();
+	}
 
 	public function getMaxDurability() : int{
 		return 430;//196
