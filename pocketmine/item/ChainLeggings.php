@@ -35,7 +35,7 @@ class ChainLeggings extends Armor{
 	}
 
 	public function getMaxDurability() : int{
-		return 496;//226
+		return 556;//226
 	}
 
 	public function isLeggings(): bool{
