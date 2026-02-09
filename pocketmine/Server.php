@@ -2904,8 +2904,6 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		$this->getMemoryManager()->check();
 
-		ThreadManager::getInstance()->processThreadErrors();
-
 		Timings::$serverTickTimer->stopTiming();
 
 		$now = microtime(true);

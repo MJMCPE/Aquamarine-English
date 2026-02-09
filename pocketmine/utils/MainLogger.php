@@ -19,21 +19,12 @@
 namespace pocketmine\utils;
 
 use LogLevel;
-use pocketmine\Server;
-use pocketmine\event\server\ServerThrowErrorEvent;
-use pmmp\thread\{ThreadSafeArray, Thread as NativeThread};
+use pmmp\thread\Thread as NativeThread;
 use pocketmine\thread\{Thread, Worker, ThreadManager};
 use AttachableThreadedLogger;
-use ThreadSafeClassLoader;
-use function fclose;
-use function fopen;
-use function fwrite;
 use function get_class;
-use function is_resource;
 use function preg_replace;
 use function sprintf;
-use function time;
-use function touch;
 use function trim;
 use const E_COMPILE_ERROR;
 use const E_COMPILE_WARNING;
@@ -166,11 +157,7 @@ class MainLogger extends AttachableThreadedLogger{
 				}
 				$this->critical($line);
 			}
-			if(Thread::getCurrentThread() !== null){
-				$this->threadManager->threadThrowError(Thread::getCurrentThread(), $error);
-			}else{
-				Server::getInstance()->getPluginManager()->callEvent(new ServerThrowErrorEvent("Server thread", $error));
-			}
+
 			for($prev = $e->getPrevious(); $prev !== null; $prev = $prev->getPrevious()){
 				$this->critical("Previous: " . self::printExceptionMessage($prev));
 				foreach(Utils::printableTrace($prev->getTrace()) as $line){

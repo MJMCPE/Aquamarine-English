@@ -22,8 +22,6 @@ namespace pocketmine\thread;
 
 use pmmp\thread\ThreadSafe;
 use pmmp\thread\ThreadSafeArray;
-use pocketmine\event\server\ServerThrowErrorEvent;
-use pocketmine\Server;
 use pocketmine\utils\MainLogger;
 use function spl_object_id;
 
@@ -99,16 +97,5 @@ class ThreadManager extends ThreadSafe{
 		}
 
 		return $erroredThreads;
-	}
-
-	public function threadThrowError(Worker|Thread $thread, string $exceptionMessage) : void{
-		$this->threadsErrors[] = igbinary_serialize([$thread->getThreadName(), $exceptionMessage]);
-	}
-
-	public function processThreadErrors(): void{
-		while(($data = $this->threadsErrors->shift()) !== null){
-			[$threadName, $exceptionMessage] = igbinary_unserialize($data);
-			Server::getInstance()->getPluginManager()->callEvent(new ServerThrowErrorEvent($threadName, $exceptionMessage));
-		}
 	}
 }
