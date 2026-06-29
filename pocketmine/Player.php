@@ -284,7 +284,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	protected ?float $lastMovementProcess = null;
 	protected string $ip = "";
 	protected string $username = "";
-	protected string $fakeusername = "";
 	protected string $iusername = "";
 	protected string $displayName = "";
 	protected string $languageCode = "en_UK";
@@ -4705,25 +4704,6 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	 */
 	public function getName(): string{
 		return $this->username;
-	}
-
-	public function getNickName($realNick = false){
-		if($realNick === false and $this->fakeusername !== "") {
-				return $this->fakeusername;
-		}elseif($realNick === true and $this->fakeusername !== ""){
-			 return "{$this->username}({$this->fakeusername})";
-		}elseif($this->fakeusername !== ""){
-			return $this->fakeusername;
-		}
-		return $this->username;
-	}
-
-	public function getFakeName(): string{
-		return $this->fakeusername;
-	}
-
-	public function setNickName(string $name){
-		$this->fakeusername = $name;
 	}
 
 	public function kill(){

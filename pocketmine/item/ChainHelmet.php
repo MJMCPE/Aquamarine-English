@@ -27,7 +27,7 @@ class ChainHelmet extends Armor{
 	}
 
 	public function getArmorPoints() : int{
-		return 4;//2
+		return 2;
 	}
 
 	public function getArmorHash() : int{
@@ -35,7 +35,7 @@ class ChainHelmet extends Armor{
 	}
 
 	public function getMaxDurability() : int{
-		return 408;//166
+		return 166;
 	}
 
 	public function isHelmet(): bool{
