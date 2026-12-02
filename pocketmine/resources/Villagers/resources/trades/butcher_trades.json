@@ -1,93 +1,93 @@
 {
-  "tiers": [
-    {
-      "trades": [
+    "tiers": [
         {
-          "reward_exp": false,
-          "wants": [
-            {
-              "item": "319",
-              "quantity": {
-                "min": 14,
-                "max": 18
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388"
-            }
-          ]
+            "trades": [
+                {
+                    "reward_exp": false,
+                    "wants": [
+                        {
+                            "item": "319",
+                            "quantity": {
+                                "min": 14,
+                                "max": 18
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388"
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "365",
+                            "quantity": {
+                                "min": 14,
+                                "max": 18
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388"
+                        }
+                    ]
+                }
+            ]
         },
         {
-          "wants": [
-            {
-              "item": "365",
-              "quantity": {
-                "min": 14,
-                "max": 18
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388"
-            }
-          ]
+            "trades": [
+                {
+                    "wants": [
+                        {
+                            "item": "263",
+                            "quantity": {
+                                "min": 16,
+                                "max": 24
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388"
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388"
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "320",
+                            "quantity": {
+                                "min": 5,
+                                "max": 7
+                            }
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388"
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "366",
+                            "quantity": {
+                                "min": 6,
+                                "max": 8
+                            }
+                        }
+                    ]
+                }
+            ]
         }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "263:0",
-              "quantity": {
-                "min": 16,
-                "max": 24
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388"
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388"
-            }
-          ],
-          "gives": [
-            {
-              "item": "320",
-              "quantity": {
-                "min": 5,
-                "max": 7
-              }
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388"
-            }
-          ],
-          "gives": [
-            {
-              "item": "366",
-              "quantity": {
-                "min": 6,
-                "max": 8
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ]
+    ]
 }

@@ -66,7 +66,7 @@ class Cow extends Passive {
 			}
 		}
 
-		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+		if($this->diedBurning()){
 			$drops[] = ItemItem::get(ItemItem::STEAK, 0, mt_rand(1, 3 + $lootingL));
 		}else{
 			$drops[] = ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL));

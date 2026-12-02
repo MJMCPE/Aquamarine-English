@@ -106,6 +106,7 @@ use pocketmine\level\{
 	Level, Location, NetherPortal, Position,
 	sound\LaunchSound,
 };
+use pocketmine\level\PortalDestination;
 use pocketmine\level\particle\FloatingTextParticle;
 use pocketmine\math\{AxisAlignedBB, Vector3};
 use pocketmine\nbt\{
@@ -184,7 +185,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	public const ADVENTURE = 2;
 	public const SPECTATOR = 3;
 	public const VIEW = Player::SPECTATOR;
-	public const NEEDED_PIXELS = 70; // Кол-во нужных пикселей в скине
+	public const NEEDED_PIXELS = 70; // Number of pixels needed in the skin
 
 	public const SKIN_WIDTH_MAP = [
 		64 * 32 * 4 => 64,
@@ -251,7 +252,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 	private ?PermissibleBase $perm = null;
 	private ?Position $spawnPosition = null;
 
-	protected $randomClientId; //TODO: надо сделать проверку на валидность при логин пакете
+	protected $randomClientId; //TODO: need to validate this during the login packet
 	protected bool $connected = true;
 	protected bool $awaitingEncryptionHandshake = false;
 	protected bool $xboxAuthenticated = false;
@@ -904,11 +905,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	public function sendPing() {
 		if ($this->ping <= 150) {
-			$this->sendMessage("§7(§6Система§7) §cОтличное соеденение ({$this->ping}ms)");
+			$this->sendMessage("§7(§6System§7) §cExcellent connection ({$this->ping}ms)");
 		} elseif ($this->ping <= 250) {
-			$this->sendMessage("§7(§6Система§7) §cХорошее соеденение ({$this->ping}ms)");
+			$this->sendMessage("§7(§6System§7) §cGood connection ({$this->ping}ms)");
 		} else {
-			$this->sendMessage("§7(§6Система§7) §cУжасное соеденение ({$this->ping}ms)");
+			$this->sendMessage("§7(§6System§7) §cTerrible connection ({$this->ping}ms)");
 		}
 	}
 
@@ -996,12 +997,12 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($this->getPing() >= 1000){
-			$this->close("", "У вас слишком большой пинг");
+			$this->close("", "Your ping is too high");
 			return;
 		}
 
 		if(!$this->checkSkin()){
-			$this->close("", "На нашем сервере нельзя использовать невидимые скины");
+			$this->close("", "Invisible skins are not allowed on our server");
 			return;
 		}
 
@@ -1272,6 +1273,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$b->setOccupied();
 		}
 
+		// Put the player on the bed first. The client draws a sleeping player about one block above the
+		// server position, so without this they float where they stood (usually next to the bed).
+		// (teleport() would wake a sleeping player, so it has to happen before `sleeping` is set.)
+		$this->teleport(new Position($pos->x + 0.5, $pos->y + (float) $this->server->getAdvancedProperty("player.sleep-y-offset", -0.5), $pos->z + 0.5, $this->getLevel()));
+
 		$this->sleeping = clone $pos;
 
 		$this->setDataProperty(self::DATA_PLAYER_BED_POSITION, self::DATA_TYPE_POS, [$pos->x, $pos->y, $pos->z]);
@@ -1316,6 +1322,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			}
 			$this->server->getPluginManager()->callEvent($ev = new PlayerBedLeaveEvent($this, $b));
 
+			$bedPos = $this->sleeping;
 			$this->sleeping = null;
 			$this->setDataProperty(self::DATA_PLAYER_BED_POSITION, self::DATA_TYPE_POS, [0, 0, 0]);
 			$this->setDataFlag(self::DATA_PLAYER_FLAGS, self::DATA_PLAYER_FLAG_SLEEP, false, self::DATA_TYPE_BYTE);
@@ -1327,6 +1334,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->eid = $this->id;
 			$pk->action = PlayerAnimationEvent::WAKE_UP;
 			$this->dataPacket($pk);
+
+			// stand back up on top of the bed instead of staying inside the floor
+			if($this->isOnline() and $this->spawned and !$this->closed){
+				$this->teleport(new Position($bedPos->x + 0.5, $bedPos->y + (float) $this->server->getAdvancedProperty("player.wake-y-offset", 0.6), $bedPos->z + 0.5, $this->getLevel()));
+			}
 		}
 
 	}
@@ -2000,14 +2012,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 								}
 							}
 							
-							if(isset($level->getChunks()[Level::chunkHash((int) $x >> 4, (int) $z >> 4)])){
-								$this->teleportThroughPortal();
-							}else{
-								$playerId = spl_object_id($this);
-								$level->getThreadedProvider()->requestLoadChunk((int) $x >> 4, (int) $z >> 4, function() use ($playerId): void{
-									Server::getInstance()->getPlayerByHash($playerId)->teleportThroughPortal();
-								});
-							}
+							$this->preparePortalDestination($level, (int) $x >> 4, (int) $z >> 4);
 						}
 						$this->portalTime = 0;
 					}
@@ -2099,6 +2104,52 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		return true;
+	}
+
+	/**
+	 * Loads and generates the portal destination first, then teleports. Entering a portal whose
+	 * destination was never generated used to build the exit in an empty chunk (bedrock / void)
+	 * and leave the client stuck on "Building terrain".
+	 */
+	public function preparePortalDestination(Level $level, int $chunkX, int $chunkZ) : void{
+		$destination = new PortalDestination($level, $chunkX, $chunkZ);
+		$destination->start();
+		$this->sendTip(TextFormat::YELLOW . "Preparing the portal destination...");
+		$this->waitForPortalDestination($destination, 0);
+	}
+
+	private function waitForPortalDestination(PortalDestination $destination, int $attempt) : void{
+		if(!$this->isOnline() or $this->closed){
+			$destination->release();
+			return;
+		}
+
+		if($destination->isReady()){
+			try{
+				$this->teleportThroughPortal();
+			}catch(\Throwable $e){
+				$this->server->getLogger()->logException($e);
+				$this->awaitingTeleport = false;
+				$this->portalDelay = 0;
+			}
+			// keep the area loaded a little longer so our own chunk loaders can take over
+			$this->server->getScheduler()->scheduleDelayedTask(new \pocketmine\scheduler\ClosureTask(function(int $tick) use ($destination) : void{
+				$destination->release();
+			}), 20 * 10);
+			return;
+		}
+
+		if($attempt >= 20 * 90 / 5){ // give up after ~90 seconds
+			$destination->release();
+			$this->awaitingTeleport = false;
+			$this->portalDelay = 0;
+			$this->sendMessage(TextFormat::RED . "The portal destination could not be prepared. Please try again.");
+			return;
+		}
+
+		$this->server->getScheduler()->scheduleDelayedTask(new \pocketmine\scheduler\ClosureTask(function(int $tick) use ($destination, $attempt) : void{
+			$this->waitForPortalDestination($destination, $attempt + 1);
+		}), 5);
 	}
 
 	public function teleportThroughPortal(){
@@ -2246,18 +2297,18 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	protected function processLogin(){
 		if(!$this->server->isWhitelisted($this->getLowerCaseName())){
-			$this->close($this->getLeaveMessage(), "На сервере проходят технические работы!");
+			$this->close($this->getLeaveMessage(), "The server is undergoing maintenance!");
 
 			return;
 		}elseif($this->isBanned() or $this->server->getIPBans()->isBanned($this->getAddress()) or $this->server->getCIDBans()->isBanned($this->randomClientId)){
-			$this->close($this->getLeaveMessage(), TextFormat::RED . "Вы забанены");
+			$this->close($this->getLeaveMessage(), TextFormat::RED . "You are banned");
 
 			return;
 		}
 
 		foreach($this->server->getOnlinePlayers() as $p){
 			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
-				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
+				$this->close($this->getLeaveMessage(), "A player with this nickname is already playing, change your nickname!");
 				return;
 			}
 		}
@@ -2298,7 +2349,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if(!($this->namedtag instanceof CompoundTag)){
-			$this->close($this->getLeaveMessage(), "Некорректно переданы данные игрока!");
+			$this->close($this->getLeaveMessage(), "Player data was sent incorrectly!");
 
 			return;
 		}
@@ -2327,7 +2378,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 		}
 
 		if($this->loginStatus === self::STATUS_LOGINED){
-			$this->close("", "Недействительный сеанс. Причина: Не удалось проверить подпись.");
+			$this->close("", "Invalid session. Reason: Could not verify the signature.");
 			$this->server->getNetwork()->blockAddress($this->getAddress(), 30000);
 			return;
 		}
@@ -2433,7 +2484,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 		foreach($this->server->getOnlinePlayers() as $p){
 			if($p !== $this and ($p->iusername === $this->iusername or $this->getUniqueId()->equals($p->getUniqueId()))){
-				$this->close($this->getLeaveMessage(), "Игрок с данным ником уже играет, смените ник!");
+				$this->close($this->getLeaveMessage(), "A player with this nickname is already playing, change your nickname!");
 				return;
 			}
 		}
@@ -2627,13 +2678,13 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if(isset($deviceModel[0])){
 						if(strtoupper($deviceModel[0]) !== $deviceModel[0]){
 							if(!$this->getServer()->toolboxAllowed){
-								$this->close("", "На нашем сервере нельзя использовать ToolBox");
+									$this->close("", "ToolBox is not allowed on our server");
 								break;
 							}
 						}
 					}elseif(strlen($this->getDeviceModel()) < 6){
 						if(!$this->getServer()->toolboxAllowed){
-							$this->close("", "На нашем сервере нельзя использовать ToolBox");
+								$this->close("", "ToolBox is not allowed on our server");
 							break;
 						}
 					}
@@ -3557,7 +3608,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 				if($packet->type === TextPacket::TYPE_CHAT){
 
 					if(strlen($packet->message) > 350){
-						$this->server->getNetwork()->blockAddress($this->getAddress(), 10); //TODO: давать шанс игрокам которые набрали 350 символов..
+						$this->server->getNetwork()->blockAddress($this->getAddress(), 10); //TODO: give a chance to players who typed 350 characters..
 						break;
 					}
 					$packet->message = TextFormat::clean($packet->message, $this->removeFormat);
@@ -3964,7 +4015,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 					if ($radius <= 80 and $radius >= 4) {
 						if ($this->getDeviceOS() === 1 or $this->getDeviceOS() === 2) {
 							if ($radius > 22) {
-								$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //типо защита от прокси елисея)))
+								$this->server->getNetwork()->blockAddress($this->getAddress(), 1500); //sort of protection against Elisey's proxy)))
 							}
 						}
 						$this->setViewDistance($radius);
@@ -4093,11 +4144,11 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 
 	 $time = time();
 	 if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
-		 throw new VerifyLoginException("Убедитесь что на вашем устройстве время и часовой пояс выставленны автоматически.");
+		 throw new VerifyLoginException("Make sure your device's time and time zone are set automatically.");
 	 }
 
 	 if(isset($claims["exp"]) and $claims["exp"] < $time - self::CLOCK_DRIFT_MAX){
-		 throw new VerifyLoginException("Убедитесь что на вашем устройстве время и часовой пояс выставленны автоматически.");
+		 throw new VerifyLoginException("Make sure your device's time and time zone are set automatically.");
 	 }
 
 	 $currentPublicKey = $claims["identityPublicKey"] ?? null; //if there are further links, the next link should be signed with this
@@ -4235,7 +4286,7 @@ class Player extends Human implements CommandSender, InventoryHolder, ChunkLoade
 			$pk->eid = $this->getId();
 			$pk->event = EntityEventPacket::PLAYER_ADD_XP_LEVELS;
 			$pk->data = $level - $this->getXpLevel();
-			$this->dataPacket($pk); //не протестированно полностью
+			$this->dataPacket($pk); //not fully tested
 			return true;
 		}
 		return false;

@@ -25,8 +25,8 @@ namespace pocketmine\wizard;
 class InstallerLang {
 	public static $languages = [
 		"eng" => "English",
-		"rus" => "Русский",
-		"ukr" => "Україна"
+		"rus" => "Russian",
+		"ukr" => "Ukrainian"
 	];
 	private $texts = [];
 	private $lang;

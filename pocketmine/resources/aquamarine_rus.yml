@@ -12,159 +12,159 @@
 #
 #
 
-#Расширенный файл конфигурации Aquamarine
+#Extended Aquamarine configuration file
 
-#true (прада) - включено
-#false (ложь) - выключено
+#true - enabled
+#false - disabled
 
-#Хотите улучшить перевод?
-#Создайте пулл на github или напишите мне в Telegram
+#Want to improve the translation?
+#Open a pull request on GitHub or message me on Telegram
 
 #Github: https://github.com/GenisysPro/GenisysPro/pulls
 #Telegram: https://t.me/Yarvoy
 
-#Версия этого файла
+#Version of this file
 config:
  version: 30
 
 level:
-  #Выберите, включена ли погода (дождь может вызвать лаги на старых устройствах)
+  #Choose whether weather is enabled (rain can cause lag on older devices)
   weather: false
-  #Случаная продолжительность погоды
+  #Random weather duration
   weather-random-duration-min: 6000
   weather-random-duration-max: 12000
-  #Случайный интервал молнии, по умолчанию как 10 сек, 0 = отключить
+  #Random lightning interval, default is 10 sec, 0 = disable
   lightning-time: 200
-  #Пожег при ударе молнии
+  #Fire on lightning strike
   lightning-fire: false
-  #Распространение огня
+  #Fire spread
   fire-spread: false
 
 mobs:
-  #Выберите, включено ли поведение мобов
+  #Choose whether mob behavior is enabled
   enable-mobs-behavior: true
-  #Радиус от точки спавна мира, в пределах которой НЕ будут появляться мобы
+  #Radius from the world spawn point within which mobs will NOT spawn
   mobs-not-spawn-radius-from-spawn: 0
-  #Выберите, спавнить ли мобов в основном мире
+  #Choose whether to spawn mobs in the overworld
   spawn-mobs-in-world: true
-  #Миры где будут появляются мобы (в этих мирах будут появляться мобы только из обычного мира)
+  #Worlds where mobs will spawn (in these worlds only overworld mobs will spawn)
   default-worlds-for-mob-spawn:
   - world
-  #Выберите, спавнить ли мобов в нижнем мире
+  #Choose whether to spawn mobs in the Nether
   spawn-mobs-in-nether: true
-  #Выберите, спавнить ли мобов в краю
+  #Choose whether to spawn mobs in the End
   spawn-mobs-in-ender: true
 
 anti-xray:
-  #Выберите, включен ли anti-xray
+  #Choose whether anti-xray is enabled
   enabled: true
-  #Миры где будет включен anti-xray
+  #Worlds where anti-xray will be enabled
   worlds:
   - world
 
 player:
-  #Выберите, включена ли система голода
+  #Choose whether the hunger system is enabled
   hunger: true
-  #Выберите, включена ли система опыта
+  #Choose whether the experience system is enabled
   experience: true
-  #Сохранение инвентаря после смерти
+  #Keep inventory after death
   keep-inventory: false
-  #Очистка инвентаря при смене режима игры
+  #Clear inventory when changing game mode
   auto-clear-inventory : true
-  #Сохранение опыта после смерти
+  #Keep experience after death
   keep-experience: false
-  #Разрешить заход с ToolBox?
+  #Allow joining with ToolBox?
   toolboxAllowed: false
 
 developer:
-  #Этот параметр позволяет серверу загружать плагины из исходников
-  #Рекомендуется, чтобы он оставался "ложным"
+  #This setting allows the server to load plugins from source
+  #Recommended to leave this "false"
   folder-plugin-loader: true
-  #Этот параметр отключает проверку API версии плагинов
-  #Рекомендуется, чтобы он оставался "ложным"
+  #This setting disables the plugin API version check
+  #Recommended to leave this "false"
   load-incompatible-api: true
 
 nether:
-  #Нижний мир (ад)
+  #The Nether
   allow-nether: true
-  #Имя мира
+  #World name
   level-name: "nether"
 
 ender:
-  #Край
+  #The End
   allow-ender: true
-  #Имя мира
+  #World name
   level-name: "ender"
 
 server:
-  #Разрешает спавн визеров
+  #Allows wither spawning
   allow-wither: true
-  #Разрешает спавн железных големов
+  #Allows iron golem spawning
   allow-iron-golem: true
-  #Разрешает спавн снежных големов
+  #Allows snow golem spawning
   allow-snow-golem: true
-  #Отключает ведение лога (server.log)
+  #Disables logging (server.log)
   disable-log: false
-  #Выберите, как напомнить игрокам, когда кто-то присоединяется к игре
+  #Choose how to notify players when someone joins the game
   #0 = Message, 1 = Tip, 2 = Popup
   player-msg-type: 0
   login-msg: "§3@player joined the game"
   logout-msg: "§3@player left the game"
-  #Ограниченный творческий режим
+  #Limited creative mode
   limited-creative: false
-  #Отображает частицы блока при разрушении
+  #Show block particles on destruction
   destroy-block-particle: true
-  #Взрывающиеся зелья
+  #Splash potions
   allow-splash-potion: true
-  #Эта настройка решает, включен ли расширенный выбор команд
+  #This setting decides whether the advanced command selector is enabled
   advanced-command-selector: true
-  #Выберите, разрешены ли ресурспаки
+  #Choose whether resource packs are allowed
   enable-resource: false
-  #Этот параметр включает или отключает поглощение воды губкой
+  #This setting enables or disables sponges absorbing water
   absorb-water: true
 
 enchantment:
-  #Выберите, разрешены ли наковальни
+  #Choose whether anvils are allowed
   enable-anvil: true
-  #Выберите, включены ли столы зачарования
+  #Choose whether enchanting tables are enabled
   enable-enchanting-table: true
-  #Вы можете включить улучшение от книжных полок (если выключено, используется рандомное количество от 0 до 15), рекомендуется этого не делать, это может быть причиной нагрузки
+  #You can enable the bookshelf boost (if disabled, a random amount from 0 to 15 is used); it's recommended not to do this, as it can cause extra load
   count-bookshelf: true
 
 redstone:
-  #Выберите, включена ли система редстоуна
+  #Choose whether the redstone system is enabled
   enable: true
-  #Выберите, если включены импульсы частоты
+  #Choose whether frequency pulses are enabled
   frequency-pulse: true
-  #Установите частоту импульса. По умолчанию = 1 сек
+  #Set the pulse frequency. Default = 1 sec
   pulse-frequency: 1
 
 dserver:
-  #Разрешает использовать мульти сервера
+  #Allows the use of multiple servers
   enable: false
-  #Обновление query автоматически
+  #Update query automatically
   query-auto-update: false
-  #Периодически обновлять query
+  #Periodically update query
   query-tick-update: true
-  #Отображает максимум игроков в MOTD. 0 = По умолчанию
+  #Display maximum players in MOTD. 0 = default
   motd-max-players: 0
-  #Отображает максимум игроков в Query. 0 = По умолчанию
+  #Display maximum players in Query. 0 = default
   query-max-players: 0
-  #Отображает всех игроков в MOTD
+  #Display all players in MOTD
   motd-all-players: false
-  #Отображает количество всех игроков в Query
+  #Display total player count in Query
   query-all-players: false
-  #Отображает количество онлайн игроков в MOTD
+  #Display online player count in MOTD
   motd-players: false
-  #Отображает количество онлайн игроков в Query
+  #Display online player count in Query
   query-players: false
-  #Частота обновления. 20 = 1 сек
+  #Update frequency. 20 = 1 sec
   time: 40
-  #Авто-повтор N раз при сбое сервера
+  #Auto-retry N times on server failure
   retry-times: 3
-  #Список серверов, отделяйте через ';', пример: 1.example.com:19132;2.example.com:19133
+  #List of servers, separate with ';', example: 1.example.com:19132;2.example.com:19133
   server-list: ""
 
 inventory:
-  #Установите значение false, если вам не нужен чаровальный стол и наковальни. Это не будет обрабатывать транзакции инвентаризации ванильным способом.
+  #Set to false if you don't need the enchanting table and anvils. This will not process inventory transactions the vanilla way.
   allow-cheats: true

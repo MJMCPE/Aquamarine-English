@@ -101,7 +101,7 @@ class Zombie extends Hostile {
 				2 => $drops[] = ItemItem::get(ItemItem::POTATO, 0, 1),
 			};
 		}else{
-			//TODO: сделать выпадание мечей и лопат
+			//TODO: implement sword and shovel drops
 		}
 		$drops[] = ItemItem::get(ItemItem::ROTTEN_FLESH, 0, mt_rand(1, 2 + $lootingL));
 

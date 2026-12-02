@@ -18,6 +18,7 @@ use pocketmine\entity\MinecartChest;
 use pocketmine\entity\Minecart;
 use pocketmine\entity\passive\Cow;
 use pocketmine\entity\passive\Sheep;
+use pocketmine\entity\passive\Villager;
 
 class InteractPacketHandler extends PacketHandler{
 
@@ -63,6 +64,10 @@ class InteractPacketHandler extends PacketHandler{
 			$this->player->addWindow($target->getInventory());
 			return true;
 		}
+		if($target instanceof Villager){
+			$target->openTrading($this->player);
+			return true;
+		}
 		return false;
 	}
 
@@ -70,7 +75,7 @@ class InteractPacketHandler extends PacketHandler{
 		$target = $this->player->getLevel()->getEntity($packet->target);
 		$item = $this->player->getInventory()->getItemInHand();
 
-		//Лошадь
+		//Horse
 		if($target instanceof Horse && $target->distance($this->player) <= 4){
 			$isSneaking = $this->player->isSneaking();
 			if($target->canEat($this->player->getItemInHand())){
@@ -83,7 +88,7 @@ class InteractPacketHandler extends PacketHandler{
 				$this->player->removeInteractiveTag();
 			}
 		}
-		//Поджиг крипера
+		//Ignite creeper
 		elseif($target instanceof Creeper && $target->distance($this->player) <= 4){
 			if(!$this->player->isSneaking() and $item->getId() == 259){
 				$this->player->setInteractiveTag(new TextContainer("action.interact.creeper"));
@@ -111,18 +116,22 @@ class InteractPacketHandler extends PacketHandler{
 				$this->player->removeInteractiveTag();
 			}
 		}
-		//назвать биркой
+		//Villager trading
+		elseif($target instanceof Villager && $target->distance($this->player) <= 4){
+			$this->player->setInteractiveTag(new TextContainer("action.interact.trade"));
+		}
+		//name with a tag
 		elseif($item->getId() == 421 and !$target instanceof Player and $target instanceof Entity and $target->distance($this->player) <= 4 and $item->hasCustomName()){
 			$this->player->setInteractiveTag(new TextContainer("action.interact.name"));
 		}
-		//подоить корову)
+		//milk a cow)
 		elseif($target instanceof Cow and $item->getId() == 325 and $item->getDamage() == 0 and $target->distance($this->player) <= 4){
 			$this->player->setInteractiveTag(new TextContainer("action.interact.milk"));
 		}
-		//подстричь овчу
+		//shear a sheep
 		elseif($target instanceof Sheep and $item->getId() == 359 and $target->distance($this->player) <= 4){
 			$this->player->setInteractiveTag(new TextContainer("action.interact.shear"));
-			//Удаляет таг
+			//Removes the tag
 		}else{
 			$this->player->removeInteractiveTag();
 		}

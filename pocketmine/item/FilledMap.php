@@ -17,7 +17,7 @@ class FilledMap extends Item{
 
 		public function setCompoundTag($tags){
 				parent::setCompoundTag($tags);
-				$this->getMapId(); //Костыль
+				$this->getMapId(); //Workaround
 
 				return $this;
 		}

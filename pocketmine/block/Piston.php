@@ -152,7 +152,7 @@ class Piston extends RedstoneSource{
 			$this->getLevel()->setBlock($nextBlock, Block::get(Block::AIR));
 		}
 		/*
-		Двигать все блоки вместо одного, не знаю зачем но пусть тут будет
+		Move all the blocks instead of just one, not sure why but let's leave it here
 		$oldBlock = $this->getSide($this->getExtendSide());
 		for($i = 2; $i <= $this->maxMoveBlocks; $i++){
 			$nextBlock = $this->getSide($this->getExtendSide(), $i);

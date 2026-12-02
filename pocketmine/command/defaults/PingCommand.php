@@ -30,14 +30,14 @@ class PingCommand extends VanillaCommand{
 	public function __construct($name){
 		parent::__construct(
 			$name,
-			"Узнать свой пинг",
+			"Check your ping",
 			"/ping"
 		);
 	}
 
 	public function execute(CommandSender $sender, $currentAlias, array $args){
 		if(!($sender instanceof Player)){
-			$sender->sendMessage(TextFormat::RED . "Только для игроков!");
+			$sender->sendMessage(TextFormat::RED . "Players only!");
 			return true;
 		}
 		

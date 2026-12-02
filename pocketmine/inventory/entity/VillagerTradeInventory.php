@@ -23,7 +23,7 @@ namespace pocketmine\inventory\entity;
 use pocketmine\entity\passive\Villager;
 use pocketmine\nbt\NBT;
 use pocketmine\item\Item;
-use pocketmine\inventory\ContainerInventory;
+use pocketmine\inventory\BaseInventory;
 use pocketmine\inventory\InventoryType;
 use pocketmine\network\mcpe\protocol\UpdateTradePacket;
 use pocketmine\Player;
@@ -33,14 +33,11 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\IntTag;
 
-class VillagerTradeInventory extends ContainerInventory{
+class VillagerTradeInventory extends BaseInventory{
 
-	/** @var Villager */
-	protected $holder;
 
 	public function __construct(Villager $holder){
-		//parent::__construct($holder, InventoryType::get(InventoryType::TRADING));
-		$this->holder = $holder;
+		parent::__construct($holder, InventoryType::get(InventoryType::TRADING));
 	}
 
 	public function getName(): string{
@@ -56,9 +53,10 @@ class VillagerTradeInventory extends ContainerInventory{
 	}
 
 	public function onOpen(Player $who): void{
+		parent::onOpen($who);
 		$offers = $this->holder->getOffers();
-		if(empty($offers->Recipes)){
-			$this->onClose($who);
+		if(count($offers->Recipes) === 0){
+			$who->removeWindow($this);
 			return;
 		}
 
@@ -67,7 +65,7 @@ class VillagerTradeInventory extends ContainerInventory{
 
 		$pk = new UpdateTradePacket();
 		$pk->windowId = $who->getWindowId($this);
-		$pk->varint1 = 0;
+		$pk->varint1 = count($offers->Recipes);
 		$pk->varint2 = 0;
 		$pk->isWilling = true;
 		$pk->traderEid = $this->getHolder()->getId();
@@ -79,15 +77,7 @@ class VillagerTradeInventory extends ContainerInventory{
 	}
 
 	public function onClose(Player $who): void{
-		/*foreach ($this->getContents() as $slot => $content) {
-			if($who->getInventory()->canAddItem($content)){
-				$who->getInventory()->addItem($content);
-			}else{
-				$who->dropItem($content);
-			}
-			$this->clear($slot);
-		}*/
-
-		//parent::close($who);
+		parent::onClose($who);
+		$this->holder->stopTrading($who);
 	}
 }

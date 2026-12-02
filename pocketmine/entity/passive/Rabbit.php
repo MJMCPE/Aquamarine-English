@@ -91,7 +91,7 @@ class Rabbit extends Passive {
 			}
 		}
 		$drops = [ItemItem::get(ItemItem::RABBIT_HIDE, 0, mt_rand(0, 1))];
-		if($this->getLastDamageCause() === EntityDamageEvent::CAUSE_FIRE){
+		if($this->diedBurning()){
 			$drops[] = ItemItem::get(ItemItem::COOKED_RABBIT, 0, mt_rand(0, 1));
 		}else{
 			$drops[] = ItemItem::get(ItemItem::RAW_RABBIT, 0, mt_rand(0, 1));

@@ -1,234 +1,234 @@
 {
-  "tiers": [
-    {
-      "trades": [
+    "tiers": [
         {
-          "wants": [
-            {
-              "item": "339",
-              "quantity": {
-                "min": 24,
-                "max": 36
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388",
-              "quantity": 1
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 5,
-                "max": 64
-              }
-            },
-            {
-              "item": "340",
-              "quantity": 1
-            }
-          ],
-          "gives": [
-            {
-              "item": "403",
-              "functions": [
+            "trades": [
                 {
-                  "function": "enchant_book_for_trading",
-                  "base_cost": 2,
-                  "base_random_cost": 5,
-                  "per_level_random_cost": 10,
-                  "per_level_cost": 3
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "340",
-              "quantity": {
-                "min": 8,
-                "max": 10
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388",
-              "quantity": 1
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 10,
-                "max": 12
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "345",
-              "quantity": 1
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 3,
-                "max": 4
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "47",
-              "quantity": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 10,
-                "max": 12
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "347",
-              "quantity": 1
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": 1
-            }
-          ],
-          "gives": [
-            {
-              "item": "20",
-              "quantity": {
-                "min": 3,
-                "max": 5
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 5,
-                "max": 64
-              }
-            },
-            {
-              "item": "340",
-              "quantity": 1
-            }
-          ],
-          "gives": [
-            {
-              "item": "403",
-              "functions": [
+                    "wants": [
+                        {
+                            "item": "339",
+                            "quantity": {
+                                "min": 24,
+                                "max": 36
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388",
+                            "quantity": 1
+                        }
+                    ]
+                },
                 {
-                  "function": "enchant_book_for_trading",
-                  "base_cost": 2,
-                  "base_random_cost": 5,
-                  "per_level_random_cost": 10,
-                  "per_level_cost": 3
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 5,
+                                "max": 64
+                            }
+                        },
+                        {
+                            "item": "340",
+                            "quantity": 1
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "403",
+                            "functions": [
+                                {
+                                    "function": "enchant_book_for_trading",
+                                    "base_cost": 2,
+                                    "base_random_cost": 5,
+                                    "per_level_random_cost": 10,
+                                    "per_level_cost": 3
+                                }
+                            ]
+                        }
+                    ]
                 }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
+            ]
+        },
         {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 5,
-                "max": 64
-              }
-            },
-            {
-              "item": "340",
-              "quantity": 1
-            }
-          ],
-          "gives": [
-            {
-              "item": "403",
-              "functions": [
+            "trades": [
                 {
-                  "function": "enchant_book_for_trading",
-                  "base_cost": 2,
-                  "base_random_cost": 5,
-                  "per_level_random_cost": 10,
-                  "per_level_cost": 3
+                    "wants": [
+                        {
+                            "item": "340",
+                            "quantity": {
+                                "min": 8,
+                                "max": 10
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388",
+                            "quantity": 1
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 10,
+                                "max": 12
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "345",
+                            "quantity": 1
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 3,
+                                "max": 4
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "47",
+                            "quantity": 1
+                        }
+                    ]
                 }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
+            ]
+        },
         {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 20,
-                "max": 22
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "421",
-              "quantity": 1
-            }
-          ]
+            "trades": [
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 10,
+                                "max": 12
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "347",
+                            "quantity": 1
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": 1
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "20",
+                            "quantity": {
+                                "min": 3,
+                                "max": 5
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "trades": [
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 5,
+                                "max": 64
+                            }
+                        },
+                        {
+                            "item": "340",
+                            "quantity": 1
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "403",
+                            "functions": [
+                                {
+                                    "function": "enchant_book_for_trading",
+                                    "base_cost": 2,
+                                    "base_random_cost": 5,
+                                    "per_level_random_cost": 10,
+                                    "per_level_cost": 3
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "trades": [
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 5,
+                                "max": 64
+                            }
+                        },
+                        {
+                            "item": "340",
+                            "quantity": 1
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "403",
+                            "functions": [
+                                {
+                                    "function": "enchant_book_for_trading",
+                                    "base_cost": 2,
+                                    "base_random_cost": 5,
+                                    "per_level_random_cost": 10,
+                                    "per_level_cost": 3
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "trades": [
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 20,
+                                "max": 22
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "421",
+                            "quantity": 1
+                        }
+                    ]
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }

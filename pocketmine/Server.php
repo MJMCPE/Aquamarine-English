@@ -1648,7 +1648,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 			$this->about();
 
-			$this->logger->info("Загрузка настроек...");
+			$this->logger->info("Loading settings...");
 			if(!file_exists($this->dataPath . "pocketmine.yml")){
 				if(file_exists($this->dataPath . "lang.txt")){
 					$langFile = new Config($configPath = $this->dataPath . "lang.txt", Config::ENUM, []);
@@ -1847,7 +1847,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			$this->consoleSender = new ConsoleCommandSender();
 			$this->commandMap = new SimpleCommandMap($this);
 
-			$this->logger->info("Загрузка commands-list.yml...");
+			$this->logger->info("Loading commands-list.yml...");
 			$this->registerCommandList();
 
 			Entity::init();
@@ -1998,8 +1998,8 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 			]), $this->dserverConfig["timer"]);
 
 			if($cfgVer > $advVer){
-				$this->logger->notice("Ваш aquamarine.yml нуждается в обновлении. Удалите aquamarine.yml, чтобы он сгенерировался занова.");
-				$this->logger->notice("Ваша версия: $advVer, Последняя версия: $cfgVer");
+				$this->logger->notice("Your aquamarine.yml needs to be updated. Delete aquamarine.yml so it can be regenerated.");
+				$this->logger->notice("Your version: $advVer, latest version: $cfgVer");
 			}
 
 			$this->start();
@@ -2441,7 +2441,7 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 
 		$this->logger->info($this->getLanguage()->translateString("pocketmine.server.defaultGameMode", [self::getGamemodeString($this->getGamemode())]));
 
-		//TODO: Сообщение для донатика :D
+		//TODO: Message for the donor :D
 		$this->logger->info($this->getLanguage()->translateString("pocketmine.server.startFinished", [round(microtime(true) - \pocketmine\START_TIME, 3)]));
 
 		$this->tickProcessor();
@@ -2875,13 +2875,13 @@ _  ___ / /_/ // /_/ // /_/ /_  / / / / / /_/ /_  /   _  / _  / / /  __/
 				$online = $this->getDServerOnlinePlayers();
 				$name = $this->getNetwork()->getName().'['.$online.'/'.$max.']';
 				$this->getNetwork()->setName($name);
-				//TODO: (Проверить, заполнен ли он, разные цвета статуса) 检测是否爆满,不同状态颜色
+				//TODO: (Check whether it's full, different status colors) 检测是否爆满,不同状态颜色
 			}
 		}
 
 		if($this->autoSave and ++$this->autoSaveTicker >= $this->autoSaveTicks){
 			$this->autoSaveTicker = 0;
-			$this->getLogger()->debug("[Auto Save] Saving worlds... (autosave вырезан)");
+			$this->getLogger()->debug("[Auto Save] Saving worlds... (autosave removed)");
 			$start = microtime(true);
 			//$this->doAutoSave();
 			$time = (microtime(true) - $start);

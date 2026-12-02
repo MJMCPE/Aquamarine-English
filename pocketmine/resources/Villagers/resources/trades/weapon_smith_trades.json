@@ -1,159 +1,159 @@
 {
-  "tiers": [
-    {
-      "trades": [
+    "tiers": [
         {
-          "wants": [
-            {
-              "item": "263:0",
-              "quantity": {
-                "min": 16,
-                "max": 24
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388"
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 6,
-                "max": 8
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "258"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "265",
-              "quantity": {
-                "min": 7,
-                "max": 9
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388",
-              "quantity": 1
-            }
-          ]
-        },
-        {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 9,
-                "max": 10
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "267",
-              "functions": [
+            "trades": [
                 {
-                  "function": "enchant_with_levels",
-                  "treasure": false,
-                  "levels": {
-                    "min": 5,
-                    "max": 19
-                  }
+                    "wants": [
+                        {
+                            "item": "263",
+                            "quantity": {
+                                "min": 16,
+                                "max": 24
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388"
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 6,
+                                "max": 8
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "258"
+                        }
+                    ]
                 }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "trades": [
-        {
-          "wants": [
-            {
-              "item": "264",
-              "quantity": {
-                "min": 3,
-                "max": 4
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "388"
-            }
-          ]
+            ]
         },
         {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 12,
-                "max": 15
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "276",
-              "functions": [
+            "trades": [
                 {
-                  "function": "enchant_with_levels",
-                  "treasure": false,
-                  "levels": {
-                    "min": 5,
-                    "max": 19
-                  }
+                    "wants": [
+                        {
+                            "item": "265",
+                            "quantity": {
+                                "min": 7,
+                                "max": 9
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388",
+                            "quantity": 1
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 9,
+                                "max": 10
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "267",
+                            "functions": [
+                                {
+                                    "function": "enchant_with_levels",
+                                    "treasure": false,
+                                    "levels": {
+                                        "min": 5,
+                                        "max": 19
+                                    }
+                                }
+                            ]
+                        }
+                    ]
                 }
-              ]
-            }
-          ]
+            ]
         },
         {
-          "wants": [
-            {
-              "item": "388",
-              "quantity": {
-                "min": 9,
-                "max": 12
-              }
-            }
-          ],
-          "gives": [
-            {
-              "item": "279",
-              "functions": [
+            "trades": [
                 {
-                  "function": "enchant_with_levels",
-                  "treasure": false,
-                  "levels": {
-                    "min": 5,
-                    "max": 19
-                  }
+                    "wants": [
+                        {
+                            "item": "264",
+                            "quantity": {
+                                "min": 3,
+                                "max": 4
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "388"
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 12,
+                                "max": 15
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "276",
+                            "functions": [
+                                {
+                                    "function": "enchant_with_levels",
+                                    "treasure": false,
+                                    "levels": {
+                                        "min": 5,
+                                        "max": 19
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "wants": [
+                        {
+                            "item": "388",
+                            "quantity": {
+                                "min": 9,
+                                "max": 12
+                            }
+                        }
+                    ],
+                    "gives": [
+                        {
+                            "item": "279",
+                            "functions": [
+                                {
+                                    "function": "enchant_with_levels",
+                                    "treasure": false,
+                                    "levels": {
+                                        "min": 5,
+                                        "max": 19
+                                    }
+                                }
+                            ]
+                        }
+                    ]
                 }
-              ]
-            }
-          ]
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }

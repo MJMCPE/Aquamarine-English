@@ -254,7 +254,7 @@ abstract class Door extends Transparent implements ElectricalAppliance{
 		if($face === 1){
 			$blockUp = $this->getSide(Vector3::SIDE_UP);
 			$blockDown = $this->getSide(Vector3::SIDE_DOWN);
-			if($blockUp->canBeReplaced() === false or $blockDown->isTransparent()){
+			if($blockUp->canBeReplaced() === false or !Bed::canSupportBedOrDoor($blockDown)){
 				return false;
 			}
 			$direction = $player instanceof Player ? $player->getDirection() : 0;

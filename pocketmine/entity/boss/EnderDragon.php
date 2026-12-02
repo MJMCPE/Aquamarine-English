@@ -281,7 +281,7 @@ class EnderDragon extends Monster {
 	}
 
 	protected function onDeathUpdate(int $tickDiff): bool{
-		if($this->deadTicks >= $this->maxDeadTicks){ //по идеи вызывается только один раз. Исправить если это не так
+		if($this->deadTicks >= $this->maxDeadTicks){ //Supposed to be called only once. Fix if that's not the case
 			$this->level->setBlock($this->center, Block::get(BlockIds::DRAGON_EGG));
 			$this->fillPortal();
 			$this->placeEndGateway();

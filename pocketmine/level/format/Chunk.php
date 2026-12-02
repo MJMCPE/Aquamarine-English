@@ -126,6 +126,10 @@ class Chunk{
 				$this->NBTentities = $entities;
 		}
 
+		public function isInit() : bool{
+				return $this->isInit;
+		}
+
 		public function getX() : int{
 				return $this->x;
 		}

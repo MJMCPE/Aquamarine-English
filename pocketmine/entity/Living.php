@@ -194,6 +194,28 @@ abstract class Living extends Entity implements Damageable{
 		}
 	}
 
+	/**
+	 * True if this creature should drop cooked meat: it is on fire, died to fire/lava, or was killed
+	 * by a player holding a Fire Aspect weapon (the core sets the fire only AFTER the hit that
+	 * kills the mob, so isOnFire() alone is false at drop time for one-hit kills).
+	 */
+	public function diedBurning(): bool{
+		if($this->isOnFire()){
+			return true;
+		}
+		$cause = $this->lastDamageCause;
+		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE], true)){
+			return true;
+		}
+		if($cause instanceof EntityDamageByEntityEvent){
+			$damager = $cause->getDamager();
+			if($damager instanceof Player and $damager->getInventory()->getItemInHand()->getEnchantmentLevel(Enchantment::TYPE_WEAPON_FIRE_ASPECT) > 0){
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public function hasHeadBlock(): bool{
 		return $this->getLevel()->getHighestBlockAt($this->getFloorX(), $this->getFloorZ()) > $this->y;
 	}

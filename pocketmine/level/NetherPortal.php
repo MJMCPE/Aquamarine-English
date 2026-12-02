@@ -159,6 +159,138 @@ class NetherPortal extends AxisAlignedBB{
 		return $this->overWorld;
 	}
 
+	public function linkTo(Vector3 $pos) : void{
+		$this->hasLinkedPortal = true;
+		$this->linkedPortal = new Vector3($pos->x, $pos->y, $pos->z);
+	}
+
+	/** Nearest portal block within $radius blocks (square) of the target column, or null. */
+	private function findExistingPortal(Level $level, int $tx, int $tz, int $radius) : ?Vector3{
+		$offsets = [];
+		for($dx = -$radius; $dx <= $radius; ++$dx){
+			for($dz = -$radius; $dz <= $radius; ++$dz){
+				$offsets[] = [$dx, $dz];
+			}
+		}
+		usort($offsets, function($a, $b){
+			return ($a[0] * $a[0] + $a[1] * $a[1]) <=> ($b[0] * $b[0] + $b[1] * $b[1]);
+		});
+		$top = $level->getWorldHeight() - 2;
+		foreach($offsets as [$dx, $dz]){
+			$x = $tx + $dx;
+			$z = $tz + $dz;
+			if(!$level->isChunkLoaded($x >> 4, $z >> 4)){
+				continue;
+			}
+			for($y = 1; $y < $top; ++$y){
+				if($level->getBlockIdAt($x, $y, $z) === Block::PORTAL){
+					return new Vector3($x, $y, $z);
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @return array [x, y, z] of the frame's base block
+	 */
+	private function findPortalSite(Level $level, int $tx, int $tz, bool $surfaceMode) : array{
+		// spiral outwards from the target column
+		$offsets = [[0, 0]];
+		for($r = 1; $r <= 14; ++$r){
+			for($dx = -$r; $dx <= $r; ++$dx){
+				for($dz = -$r; $dz <= $r; ++$dz){
+					if(max(abs($dx), abs($dz)) === $r){
+						$offsets[] = [$dx, $dz];
+					}
+				}
+			}
+		}
+		usort($offsets, function($a, $b){
+			return ($a[0] * $a[0] + $a[1] * $a[1]) <=> ($b[0] * $b[0] + $b[1] * $b[1]);
+		});
+
+		foreach($offsets as [$dx, $dz]){
+			$x = $tx + $dx;
+			$z = $tz + $dz;
+			if($surfaceMode){
+				$top = $level->getHighestBlockAt($x, $z);
+				$candidates = $top > 0 ? [$top + 1] : [];
+			}else{
+				$candidates = [];
+				for($o = 0; $o <= 46; ++$o){
+					foreach(($o === 0 ? [0] : [$o, -$o]) as $oo){
+						$yy = 64 + $oo;
+						if($yy >= 34 and $yy <= 108){
+							$candidates[] = $yy;
+						}
+					}
+				}
+			}
+			foreach($candidates as $y){
+				if($this->isPortalSiteFree($level, $x, $y, $z)){
+					return [$x, $y, $z];
+				}
+			}
+		}
+
+		// nothing suitable around: build an obsidian floor so nobody lands in lava or water
+		$y = $surfaceMode ? max(5, min(120, $level->getHighestBlockAt($tx, $tz) + 1)) : 64;
+		for($c = -3; $c <= 2; ++$c){
+			for($w = -2; $w <= 2; ++$w){
+				$bx = $this->rotation === 0 ? $tx - $c : $tx + $w;
+				$bz = $this->rotation === 0 ? $tz + $w : $tz - $c;
+				$level->setBlock(new Vector3($bx, $y - 1, $bz), Block::get(Block::OBSIDIAN));
+				for($dy = 0; $dy <= 4; ++$dy){
+					if($level->getBlockIdAt($bx, $y + $dy, $bz) !== Block::AIR){
+						$level->setBlock(new Vector3($bx, $y + $dy, $bz), Block::get(Block::AIR));
+					}
+				}
+			}
+		}
+		return [$tx, $y, $tz];
+	}
+
+	/** Frame base at ($x,$y,$z): firm ground under a 4x3 area, free air above the two outer rows. */
+	private function isPortalSiteFree(Level $level, int $x, int $y, int $z) : bool{
+		if($y < 2 or $y > 120){
+			return false;
+		}
+		for($c = -2; $c < 2; ++$c){
+			for($w = -1; $w <= 1; ++$w){
+				$bx = $this->rotation === 0 ? $x - $c : $x + $w;
+				$bz = $this->rotation === 0 ? $z + $w : $z - $c;
+				$floor = $level->getBlockIdAt($bx, $y - 1, $bz);
+				if(in_array($floor, [Block::AIR, Block::WATER, Block::STILL_WATER, Block::LAVA, Block::STILL_LAVA, Block::FIRE, Block::CACTUS, Block::LEAVES, Block::LEAVES2], true)){
+					return false;
+				}
+				if($w !== 0){
+					// the rows in front of and behind the portal must be walkable air
+					for($dy = 0; $dy <= 2; ++$dy){
+						$id = $level->getBlockIdAt($bx, $y + $dy, $bz);
+						if($id !== Block::AIR){
+							return false;
+						}
+					}
+				}
+			}
+		}
+		// no lava right next to the frame
+		for($c = -3; $c <= 2; ++$c){
+			for($w = -2; $w <= 2; ++$w){
+				$bx = $this->rotation === 0 ? $x - $c : $x + $w;
+				$bz = $this->rotation === 0 ? $z + $w : $z - $c;
+				for($dy = 0; $dy <= 3; ++$dy){
+					$id = $level->getBlockIdAt($bx, $y + $dy, $bz);
+					if($id === Block::LAVA or $id === Block::STILL_LAVA){
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+
 	public function buildPortalInOppositeLevel(): NetherPortal{
 		if($this->overWorld){
 			$level = $this->level->getServer()->netherLevel;
@@ -179,11 +311,23 @@ class NetherPortal extends AxisAlignedBB{
 			}
 		}
 
-		for($y = 0; $y < 256; $y++){
-			if($level->getBlockIdAt($x, $y, $z) === Block::AIR){
-				break;
+		// Reuse a portal that already exists near the target (default 20 blocks each way = 40x40),
+		// instead of building a second one next to it.
+		$radius = (int) $this->level->getServer()->getAdvancedProperty("nether.portal-link-radius", 20);
+		if($radius > 0){
+			$found = $this->findExistingPortal($level, (int) $x, (int) $z, $radius);
+			if($found !== null){
+				$existing = self::create(new Position($found->x, $found->y, $found->z, $level));
+				$this->linkTo(new Vector3($existing->x, $existing->y, $existing->z));
+				$existing->linkTo(new Vector3($this->x, $this->y, $this->z));
+				return $existing;
 			}
 		}
+
+		// Find a safe spot (solid, non-liquid ground with room to walk out) near the target
+		// instead of the first air block from the bottom, which was a cave in the overworld
+		// and the surface of a lava lake in the nether.
+		[$x, $y, $z] = $this->findPortalSite($level, (int) $x, (int) $z, !$this->overWorld);
 
 		$minPos = new Vector3($x, $y, $z);
 		if($this->rotation === 0){

@@ -71,6 +71,16 @@ class FlowerPot extends Flowable {
 	}
 
 	/**
+	 * Pots can stand on full blocks and also on slabs, stairs, fences and walls (those count as
+	 * "transparent" blocks, which used to make the pot pop off again right after placing).
+	 */
+	public static function canSupportPot(Block $block) : bool{
+		return !$block->isTransparent()
+			or $block instanceof Slab or $block instanceof WoodSlab or $block instanceof Stair
+			or $block instanceof Fence or $block instanceof NetherBrickFence or $block instanceof CobblestoneWall or $block instanceof StoneWall;
+	}
+
+	/**
 	 * @param Item				$item
 	 * @param Block			 $block
 	 * @param Block			 $target
@@ -83,7 +93,7 @@ class FlowerPot extends Flowable {
 	 * @return bool
 	 */
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null){
-		if($this->getSide(Vector3::SIDE_DOWN)->isTransparent()){
+		if(!self::canSupportPot($this->getSide(Vector3::SIDE_DOWN))){
 			return false;
 		}
 
@@ -115,7 +125,7 @@ class FlowerPot extends Flowable {
 	 */
 	public function onUpdate($type){
 		if($type === Level::BLOCK_UPDATE_NORMAL){
-			if($this->getSide(0)->isTransparent()){
+			if(!self::canSupportPot($this->getSide(0))){
 				$this->getLevel()->useBreakOn($this);
 
 				return Level::BLOCK_UPDATE_NORMAL;

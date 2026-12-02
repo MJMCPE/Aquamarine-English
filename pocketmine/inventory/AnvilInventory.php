@@ -128,10 +128,10 @@ class AnvilInventory extends TemporaryInventory {
 		];
 		
 		$customNames = [
-			ItemIds::CHAIN_BOOTS => "§rНезеритовые ботинки",
-			ItemIds::CHAIN_LEGGINGS => "§rНезеритовые поножи",
-			ItemIds::CHAIN_CHESTPLATE => "§rНезеритовая кираса",
-			ItemIds::CHAIN_HELMET => "§rНезеритовый шлем"
+			ItemIds::CHAIN_BOOTS => "§rNetherite Boots",
+			ItemIds::CHAIN_LEGGINGS => "§rNetherite Leggings",
+			ItemIds::CHAIN_CHESTPLATE => "§rNetherite Chestplate",
+			ItemIds::CHAIN_HELMET => "§rNetherite Helmet"
 		];
 
 		if(count($floatingContents) === 1){

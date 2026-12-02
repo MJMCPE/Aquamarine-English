@@ -177,13 +177,13 @@ class VerifyLoginTask extends AsyncTask{
 
  		$time = time();
  		if(isset($claims["nbf"]) and $claims["nbf"] > $time + self::CLOCK_DRIFT_MAX){
-			throw new VerifyLoginException("Убедитесь что на вашем устройстве, часовой пояс и время выставлены автоматически/из сети.");
+			throw new VerifyLoginException("Make sure your device's time zone and time are set automatically/from the network.");
  		}
 
 		/*if(isset($claims["nbf"])){
 			print_r([
 				"nbf",
-				floor(($time - $claims["nbf"])/60/60) . " часов",
+				floor(($time - $claims["nbf"])/60/60) . " hours",
 				$time - $claims["nbf"],
 			]);
 		}*/
@@ -200,7 +200,7 @@ class VerifyLoginTask extends AsyncTask{
 		/*if(isset($claims["exp"])){
 			print_r([
 				"exp",
-				floor(($claims["exp"] - $time)/60/60/24) . " дней",
+				floor(($claims["exp"] - $time)/60/60/24) . " days",
 				$claims["exp"] - $time
 			]);
 		}*/

@@ -46,7 +46,7 @@ class StrollBehavior extends Behavior{
 	}
 
 	public function shouldStart(): bool{
-		return mt_rand(0, 200) === 0 and $this->entity->currentBehavior === null;
+		return mt_rand(0, 60) === 0 and $this->entity->currentBehavior === null;
 	}
 
 	public function canContinue(): bool{
@@ -71,6 +71,11 @@ class StrollBehavior extends Behavior{
 
 		$coord = ($coordinates->add($direction->multiply($speedFactor))->add($direction->multiply(0.8)));
 
+		if(method_exists($entity, "canStrollTo") && !$entity->canStrollTo($coord)){
+			$this->onEnd();
+			$entity->setCurrentBehavior(new RandomLookaroundBehavior($entity));
+			return;
+		}
 		$block = $level->getBlock($coord);
 		$blockUp = $level->getBlock($block->up(1));
 		$blockUpUp = $level->getBlock($blockUp->up(1));

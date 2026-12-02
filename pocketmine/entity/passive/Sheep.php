@@ -74,7 +74,7 @@ class Sheep extends Passive implements Colorable {
 				}
 				$item->setDamage($item->getDamage() + 1);
 				if($item->getDamage() >= $item->getMaxDurability()){
-					$item = ItemItem::get(ItemItem::AIR, 0, 0);//пофиксил баг by lord
+					$item = ItemItem::get(ItemItem::AIR, 0, 0);//fixed a bug by lord
 				}
 				$player->getInventory()->setItemInHand($item);
 			}
@@ -144,7 +144,7 @@ class Sheep extends Passive implements Colorable {
 			}
 		}
 
-		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+		if($this->diedBurning()){
 			$drops[] = ItemItem::get(ItemItem::COOKED_MUTTON, 0, mt_rand(1, 2 + $lootingL));
 		}else{
 			$drops[] = ItemItem::get(ItemItem::RAW_MUTTON, 0, mt_rand(1, 2 + $lootingL));

@@ -101,7 +101,7 @@ network:
 debug:
  #If > 1, it will show debug messages in the console
  level: 1
- #Если true, будет записывать логи.
+ #If true, will write logs.
  logs: false
 
 player:

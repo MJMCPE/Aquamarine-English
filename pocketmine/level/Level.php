@@ -2163,8 +2163,8 @@ class Level implements ChunkManager, Metadatable{
 						$tile->unpair();
 					}
 
-					// Обработка очереди происходит не сразу, оттуда мы и получаем задержку предмета в FloatingInventory
-					// Удаление только последней транзакции не прокатит, т.к игрок может сделать несколько транзакций
+					// The queue isn't processed immediately, which is where the item delay in FloatingInventory comes from
+					// Removing only the last transaction won't work, since the player can make several transactions
 					if($player !== null and $player->getTransactionQueue() !== null){
 						$player->getTransactionQueue()->execute();
 					}
@@ -2785,6 +2785,9 @@ class Level implements ChunkManager, Metadatable{
 						unset($this->chunkPopulationQueue[$index]);
 						$this->setChunk($x, $z, $chunk, false);
 						$chunk = $this->getChunk($x, $z);
+						if($chunk !== null){
+							$this->initGeneratedChunk($chunk);
+						}
 						if($chunk !== null and ($oldChunk === null or $oldChunk->isPopulated() === false) and $chunk->isPopulated()){
 								$this->server->getPluginManager()->callEvent(new ChunkPopulateEvent($this, $chunk));
 
@@ -2796,11 +2799,30 @@ class Level implements ChunkManager, Metadatable{
 					unset($this->chunkPopulationLock[$index]);
 					if($chunk !== null){
 						$this->setChunk($x, $z, $chunk, false);
+						$this->initGeneratedChunk($chunk);
 					}
 				}elseif($chunk !== null){
 					$this->setChunk($x, $z, $chunk, false);
+					$this->initGeneratedChunk($chunk);
 				}
 				Timings::$generationCallbackTimer->stopTiming();
+		}
+
+		/**
+		 * Turns the raw tile/entity NBT a generator left on a freshly generated chunk
+		 * (chests, spawners, minecart chests...) into live Tile/Entity objects.
+		 * initChunk() is idempotent. It also resets the "changed" flag, which would make
+		 * a freshly generated chunk skip its first save, so that flag is restored here.
+		 */
+		private function initGeneratedChunk(Chunk $chunk): void{
+			if($chunk->isInit()){
+				return;
+			}
+			$changed = $chunk->hasChanged();
+			$chunk->initChunk($this);
+			if($changed){
+				$chunk->setChanged();
+			}
 		}
 
 		/**
@@ -3245,7 +3267,7 @@ class Level implements ChunkManager, Metadatable{
 									//$xChunk = $chunk->getX() << 4;
                   //$zChunk = $chunk->getZ() << 4;
 									$this->timings->syncChunkSaveTimer->startTiming();
-									/*$timing->addName("x:" . $xChunk); идея хорошая, реализация нет
+									/*$timing->addName("x:" . $xChunk); good idea, bad implementation
 									$timing->addName("z:" . $zChunk);
 									$timing->addName("tiles:" . count($chunk->getTiles()));
 									$timing->addName("entity:" . count($chunk->getSavableEntities()));*/

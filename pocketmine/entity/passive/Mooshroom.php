@@ -53,7 +53,11 @@ class Mooshroom extends Passive {
 		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
 			$drops[] = ItemItem::get(ItemItem::STEAK, 0, mt_rand(1, 3 + $lootingL));
 		}else{
+			if($this->diedBurning()){
+			$drops[] = ItemItem::get(ItemItem::STEAK, 0, mt_rand(1, 3 + $lootingL));
+		}else{
 			$drops[] = ItemItem::get(ItemItem::RAW_BEEF, 0, mt_rand(1, 3 + $lootingL));
+		}
 		}
 		$drops[] = ItemItem::get(ItemItem::LEATHER, 0, mt_rand(0, 2 + $lootingL));
 

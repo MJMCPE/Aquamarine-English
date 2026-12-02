@@ -197,13 +197,21 @@ class Bed extends Transparent{
 	 *
 	 * @return bool
 	 */
+	/**
+	 * Can a bed or door stand on this block? Full blocks always, and slabs of any half
+	 * (slabs count as "transparent", which used to make beds and doors vanish on them).
+	 */
+	public static function canSupportBedOrDoor(Block $block) : bool{
+		return !$block->isTransparent() or $block instanceof Slab or $block instanceof WoodSlab;
+	}
+
 	public function place(Item $item, Block $block, Block $target, $face, $fx, $fy, $fz, Player $player = null): bool
 	{
 		$down = $this->getSide(Vector3::SIDE_DOWN);
-		if(!$down->isTransparent()){
+		if(self::canSupportBedOrDoor($down)){
 			$meta = (($player instanceof Player ? $player->getDirection() : 0) - 1) & 0x03;
 			$next = $this->getSide(self::getOtherHalfSide($meta));
-			if($next->canBeReplaced() and !$next->getSide(Vector3::SIDE_DOWN)->isTransparent()){
+			if($next->canBeReplaced() and self::canSupportBedOrDoor($next->getSide(Vector3::SIDE_DOWN))){
 				$this->getLevel()->setBlock($block, Block::get($this->id, $meta), true, true);
 				$this->getLevel()->setBlock($next, Block::get($this->id, $meta | self::BITFLAG_HEAD), true, true);
 

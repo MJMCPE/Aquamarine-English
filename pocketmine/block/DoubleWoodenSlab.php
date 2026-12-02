@@ -59,7 +59,7 @@ class DoubleWoodenSlab extends Solid{
 
 	public function getDrops(Item $item = null): array{
 		return [
-			[Item::WOODEN_SLAB, $this->meta & 0x07, 2],
+			Item::get(Item::WOODEN_SLAB, $this->meta & 0x07, 2),
 		];
 	}
 

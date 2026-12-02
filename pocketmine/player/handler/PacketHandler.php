@@ -17,7 +17,7 @@ abstract class PacketHandler
 
 	/**
 	 * @param DataPacket $packet
-	 * @return bool true, если нужно прокинуть обработку дальше в Player::handleDataPacket
+	 * @return bool true if handling should be passed further to Player::handleDataPacket
 	 */
 	public abstract function handle(DataPacket $packet): bool;
 

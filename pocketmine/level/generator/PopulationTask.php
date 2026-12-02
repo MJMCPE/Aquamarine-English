@@ -92,8 +92,10 @@ class PopulationTask extends AsyncTask{
 				$chunks[$i] = $manager->getChunk($c->getX(), $c->getZ());
 				$chunks[$i]->setGenerated();
 
-				$chunks[$i]->populateSkyLight();
-				$chunks[$i]->setLightPopulated();
+				if(!$chunks[$i]->isLightPopulated()){
+					$chunks[$i]->populateSkyLight();
+					$chunks[$i]->setLightPopulated();
+				}
 			}
 		}
 
@@ -103,13 +105,18 @@ class PopulationTask extends AsyncTask{
 		$chunk->setPopulated();
 
 		//$chunk->recalculateHeightMap();
-		$chunk->populateSkyLight();
-		$chunk->setLightPopulated();
+		// Generators that compute their own light (e.g. VanillaGen) mark the chunk light-populated;
+		// don't overwrite it with the flat all-15 fallback.
+		if(!$chunk->isLightPopulated()){
+			$chunk->populateSkyLight();
+			$chunk->setLightPopulated();
+		}
 
-		$this->chunk = $chunk->fastSerialize();
+		// true: keep TileEntities/Entities (chests, spawners, minecarts) from generators like VanillaGen
+		$this->chunk = $chunk->fastSerialize(true);
 
 		foreach($chunks as $i => $c){
-			$this->{"chunk$i"} = $c->hasChanged() ? $c->fastSerialize() : null;
+			$this->{"chunk$i"} = $c->hasChanged() ? $c->fastSerialize(true) : null;
 		}
 
 		$manager->cleanChunks();
@@ -128,12 +135,12 @@ class PopulationTask extends AsyncTask{
 				}
 				$chunk = $this->{"chunk$i"};
 				if($chunk !== null){
-					$chunk = Chunk::fastDeserialize($chunk);
+					$chunk = Chunk::fastDeserialize($chunk, true);
 					$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
 				}
 			}
 
-			$chunk = Chunk::fastDeserialize($this->chunk);
+			$chunk = Chunk::fastDeserialize($this->chunk, true);
 			$level->generateChunkCallback($chunk->getX(), $chunk->getZ(), $this->state ? $chunk : null);
 
 			if($this->onCompletionClosures !== null){

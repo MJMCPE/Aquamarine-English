@@ -41,10 +41,7 @@ class Chicken extends Passive {
 	}
 
 	public function getDrops(): array{
-		return [
-			ItemItem::get(ItemItem::FEATHER, 0, mt_rand(0, 2)),
-			ItemItem::get(ItemItem::RAW_CHICKEN, 0, 1)
-		];;
+		$drops = [];
 		$cause = $this->lastDamageCause;
 		$lootingL = 0;
 		if($cause instanceof EntityDamageByEntityEvent){
@@ -54,7 +51,7 @@ class Chicken extends Passive {
 			}
 		}
 
-		if($cause instanceof EntityDamageEvent and in_array($cause->getCause(), [EntityDamageEvent::CAUSE_LAVA, EntityDamageEvent::CAUSE_FIRE_TICK, EntityDamageEvent::CAUSE_FIRE])){
+		if($this->diedBurning()){
 			$drops[] = ItemItem::get(ItemItem::COOKED_CHICKEN, 0, mt_rand(1, 2 + $lootingL));
 		}else{
 			$drops[] = ItemItem::get(ItemItem::RAW_CHICKEN, 0, mt_rand(1, 2 + $lootingL));

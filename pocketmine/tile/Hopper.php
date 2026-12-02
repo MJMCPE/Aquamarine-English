@@ -139,7 +139,7 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 		}
 
 		//Suck items from above tile inventories
-		//Высасывайте предметы из инвентаря вышележащих плиток
+		//Suck items out of the inventory of tiles above
 		$source = $this->getLevel()->getTile($this->getBlock()->getSide(Vector3::SIDE_UP));
 		if($source instanceof Tile and $source instanceof InventoryHolder){
 			if($source instanceof Hopper or $source instanceof ShulkerBox or $source instanceof Furnace or $source instanceof Dropper or $source instanceof Dispenser or $source instanceof Chest or $source instanceof BrewingStand){
@@ -169,8 +169,8 @@ class Hopper extends Spawnable implements InventoryHolder, Container, Nameable {
 
 		//Feed item into target inventory
 		//Do not do this if there's a hopper underneath this hopper, to follow vanilla behaviour
-		//Подать предмет в инвентарь цели
-		//Не делайте этого, если под этим бункером есть бункер, чтобы следовать ванильному поведению
+		//Push the item into the target's inventory
+		//Don't do this if there's a hopper below this one, to follow vanilla behavior
 		if(!($this->getLevel()->getTile($this->getBlock()->getSide(Vector3::SIDE_DOWN)) instanceof Hopper)){
 			$target = $this->getLevel()->getTile($this->getBlock()->getSide($this->getBlock()->getDamage()));
 			if($target instanceof Tile and $target instanceof InventoryHolder){

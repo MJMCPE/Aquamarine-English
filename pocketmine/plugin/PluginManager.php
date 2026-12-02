@@ -275,7 +275,7 @@ class PluginManager {
 
 							if($compatible === false){
 								if($this->server->loadIncompatibleAPI){
-									$this->server->getLogger()->debug("Плагин {$name} использует не совместимую API версию");
+									$this->server->getLogger()->debug("Plugin {$name} uses an incompatible API version");
 								}else{
 									$this->server->getLogger()->error($this->server->getLanguage()->translateString("pocketmine.plugin.loadError", [$name, "%pocketmine.plugin.incompatibleAPI"]));
 									continue;

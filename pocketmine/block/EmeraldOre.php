@@ -55,7 +55,7 @@ class EmeraldOre extends Solid{
 	public function getDrops(Item $item = null): array{
 		if($item->isPickaxe() >= Tool::TIER_IRON){
 			return [
-				[Item::EMERALD, 0, 1],
+				Item::get(Item::EMERALD, 0, 1),
 			];
 		}else{
 			return [];

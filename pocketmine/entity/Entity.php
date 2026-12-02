@@ -215,8 +215,8 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const int DATA_FLAG_INLOVE = 7;
 	public const int DATA_FLAG_SADDLED = 8;
 	public const int DATA_FLAG_POWERED = 9;
-	public const int DATA_FLAG_IGNITED = 10;//для мерцания тнт/крипер
-	public const int DATA_FLAG_BABY = 11;//для маленькой лошади и не только
+	public const int DATA_FLAG_IGNITED = 10;//for TNT/creeper flashing
+	public const int DATA_FLAG_BABY = 11;//for baby horses and more
 	public const int DATA_FLAG_CONVERTING = 12;
 	public const int DATA_FLAG_CRITICAL = 13;
 	public const int DATA_FLAG_CAN_SHOW_NAMETAG = 14;
@@ -234,7 +234,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	public const int DATA_FLAG_CHARGED = 26;
 	public const int DATA_FLAG_TAMED = 27;
 	public const int DATA_FLAG_LEASHED = 28;
-	public const int DATA_FLAG_SHEARED = 29; //голая овца, топ люблю
+	public const int DATA_FLAG_SHEARED = 29; //sheared sheep, love it
 	public const int DATA_FLAG_GLIDING = 30;
 	public const int DATA_FLAG_ELDER = 31;
 	public const int DATA_FLAG_MOVING = 32;//( DATA_FLAGS minecartchest invisible)
@@ -1398,7 +1398,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 	 *
 	 * @return bool
 	 */
-	protected function checkObstruction($x, $y, $z){ // TODO: сделать мобам умных обход блоков
+	protected function checkObstruction($x, $y, $z){ // TODO: implement smart block avoidance for mobs
 		if(count($this->getLevel()->getCollisionCubes($this, $this->getBoundingBox(), false)) === 0){
 			return false;
 		}
@@ -1752,21 +1752,13 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 			if($this->getCurrentBehavior() !== null){
 				return true;
 			}
-			
-			if($this->lastNearPlayersUpdated === -1 or $currentTick - $this->lastNearPlayersUpdated > 40){
-				$this->hasNearPlayers = false;
-				if($this->getViewers() > 0){
-					foreach($this->getViewers() as $viewer){
-						if($this->distance($viewer) <= 10){
-							$this->hasNearPlayers = true;
-							break;
-						}
-					}
-				}
-				$this->lastNearPlayersUpdated = $currentTick;
-			}
 
-			if($this->hasNearPlayers){
+			// Keep ticking every creature that at least one player can currently see.
+			// Before, only mobs within 10 blocks of a player kept ticking; every other idle mob
+			// was dropped from the update list and nothing ever woke it up again, so groups of
+			// animals ended up frozen (no AI) except for the few that were near someone.
+			// Creature::spawnTo() reschedules a mob when a player comes into view.
+			if(count($this->getViewers()) > 0){
 				return true;
 			}
 		}
@@ -1774,7 +1766,7 @@ abstract class Entity extends Location implements Metadatable, EntityIds {
 		if($this->hasMovementUpdate()){
 			return true;
 		}
-		
+
 		return false;
 	}
 

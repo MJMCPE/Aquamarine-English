@@ -46,7 +46,7 @@ class LightPopulationTask extends AsyncTask{
 		/** @var Chunk $chunk */
 		$chunk = Chunk::fastDeserialize($this->chunk);
 
-		 //Все равно не используется никак. TODO: сделать нормальную популяцию света
+		 //Not used anyway. TODO: implement proper light population
 		$chunk->recalculateHeightMap();
 		$chunk->populateSkyLight();
 		$chunk->setLightPopulated();

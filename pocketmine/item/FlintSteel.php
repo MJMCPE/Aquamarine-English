@@ -50,128 +50,40 @@ class FlintSteel extends Tool {
 	 * @param Player $player
 	 * @param Block	$block
 	 * @param Block	$target
-	 * @param				$face
-	 * @param				$fx
-	 * @param				$fy
-	 * @param				$fz
+	 * @param		 $face
+	 * @param		 $fx
+	 * @param		 $fy
+	 * @param		 $fz
 	 *
 	 * @return bool
 	 */
 	public function onActivate(Level $level, Player $player, Block $block, Block $target, $face, $fx, $fy, $fz){
-		if($target->getId() === Block::OBSIDIAN and $player->getServer()->netherEnabled and $level->getDimension() !== Level::DIMENSION_END){//黑曜石 4*5最小 23*23最大
-			//$level->setBlock($block, new Fire(), true);
-			$tx = $target->getX();
-			$ty = $target->getY();
-			$tz = $target->getZ();
-			//x方向
-			$x_max = $tx;//x最大值
-			$x_min = $tx;//x最小值
-			for($x = $tx + 1; $level->getBlock($this->temporalVector->setComponents($x, $ty, $tz))->getId() == Block::OBSIDIAN; $x++){
-				$x_max++;
-			}
-			for($x = $tx - 1; $level->getBlock($this->temporalVector->setComponents($x, $ty, $tz))->getId() == Block::OBSIDIAN; $x--){
-				$x_min--;
-			}
-			$count_x = $x_max - $x_min + 1;//x方向方块
-			if($count_x >= 4 and $count_x <= 23){//4 23
-				$x_max_y = $ty;//x最大值时的y最大值
-				$x_min_y = $ty;//x最小值时的y最大值
-				for($y = $ty; $level->getBlock($this->temporalVector->setComponents($x_max, $y, $tz))->getId() == Block::OBSIDIAN; $y++){
-					$x_max_y++;
-				}
-				for($y = $ty; $level->getBlock($this->temporalVector->setComponents($x_min, $y, $tz))->getId() == Block::OBSIDIAN; $y++){
-					$x_min_y++;
-				}
-				$y_max = min($x_max_y, $x_min_y) - 1;//y最大值
-				$count_y = $y_max - $ty + 2;//方向方块
-				//Server::getInstance()->broadcastMessage("$y_max $x_max_y $x_min_y $x_max $x_min");
-				if($count_y >= 5 and $count_y <= 23){//5 23
-					$count_up = 0;//上面
-					for($ux = $x_min; ($level->getBlock($this->temporalVector->setComponents($ux, $y_max, $tz))->getId() == Block::OBSIDIAN and $ux <= $x_max); $ux++){
-						$count_up++;
-					}
-					//Server::getInstance()->broadcastMessage("$count_up $count_x");
-					if($count_up == $count_x){
-						$ignited = true;
-						for($px = $x_min + 1; $px < $x_max; $px++){
-							for($py = $ty + 1; $py < $y_max; $py++){
-								if($level->getBlockIdAt($px, $py, $tz) !== Block::AIR){
-									$ignited = false;
-									break;
-								}
-							}
-						}
-						if($ignited){
-							for($px = $x_min + 1; $px < $x_max; $px++){
-								for($py = $ty + 1; $py < $y_max; $py++){
-									$level->setBlock($this->temporalVector->setComponents($px, $py, $tz), new Portal());
-								}
-							}
-							if($player->isSurvival()){
-								$this->useOn($block, 2);
-								$player->getInventory()->setItemInHand($this);
-							}
-						}
-						return true;
+		// 1) Obsidian clicked: try to light a nether portal in the frame next to the clicked face.
+		if($target->getId() === Block::OBSIDIAN and $player->getServer()->netherEnabled and $level->getDimension() !== Level::DIMENSION_END and $block->getId() === self::AIR){
+			$frame = $this->findPortalFrame($level, (int) $block->x, (int) $block->y, (int) $block->z);
+			if($frame !== null){
+				$dx = $frame["axis"] === 0 ? 1 : 0;
+				$dz = $frame["axis"] === 0 ? 0 : 1;
+				$meta = $frame["axis"] === 0 ? 1 : 2; // 1 = frame runs along X, 2 = frame runs along Z
+				for($i = 0; $i < $frame["w"]; $i++){
+					for($j = 0; $j < $frame["h"]; $j++){
+						$level->setBlock(
+							$this->temporalVector->setComponents($frame["x"] + $i * $dx, $frame["y"] + $j, $frame["z"] + $i * $dz),
+							new Portal($meta)
+						);
 					}
 				}
-			}
-
-			//z方向
-			$z_max = $tz;//z最大值
-			$z_min = $tz;//z最小值
-			for($z = $tz + 1; $level->getBlock($this->temporalVector->setComponents($tx, $ty, $z))->getId() == Block::OBSIDIAN; $z++){
-				$z_max++;
-			}
-			for($z = $tz - 1; $level->getBlock($this->temporalVector->setComponents($tx, $ty, $z))->getId() == Block::OBSIDIAN; $z--){
-				$z_min--;
-			}
-			$count_z = $z_max - $z_min + 1;
-			if($count_z >= 4 and $count_z <= 23){//4 23
-				$z_max_y = $ty;//z最大值时的y最大值
-				$z_min_y = $ty;//z最小值时的y最大值
-				for($y = $ty; $level->getBlock($this->temporalVector->setComponents($tx, $y, $z_max))->getId() == Block::OBSIDIAN; $y++){
-					$z_max_y++;
+				$level->broadcastLevelSoundEvent($player, LevelSoundEventPacket::SOUND_IGNITE);
+				if($player->isSurvival()){
+					$this->useOn($block, 2);
+					$player->getInventory()->setItemInHand($this);
 				}
-				for($y = $ty; $level->getBlock($this->temporalVector->setComponents($tx, $y, $z_min))->getId() == Block::OBSIDIAN; $y++){
-					$z_min_y++;
-				}
-				$y_max = min($z_max_y, $z_min_y) - 1;//y最大值
-				$count_y = $y_max - $ty + 2;//方向方块
-				if($count_y >= 5 and $count_y <= 23){//5 23
-					$count_up = 0;//上面
-					for($uz = $z_min; ($level->getBlock($this->temporalVector->setComponents($tx, $y_max, $uz))->getId() == Block::OBSIDIAN and $uz <= $z_max); $uz++){
-						$count_up++;
-					}
-					//Server::getInstance()->broadcastMessage("$count_up $count_z");
-					if($count_up == $count_z){
-						$ignited = true;
-						for($pz = $z_min + 1; $pz < $z_max; $pz++){
-							for($py = $ty + 1; $py < $y_max; $py++){
-								if($level->getBlockIdAt($tx, $py, $pz) !== Block::AIR){
-									$ignited = false;
-									break;
-								}
-							}
-						}
-						if($ignited){
-							for($pz = $z_min + 1; $pz < $z_max; $pz++){
-								for($py = $ty + 1; $py < $y_max; $py++){
-									$level->setBlock($this->temporalVector->setComponents($tx, $py, $pz), new Portal());
-								}
-							}
-							if($player->isSurvival()){
-								$this->useOn($block, 2);
-								$player->getInventory()->setItemInHand($this);
-							}
-						}
-						return true;
-					}
-				}
+				return true;
 			}
-			return true;
+			// no valid frame: fall through and place normal fire on the obsidian
 		}
 
+		// 2) Normal fire placement.
 		if($block->getId() === self::AIR and ($target instanceof Solid)){
 			$level->setBlock($block, new Fire(), true);
 			$player->getLevel()->broadcastLevelSoundEvent($player, LevelSoundEventPacket::SOUND_IGNITE);
@@ -180,11 +92,10 @@ class FlintSteel extends Tool {
 			$block = $level->getBlock($block);
 			if($block->getSide(Vector3::SIDE_DOWN)->isTopFacingSurfaceSolid() or $block->canNeighborBurn()){
 				$level->scheduleUpdate($block, $block->getTickRate() + mt_rand(0, 10));
-				//	return true;
 			}
 
 			if($player->isSurvival()){
-				$this->useOn($block, 2);//耐久跟报废分别写在 tool 跟 level 了
+				$this->useOn($block, 2);
 				$player->getInventory()->setItemInHand($this);
 			}
 
@@ -193,4 +104,96 @@ class FlintSteel extends Tool {
 
 		return false;
 	}
+
+	// BEGIN FRAME
+	/**
+	 * Finds a complete obsidian frame around the air block at ($px,$py,$pz), like vanilla:
+	 * corners are optional, interior 2-21 wide and 3-21 tall, bottom/top/sides must be obsidian.
+	 *
+	 * @return array|null ["axis" => 0 (X) | 1 (Z), "x","y","z" => lowest interior block, "w","h"]
+	 */
+	private function findPortalFrame(Level $level, int $px, int $py, int $pz) : ?array{
+		for($axis = 0; $axis <= 1; $axis++){
+			$dx = $axis === 0 ? 1 : 0;
+			$dz = $axis === 0 ? 0 : 1;
+
+			// go down to the floor
+			$by = $py;
+			while($by > 1 and $this->isPortalPassable($level->getBlockIdAt($px, $by - 1, $pz))){
+				$by--;
+			}
+			if($level->getBlockIdAt($px, $by - 1, $pz) !== Block::OBSIDIAN){
+				continue;
+			}
+
+			// walk to both side walls along the floor
+			$lx = $px;
+			$lz = $pz;
+			$n = 0;
+			while($n < 22 and $this->isPortalPassable($level->getBlockIdAt($lx - $dx, $by, $lz - $dz)) and $level->getBlockIdAt($lx - $dx, $by - 1, $lz - $dz) === Block::OBSIDIAN){
+				$lx -= $dx;
+				$lz -= $dz;
+				$n++;
+			}
+			if($level->getBlockIdAt($lx - $dx, $by, $lz - $dz) !== Block::OBSIDIAN){
+				continue;
+			}
+
+			$rx = $px;
+			$rz = $pz;
+			$n = 0;
+			while($n < 22 and $this->isPortalPassable($level->getBlockIdAt($rx + $dx, $by, $rz + $dz)) and $level->getBlockIdAt($rx + $dx, $by - 1, $rz + $dz) === Block::OBSIDIAN){
+				$rx += $dx;
+				$rz += $dz;
+				$n++;
+			}
+			if($level->getBlockIdAt($rx + $dx, $by, $rz + $dz) !== Block::OBSIDIAN){
+				continue;
+			}
+
+			$w = abs($rx - $lx) + abs($rz - $lz) + 1;
+			if($w < 2 or $w > 21){
+				continue;
+			}
+
+			// height: every row must be free inside with obsidian walls, until a full obsidian top row
+			$h = 0;
+			$ok = false;
+			while($h <= 21){
+				$y = $by + $h;
+				$obs = 0;
+				$free = 0;
+				for($i = 0; $i < $w; $i++){
+					$id = $level->getBlockIdAt($lx + $i * $dx, $y, $lz + $i * $dz);
+					if($id === Block::OBSIDIAN){
+						$obs++;
+					}elseif($this->isPortalPassable($id)){
+						$free++;
+					}
+				}
+				if($obs === $w){
+					$ok = $h >= 3;
+					break;
+				}
+				if($free !== $w){
+					break;
+				}
+				// a free row needs obsidian side walls
+				if($level->getBlockIdAt($lx - $dx, $y, $lz - $dz) !== Block::OBSIDIAN or $level->getBlockIdAt($rx + $dx, $y, $rz + $dz) !== Block::OBSIDIAN){
+					break;
+				}
+				$h++;
+			}
+
+			if($ok){
+				return ["axis" => $axis, "x" => $lx, "y" => $by, "z" => $lz, "w" => $w, "h" => $h];
+			}
+		}
+		return null;
+	}
+
+	private function isPortalPassable(int $id) : bool{
+		return $id === Block::AIR or $id === Block::FIRE;
+	}
+	// END FRAME
 }

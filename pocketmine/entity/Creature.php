@@ -213,6 +213,9 @@ abstract class Creature extends Living{
 		}
 
 		parent::spawnTo($player);
+
+		// a player can see this mob now: make sure its AI is ticking again
+		$this->scheduleUpdate();
 	}
 
 	public function nbtShoot(){

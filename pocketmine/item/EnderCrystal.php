@@ -102,7 +102,7 @@ class EnderCrystal extends Item {
 
 		$this->pop();
 		$entity->spawnToAll();
-		//TODO: сделать спавн дракона востановление всех башен и т д
+		//TODO: implement dragon spawn restoring all the towers, etc.
 		/*if($level->getDimension() === Level::DIMENSION_END){
 			$respawnDragon = false;
 			$portalFound = false;
