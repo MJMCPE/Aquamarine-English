@@ -1,0 +1,33 @@
+name: Replace with English zip
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract and overwrite
+        run: |
+          mkdir /tmp/en
+          unzip -q english.zip -d /tmp/en
+          # if the zip has a single top-level folder, step into it
+          if [ $(ls -A /tmp/en | wc -l) -eq 1 ] && [ -d /tmp/en/* ]; then
+            SRC=$(echo /tmp/en/*)
+          else
+            SRC=/tmp/en
+          fi
+          rsync -a "$SRC"/ ./ --exclude '.git' --exclude '.github' --exclude 'english.zip'
+          rm english.zip
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Replace with English version" || echo "No changes"
+          git push
